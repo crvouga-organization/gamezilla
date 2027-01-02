@@ -63,7 +63,6 @@ test('a link to a mode without play starts nothing automatically', async () => {
   );
 });
 
-// A guest's link stays in the address, so waiting for it would never end.
 test('a guest who may not change the screen waits for nothing', async () => {
   expect(
     await starting({

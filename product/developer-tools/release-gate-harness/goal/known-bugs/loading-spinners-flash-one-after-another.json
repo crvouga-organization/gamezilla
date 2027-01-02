@@ -1,0 +1,4 @@
+{
+  "summary": "Loading spinners flashed one after another when one wait handed over to the next.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/feedback.test.tsx"
+}

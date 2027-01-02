@@ -1,0 +1,4 @@
+{
+  "summary": "Space settings offered stop and leave to a device that was only following the space, so a follower could end a space it did not run.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-settings-end.test.tsx"
+}

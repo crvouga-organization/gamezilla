@@ -14,6 +14,7 @@ import type { MutationClient } from '@platform/sync-engine-client/create-mutatio
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { SampleAction } from '@platform/ui-evidence-client/testing';
 import { Journey } from '@platform/ui-semantic-client/semantic-page';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
@@ -163,20 +164,18 @@ function createLobbyEnvironment(mutations: string[], options: LobbyOptions) {
             <QuickPlayGamesContext value={() => GAMES}>
               <EnsureGamesLoadedContext value={loadGames}>
                 <ScreenActivityContext value={{ active }}>
-                  <button
-                    type="button"
-                    data-testid={Handles.spacesActiveTab}
-                    onClick={() => setView('spaces')}
+                  <SampleAction
+                    testId={Handles.spacesActiveTab}
+                    run={() => setView('spaces')}
                   >
                     Spaces
-                  </button>
-                  <button
-                    type="button"
-                    data-testid={Handles.spacesGamesTab}
-                    onClick={() => setView('explore')}
+                  </SampleAction>
+                  <SampleAction
+                    testId={Handles.spacesGamesTab}
+                    run={() => setView('explore')}
                   >
                     Games
-                  </button>
+                  </SampleAction>
                   <Show
                     when={view() === 'spaces'}
                     fallback={<LobbyGames games={GAMES} />}

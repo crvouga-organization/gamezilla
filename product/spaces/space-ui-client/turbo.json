@@ -6,6 +6,7 @@
       "dependsOn": [
         "@platform/async-client#src",
         "@platform/clock-client#src",
+        "@platform/intl-format-client#src",
         "@platform/lingui-solid-client#src",
         "@platform/ui-client#src",
         "@platform/ui-semantic-client#src",

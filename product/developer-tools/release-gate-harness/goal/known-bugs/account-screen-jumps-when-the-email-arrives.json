@@ -1,0 +1,4 @@
+{
+  "summary": "The account screen moved when the signed-in name and email arrived, because their lines took no space before.",
+  "regressionTest": "product/app-shell/app-root-client/tests/account-menu-trigger.test.tsx"
+}

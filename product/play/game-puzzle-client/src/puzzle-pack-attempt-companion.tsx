@@ -16,37 +16,38 @@ type AttemptCompanionProps = {
 
 function usePackMessage(props: AttemptCompanionProps) {
   const { t } = useLingui();
+  const cues: ReadonlyMap<unknown, () => string> = new Map([
+    [
+      'path-cut',
+      () => t`One path was cut. Which end still has room to go around?`,
+    ],
+    [
+      'pair-connected',
+      () => t`Pair connected. Check which ends have only one way out.`,
+    ],
+    [
+      'crate-home',
+      () => t`On target! Can you still get behind the other crates?`,
+    ],
+    [
+      'push',
+      () => t`Before pushing again, check where you can stand afterward.`,
+    ],
+    [
+      'word-accepted',
+      () => t`Word accepted. Look for a letter that can join another word.`,
+    ],
+  ]);
+  const standing = () => {
+    const tryAMove = t`Try a move. You can undo it or restart at any time.`;
+    if (props.spectating) return t`Watching the host solve this puzzle.`;
+    if (props.prompt === undefined && !props.blocked) return tryAMove;
+    return props.description.trim() || tryAMove;
+  };
   return () => {
     if (props.solved) return t`Puzzle solved! Review the board or keep going.`;
-    const query = props.prompt?.query;
-    switch (query?.['topic']) {
-      case 'path-cut':
-        return t`One path was cut. Which end still has room to go around?`;
-      case 'pair-connected':
-        return t`Pair connected. Check which ends have only one way out.`;
-      case 'crate-home':
-        return t`On target! Can you still get behind the other crates?`;
-      case 'push':
-        return t`Before pushing again, check where you can stand afterward.`;
-      case 'word-accepted':
-        return t`Word accepted. Look for a letter that can join another word.`;
-      default:
-        // The companion is always present, so a missing cue still needs a
-        // standing line. Keep the goal behind the help button when no cue
-        // has arrived, and stay neutral when the attempt cannot be played.
-        if (props.spectating) return t`Watching the host solve this puzzle.`;
-        if (props.blocked)
-          return (
-            props.description.trim() ||
-            t`Try a move. You can undo it or restart at any time.`
-          );
-        if (props.prompt === undefined)
-          return t`Try a move. You can undo it or restart at any time.`;
-        return (
-          props.description.trim() ||
-          t`Try a move. You can undo it or restart at any time.`
-        );
-    }
+    const cue = cues.get(props.prompt?.query['topic']);
+    return cue === undefined ? standing() : cue();
   };
 }
 

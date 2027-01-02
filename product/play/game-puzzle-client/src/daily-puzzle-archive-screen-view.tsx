@@ -89,7 +89,6 @@ function DayRows(
         <RecordList items={props.days} identify={(day) => String(day.number)}>
           {(day) => {
             const chosen = () => day().number === props.selected;
-            // A virtual row can mount after the list restores its scroll position.
             if (untrack(chosen)) onSettled(restore);
             return (
               <Entry

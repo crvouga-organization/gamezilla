@@ -2,6 +2,7 @@ import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
 import { auditTree, formatFailure } from '@platform/a11y-shared/audit';
 import { labelInName } from '@platform/a11y-shared/name-rules';
 import { preloadFloatingMenu } from '@platform/design-system-client/testing';
+import { Observation } from '@platform/ui-evidence-client/testing';
 import { Journey } from '@platform/ui-semantic-client/semantic-page';
 import {
   GlobalMenuIdentityRoot,
@@ -164,9 +165,9 @@ test('Account holds the lines its name and email arrive into', () => {
   function Identity() {
     publish = useGlobalMenuIdentityPublisher();
     return (
-      <div data-testid="identity">
+      <Observation testId="identity">
         <AccountMenuIdentity holdsEmail />
-      </div>
+      </Observation>
     );
   }
   renderChrome(() => (

@@ -186,7 +186,7 @@ function useColdTopics() {
   );
   return {
     topics,
-    topic: () => 'active' as ColdTopic,
+    topic: (): ColdTopic => 'active',
     select,
     title,
     body,

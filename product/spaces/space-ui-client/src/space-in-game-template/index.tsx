@@ -119,11 +119,6 @@ function InGameStage(props: SpaceInGameTemplateProps): JSX.Element {
     return props.result === undefined ? play().waiting : t`The game is over`;
   };
   return (
-    // The board stays outside the disabled fieldsets: a disabled fieldset
-    // makes axe treat every descendant as unfocusable, so the scrollable
-    // board (tabindex from createScrollStop) would fail
-    // scrollable-region-focusable for read-only viewers. The people row,
-    // status line and action bar are blocked instead, as before.
     <div
       class={styles['stage']}
       data-stage-blocked={blocked() ? 'true' : undefined}

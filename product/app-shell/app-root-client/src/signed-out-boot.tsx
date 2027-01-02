@@ -21,7 +21,6 @@ type RecoveryProps = {
 function WaitingForGuest(props: RecoveryProps): JSX.Element {
   const { t } = useLingui();
   const env = useClientEnv();
-  // A late open must not tear down the dialog in the middle of a sign-in.
   createSteadyEffect(useSignInModal().isOpen, (open) => {
     props.onSigningIn(open);
   });

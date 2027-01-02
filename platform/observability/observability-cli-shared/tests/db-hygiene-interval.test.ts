@@ -90,8 +90,6 @@ test('hourly performance still fails a live query that stayed slow in the last i
   );
 });
 
-// Postgres keeps one count per role. A job that moved to another role left its
-// old count behind, and the check took the new role's count from it.
 test('a retired query stays quiet when another role still runs it a little', () => {
   const query = {
     query_id: '423',

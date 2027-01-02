@@ -9,7 +9,6 @@ export type PuzzlePacksLibraryState = {
   readonly play: Accessor<AttemptLibrary>;
   readonly isLoading: Accessor<boolean>;
   readonly isFetching: Accessor<boolean>;
-  /** The game's own packs were on the device already when the screen opened. */
   readonly packsStored?: Accessor<boolean> | undefined;
   readonly pages: ContentPages;
 };

@@ -12,9 +12,9 @@ import {
 const DEVICE = 'device-1';
 const QUARTER = Math.ceil(STORED_ROOMS_BUDGET / 4);
 
-let kv: KvImplInMemory;
+const device = { kv: new KvImplInMemory() };
 beforeEach(() => {
-  kv = new KvImplInMemory();
+  device.kv = new KvImplInMemory();
 });
 
 const message = (text: string): Message => ({
@@ -24,7 +24,7 @@ const message = (text: string): Message => ({
 
 function roomStorage(room: string) {
   const keys = keyValueRoomClientKeywords(room, DEVICE);
-  return new KeyValueClientRoomStorage(kv, keys.committed, keys.queue);
+  return new KeyValueClientRoomStorage(device.kv, keys.committed, keys.queue);
 }
 
 async function storeRoom(room: string, size = QUARTER) {
@@ -60,8 +60,8 @@ test('rooms opened longest ago give up their copies until the rest fit', async (
   expect(await isStored('fourth')).toBe(true);
   expect(await isStored('fifth')).toBe(true);
   const { committed, queue } = keyValueRoomClientKeywords('first', DEVICE);
-  expect(await kv.get(committed)).toBeNull();
-  expect(await kv.get(queue)).toBeNull();
+  expect(await device.kv.get(committed)).toBeNull();
+  expect(await device.kv.get(queue)).toBeNull();
 });
 
 test('nothing is removed while every room fits', async () => {
@@ -88,7 +88,7 @@ test('commands another tab of the room has not sent also keep it', async () => {
   await storeRoom('two-tabs');
   const other = keyValueRoomClientKeywords('two-tabs', 'device-2');
   await new KeyValueClientRoomStorage(
-    kv,
+    device.kv,
     other.committed,
     other.queue
   ).saveQueued([{ id: 'c1', ts: 1, payload: message('mine') }]);
@@ -123,8 +123,8 @@ test('logs in formats nothing reads any more are removed', async () => {
   const others = ['room.sold/queue', 'spaces.local-solo/v1'].map((key) =>
     asKeyword(key)
   );
-  for (const key of [...retired, ...others]) await kv.put(key, {});
+  for (const key of [...retired, ...others]) await device.kv.put(key, {});
   await roomStorage('now').freeSpace();
-  for (const key of retired) expect(await kv.get(key)).toBeNull();
-  for (const key of others) expect(await kv.get(key)).toEqual({});
+  for (const key of retired) expect(await device.kv.get(key)).toBeNull();
+  for (const key of others) expect(await device.kv.get(key)).toEqual({});
 });

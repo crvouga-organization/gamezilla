@@ -502,6 +502,7 @@ export async function mountSpaceGames(options: MountSpaceGamesOptions) {
     view,
     cues,
     room,
+    time,
     outerErrors,
     browse: browseState.current,
     setGames,

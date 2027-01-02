@@ -101,9 +101,9 @@
   &[data-arriving="offscreen"] > svg {
     visibility: hidden;
   }
-  /* Two pictures in a row read as a flash, so the drawing waits its turn. */
   &[data-arriving="drawing"] > svg {
-    animation: late-drawing 1ms linear 1500ms backwards;
+    animation: late-drawing var(--dino-duration-step) linear
+      var(--dino-duration-late-drawing) backwards;
   }
   &[data-portrait="false"] canvas {
     touch-action: pan-y pinch-zoom;

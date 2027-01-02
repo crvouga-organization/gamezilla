@@ -75,10 +75,6 @@ export class GuestAccount {
     return localId;
   }
 
-  /**
-   * A full device refuses the new id but still holds the account that left.
-   * Removing that id always fits, so the next start cannot take it for a guest.
-   */
   private async keepAccountId(localId: string): Promise<void> {
     const { store } = this.deps;
     try {

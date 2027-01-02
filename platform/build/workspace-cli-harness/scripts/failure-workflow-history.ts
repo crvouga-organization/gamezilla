@@ -81,28 +81,41 @@ const ownWorkflow = new Map([
   ['Contracts', 'verify-contracts.yml'],
 ]);
 
-export function resultKey(path: string, event: string, job: string) {
-  if (path === dir + 'verify-source.yml')
-    path =
-      dir + (ownWorkflow.get(job.split(' / ')[0] ?? '') ?? 'verify-source.yml');
-  if (
-    path === dir + 'verify-randomized-tests.yml' &&
+const RELEASE_JOURNEYS_JOB =
+  'Journeys / Run bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only @apps/stack#test:release-journeys:{0..2}';
+
+function resultWorkflow(path: string, job: string): string {
+  if (path !== dir + 'verify-source.yml') return path;
+  return (
+    dir + (ownWorkflow.get(job.split(' / ')[0] ?? '') ?? 'verify-source.yml')
+  );
+}
+
+function resultEvent(path: string, event: string, job: string): string {
+  return path === dir + 'verify-randomized-tests.yml' &&
     event === 'schedule' &&
     /^(?:fuzz|pbt-random) replay_seed /.test(job)
-  )
-    event = 'workflow_dispatch';
-  if (
-    path === dir + 'verify-release-journeys.yml' &&
-    job ===
-      'Journeys / Run bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only @apps/stack#test:release-journeys:{0..2}'
-  )
-    job = 'Journeys / Run release journeys';
-  const scope = resultScope(path, event);
-  const identifier =
-    sanitized(job) === job && job.length <= 240
-      ? job
-      : 'job-' + new Bun.CryptoHasher('sha256').update(job).digest('hex');
-  return scope + '.' + encode(identifier);
+    ? 'workflow_dispatch'
+    : event;
+}
+
+function resultJob(path: string, job: string): string {
+  return path === dir + 'verify-release-journeys.yml' &&
+    job === RELEASE_JOURNEYS_JOB
+    ? 'Journeys / Run release journeys'
+    : job;
+}
+
+function jobIdentifier(job: string): string {
+  return sanitized(job) === job && job.length <= 240
+    ? job
+    : 'job-' + new Bun.CryptoHasher('sha256').update(job).digest('hex');
+}
+
+export function resultKey(path: string, event: string, job: string) {
+  const workflow = resultWorkflow(path, job);
+  const scope = resultScope(workflow, resultEvent(workflow, event, job));
+  return scope + '.' + encode(jobIdentifier(resultJob(workflow, job)));
 }
 
 export function currentIssueKey(key: string | undefined) {

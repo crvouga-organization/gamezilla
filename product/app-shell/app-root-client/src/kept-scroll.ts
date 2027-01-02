@@ -2,7 +2,7 @@ import { tabStorageArea } from '@platform/browser-client/web-storage-area';
 import {
   type CarriedScroll,
   carriedScroll,
-} from '@platform/ui-semantic-client/carried-scroll';
+} from '@platform/ui-semantic-client/semantic-scroll';
 import { technicalKey } from '@product/product-identity-shared/technical-names';
 
 type ScrollStorage = {

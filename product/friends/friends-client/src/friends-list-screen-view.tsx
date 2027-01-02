@@ -290,7 +290,23 @@ export function FriendsListScreenView(
 ): JSX.Element {
   return (
     <FriendRequestVisit>
-      <FriendsDirectory {...props} />
+      <FriendsDirectory
+        status={props.status}
+        friends={props.friends}
+        recent={props.recent}
+        onPlay={props.onPlay}
+        denial={props.denial}
+        suggestions={props.suggestions}
+        notice={props.notice}
+        friendStatus={props.friendStatus}
+        friendTrailing={props.friendTrailing}
+        playing={props.playing}
+        aside={props.aside}
+        requests={props.requests}
+        onOpenFriend={props.onOpenFriend}
+        onFindFriends={props.onFindFriends}
+        onRetry={props.onRetry}
+      />
     </FriendRequestVisit>
   );
 }

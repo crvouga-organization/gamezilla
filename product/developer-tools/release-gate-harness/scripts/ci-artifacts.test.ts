@@ -208,7 +208,6 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
     expect(step.with?.['if-no-files-found']).toBe('error');
     return;
   }
-  // A crash names its source line only while the maps of its release are kept.
   if (name === 'crash-maps') {
     expect({ uses: step.uses, with: step.with }).toEqual({
       uses: UPLOAD,

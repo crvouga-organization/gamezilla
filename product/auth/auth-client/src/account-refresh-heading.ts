@@ -15,14 +15,8 @@ function focusResult(id: string): void {
     () => {
       result.tabIndex = -1;
     },
-    { replacement: result, restoreTo: result }
+    { replacement: result, restoreTo: result, reveal: true }
   );
-  if (document.activeElement === result)
-    result.scrollIntoView?.({
-      block: 'nearest',
-      inline: 'nearest',
-      behavior: 'instant',
-    });
 }
 
 export function useAccountRefreshHeading(

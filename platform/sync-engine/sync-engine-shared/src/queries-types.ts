@@ -89,7 +89,6 @@ export type QueryDef<
   readonly allowAnon?: boolean;
   readonly entryChannel?: QueryEntryChannel<P> | false;
   readonly changesWith?: 'owner' | 'followed';
-  // Only name a proven owner. Unknown ids still need an echo or a reread.
   readonly optimisticRowOwner?: (
     table: string,
     id: string

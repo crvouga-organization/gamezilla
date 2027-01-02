@@ -1,6 +1,5 @@
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { createCapacitorPlatform } from '@platform/device-capacitor-client/wall-capacitor';
-import type { LaunchIconVariant } from '@platform/ui-shared/app-icon';
 import type { NativeUpdater } from '@product/app-root-client/mobile-live-updates';
 import type { PlatformPorts } from '@product/app-root-client/wall-client-env';
 import { createMobilePlatform } from '@product/ui-shell-client/browser-entry';
@@ -46,14 +45,10 @@ export async function createPlatformPorts(): Promise<
     },
     revealApp: platform.revealApp,
     applyLaunchIcon: () => {
-      const set = (
-        platform as {
-          launchIcon?: {
-            setLaunchIcon: (v: LaunchIconVariant) => Promise<void>;
-          };
-        }
-      ).launchIcon?.setLaunchIcon;
-      if (set) void set(LAUNCH_ICON_VARIANT).catch(() => undefined);
+      const launchIcon = 'launchIcon' in platform ? platform.launchIcon : undefined;
+      void launchIcon
+        ?.setLaunchIcon(LAUNCH_ICON_VARIANT)
+        .catch(() => undefined);
     },
   };
 }

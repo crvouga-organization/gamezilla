@@ -81,13 +81,12 @@ export function prepareSignOut(
   return Object.assign(confirm, { current, read });
 }
 
-export async function pendingChanges(
+function unsharedCounter(
   { timers, countUnshared }: Storage,
-  { accountId, current }: Owner,
-  waitForSharing: boolean
-) {
+  { accountId, current }: Owner
+): (() => Promise<number | null>) | null {
   if (!accountId || !countUnshared) return null;
-  const read = async () => {
+  return async () => {
     if (!current()) return null;
     try {
       const n = await beforeSignOutDeadline(timers, countUnshared(accountId));
@@ -98,12 +97,22 @@ export async function pendingChanges(
       return null;
     }
   };
+}
+
+async function pendingChanges(storage: Storage, owner: Owner) {
+  const read = unsharedCounter(storage, owner);
+  if (read === null) return null;
+  return (await read()) ?? read();
+}
+
+export async function pendingChangesOnceShared(storage: Storage, owner: Owner) {
+  const read = unsharedCounter(storage, owner);
+  if (read === null) return null;
   let count = await read();
-  if (!waitForSharing) return count ?? read();
   for (let look = 0; look < SHARING_LOOKS; look++) {
-    if (count === null || count === 0 || !current()) break;
+    if (count === null || count === 0 || !owner.current()) break;
     await new Promise<void>((resolve) => {
-      timers.setTimeout(resolve, SHARING_LOOK_EVERY_MS);
+      storage.timers.setTimeout(resolve, SHARING_LOOK_EVERY_MS);
     });
     count = await read();
   }
@@ -189,7 +198,10 @@ async function settleWithdrawal(
   exit: Exit,
   confirmed: boolean
 ): Promise<boolean> {
-  const count = await pendingChanges(storage, owner, exit !== 'revoked');
+  const count =
+    exit === 'revoked'
+      ? await pendingChanges(storage, owner)
+      : await pendingChangesOnceShared(storage, owner);
   if (!owner.sameSession()) return false;
   const outcome = owner.current()
     ? await withdraw(storage, owner, count, confirmed)

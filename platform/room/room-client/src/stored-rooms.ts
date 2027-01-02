@@ -110,11 +110,6 @@ const openedLast = (
   name: string
 ): readonly string[] => [...opened.filter((room) => room !== name), name];
 
-/**
- * Keeps the room logs on this device within a budget. A log is a copy of what
- * the server keeps, so the rooms opened longest ago give theirs up first. A
- * room keeps everything while it holds something only this device has.
- */
 export async function freeStoredRooms(
   kv: Kv,
   openRoom: Keyword

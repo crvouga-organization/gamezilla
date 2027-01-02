@@ -2,7 +2,8 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { compareCheckpoint } from '@platform/sync-engine-shared/push-applied';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
-import { type OwnSave, type RowsByTable, rowKey } from './list-positions';
+import type { OwnSave, RowsByTable } from './list-positions';
+import { rowKey } from './topic-numbers';
 
 const MOST_IMAGES_KEPT = 500;
 

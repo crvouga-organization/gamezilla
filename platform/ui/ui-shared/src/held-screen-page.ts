@@ -32,6 +32,21 @@ export type Transition = {
   readonly skipTransition: () => void;
 };
 
+function isTransition(value: unknown): value is Transition {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'ready' in value &&
+    'finished' in value &&
+    'skipTransition' in value
+  );
+}
+
+export function transitionOf(event: Event): Transition | null {
+  const value: unknown = Reflect.get(event, 'viewTransition');
+  return isTransition(value) ? value : null;
+}
+
 type PagePorts = {
   readonly storage: () => Pick<Storage, 'getItem' | 'removeItem'>;
   readonly timers: {
@@ -165,11 +180,11 @@ function showHeldScreen(settings: HeldScreen, ports: PagePorts): void {
   styles.textContent = settings.styles;
   document.head.appendChild(styles);
   const onReveal = (event: Event) => {
-    const transition: Transition | null | undefined = Reflect.get(
-      event,
-      'viewTransition'
-    );
-    if (!transition) return styles.remove();
+    const transition = transitionOf(event);
+    if (transition === null) {
+      styles.remove();
+      return;
+    }
     const hold: Hold = {
       timers: ports.timers,
       settings,
@@ -192,6 +207,8 @@ const IN_PAGE = [
   isContentBack,
   watchHeldInput,
   pressBelow,
+  isTransition,
+  transitionOf,
   holdUntilBack,
   showHeldScreen,
 ];

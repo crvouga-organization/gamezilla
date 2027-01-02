@@ -284,9 +284,6 @@ test.each([
 );
 
 test('chess_multiplayer_games never publishes raw archived rows, and projects ongoing rows with match_id', async () => {
-  // Archived settled rows without a companion match_history row have cleared
-  // fen/pgn/reason and must be refused so clients refetch the decoded row
-  // (preventing #5867/#5868).
   const settled = {
     id: 'match-1',
     white_id: 'alice',
@@ -304,8 +301,6 @@ test('chess_multiplayer_games never publishes raw archived rows, and projects on
       CTX
     )
   ).toEqual({});
-  // Ongoing rows with null match_id are projected to match_id = id to match
-  // chessMultiplayerSession's COALESCE(g.match_id, g.id).
   const ongoing = {
     id: 'match-2',
     white_id: 'alice',
@@ -325,8 +320,6 @@ test('chess_multiplayer_games never publishes raw archived rows, and projects on
   ).toEqual({
     chess_multiplayer_games: [{ ...ongoing, match_id: 'match-2' }],
   });
-  // Topics are still announced for settled rows so clients refetch instead of
-  // keeping a stale or raw row.
   expect(
     await topicsFromWriteCapture({
       topicMap: MULTIPLAYER_TOPIC_MAP,

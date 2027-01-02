@@ -216,7 +216,7 @@ async function runSinglePass(
   scheduleAfterCommit: (run: () => Promise<void>) => void,
   drainChildren?: (capture: WriteCaptureSnapshot) => Promise<number>
 ): Promise<SinglePassResult> {
-  const { args, consumers, state } = context;
+  const { consumers, state } = context;
   const capture = capturedPass({
     context,
     registry:
@@ -230,11 +230,7 @@ async function runSinglePass(
   const result = await drainOutboxPass(capture.deps);
   const committedCaptures = capture.committed.map((part) => part.getCapture());
   const totalProcessed = result.processed + capture.foregroundProcessed();
-  if (state.eventIds !== undefined) {
-    const captured = capturedOutboxScope(committedCaptures, args.clock.now());
-    for (const id of captured.eventIds) state.eventIds.add(id);
-    state.eventTypes = extendEventTypes(state.eventTypes, captured.eventTypes);
-  }
+  widenScope(context, committedCaptures);
   if (result.processed === 0 || isLastPass) {
     return { processed: totalProcessed, more: false, committedCaptures };
   }
@@ -246,6 +242,16 @@ async function runSinglePass(
     ((capture.deps.eventIds === undefined || !result.drainedWholeBatch) &&
       (await hasDueOutboxWork(capture.deps)));
   return { processed: totalProcessed, more, committedCaptures };
+}
+
+function widenScope(
+  { args, state }: PassContext,
+  committedCaptures: readonly WriteCaptureSnapshot[]
+): void {
+  if (state.eventIds === undefined) return;
+  const captured = capturedOutboxScope(committedCaptures, args.clock.now());
+  for (const id of captured.eventIds) state.eventIds.add(id);
+  state.eventTypes = extendEventTypes(state.eventTypes, captured.eventTypes);
 }
 
 async function drainScopedPasses(

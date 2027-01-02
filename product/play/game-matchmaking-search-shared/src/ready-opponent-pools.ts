@@ -25,7 +25,6 @@ export async function readyOpponentPools(
   endedOwners: string[]
 ): Promise<ReadonlySet<string>> {
   if (sizes.length === 0) return new Set();
-  // End pre-split tickets on deploy so a renewed legacy search cannot wait forever.
   const rows = await tx.query(sql<{
     partition_signature: string;
     obsolete: string | null;

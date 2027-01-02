@@ -9,10 +9,6 @@ import { SPACE_GAME_PARAM, SPACE_PLAY_PARAM } from './space-routes';
 
 type StartingLink = { readonly game: string; readonly kind: QuickPlayKind };
 
-/**
- * The game this visit's link is about to start, or null. A link that this
- * person (`allowed`) or device may not act on starts nothing.
- */
 export function useStartingLink(
   allowed: Accessor<boolean>
 ): Accessor<StartingLink | null> {

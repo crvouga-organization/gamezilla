@@ -17,7 +17,7 @@
 .tabCard[data-active="true"] {
   border-color: var(--ui-color-tint);
   box-shadow:
-    inset 0 0 0 var(--ui-space-hairline) var(--ui-color-tint),
+    inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-tint),
     var(--ui-elev-card);
 }
 
@@ -28,7 +28,7 @@
 .tabCard[data-subscribed="true"] {
   border-color: var(--ui-color-tint);
   box-shadow:
-    inset 0 0 0 var(--ui-space-hairline) var(--ui-color-tint),
+    inset 0 0 0 var(--ui-ring-hairline) var(--ui-color-tint),
     var(--ui-elev-card);
 }
 

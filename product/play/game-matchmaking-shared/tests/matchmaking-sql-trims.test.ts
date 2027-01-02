@@ -10,7 +10,7 @@ import {
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
-import sql, { Sql } from '@platform/sql-shared/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { fanoutRowsForCapture } from '@platform/sync-engine-shared/select-fanout-rows';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
@@ -64,7 +64,7 @@ function postgresLikeLockTx(db: SqlClient) {
     dbScope: { dialect: 'postgres' },
     query: <T extends Record<string, unknown>>(q: Sql<T>) => {
       queries.push(q.sql);
-      const adapted = new Sql<T>(q.strings.map(stripForUpdate), q.values);
+      const adapted = sql<T>(q.strings.map(stripForUpdate), ...q.values);
       return db.query(adapted);
     },
     run: (q) => {

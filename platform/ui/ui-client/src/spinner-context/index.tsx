@@ -18,7 +18,7 @@ type Waits = {
 
 function onScreen({ element }: Wait): boolean {
   if (element?.isConnected !== true) return false;
-  return element.checkVisibility?.() ?? true;
+  return 'checkVisibility' in element ? element.checkVisibility() : true;
 }
 
 function createWaits(now: () => number): Waits {
@@ -87,18 +87,11 @@ export function quietActivityAtMount(): boolean {
   return useContext(SpinnerContext)?.quietActivity() ?? false;
 }
 
-/** Whether a wait is already showing, so the next one should look the same. */
 export function waitAlreadyShown(): boolean {
   const waits = useContext(SpinnerContext)?.waits;
   return waits !== undefined && waits.elapsed() >= LOADING_REVEAL_MS;
 }
 
-/**
- * One wait as the person sees it. A wait that takes over from another carries
- * on from where that one was: it stays hidden for what is left of the reveal
- * delay, or shows at once when the one before already did, so a chain of
- * loads never blinks.
- */
 export function useContinuousWait(): {
   readonly ref: (element: Element) => void;
   readonly delay: (afterMs: number) => string;

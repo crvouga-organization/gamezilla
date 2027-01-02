@@ -1,3 +1,4 @@
+import { collator } from '@platform/intl-format-client/intl-format';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   type QuickPlayGame,
@@ -10,10 +11,9 @@ import {
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 
+const BASE_SENSITIVITY: Intl.CollatorOptions = { sensitivity: 'base' };
+
 const OPPONENTS = ['computer', 'person'] as const;
-const GAME_NAME_COLLATOR = new Intl.Collator(undefined, {
-  sensitivity: 'base',
-});
 const TIMED = { players: 2, pace: 'clock' } as const;
 const REAL_TIME = { players: 2, pace: 'real-time' } as const;
 const HEARTS = { players: 4, pace: { turnSeconds: 30 } } as const;
@@ -163,7 +163,7 @@ export function QuickPlayGames(props: {
   const others = useArcadeAndPuzzleGames();
   const games = createMemo(() =>
     [...opponents(), ...others()].toSorted((a, b) =>
-      GAME_NAME_COLLATOR.compare(a.name, b.name)
+      collator(undefined, BASE_SENSITIVITY).compare(a.name, b.name)
     )
   );
   const visit = createQuickMatchVisit();

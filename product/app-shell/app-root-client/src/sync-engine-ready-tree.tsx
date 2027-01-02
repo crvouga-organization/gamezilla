@@ -60,8 +60,6 @@ const DeferredSignedOutNoticeBanner = deferredComponent(
 export function useBootSignIn() {
   const identity = useLocalIdentity();
   const { notice } = useSignedOutNotice();
-  // Only the public provider switches survive an account change. Never keep
-  // the old engine, its label reader, or any of the previous player's data.
   let methods = { google: false, apple: false };
   return {
     methods: () => methods,
@@ -78,7 +76,14 @@ function OpeningSignInModal(props: SignInModalProps): JSX.Element {
   const { t } = useLingui();
   return (
     <DeferredSignInModal
-      {...props}
+      visible={props.visible}
+      onClose={props.onClose}
+      resumePending={props.resumePending}
+      methodsLoading={props.methodsLoading}
+      providers={props.providers}
+      onSignIn={props.onSignIn}
+      onCreateSeparate={props.onCreateSeparate}
+      onError={props.onError}
       signInUnavailableReason={
         props.signInUnavailableReason === null
           ? null

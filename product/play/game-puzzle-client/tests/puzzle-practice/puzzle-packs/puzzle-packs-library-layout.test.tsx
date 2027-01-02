@@ -90,7 +90,6 @@ test('Play waits for the first pack list and keeps it visible during later updat
   expect(card.textContent).toContain('3 of 5 solved');
 });
 
-// regression: stored-packs-wait-for-the-server
 test('Play shows packs already on the device while the server is still answering', () => {
   renderPlace('packs', { syncing: true, packsStored: true });
   expect(screen.queryByTestId('content-starter-packs')).not.toBeNull();

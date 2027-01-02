@@ -31,7 +31,7 @@ import { type SessionSave, saveSession } from './save-session';
 import { triggerImmediateSessionRevalidation } from './session-invalidation';
 import {
   finishSignOutChanges,
-  pendingChanges,
+  pendingChangesOnceShared,
   prepareSignOut,
 } from './sign-out-changes';
 
@@ -311,7 +311,7 @@ export class AuthBridgeRefresh {
 
   async countUnshared(): Promise<number> {
     const owner = this.signOutSession();
-    const unshared = await pendingChanges(this.deps, owner, true);
+    const unshared = await pendingChangesOnceShared(this.deps, owner);
     if (unshared === null || !owner.current())
       throw new Error('Could not check for unsent changes');
     return unshared;

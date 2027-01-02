@@ -11,7 +11,7 @@ import {
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { cleanup, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createSignal, flush, Show } from 'solid-js';
+import { createSignal, flush, Show, untrack } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -68,7 +68,10 @@ function opened(content: () => JSX.Element, synchronizedWithPaint = true) {
 }
 
 function Waits(props: { on: boolean; again?: boolean }): JSX.Element {
-  useArrivalHold(() => props.on, props.again);
+  useArrivalHold(
+    () => props.on,
+    untrack(() => props.again)
+  );
   return <p>Board</p>;
 }
 
@@ -98,7 +101,6 @@ test('a screen is shown once its last step has stayed finished for two paints', 
   flush();
   screen.paint();
   expect(screen.arrived()).toBe(false);
-  // The next step starts in the gap, so the screen stays covered.
   setSecond(true);
   flush();
   screen.paint();

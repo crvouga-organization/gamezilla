@@ -51,46 +51,9 @@ export const OPPONENT_SEARCH_RADIUS = {
   maxRadius: 400,
 };
 
-export type OpponentSearchRange = {
-  readonly radius: number;
-  readonly maxRadius: number;
-  readonly widest: boolean;
-};
-
-export function opponentSearchRange(seconds: number): OpponentSearchRange {
-  const waited = Math.max(0, Math.floor(seconds));
-  const radius = Math.min(
-    OPPONENT_SEARCH_RADIUS.maxRadius,
-    OPPONENT_SEARCH_RADIUS.baseRadius +
-      waited * OPPONENT_SEARCH_RADIUS.radiusGrowthPerSecond
-  );
-  return {
-    radius,
-    maxRadius: OPPONENT_SEARCH_RADIUS.maxRadius,
-    widest: radius >= OPPONENT_SEARCH_RADIUS.maxRadius,
-  };
-}
 export const OPPONENT_SEARCH_FORMULAS: readonly FormulaWire[] = [
   {
     numeric: [{ path: OPPONENT_RATING_KEY, weight: 1 }],
     partition: partitionKeys.map((path) => ({ path })),
   },
 ];
-
-const CLOCK_TOLERANCE_MS = 5 * 60_000;
-
-export function searchIntentId(atMs: number, nonce: string) {
-  return `${Math.trunc(atMs)}:${nonce}`;
-}
-
-export function recentSearchIntent(id: string, nowMs: number) {
-  const split = id.indexOf(':');
-  if (split < 1 || split >= id.length - 1) return false;
-  const stamp = id.slice(0, split);
-  const atMs = Number(stamp);
-  return (
-    Number.isSafeInteger(atMs) &&
-    String(atMs) === stamp &&
-    Math.abs(nowMs - atMs) <= CLOCK_TOLERANCE_MS
-  );
-}

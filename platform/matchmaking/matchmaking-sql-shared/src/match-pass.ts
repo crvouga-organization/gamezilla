@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { AttributeState } from '@platform/attribute-shared/attribute';
 import { asKeywordRecord } from '@platform/keyword-shared/keyword';
 import { pairMatch } from '@platform/matchmaking-shared/compatibility';
@@ -12,7 +13,7 @@ import {
   deleteWaitingIdsQuery,
   insertMatchedRowsQuery,
 } from './matchmaker-queries';
-import { hasPostgresRowLocking } from './owner-lock';
+import { hasPostgresRowLocking, readLockedPartitionPass } from './owner-lock';
 import { lockPartition } from './partition-lock';
 import { activePartitionId } from './tables';
 import { matchmakingTransaction, StaleMatchCandidates } from './transaction';
@@ -146,61 +147,69 @@ async function commitGroup(
   await Promise.all([inserting, formed]);
 }
 
-function parseJsonArray<T>(raw: unknown): T[] {
+function parseJsonArray(raw: unknown): readonly unknown[] {
   if (raw === null || raw === undefined) return [];
   const parsed: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  return Array.isArray(parsed) ? (parsed as T[]) : [];
+  return Array.isArray(parsed) ? parsed : [];
+}
+
+function waitingRowOf(row: unknown): WaitingRow {
+  const record = parseJsonObject(row, 'matchmaking waiting row');
+  const { id, owner_id, joined_at } = record;
+  assert.string(id, 'waiting row id must be a string');
+  assert.string(owner_id, 'waiting row owner must be a string');
+  assert.ok(
+    typeof joined_at === 'number' || typeof joined_at === 'string',
+    'waiting row joined_at must be a number or a string'
+  );
+  return {
+    id,
+    owner_id,
+    joined_at,
+    data: record['data'],
+    formulas: record['formulas'],
+    metadata: record['metadata'],
+  };
+}
+
+function ownerPairOf(row: unknown): readonly [string, string] {
+  const { owner_a, owner_b } = parseJsonObject(row, 'matchmaking owner pair');
+  assert.string(owner_a, 'owner_a must be a string');
+  assert.string(owner_b, 'owner_b must be a string');
+  return [owner_a, owner_b];
+}
+
+async function loadLockedPostgresPass(
+  tx: SqlTx,
+  args: FormationPorts,
+  restrictionScanQuery: NonNullable<FormationPorts['restrictionScanQuery']>
+) {
+  const combined = await readLockedPartitionPass(tx, {
+    partitionId: activePartitionId(args.partitionSignature, args.groupSize),
+    partitionSignature: args.partitionSignature,
+    groupSize: args.groupSize,
+    restrictionScanQuery,
+  });
+  if (combined === undefined || Number(combined.partition_found) <= 0)
+    return undefined;
+  return {
+    candidates: parseJsonArray(combined.waiting).map(waitingRowOf),
+    rows: parseJsonArray(combined.restrictions).map((row) => {
+      const [owner_a, owner_b] = ownerPairOf(row);
+      return { owner_a, owner_b };
+    }),
+    scanned: parseJsonArray(combined.scanned).map(ownerPairOf),
+  };
 }
 
 async function loadPassWithLock(tx: SqlTx, args: FormationPorts) {
   if (hasPostgresRowLocking(tx) && args.restrictionScanQuery !== undefined) {
-    const partitionId = activePartitionId(
-      args.partitionSignature,
-      args.groupSize
+    const pass = await loadLockedPostgresPass(
+      tx,
+      args,
+      args.restrictionScanQuery
     );
-    const [combined] = await tx.query(sql<{
-      readonly partition_found: number | string;
-      readonly waiting: unknown;
-      readonly restrictions: unknown;
-      readonly scanned: unknown;
-    }>`
-      WITH locked_partition AS MATERIALIZED (
-        SELECT id FROM matchmaking_active_partitions
-        WHERE id = ${partitionId} FOR UPDATE
-      ), waiting AS MATERIALIZED (
-        SELECT w.id, w.owner_id, w.joined_at, w.data, w.formulas, w.metadata
-        FROM matchmaking_waiting AS w JOIN matchmaking_owners AS o ON o.id = w.owner_id
-        WHERE w.partition_signature = ${args.partitionSignature} AND w.group_size = ${args.groupSize}
-          AND w.deleted_at IS NULL AND o.available = ${true} AND o.current_id = w.id
-        ORDER BY w.accepted_order ASC
-      ), restrictions AS MATERIALIZED (
-        SELECT r.owner_a, r.owner_b FROM matchmaking_restrictions AS r
-        JOIN matchmaking_waiting AS a ON a.owner_id = r.owner_a AND a.deleted_at IS NULL
-        JOIN matchmaking_waiting AS b ON b.owner_id = r.owner_b AND b.deleted_at IS NULL
-        WHERE r.restricted = ${true} AND r.deleted_at IS NULL
-          AND a.partition_signature = ${args.partitionSignature} AND a.group_size = ${args.groupSize}
-          AND b.partition_signature = ${args.partitionSignature} AND b.group_size = ${args.groupSize}
-      ), scanned AS MATERIALIZED (${args.restrictionScanQuery})
-      SELECT
-        (SELECT count(*) FROM locked_partition) AS partition_found,
-        (SELECT json_agg(_w) FROM waiting AS _w) AS waiting,
-        (SELECT json_agg(_r) FROM restrictions AS _r) AS restrictions,
-        (SELECT json_agg(_s) FROM scanned AS _s) AS scanned`);
-    if (combined !== undefined && Number(combined.partition_found) > 0) {
-      const scannedRows = parseJsonArray<{
-        readonly owner_a: string;
-        readonly owner_b: string;
-      }>(combined.scanned);
-      return {
-        candidates: parseJsonArray<WaitingRow>(combined.waiting),
-        rows: parseJsonArray<{ owner_a: string; owner_b: string }>(
-          combined.restrictions
-        ),
-        scanned: scannedRows.map(
-          (row) => [row.owner_a, row.owner_b] as readonly [string, string]
-        ),
-      };
-    }
+    if (pass !== undefined) return pass;
   }
   const locked = lockPartition(tx, {
     signature: args.partitionSignature,

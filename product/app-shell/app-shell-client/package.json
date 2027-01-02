@@ -18,6 +18,7 @@
   "dependencies": {
     "@platform/async-client": "workspace:*",
     "@platform/clock-client": "workspace:*",
+    "@platform/intl-format-client": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/sounds-shared": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",

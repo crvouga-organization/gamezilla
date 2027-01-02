@@ -21,7 +21,9 @@ test('a mode opens and stays open while the space connects and this device canno
   flush();
 
   fireEvent.click(screen.getByTestId(Handles.spaceMode(MODE_ID)));
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await waitFor(() =>
+    expect(screen.queryByTestId('game-ready')).not.toBeNull()
+  );
 
   expect(screen.queryByTestId('game-ready')).not.toBeNull();
   expect(mounted.room.selections).toEqual([]);

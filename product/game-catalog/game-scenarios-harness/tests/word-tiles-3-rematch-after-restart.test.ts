@@ -2,12 +2,6 @@ import { expect, test } from 'bun:test';
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { GAME_TARGETS } from '../src/targets';
 
-// Regression for #5869: after a server restart, a rematch left every
-// device on the finished game while the room had started a new one, so
-// each player saw the wrong (stale) hand. The restart drops
-// `undoApprovals: undefined` from the room's serialized game, which made
-// `preservesSessionHistory` reject the new game on devices that still
-// held the in-memory copy.
 test('word-tiles-3 rematch after a server restart keeps every device on the new deal', async () => {
   const target = GAME_TARGETS.find(
     (candidate) => candidate.id === 'games/word-tiles-3/table'

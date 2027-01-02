@@ -8,6 +8,20 @@ import {
   type SyncTransportCause,
   type SyncTransportSession,
 } from '@platform/observability-shared/metric-contract';
+import {
+  SYNC_TRANSPORT_CAUSES,
+  SYNC_TRANSPORT_SESSIONS,
+} from '@platform/observability-shared/sync-transport-cause';
+
+function transportCause(label: string | undefined): SyncTransportCause | null {
+  return SYNC_TRANSPORT_CAUSES.find((cause) => cause === label) ?? null;
+}
+
+function transportSession(label: string | undefined): SyncTransportSession {
+  return (
+    SYNC_TRANSPORT_SESSIONS.find((session) => session === label) ?? 'unknown'
+  );
+}
 
 export type TransportCounts = {
   http: number;
@@ -175,10 +189,9 @@ export function summarizeSyncTransportCauses(
   for (const { labels, value } of rows) {
     if (value <= 0) continue;
     const stage = labels['app.sync.stage'] ?? '';
-    const cause = (labels['app.sync.cause'] ?? '') as SyncTransportCause;
-    const session = (labels['app.sync.session'] ??
-      'unknown') as SyncTransportSession;
-    if (stage !== 'read' && stage !== 'write') continue;
+    const cause = transportCause(labels['app.sync.cause']);
+    const session = transportSession(labels['app.sync.session']);
+    if (cause === null || (stage !== 'read' && stage !== 'write')) continue;
     const causeEntry = byCause.get(cause) ?? { read: 0, write: 0 };
     causeEntry[stage] += value;
     byCause.set(cause, causeEntry);

@@ -15,7 +15,6 @@ export type PackPuzzleProgress = {
   readonly attemptId: string | null;
 };
 
-/** One place in a pack, known before the puzzle that fills it has arrived. */
 export type PackStep = {
   readonly revisionId: string | null;
   readonly completed: boolean;
@@ -120,7 +119,6 @@ function isSolved(
   return item.revisionId !== null && completed.has(item.revisionId);
 }
 
-/** Where the player stands in the pack: what they have open, or the first unsolved. */
 function currentStep(
   steps: readonly PackStep[],
   active: string | undefined

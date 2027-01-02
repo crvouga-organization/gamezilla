@@ -204,75 +204,110 @@ function summarizeRecentBuilds(
   return { lastHourBuilds: top(lastHour), last24hBuilds: top(last24h) };
 }
 
-async function readRecentSyncActivity(db: CatalogDb) {
-  const [builds, sessions] = await Promise.all([
-    db.query(sql<{
-      bucket: string;
-      build_sha: string | null;
-      events: number;
-    }>`
+const HOUR_MS = 3_600_000;
+
+type RecentWindow = { readonly hourAgo: string; readonly dayAgo: string };
+
+function readRecentBuilds(db: CatalogDb, { hourAgo, dayAgo }: RecentWindow) {
+  return db.query(sql<{
+    bucket: string;
+    build_sha: string | null;
+    events: number;
+  }>`
+    SELECT recent.bucket, recent.build_sha, COUNT(*)::int AS events
+    FROM (
       SELECT
-        CASE WHEN created_at >= NOW() - INTERVAL '1 hour' THEN '1h' ELSE '24h_older' END AS bucket,
-        build_sha,
-        COUNT(*)::int AS events
-      FROM sync_engine_observability_events
-      WHERE created_at >= NOW() - INTERVAL '24 hours'
-      GROUP BY 1, 2
-      ORDER BY events DESC
-      LIMIT 30
-    `),
-    db.query(sql<{
-      actors_24h: number;
-      actors_over_60s_24h: number;
-      events_24h: number;
-      events_over_60s_24h: number;
-      actors_1h: number;
-      actors_over_60s_1h: number;
-      events_1h: number;
-      events_over_60s_1h: number;
-    }>`
-      WITH per_actor AS (
+        CASE WHEN e.created_at >= ${hourAgo} THEN '1h' ELSE '24h_older' END AS bucket,
+        e.build_sha
+      FROM sync_engine_observability_events AS e
+      WHERE e.created_at >= ${dayAgo}
+    ) AS recent
+    GROUP BY recent.bucket, recent.build_sha
+    ORDER BY events DESC
+    LIMIT 30
+  `);
+}
+
+function readRecentSessions(db: CatalogDb, { hourAgo, dayAgo }: RecentWindow) {
+  return db.query(sql<{
+    actors_24h: number;
+    actors_over_60s_24h: number;
+    events_24h: number;
+    events_over_60s_24h: number;
+    actors_1h: number;
+    actors_over_60s_1h: number;
+    events_1h: number;
+    events_over_60s_1h: number;
+  }>`
+    WITH per_actor AS (
+      SELECT
+        recent.actor_key,
+        COUNT(*)::int AS events,
+        MIN(recent.created_at) AS first_at,
+        MAX(recent.created_at) AS last_at,
+        BOOL_OR(recent.created_at >= ${hourAgo}) AS in_last_hour,
+        COUNT(*) FILTER (WHERE recent.created_at >= ${hourAgo})::int AS events_1h
+      FROM (
         SELECT
-          COALESCE(NULLIF(session_id, ''), NULLIF(device_id, ''), id) AS actor_key,
-          COUNT(*)::int AS events,
-          EXTRACT(EPOCH FROM (MAX(created_at) - MIN(created_at)))::double precision AS span_s,
-          BOOL_OR(created_at >= NOW() - INTERVAL '1 hour') AS in_last_hour,
-          COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '1 hour')::int AS events_1h
-        FROM sync_engine_observability_events
-        WHERE created_at >= NOW() - INTERVAL '24 hours'
-        GROUP BY 1
-      )
+          COALESCE(NULLIF(e.session_id, ''), NULLIF(e.device_id, ''), e.id) AS actor_key,
+          e.created_at
+        FROM sync_engine_observability_events AS e
+        WHERE e.created_at >= ${dayAgo}
+      ) AS recent
+      GROUP BY recent.actor_key
+    ), spans AS (
       SELECT
-        COUNT(*)::int AS actors_24h,
-        COUNT(*) FILTER (WHERE span_s > 60)::int AS actors_over_60s_24h,
-        COALESCE(SUM(events), 0)::int AS events_24h,
-        COALESCE(SUM(events) FILTER (WHERE span_s > 60), 0)::int AS events_over_60s_24h,
-        COUNT(*) FILTER (WHERE in_last_hour)::int AS actors_1h,
-        COUNT(*) FILTER (WHERE in_last_hour AND span_s > 60)::int AS actors_over_60s_1h,
-        COALESCE(SUM(events_1h), 0)::int AS events_1h,
-        COALESCE(SUM(events_1h) FILTER (WHERE span_s > 60), 0)::int AS events_over_60s_1h
+        per_actor.events,
+        per_actor.in_last_hour,
+        per_actor.events_1h,
+        EXTRACT(EPOCH FROM (per_actor.last_at - per_actor.first_at))::double precision AS span_s
       FROM per_actor
-    `),
+    )
+    SELECT
+      COUNT(*)::int AS actors_24h,
+      COUNT(*) FILTER (WHERE span_s > 60)::int AS actors_over_60s_24h,
+      COALESCE(SUM(events), 0)::int AS events_24h,
+      COALESCE(SUM(events) FILTER (WHERE span_s > 60), 0)::int AS events_over_60s_24h,
+      COUNT(*) FILTER (WHERE in_last_hour)::int AS actors_1h,
+      COUNT(*) FILTER (WHERE in_last_hour AND span_s > 60)::int AS actors_over_60s_1h,
+      COALESCE(SUM(events_1h), 0)::int AS events_1h,
+      COALESCE(SUM(events_1h) FILTER (WHERE span_s > 60), 0)::int AS events_over_60s_1h
+    FROM spans
+  `);
+}
+
+type RecentSessions = Awaited<ReturnType<typeof readRecentSessions>>[number];
+
+function sessionSummary(s: RecentSessions | undefined) {
+  if (s === undefined) return null;
+  return {
+    lastHour: {
+      actors: s.actors_1h,
+      actorsOver60s: s.actors_over_60s_1h,
+      events: s.events_1h,
+      eventsOver60s: s.events_over_60s_1h,
+    },
+    last24h: {
+      actors: s.actors_24h,
+      actorsOver60s: s.actors_over_60s_24h,
+      events: s.events_24h,
+      eventsOver60s: s.events_over_60s_24h,
+    },
+  };
+}
+
+async function readRecentSyncActivity(db: CatalogDb, nowMs: number) {
+  const window: RecentWindow = {
+    hourAgo: new Date(nowMs - HOUR_MS).toISOString(),
+    dayAgo: new Date(nowMs - 24 * HOUR_MS).toISOString(),
+  };
+  const [builds, sessions] = await Promise.all([
+    readRecentBuilds(db, window),
+    readRecentSessions(db, window),
   ]);
-  const s = sessions[0];
   return {
     ...summarizeRecentBuilds(builds),
-    sessions: s
-      ? {
-          lastHour: {
-            actors: s.actors_1h,
-            actorsOver60s: s.actors_over_60s_1h,
-            events: s.events_1h,
-            eventsOver60s: s.events_over_60s_1h,
-          },
-          last24h: {
-            actors: s.actors_24h,
-            actorsOver60s: s.actors_over_60s_24h,
-            events: s.events_24h,
-            eventsOver60s: s.events_over_60s_24h,
-          },
-        }
-      : null,
+    sessions: sessionSummary(sessions[0]),
   };
 }
 
@@ -289,7 +324,10 @@ async function databaseDiagnostics(options: DiagnosticsOptions) {
   try {
     const settings = await readSettings(opened.sqlClient);
     const indexes = await readIndexes(opened.sqlClient);
-    const syncActivity = await readRecentSyncActivity(opened.sqlClient);
+    const syncActivity = await readRecentSyncActivity(
+      opened.sqlClient,
+      options.now
+    );
     return { settings, ...indexes, syncActivity };
   } finally {
     await opened.sqlClient.disconnect();

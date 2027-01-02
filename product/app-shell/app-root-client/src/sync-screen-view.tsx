@@ -54,6 +54,16 @@ function hasSyncError(status: SyncEngineStatus): boolean {
   return status.lastError !== null && status.lastError.length > 0;
 }
 
+function connectedSummaryOf(status: SyncEngineStatus): SyncSummary {
+  if (status.connection === 'disconnected')
+    return status.hasEverSynced ? 'notSyncing' : 'neverSynced';
+  if (status.connection === 'connecting' || status.connection === 'idle')
+    return 'connecting';
+  return status.connection === 'connected' && status.hasSynced
+    ? 'connected'
+    : 'syncing';
+}
+
 function summaryOf(
   status: SyncEngineStatus,
   cause: ConnectionCause
@@ -62,13 +72,7 @@ function summaryOf(
   if (status.upgradeRequired) return 'updateRequired';
   if (hasSyncError(status)) return 'problem';
   if (!status.online) return 'notSyncing';
-  if (status.connection === 'disconnected')
-    return status.hasEverSynced ? 'notSyncing' : 'neverSynced';
-  if (status.connection === 'connecting' || status.connection === 'idle')
-    return 'connecting';
-  return status.connection === 'connected' && status.hasSynced
-    ? 'connected'
-    : 'syncing';
+  return connectedSummaryOf(status);
 }
 
 function stalled(summary: SyncSummary): boolean {
@@ -90,42 +94,43 @@ function dotOf(summary: SyncSummary): Availability {
 function useSummaryTitle(): (summary: SyncSummary) => string {
   const { t } = useLingui();
   const productName = isolateName(PRODUCT_NAME);
-  return (summary) => {
-    if (summary === 'problem') return t`Sync couldn’t finish`;
-    if (summary === 'workingOffline') return t`Sync paused by you`;
-    if (summary === 'unreachable') return t`Can’t reach ${productName}`;
-    if (summary === 'checking') return t`Checking…`;
-    if (summary === 'updateRequired') return t`Update required to sync`;
-    if (summary === 'deviceOffline') return t`This device is offline`;
-    if (summary === 'notSyncing') return t`Not syncing right now`;
-    if (summary === 'neverSynced') return t`Not synced yet`;
-    if (summary === 'connecting') return t`Connecting…`;
-    if (summary === 'syncing') return t`Syncing…`;
-    return t`Connected`;
+  const titles: Readonly<Record<SyncSummary, () => string>> = {
+    problem: () => t`Sync couldn’t finish`,
+    workingOffline: () => t`Sync paused by you`,
+    unreachable: () => t`Can’t reach ${productName}`,
+    checking: () => t`Checking…`,
+    updateRequired: () => t`Update required to sync`,
+    deviceOffline: () => t`This device is offline`,
+    notSyncing: () => t`Not syncing right now`,
+    neverSynced: () => t`Not synced yet`,
+    connecting: () => t`Connecting…`,
+    syncing: () => t`Syncing…`,
+    connected: () => t`Connected`,
   };
+  return (summary) => titles[summary]();
 }
 
 function useSummaryExplanation(): (summary: SyncSummary) => string {
   const { t } = useLingui();
-  return (summary) => {
-    if (summary === 'unreachable')
-      return t`Pending changes stay on this device until the server responds.`;
-    if (summary === 'checking') return t`Checking the server connection.`;
-    if (summary === 'problem')
-      return t`Pending changes stay on this device. The app will try again.`;
-    if (summary === 'deviceOffline')
-      return t`Pending changes stay on this device until you reconnect.`;
-    if (
-      summary === 'notSyncing' ||
-      summary === 'neverSynced' ||
-      summary === 'workingOffline' ||
-      summary === 'updateRequired'
-    )
-      return t`Pending changes stay on this device until sync resumes.`;
-    if (summary === 'connecting') return t`Getting ready to sync.`;
-    if (summary === 'syncing') return t`Sending and receiving updates.`;
-    return t`This device syncs automatically.`;
+  const waitsForSync = () =>
+    t`Pending changes stay on this device until sync resumes.`;
+  const explanations: Readonly<Record<SyncSummary, () => string>> = {
+    unreachable: () =>
+      t`Pending changes stay on this device until the server responds.`,
+    checking: () => t`Checking the server connection.`,
+    problem: () =>
+      t`Pending changes stay on this device. The app will try again.`,
+    deviceOffline: () =>
+      t`Pending changes stay on this device until you reconnect.`,
+    notSyncing: waitsForSync,
+    neverSynced: waitsForSync,
+    workingOffline: waitsForSync,
+    updateRequired: waitsForSync,
+    connecting: () => t`Getting ready to sync.`,
+    syncing: () => t`Sending and receiving updates.`,
+    connected: () => t`This device syncs automatically.`,
   };
+  return (summary) => explanations[summary]();
 }
 
 function UnsavedChanges(props: {

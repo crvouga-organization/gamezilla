@@ -1,0 +1,4 @@
+{
+  "summary": "Publishing a mobile update fetched the history of main into the build checkout with --unshallow, and when main moved during the build the fetch crashed git, so the update was never published.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/mobile-verification.test.ts"
+}

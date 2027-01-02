@@ -35,7 +35,6 @@ test('retires every declared index that is prefix-covered by an automatic or rep
   }
 });
 
-// A retired name is dropped after every build, so the index would never stay.
 test('no declared index is on the retired list', () => {
   const declared = DECLARED_SCHEMAS.flatMap((schema) => {
     const { indexes, uniqueIndexes } = schema.snapshot();

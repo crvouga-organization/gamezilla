@@ -27,10 +27,6 @@ function wantedHashes(runs: string): ReadonlySet<string> {
   );
 }
 
-/**
- * Remove every saved task result the recorded Turbo runs did not ask for.
- * Without a recorded run nothing is known to be stale, so nothing is removed.
- */
 export function pruneTurboCache(args: {
   readonly runs: string;
   readonly cache: string;
