@@ -29,6 +29,12 @@ import { useStartOverAfterSleep } from './start-over-after-sleep';
 
 const BOOT_STUCK_MS = 30_000;
 
+function bootStuckError(): Error {
+  const error = new Error(BOOT_STUCK_MESSAGE);
+  error.name = 'BootStuckError';
+  return error;
+}
+
 function buildSyncPoolOptions(args: {
   readonly env: ReturnType<typeof useClientEnv>;
   readonly loadApp: ReturnType<typeof useAppData>;
@@ -200,8 +206,6 @@ export function useSyncEngineBootViews(
       return state.phase === 'ready' ? state.ready : null;
     },
     stuckError: () =>
-      stuck() && boot().phase === 'loading'
-        ? new Error(BOOT_STUCK_MESSAGE)
-        : null,
+      stuck() && boot().phase === 'loading' ? bootStuckError() : null,
   };
 }

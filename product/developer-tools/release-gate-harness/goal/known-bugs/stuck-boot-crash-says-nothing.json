@@ -1,0 +1,4 @@
+{
+  "summary": "A local database that stayed loading past the startup limit produced a plain Error, so its automatic crash report said only \"Application failure\" with minified positions and no hint of how it surfaced. The stuck error is now named BootStuckError and crash reports with a stack still say how the failure surfaced, without any message text.",
+  "regressionTest": "product/feedback/feedback-client/tests/automatic-crashes.test.ts"
+}

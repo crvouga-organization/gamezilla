@@ -175,10 +175,12 @@ test('a crash that wraps another failure also names that failure, never its word
   const endless = await reportOf(loop, rejected);
   expect(plain.description.split('\n')).toEqual([
     'Automatic crash: Application failure',
+    'An unhandled rejection',
     'app.js:1:2',
   ]);
   expect(timeout.description.split('\n')).toEqual([
     'Automatic crash: Application failure',
+    'An unhandled rejection',
     'app.js:1:2',
     'Caused by Application failure',
     'app.js:1:2',
@@ -191,4 +193,29 @@ test('a crash that wraps another failure also names that failure, never its word
   const reports = [plain, timeout, type, endless];
   expect(new Set(reports.map(({ id }) => id)).size).toBe(reports.length);
   expect(JSON.stringify(reports)).not.toContain('private');
+});
+
+// regression: stuck-boot-crash-says-nothing
+test('a crash with a stack still says how it surfaced, so a named stuck-boot error is not just Application failure', async () => {
+  const stuck = new Error('private text');
+  stuck.name = 'BootStuckError';
+  stuck.stack =
+    'private text\nstuck@https://private.example/assets/opening-solid.js:3:86033';
+  const caught = await reportOf(stuck, {
+    where: 'A failure the app caught',
+  });
+  expect(caught.description.split('\n')).toEqual([
+    'Automatic crash: BootStuckError',
+    'A failure the app caught',
+    'opening-solid.js:3:86033',
+  ]);
+  const plain = new Error('private text');
+  plain.stack = 'private text\nrun@https://private.example/assets/app.js:1:2';
+  const uncaught = await reportOf(plain, { where: 'An uncaught error' });
+  expect(uncaught.description.split('\n')).toEqual([
+    'Automatic crash: Application failure',
+    'An uncaught error',
+    'app.js:1:2',
+  ]);
+  expect(JSON.stringify([caught, uncaught])).not.toContain('private');
 });

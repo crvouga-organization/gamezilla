@@ -26,6 +26,7 @@ import { createAppSyncEnginePool } from '@product/app-env-client/sync-engine-poo
 import { composeSubClients } from '@product/app-module-client/compose-client';
 import { composeSubs } from '@product/app-module-shared/compose';
 import { AppCompositionProvider } from '@product/app-root-client/app-subs-context';
+import { BOOT_STUCK_MESSAGE } from '@product/app-root-client/boot-error-screen';
 import { LocalIdentityProvider } from '@product/app-root-client/identity-context';
 import { useSyncEngineBootViews } from '@product/app-root-client/use-sync-engine-boot-views';
 import { createAppBearerTokenStore } from '@product/app-root-shared/auth-client-storage';
@@ -68,6 +69,7 @@ const app = composeSubs([]);
 function Probe(props: {
   readonly tab: InMemoryPage;
   readonly onState: (state: BootState) => void;
+  readonly onStuckError?: ((error: Error) => void) | undefined;
 }) {
   const views = useSyncEngineBootViews({
     userId: () => 'alice',
@@ -75,7 +77,11 @@ function Probe(props: {
   });
   const state = (): BootState => {
     if (views.bootError() !== null) return 'error';
-    if (views.stuckError() !== null) return 'stuck';
+    const stuck = views.stuckError();
+    if (stuck !== null) {
+      props.onStuckError?.(stuck);
+      return 'stuck';
+    }
     if (views.ready() !== null) return 'ready';
     return 'loading';
   };
@@ -93,6 +99,7 @@ function Probe(props: {
 type Boot = {
   readonly tab: InMemoryPage;
   readonly state: () => BootState;
+  readonly stuckError: () => Error | null;
   readonly clock: ReturnType<typeof createHarnessClock>;
   readonly unmount: () => void;
 };
@@ -162,6 +169,7 @@ function renderBoot(args: {
   readonly loadApp: () => Promise<typeof app>;
   readonly tab: InMemoryPage;
   readonly onState: (state: BootState) => void;
+  readonly onStuckError?: ((error: Error) => void) | undefined;
 }) {
   return render(() => (
     <LoggerProvider value={createNoopLogger()}>
@@ -175,7 +183,11 @@ function renderBoot(args: {
           <SecureStorageStoreProvider value={args.store}>
             <AuthClientProvider port={args.port}>
               <LocalIdentityProvider>
-                <Probe tab={args.tab} onState={args.onState} />
+                <Probe
+                  tab={args.tab}
+                  onState={args.onState}
+                  onStuckError={args.onStuckError}
+                />
               </LocalIdentityProvider>
             </AuthClientProvider>
           </SecureStorageStoreProvider>
@@ -195,6 +207,7 @@ async function boot(options: BootOptions): Promise<Boot> {
   });
   const pool = options.pool?.(real) ?? real;
   let latest: BootState = 'loading';
+  let latestStuck: Error | null = null;
   const tab = createInMemoryPage();
   const view = renderBoot({
     env,
@@ -206,8 +219,17 @@ async function boot(options: BootOptions): Promise<Boot> {
     onState: (state) => {
       latest = state;
     },
+    onStuckError: (error) => {
+      latestStuck = error;
+    },
   });
-  return { tab, state: () => latest, clock, unmount: view.unmount };
+  return {
+    tab,
+    state: () => latest,
+    stuckError: () => latestStuck,
+    clock,
+    unmount: view.unmount,
+  };
 }
 
 async function until(done: () => boolean): Promise<void> {
@@ -334,6 +356,19 @@ describe('booting with a saved session', () => {
 });
 
 describe('booting slower than the startup limit', () => {
+  test('names the stuck error so an automatic crash report does not say only Application failure', async () => {
+    const opening = Promise.withResolvers<SqlClient>();
+    const b = await boot({ openSqlClient: () => opening.promise });
+    try {
+      b.clock.clock.advance(30_000);
+      await until(() => b.state() === 'stuck');
+      expect(b.stuckError()?.name).toBe('BootStuckError');
+      expect(b.stuckError()?.message).toBe(BOOT_STUCK_MESSAGE);
+    } finally {
+      b.unmount();
+    }
+  });
+
   test('replaces the startup error once the database opens', async () => {
     const opening = Promise.withResolvers<SqlClient>();
     let asked = false;

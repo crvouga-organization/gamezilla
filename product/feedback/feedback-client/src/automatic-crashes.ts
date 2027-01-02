@@ -158,7 +158,7 @@ function readIncident(reason: unknown, origin: CrashOrigin) {
   if (stack.length > 0)
     return {
       title,
-      evidence: [title, ...stack],
+      evidence: [title, origin.where, ...stack],
       cause: error?.name === 'AssertCrashError' ? error.message : stack,
     };
   const nameless = [
@@ -186,6 +186,7 @@ export function createCrashReporter(
       options.build,
       options.platform,
       title,
+      origin.where,
       cause,
       ...causes,
     ]);
