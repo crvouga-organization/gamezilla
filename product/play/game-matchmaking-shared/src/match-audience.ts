@@ -3,7 +3,7 @@ import type { MultiplayerGame } from './game-state';
 
 const MATCH_WATCH_LIMIT = 8;
 
-const ARCHIVE_JOIN = sql`LEFT JOIN match_history AS mh ON mh.id = g.id AND g.outcome <> 'ongoing' AND (g.pgn = '' OR g.fen = '')`;
+const ARCHIVE_JOIN = sql`LEFT JOIN match_history AS mh ON mh.id = g.id AND g.outcome <> 'ongoing' AND '' IN (g.pgn, g.fen)`;
 const ARCHIVE_COLS = sql`mh.meta AS mh_m, mh.ratings AS mh_r, mh.payload AS mh_p, mh.white_id AS mh_w, mh.black_id AS mh_b`;
 
 export type ArchivedJoinColumns = {
