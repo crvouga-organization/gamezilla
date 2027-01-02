@@ -25,6 +25,7 @@ import {
   type PreparedSearchDevice,
   requireMultiplayerDeviceControl,
 } from './multiplayer-device-control';
+import { readActiveGameSpaces } from './multiplayer-space-access';
 import {
   beginOpponentSearch,
   readAlreadyLooking,
@@ -36,6 +37,7 @@ import {
 } from './opponent-search-reservation';
 import { readPreparedSearchControl } from './prepared-search-control';
 import { requirePreparedSearchLimits } from './prepared-search-limits';
+import { utcDayStartMs } from './reconcile-live-games';
 
 const common = {
   phase: z.enum(['prepare', 'activate']),
@@ -135,6 +137,11 @@ export const preparedOpponentSearchMutation = defineMutation({
         () => undefined
       );
     readOpponentSearchAhead(tx, args, auth, now);
+    if (args.phase !== 'prepare' || now === undefined) return;
+    void readActiveGameSpaces(tx, auth.actorId).catch(() => undefined);
+    void new MultiplayerGameRepository(tx)
+      .preparedSearchLimits(auth.actorId, utcDayStartMs(now()))
+      .catch(() => undefined);
   },
   prefetchTopics: (args, auth) => opponentSearchTopics(args, auth),
   async run(ctx, args) {

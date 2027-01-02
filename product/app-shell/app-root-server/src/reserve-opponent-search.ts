@@ -18,10 +18,6 @@ import {
   localSyncActor,
   sessionAccountId,
 } from '@product/auth-shared/auth-context';
-import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
-import { readActiveGameSpaces } from '@product/game-matchmaking-shared/multiplayer-space-access';
-import { preparedOpponentSearchMutation } from '@product/game-matchmaking-shared/prepared-opponent-search';
-import { utcDayStartMs } from '@product/game-matchmaking-shared/reconcile-live-games';
 import { permissionDenial } from '@product/permissions-shared/reasons';
 
 export type ReserveOpponentSearchSettings = Pick<
@@ -38,7 +34,9 @@ export type ReserveOpponentSearchSettings = Pick<
   | 'contentRulesAt'
 >;
 
-const name = preparedOpponentSearchMutation.name;
+// The mutation itself lives in game matchmaking; its read-ahead warms the
+// spaces and limits this reservation checks, so this server only names it.
+const name = 'preparedOpponentSearch@v1';
 type Parsed = Extract<PreparedMutationInput, { ok: true }>;
 
 class ReservationAuthRejected extends Error {
@@ -89,12 +87,6 @@ async function verifiedSession(
     readAheadActor(identity),
     settings.now
   );
-  const spaces = readActiveGameSpaces(tx, identity.actorId);
-  const limits = new MultiplayerGameRepository(tx).preparedSearchLimits(
-    identity.actorId,
-    utcDayStartMs(settings.now())
-  );
-  await Promise.allSettled([auth, spaces, limits]);
   const current = await auth;
   if (isAuthErrorBody(current)) throw new ReservationAuthRejected(current);
   if (
@@ -104,8 +96,6 @@ async function verifiedSession(
   ) {
     throw new ReservationAuthRejected({ error: 'auth', reason: 'revoked' });
   }
-  await spaces;
-  await limits;
   return current;
 }
 
