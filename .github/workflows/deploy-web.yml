@@ -133,6 +133,7 @@ jobs:
           SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
           SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
           VITE_COMMIT_HASH: ${{ github.sha }}
+          CRASH_MAPS_DIR: ${{ github.workspace }}/.cache/crash-maps
         run: bun run apps/stack/scripts/release.ts build
       - name: Package the immutable release handoff
         run: |
@@ -151,6 +152,18 @@ jobs:
           compression-level: 0
           overwrite: true
           retention-days: 2
+
+      - name: Pack the source maps that make crashes readable
+        run: tar -C .cache/crash-maps -cf - . | zstd -3 -T0 -o "$RUNNER_TEMP/crash-maps.tar.zst"
+      - name: Keep them for crash reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crash-maps
+          path: ${{ runner.temp }}/crash-maps.tar.zst
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+          retention-days: 14
 
       - name: Forget generation artifacts nothing has rebuilt for a week
         run: find .cache/release-generation -maxdepth 1 -type f -mtime +7 -delete
