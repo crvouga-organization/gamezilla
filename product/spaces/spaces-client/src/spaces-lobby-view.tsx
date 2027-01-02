@@ -2,7 +2,10 @@ import { deferredComponent } from '@platform/async-client/deferred-component';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Heading } from '@platform/ui-semantic-client/semantic-content';
-import { Records, Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  Records,
+  Section,
+} from '@platform/ui-semantic-client/semantic-section';
 import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
 import { useSpaceCardsComplete } from '@product/collab-ui-client/space-cards';
 import type {
@@ -18,8 +21,17 @@ const SpacesList = deferredComponent(
   'SpacesList'
 );
 
+const SpacesEmptyLauncher = deferredComponent(
+  () => import('./spaces-empty-launcher'),
+  'SpacesEmptyLauncher',
+  { fallback: () => null }
+);
+
 export function preloadSpacesList(): Promise<void> {
-  return SpacesList.preload().then(() => undefined);
+  return Promise.all([
+    SpacesList.preload(),
+    SpacesEmptyLauncher.preload(),
+  ]).then(() => undefined);
 }
 
 export function spacesListLoaded(): boolean {
@@ -62,6 +74,8 @@ export type SpacesLobbyViewProps = {
   readonly recommended?: JSX.Element | undefined;
   readonly accountAction?: JSX.Element | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
+  readonly onStartWithMode?: ((modeId: string) => void) | undefined;
+  readonly openingMode?: string | undefined;
   readonly onPlayNow?: (() => void) | undefined;
   /** Quick actions shown on each space card (Close, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
@@ -163,6 +177,8 @@ function HostedSpaces(props: {
 function EmptyLobbyBody(props: {
   readonly hostedCount: number;
   readonly onOpenSpace: (spaceId: string) => void;
+  readonly onStartWithMode?: ((modeId: string) => void) | undefined;
+  readonly openingMode?: string | undefined;
 }): JSX.Element {
   return (
     <>
@@ -172,7 +188,15 @@ function EmptyLobbyBody(props: {
         onOpenSpace={props.onOpenSpace}
       />
       <Show when={props.hostedCount === 0}>
-        <SpacesEmptyState />
+        <Show when={props.onStartWithMode} fallback={<SpacesEmptyState />}>
+          {(startWithMode) => (
+            <SpacesEmptyLauncher
+              onStartWithMode={startWithMode()}
+              openingMode={props.openingMode}
+              fallback={<SpacesEmptyState />}
+            />
+          )}
+        </Show>
       </Show>
     </>
   );
@@ -184,6 +208,8 @@ function ActiveSpacesPanel(props: {
   readonly hosted: readonly SpaceCardData[];
   readonly shared: readonly SpaceCardData[];
   readonly onOpenSpace: (spaceId: string) => void;
+  readonly onStartWithMode?: ((modeId: string) => void) | undefined;
+  readonly openingMode?: string | undefined;
   readonly cardActions?: SpaceCardQuickActions | undefined;
 }): JSX.Element {
   return (
@@ -193,6 +219,8 @@ function ActiveSpacesPanel(props: {
         <EmptyLobbyBody
           hostedCount={props.hostedCount}
           onOpenSpace={props.onOpenSpace}
+          onStartWithMode={props.onStartWithMode}
+          openingMode={props.openingMode}
         />
       }
     >
@@ -232,6 +260,8 @@ function ActiveSpaces(props: {
       hosted={hosted()}
       shared={shared()}
       onOpenSpace={props.lobby.onOpenSpace}
+      onStartWithMode={props.lobby.onStartWithMode}
+      openingMode={props.lobby.openingMode}
       cardActions={props.lobby.cardActions}
     />
   );

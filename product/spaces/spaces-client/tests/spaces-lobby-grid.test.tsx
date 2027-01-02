@@ -3,6 +3,8 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import { preloadSpaceCards } from '@product/collab-ui-client/testing';
+import { GameOutlinesContext } from '@product/spaces-client/game-registry-source';
+import { SpaceModeOutlinesContext } from '@product/spaces-client/space-modes-context';
 import {
   preloadSpacesList,
   SpacesLobbyView,
@@ -13,9 +15,10 @@ import {
   JOINED_SPACE,
   LOBBY_SPACES,
 } from '@product/spaces-client/spaces-story.example';
+import { capabilityIdsMap } from '@product/spaces-shared/capability';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 beforeAll(async () => {
@@ -108,4 +111,60 @@ test('spaces grid collapses to a single column on mobile and expands on wider sc
   expect(grid?.className).toContain('grid-cols-1');
   expect(grid?.className).toContain('md:grid-cols-2');
   expect(grid?.className).toContain('lg:grid-cols-3');
+});
+
+test('empty spaces lobby shows the mode launcher and starts a space directly into the chosen mode', async () => {
+  const started: string[] = [];
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 1280, height: 800 }}>
+      <GameOutlinesContext
+        value={[
+          {
+            id: 'chess',
+            title: 'Chess',
+            bots: true,
+            capabilities: capabilityIdsMap([]),
+          },
+        ]}
+      >
+        <SpaceModeOutlinesContext
+          value={[
+            {
+              id: 'multiplayer',
+              order: 1,
+              group: 'play',
+              subject: 'matchmaking',
+              label: () => 'Find a match',
+              requiredCapabilities: [],
+            },
+            {
+              id: 'vs-bot',
+              order: 2,
+              group: 'play',
+              subject: 'automation',
+              label: () => 'Play a bot',
+              requiredCapabilities: [],
+            },
+          ]}
+        >
+          <SpacesLobbyView
+            status="ready"
+            hostedCount={0}
+            spaces={[]}
+            onOpenSpace={() => undefined}
+            onStartWithMode={(modeId) => {
+              started.push(modeId);
+            }}
+          />
+        </SpaceModeOutlinesContext>
+      </GameOutlinesContext>
+    </TaskContext>
+  ));
+  const matchButton = await screen.findByTestId(
+    Handles.spaceMode('multiplayer')
+  );
+  expect(screen.getByTestId(Handles.spaceMode('vs-bot'))).toBeTruthy();
+  expect(screen.queryByText('No spaces yet')).toBeNull();
+  fireEvent.click(matchButton);
+  expect(started).toEqual(['multiplayer']);
 });

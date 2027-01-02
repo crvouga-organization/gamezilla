@@ -24,7 +24,7 @@ import {
   useOptionalSpaceOpenRooms,
   useSpaceOpenRoomEntries,
 } from './space-open-rooms-store';
-import { openSpaceDetail } from './space-routes';
+import { openSpaceDetail, openSpaceDetailWithMode } from './space-routes';
 import { preloadSpaceEntry } from './space-screen-module';
 import { SpacesScreenView } from './spaces-screen-view';
 import { useRequestStopSpace } from './stop-space-modal-provider';
@@ -50,6 +50,31 @@ function useOpenNewSpace(): Creation['operation'] {
     if (result.kind === 'limited') return 'declined';
     return () => openSpaceDetail(router, result.spaceId);
   };
+}
+
+function useStartSpaceWithMode() {
+  const router = useRouter();
+  const startSpace = useStartSpace();
+  const [openingMode, setOpeningMode] = createSignal<string | undefined>(
+    undefined
+  );
+  const startWithMode = (modeId: string): void => {
+    if (openingMode() !== undefined) return;
+    setOpeningMode(modeId);
+    void preloadSpaceEntry();
+    void startSpace()
+      .then((result) => {
+        if (result.kind === 'limited') {
+          setOpeningMode(undefined);
+          return;
+        }
+        openSpaceDetailWithMode(router, result.spaceId, modeId);
+      })
+      .catch(() => {
+        setOpeningMode(undefined);
+      });
+  };
+  return { openingMode, startWithMode };
 }
 
 function usePreviewSubscriptions() {
@@ -200,6 +225,7 @@ export function SpacesScreen(): JSX.Element {
   const { active, lobby } = useLobbyView();
   const router = useRouter();
   const startSpace = useOpenNewSpace();
+  const modeStart = useStartSpaceWithMode();
   const listReady = useSyncEngine().paintReady;
   const {
     cardActions,
@@ -223,6 +249,8 @@ export function SpacesScreen(): JSX.Element {
         }))}
         notice={<LobbyNotice />}
         onStartSpace={startSpace}
+        onStartWithMode={modeStart.startWithMode}
+        openingMode={modeStart.openingMode()}
         onOpenSpace={openSpace}
         cardActions={active() ? cardActions : undefined}
         wrapLobby={(render) => <DeferredLobby>{render}</DeferredLobby>}
