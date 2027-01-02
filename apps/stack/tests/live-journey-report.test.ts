@@ -157,11 +157,11 @@ test('builds a single HTML report and GitHub Actions summary with inline GIFs an
     runId: '999',
     runAttempt: '1',
     sha: '1234567890abcdef',
-    repository: 'team/gamezilla',
+    repository: 'team/example',
     environment: 'prd',
     generatedAt: '2027-01-01T12:00:00.000Z',
     publicBaseUrl,
-    workflowRunUrl: 'https://github.com/team/gamezilla/actions/runs/999',
+    workflowRunUrl: 'https://github.com/team/example/actions/runs/999',
     records,
     videos,
   });
