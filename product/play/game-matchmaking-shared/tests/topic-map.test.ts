@@ -282,6 +282,28 @@ test.each([
   }
 );
 
+test('chess_multiplayer_games notifies its players but never publishes raw row images', async () => {
+  const entry = MULTIPLAYER_TOPIC_MAP.chess_multiplayer_games;
+  // A settled game is compacted in storage (fen/pgn cleared) and its
+  // match_id stays NULL; only the session query hydrates those fields
+  // from match_history. A raw push image would clobber the hydrated row.
+  const compacted = {
+    id: 'match-1',
+    white_id: 'bob',
+    black_id: 'alice',
+    fen: '',
+    pgn: '',
+    match_id: null,
+    outcome: 'black',
+  };
+  expect(await entry.topics(compacted, CTX)).toContain('user:alice');
+  expect(await entry.topics(compacted, CTX)).toContain('user:bob');
+  const entries: TopicMap = MULTIPLAYER_TOPIC_MAP;
+  expect(
+    entries['chess_multiplayer_games']?.rowImage?.publish?.(compacted, CTX)
+  ).toBe(false);
+});
+
 test('chess_multiplayer_device_control invalidates only owner user topic and never publishes raw row images', async () => {
   const entry = MULTIPLAYER_TOPIC_MAP.chess_multiplayer_device_control;
   expect(await entry.topics({ owner_id: 'bob', token: 'secret' }, CTX)).toEqual(

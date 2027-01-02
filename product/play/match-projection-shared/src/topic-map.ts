@@ -80,6 +80,12 @@ export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
     topics: (row, _ctx, db) => gameTopics(row, db),
     topicsByRow: (rows, _ctx, db) => gameTopicsByRow(rows, db),
+    // Raw stored rows differ from what the session query shows: settled
+    // games are compacted (fen/pgn cleared, recoverable only from
+    // match_history) and match_id is stored as NULL. Publishing raw row
+    // images on push would clobber the hydrated query row locally, so
+    // notify only and let the query refetch hydrate the row.
+    rowImage: NOTIFY_ONLY,
     reachesBehindBookmarks: (row) =>
       rowOwners(row).some((id) => id.startsWith('deleted:')) ||
       hasErasedMatchHistorySeat(row['meta']),
