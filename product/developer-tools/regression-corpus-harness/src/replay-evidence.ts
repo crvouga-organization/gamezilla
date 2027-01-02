@@ -1,10 +1,11 @@
 import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy';
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
 import type { ReplayEvidence } from '@product/exploratory-findings-server/resolution-plan';
 import { needsReplay } from '@product/exploratory-findings-server/resolution-plan';
 import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
 import { resolutionOf } from '@product/exploratory-findings-server/tracked-finding';
 import type { Replayed } from '@product/scenario-player-harness/replay-request';
-import type { Play } from './play-each';
+import type { Play, Played } from './play-each';
 import type { CorpusVerdict } from './regression-corpus';
 
 const ATTEMPTS = 2;
@@ -27,20 +28,45 @@ export function isKeptBy(
   );
 }
 
+/** The corpus replays most counterexamples too, and that replay is one attempt. */
+export function playsOfTheSame(
+  findings: readonly TrackedFinding[],
+  corpus: readonly Played<RegressionCase>[]
+): readonly Played<TrackedFinding>[] {
+  return findings.flatMap((finding) => {
+    const { replay, invariant } = finding.record;
+    const same = corpus.find(
+      ({ subject }) =>
+        subject.invariant === invariant &&
+        Bun.deepEquals(subject.replay, replay, true)
+    );
+    return same === undefined
+      ? []
+      : [{ subject: finding, replayed: same.replayed }];
+  });
+}
+
 export function counterexamplePlays(
   findings: readonly TrackedFinding[],
-  fidelity: Fidelity
+  fidelity: Fidelity,
+  corpus: readonly Played<RegressionCase>[]
 ): readonly Play<TrackedFinding>[] {
+  const played = new Set(
+    playsOfTheSame(findings, corpus).map(({ subject }) => subject)
+  );
   return findings
     .filter(({ record }) => record.replay !== null)
     .flatMap((finding) =>
-      Array.from({ length: ATTEMPTS }, (_, attempt) => ({
-        key: `issue-${String(finding.issue.number)}-${String(attempt + 1)}`,
-        replay: finding.record.replay,
-        fidelity,
-        invariant: finding.record.invariant,
-        subject: finding,
-      }))
+      Array.from(
+        { length: ATTEMPTS - Number(played.has(finding)) },
+        (_, attempt) => ({
+          key: `issue-${String(finding.issue.number)}-${String(attempt + 1)}`,
+          replay: finding.record.replay,
+          fidelity,
+          invariant: finding.record.invariant,
+          subject: finding,
+        })
+      )
     );
 }
 

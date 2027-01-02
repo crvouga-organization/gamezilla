@@ -9,6 +9,7 @@ import {
 import { regressionsHome } from '@product/scenario-catalog-harness/catalog-files';
 import { SCENARIO_GROUPS } from '@product/scenario-catalog-harness/scenario-groups';
 import type { Replayed } from '@product/scenario-player-harness/replay-request';
+import type { Played } from './play-each';
 import { playEach } from './play-each';
 
 type Unanswered = {
@@ -49,11 +50,11 @@ export function hasReturned(verdict: CorpusVerdict): boolean {
   return isAnswered(verdict) && verdict.status !== 'holds';
 }
 
-export async function replayCorpus(
+export function playCorpus(
   corpus: readonly RegressionCase[],
   fidelity: Fidelity
-): Promise<readonly CorpusVerdict[]> {
-  const played = await playEach(
+): Promise<readonly Played<RegressionCase>[]> {
+  return playEach(
     corpus.map((regression) => ({
       key: regression.id,
       replay: regression.replay,
@@ -62,5 +63,17 @@ export async function replayCorpus(
       subject: regression,
     }))
   );
+}
+
+export function verdictsOn(
+  played: readonly Played<RegressionCase>[]
+): readonly CorpusVerdict[] {
   return played.map(({ subject, replayed }) => verdictOn(subject, replayed));
+}
+
+export async function replayCorpus(
+  corpus: readonly RegressionCase[],
+  fidelity: Fidelity
+): Promise<readonly CorpusVerdict[]> {
+  return verdictsOn(await playCorpus(corpus, fidelity));
 }

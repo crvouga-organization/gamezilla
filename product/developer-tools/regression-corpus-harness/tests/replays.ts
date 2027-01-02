@@ -1,4 +1,5 @@
 import type { ScenarioReplay } from '@platform/deterministic-scenario-shared/replay';
+import type { RegressionCase } from '@platform/regression-testing-harness/regression-case';
 import type { FindingRecord } from '@product/exploratory-findings-server/finding-record';
 import type { TrackedFinding } from '@product/exploratory-findings-server/tracked-finding';
 import type { Replayed } from '@product/scenario-player-harness/replay-request';
@@ -140,5 +141,20 @@ export function tracked(
       updatedAt: '2026-12-01T12:00:00Z',
       closedAt: '2026-12-01T12:00:00Z',
     },
+  };
+}
+
+export function regressionCase(): RegressionCase {
+  return {
+    schema: 'regression-case',
+    version: 1,
+    id: 'purse-loses-coins',
+    summary: 'The purse lost a coin.',
+    invariant: RECORD.invariant,
+    issue: 9,
+    failedAt: FOUND_AT,
+    minimumSteps: 2,
+    supersededBy: null,
+    replay: structuredClone(RECORDING),
   };
 }
