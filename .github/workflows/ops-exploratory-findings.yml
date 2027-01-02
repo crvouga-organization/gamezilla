@@ -6,7 +6,6 @@ on:
     workflows: [Verify Exploratory Testing]
     branches: [main]
     types: [completed]
-  # GitHub starts no workflow_run for a run that the repository token dispatched, so a dispatched run asks for this itself.
   workflow_dispatch:
     inputs:
       run_id:

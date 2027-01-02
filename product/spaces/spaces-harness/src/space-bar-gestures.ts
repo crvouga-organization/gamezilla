@@ -56,7 +56,7 @@ export async function tapSpaceBarControl(
   }
 }
 
-export async function closeSpaceSheet(
+async function closeSpaceSheet(
   ui: HarnessActor['ui'],
   timeoutMs: number
 ): Promise<void> {

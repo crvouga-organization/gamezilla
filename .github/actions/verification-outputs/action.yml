@@ -7,8 +7,6 @@ inputs:
 runs:
   using: composite
   steps:
-    # The restored archive holds earlier revisions too. Kept, every save grows until the suites push each
-    # other out of the repository's 10 GB, and the slowest suite starts from nothing.
     - name: Drop the results this revision no longer asks for
       shell: bash
       run: bun platform/build/workspace-cli-harness/scripts/prune-turbo-cache.ts .turbo/runs .turbo/cache

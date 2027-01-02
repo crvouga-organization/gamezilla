@@ -213,7 +213,7 @@ const MONTHLY_PARTITION_SUFFIX_RE = /^(\d{4})_(0[1-9]|1[0-2])$/;
 const MONTHLY_TIMESTAMP_BOUND_RE = /^\d{4}-(0[1-9]|1[0-2])-01T00:00:00\.000Z$/;
 const MONTHLY_PREFIX_BOUND_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-export type PartitionedTableColumn = {
+type PartitionedTableColumn = {
   readonly name: string;
   readonly type: keyof typeof PG_TYPE_SQL;
   readonly physicalPostgres?: string;

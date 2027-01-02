@@ -102,7 +102,6 @@ jobs:
   regression-testing-handoff:
     name: regression-testing:handoff
     needs: [regression-testing-replay, regression-testing-localhost]
-    # A run that the repository token dispatched completes without starting Ops Regression Findings.
     if: "!cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'"
     runs-on: ubuntu-24.04
     timeout-minutes: 5
