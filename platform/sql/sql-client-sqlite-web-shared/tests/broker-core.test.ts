@@ -123,6 +123,42 @@ test('broker-core: refcount disconnect schedules close after grace', async () =>
   expect(broker.getSlot('db1')).toBeUndefined();
 });
 
+test('broker-core: a port that throws on connect does not wedge later connects', async () => {
+  const timers = mockTimers();
+  const broker = createBrokerCore(timers);
+  let failFirst = true;
+  broker.attachPort({
+    id: 'a',
+    postMessage: () => {
+      if (failFirst) {
+        failFirst = false;
+        throw new Error('port closed');
+      }
+    },
+  });
+  broker.handleMessage('a', {
+    id: 'c1',
+    dbName: 'db1',
+    op: 'connect',
+    payload: {},
+  });
+  await Promise.resolve();
+  const inbox: BrokerToTabMessage[] = [];
+  broker.attachPort(mockPort('b', inbox));
+  broker.handleMessage('b', {
+    id: 'c2',
+    dbName: 'db1',
+    op: 'connect',
+    payload: {},
+  });
+  await Promise.resolve();
+  expect(responseTo(inbox, 'c2')).toMatchObject({
+    ok: true,
+    result: { role: 'proxy' },
+  });
+  expect(broker.getSlot('db1')?.refCount).toBe(2);
+});
+
 test('broker-core: routes proxy RPC to owner and returns response', async () => {
   const timers = mockTimers();
   const broker = createBrokerCore(timers);

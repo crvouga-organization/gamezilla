@@ -97,7 +97,11 @@ function post(
   portId: string,
   message: BrokerToTabMessage
 ): void {
-  state.ports.get(portId)?.postMessage(message);
+  try {
+    state.ports.get(portId)?.postMessage(message);
+  } catch {
+    state.ports.delete(portId);
+  }
 }
 
 function forceReleaseHost(state: BrokerState): ForceReleaseHost {
@@ -135,9 +139,7 @@ function getOrCreateSlot(state: BrokerState, dbName: string): DbSlot {
 }
 
 function scheduleClose(state: BrokerState, dbName: string, slot: DbSlot): void {
-  if (slot.closeTimerId !== null) {
-    state.timers.clearTimeout(slot.closeTimerId);
-  }
+  if (slot.closeTimerId !== null) state.timers.clearTimeout(slot.closeTimerId);
   slot.closeTimerId = state.timers.setTimeout(() => {
     if (state.slots.get(dbName) !== slot || slot.refCount > 0) return;
     const ownerId = slot.ownerPortId;
