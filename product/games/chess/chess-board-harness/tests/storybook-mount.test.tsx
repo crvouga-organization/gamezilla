@@ -49,9 +49,11 @@ test('composing the chess screen without its preview names the missing annotatio
 });
 
 test.each(['light-cycles', 'chess', 'hearts', 'battleship', 'word-tiles'])(
-  'the %s guest sees who is offline and can leave while play is paused',
+  'the %s guest sees who is offline and can open Space settings, which hold Leave, while play is paused',
   (spaceGame) => {
     const { clock, timers } = createHarnessClock();
+    const { onSettings } = space.args;
+    onSettings.mockClear();
     const view = renderWithI18n(() => (
       <ClockProvider clock={clock} timers={timers}>
         <ThemeProvider>
@@ -72,11 +74,10 @@ test.each(['light-cycles', 'chess', 'hearts', 'battleship', 'word-tiles'])(
       expect(actions.closest('fieldset')?.disabled).toBe(true);
       expect(actions.querySelector('button')).toBeNull();
       expect(actions.textContent).toContain('Paused');
-      expect(
-        view
-          .getByRole('button', { name: 'Leave space' })
-          .hasAttribute('disabled')
-      ).toBe(false);
+      const settings = view.getByRole('button', { name: 'Space settings' });
+      expect(settings.matches(':disabled')).toBe(false);
+      settings.click();
+      expect(onSettings.mock.calls).toHaveLength(1);
       if (spaceGame === 'light-cycles') {
         expect(
           view
