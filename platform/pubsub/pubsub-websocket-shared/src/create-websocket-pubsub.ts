@@ -13,10 +13,10 @@ import { PubSubTopicNotGrantedError } from '@platform/pubsub-shared/pubsub-topic
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { assertValidTopic } from '@platform/pubsub-shared/topic';
 import type { DecodedHubFrame } from './hub-decode.actor';
-import { MuxClientController } from './mux-client';
+import type { MuxClientController } from './mux-client';
 import { fullJitterDelayMs } from './reconnect-backoff';
 import {
-  activeMuxSocket,
+  createSocketMuxController,
   dispatchMuxFrame,
   endLooks,
   type LinkEvents,
@@ -54,6 +54,7 @@ class WebSocketPubSub implements PubSub {
   private live: Live | null = null;
   private currentStatus: PubSubStatus = 'connecting';
   private closed = false;
+  private everAdmitted = false;
   private renewCredentials = false;
   private reconnectAttempt = 0;
   private returnWithinMs = 0;
@@ -82,23 +83,13 @@ class WebSocketPubSub implements PubSub {
       close: (live, code) => this.connectionLost(live, code),
       reconnectDue: () => void this.openConnection(),
     };
-    this.muxController = new MuxClientController({
-      timers: options.timers,
-      logger: options.logger,
-      isClosed: () => this.closed,
-      activeLive: () =>
-        activeMuxSocket(
-          this.live,
-          this.closed ||
-            this.currentStatus === 'down' ||
-            this.reconnectTimer !== null
-        ),
-      settledLive: () =>
-        activeMuxSocket(
-          this.live,
-          this.closed || this.currentStatus !== 'connected'
-        ),
-    });
+    this.muxController = createSocketMuxController(options, () => ({
+      live: this.live,
+      closed: this.closed,
+      everAdmitted: this.everAdmitted,
+      status: this.currentStatus,
+      reconnecting: this.reconnectTimer !== null,
+    }));
     this.mux = this.muxController.client;
     void this.openConnection();
   }
@@ -287,6 +278,7 @@ class WebSocketPubSub implements PubSub {
   private admit(live: Live, granted: readonly Topic[] | undefined): void {
     assert.equals(this.live, live, 'WebSocketPubSub: admits its open link');
     live.admitted = true;
+    this.everAdmitted = true;
     this.renewCredentials = false;
     this.grants.afterAuthorization(granted, live.wantedAtConnect);
     this.subscribeGranted();

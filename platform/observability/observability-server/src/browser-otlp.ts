@@ -11,6 +11,7 @@ import {
   type MetricContract,
   SYNC_PHASE_METRIC,
   SYNC_TARGET_METRIC,
+  SYNC_TRANSPORT_CAUSE_METRIC,
   SYNC_TRANSPORT_METRIC,
 } from '@platform/observability-shared/metric-contract';
 import { allowlistedAttributes } from '@platform/observability-shared/redaction';
@@ -392,6 +393,7 @@ function browserMetricInstance(
             record(metric) &&
             typeof metric['name'] === 'string' &&
             (metric['name'].startsWith('sync.work.') ||
+              metric['name'] === SYNC_TRANSPORT_CAUSE_METRIC.name ||
               metric['name'] === EXPERIENCE_TARGET_METRIC.name ||
               metric['name'] === RESIZE_CADENCE_METRIC.name)
         )
@@ -423,6 +425,7 @@ const contracts = [
   SYNC_PHASE_METRIC,
   SYNC_TARGET_METRIC,
   SYNC_TRANSPORT_METRIC,
+  SYNC_TRANSPORT_CAUSE_METRIC,
   EXPERIENCE_TARGET_METRIC,
   RESIZE_CADENCE_METRIC,
 ];

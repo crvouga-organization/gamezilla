@@ -1,10 +1,13 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
-import type { PubSubMuxAuthRevoked } from '@platform/pubsub-shared/interface';
+import type {
+  PubSubMuxAuthRevoked,
+  PubSubMuxUnavailableReason,
+} from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { type DecodedHubFrame, decodeHub, hubDecode } from './hub-decode.actor';
-import type { MuxClientController } from './mux-client';
+import { MuxClientController } from './mux-client';
 import { OrderedDecoder } from './ordered-decoder';
 import type { OpenSocket, SocketConnection } from './socket';
 import { KEEPALIVE_PONG, MUX_PROTOCOL_VERSION } from './wire';
@@ -174,6 +177,64 @@ export function activeMuxSocket(
   unavailable: boolean
 ): SocketConnection | null {
   return !unavailable && live?.admitted && live.muxEnabled ? live.socket : null;
+}
+
+export function muxUnavailableReason(
+  live: Live | null,
+  flags: {
+    readonly everAdmitted: boolean;
+    readonly closed: boolean;
+    readonly down: boolean;
+    readonly reconnecting: boolean;
+  }
+): PubSubMuxUnavailableReason {
+  if (
+    flags.closed ||
+    flags.down ||
+    flags.reconnecting ||
+    live === null ||
+    !live.admitted
+  ) {
+    return flags.everAdmitted ? 'reconnecting' : 'cold_start';
+  }
+  return live.muxEnabled ? 'pending_subscribe' : 'mux_not_granted';
+}
+
+export function createSocketMuxController(
+  options: Pick<WebSocketPubSubOptions, 'timers' | 'logger'>,
+  state: () => {
+    readonly live: Live | null;
+    readonly closed: boolean;
+    readonly everAdmitted: boolean;
+    readonly status: 'connecting' | 'connected' | 'down';
+    readonly reconnecting: boolean;
+  }
+): MuxClientController {
+  return new MuxClientController({
+    timers: options.timers,
+    logger: options.logger,
+    isClosed: () => state().closed,
+    activeLive: () => {
+      const s = state();
+      return activeMuxSocket(
+        s.live,
+        s.closed || s.status === 'down' || s.reconnecting
+      );
+    },
+    settledLive: () => {
+      const s = state();
+      return activeMuxSocket(s.live, s.closed || s.status !== 'connected');
+    },
+    unavailableReason: () => {
+      const s = state();
+      return muxUnavailableReason(s.live, {
+        everAdmitted: s.everAdmitted,
+        closed: s.closed,
+        down: s.status === 'down',
+        reconnecting: s.reconnecting,
+      });
+    },
+  });
 }
 
 export function linkTiming(options: WebSocketPubSubOptions) {

@@ -19,6 +19,15 @@ afterEach(() => {
   context.disable();
 });
 
+function metricPoints(exporter: InMemoryMetricExporter, name: string) {
+  return (
+    exporter
+      .getMetrics()
+      .flatMap((r) => r.scopeMetrics.flatMap((s) => s.metrics))
+      .find((metric) => metric.descriptor.name === name)?.dataPoints ?? []
+  );
+}
+
 test('sync transport counts socket replies, HTTP fallback and direct HTTP separately with tracing off', async () => {
   const exporter = new InMemoryMetricExporter(
     AggregationTemporality.CUMULATIVE
@@ -32,7 +41,10 @@ test('sync transport counts socket replies, HTTP fallback and direct HTTP separa
     sampler: new AlwaysOffSampler(),
     metricExporter: exporter,
   });
-  const stop = installSyncPerformance(() => 0);
+  let nowMs = 1_000;
+  const stop = installSyncPerformance(() => nowMs, {
+    cohort: () => 'foreground',
+  });
   try {
     await using w = await createMuxWorld();
     await w.waitConnected();
@@ -42,6 +54,7 @@ test('sync transport counts socket replies, HTTP fallback and direct HTTP separa
       makeMutation('00000000-0000-4000-8000-000000000001', 1, 'first'),
     ]);
     await read();
+    nowMs += 65_000;
     w.hubTokens.clear();
     await read();
     await read();
@@ -54,21 +67,35 @@ test('sync transport counts socket replies, HTTP fallback and direct HTTP separa
     expect(w.httpCalls).toHaveLength(2);
     expect(await w.countNotes()).toBe(1);
     await runtime.forceFlush();
-    const counter = exporter
-      .getMetrics()
-      .flatMap((r) => r.scopeMetrics.flatMap((s) => s.metrics))
-      .find((metric) => metric.descriptor.name === 'sync.work.transport');
     expect(
-      counter?.dataPoints.map(({ attributes, value }) => [
-        attributes['app.sync.stage'],
-        attributes['app.outcome'],
-        value,
-      ])
+      metricPoints(exporter, 'sync.work.transport').map(
+        ({ attributes, value }) => [
+          attributes['app.sync.stage'],
+          attributes['app.outcome'],
+          value,
+        ]
+      )
     ).toEqual([
       ['write', 'socket_ok', 1],
       ['read', 'socket_ok', 3],
       ['read', 'fallback', 1],
       ['read', 'http', 1],
+    ]);
+    expect(
+      metricPoints(exporter, 'sync.transport.cause').map(
+        ({ attributes, value }) => [
+          attributes['app.sync.stage'],
+          attributes['app.sync.cause'],
+          attributes['app.sync.session'],
+          value,
+        ]
+      )
+    ).toEqual([
+      ['write', 'socket_ok', 'interactive_under_60s', 1],
+      ['read', 'socket_ok', 'interactive_under_60s', 1],
+      ['read', 'socket_ok', 'interactive_over_60s', 2],
+      ['read', 'fallback_too_large', 'interactive_over_60s', 1],
+      ['read', 'http_reconnecting', 'interactive_over_60s', 1],
     ]);
   } finally {
     stop();

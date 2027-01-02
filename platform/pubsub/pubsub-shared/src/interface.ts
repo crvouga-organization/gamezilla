@@ -83,13 +83,36 @@ export type PubSubMuxSyncHttpInput = {
   readonly bearer: string | null;
 };
 
+export type PubSubMuxUnavailableReason =
+  | 'cold_start'
+  | 'pending_subscribe'
+  | 'mux_not_granted'
+  | 'reconnecting'
+  | 'live_request_bypass';
+
+export type PubSubMuxFallbackReason =
+  | 'rebind'
+  | 'closed'
+  | 'too_large'
+  | 'timeout'
+  | 'busy'
+  | 'unavailable';
+
+export type PubSubMuxSyncHttpDetailedResult =
+  | { readonly kind: 'response'; readonly response: Response }
+  | { readonly kind: 'fallback'; readonly reason: PubSubMuxFallbackReason };
+
 export interface PubSubMux {
   isEnabled(): boolean;
+  unavailableReason?(): PubSubMuxUnavailableReason;
   syncRequest(
     request: PubSubMuxSyncRequest,
     options?: { readonly timeoutMs?: number }
   ): Promise<PubSubMuxSyncResult>;
   syncHttp?(input: PubSubMuxSyncHttpInput): Promise<Response | null>;
+  syncHttpDetailed?(
+    input: PubSubMuxSyncHttpInput
+  ): Promise<PubSubMuxSyncHttpDetailedResult>;
   sendObs(frame: PubSubMuxObsFrame): boolean;
   rebindAuth(token: string): boolean;
   onObsFull(listener: () => void): () => void;
