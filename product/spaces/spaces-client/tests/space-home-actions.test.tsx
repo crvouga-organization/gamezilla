@@ -84,6 +84,7 @@ function chrome(role: Viewpoint): SpaceScreenChromeValue {
     status: 'ready',
     onBack: noop,
     backLabel: undefined,
+    backTarget: 'Spaces',
     onMembers: noop,
     onSettings: role === 'host' ? noop : undefined,
     onMinimize: noop,

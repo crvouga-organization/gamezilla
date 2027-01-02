@@ -114,7 +114,8 @@ for (const game of TURN_GAMES) {
     });
   });
 
-  if (rules.hands !== undefined) {
+  const { hands } = rules;
+  if (hands !== undefined) {
     // Regression for #5870 (word-tiles-4; same sequence in #5869, #5871,
     // #5188): after a server restart re-reads state through JSON, a
     // rematch must still move every device to the new deal.
@@ -136,7 +137,7 @@ for (const game of TURN_GAMES) {
           'a current deal after the rematch'
         );
         for (const side of seatedSides(table))
-          expect(ownHand(table, side)).toBe(rules.hands?.hand(hidden, side));
+          expect(ownHand(table, side)).toBe(hands.hand(hidden, side));
       });
     });
   }

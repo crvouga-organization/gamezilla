@@ -41,6 +41,7 @@ function chrome(status: SpaceDetailStatus): SpaceScreenChromeValue {
     status,
     onBack: noop,
     backLabel: undefined,
+    backTarget: 'Spaces',
     onMembers: noop,
     onSettings: undefined,
     onMinimize: noop,

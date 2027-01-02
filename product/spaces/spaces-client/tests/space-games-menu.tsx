@@ -145,6 +145,7 @@ function chrome(): SpaceScreenChromeValue {
     status: 'ready',
     onBack: noop,
     backLabel: undefined,
+    backTarget: 'Spaces',
     onMembers: noop,
     onSettings: noop,
     onMinimize: noop,
