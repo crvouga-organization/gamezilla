@@ -48,11 +48,15 @@
 .board > [data-board-sizing="width"] {
   margin-block: auto;
 }
-fieldset:disabled :is(.board, .players > [data-component="SpacePeopleRow"]) {
-  pointer-events: auto;
-  & > * {
-    pointer-events: none;
-  }
+.controls {
+  display: contents;
+}
+.controls:disabled {
+  pointer-events: none;
+}
+/* Blocked (read-only): the board stays scrollable by pointer, its controls do not. */
+[data-stage-blocked="true"] .board > * {
+  pointer-events: none;
 }
 @media (orientation: landscape) and (max-height: 590px) {
   [data-component="SpaceInGameTemplate"]

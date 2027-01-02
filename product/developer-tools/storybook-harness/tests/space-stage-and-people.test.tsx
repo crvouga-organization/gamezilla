@@ -180,13 +180,21 @@ describe('SpaceInGameTemplate', () => {
       board
     );
     const stage = board.closest('[data-space-row="stage"]');
-    const actions = within(screen.getByRole('group', { name: 'Game actions' }));
+    const actionBar = screen.getByRole('group', { name: 'Game actions' });
+    const actions = within(actionBar);
     for (const next of ['following', 'paused', 'playing'] as const) {
       setState(next);
       flush();
       expect(stage).toHaveAttribute('data-scroll', 'fixed');
       expect(screen.getByTestId('board')).toBe(board);
-      expect(board.closest('fieldset')?.disabled).toBe(next !== 'playing');
+      // Regression (verify-visual-regression #5891): the scrollable board
+      // must stay outside any disabled fieldset, or axe treats it as
+      // unfocusable (scrollable-region-focusable) for read-only viewers.
+      // The interactive rows around it are blocked instead.
+      expect(board.closest('fieldset')).toBeNull();
+      expect(actionBar.closest('fieldset')?.disabled).toBe(
+        next !== 'playing'
+      );
       expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
         next === 'playing' ? 'Your move' : 'ana to move.'
       );
