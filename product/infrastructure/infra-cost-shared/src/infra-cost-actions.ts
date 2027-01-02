@@ -52,7 +52,7 @@ export const MEASURED_ACTIONS = {
   openAfterPlay: {
     name: 'Opening the app after a match',
     before: [12, 75, 0, 367_794, 2, 1, 7, 0, 0, 0, 0, 0, 0],
-    now: [2, 4, 14, 6968, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    now: [2, 4, 14, 5292, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   openAfterGame: {
     name: 'Opening the app after a game against the computer',
@@ -112,17 +112,17 @@ export const MEASURED_ACTIONS = {
   onlineMatch: {
     name: 'An online match, per person',
     before: [11, 68, 0, 312_284, 1, 6.5, 6, 6, 0, 2157.5, 0, 4499.5, 0],
-    now: [2, 23, 1, 10_520.5, 1, 1, 6, 3, 1.5, 197.5, 947, 428, 0],
+    now: [2, 23, 1, 10_520.5, 1, 1, 6, 2.5, 1.5, 197.5, 947, 428, 0],
   },
   joinFriend: {
     name: 'Joining a friend',
     before: [11, 59, 0, 257_098, 3, 2, 7, 2, 0, 1175, 0, 1777, 0],
-    now: [10, 29, 2, 16_192, 2, 2, 8, 2, 5, 787, 366, 214, 0],
+    now: [10, 29, 2, 16_192, 2, 2, 8, 2, 2, 787, 366, 214, 0],
   },
   friendGame: {
     name: 'A game with a friend, per person',
     before: [22.5, 103, 0, 362_890.5, 2, 5, 15.5, 6.5, 0, 2849, 0, 759, 0],
-    now: [5.5, 23.5, 10.5, 10_450, 2, 3, 14.5, 2, 2, 470, 200, 214, 0],
+    now: [5.5, 23.5, 10.5, 10_450, 2, 3, 14.5, 2, 1, 470, 200, 214, 0],
   },
 } as const satisfies Readonly<Record<string, MeasuredAction>>;
 
