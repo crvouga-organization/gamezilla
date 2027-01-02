@@ -8,8 +8,8 @@ import {
   PHONE,
   TABLET,
   WEB,
-} from '@product/auth-client/account-device.example';
-import { AccountDevicesScreenView } from '@product/auth-client/account-devices-screen-view';
+} from '@product/auth-devices-client/account-device.example';
+import { AccountDevicesScreenView } from '@product/auth-devices-client/account-devices-screen-view';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';

@@ -2,9 +2,12 @@ import { afterEach, expect, test } from 'bun:test';
 import { setupI18n } from '@lingui/core';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import { PHONE, WEB } from '@product/auth-client/account-device.example';
-import { AccountDeviceListCaptionText } from '@product/auth-client/account-device-list-caption-text';
-import { AccountDeviceMetaGrid } from '@product/auth-client/account-device-meta-grid';
+import {
+  PHONE,
+  WEB,
+} from '@product/auth-devices-client/account-device.example';
+import { AccountDeviceListCaptionText } from '@product/auth-devices-client/account-device-list-caption-text';
+import { AccountDeviceMetaGrid } from '@product/auth-devices-client/account-device-meta-grid';
 import { cleanup, render } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 

@@ -2,12 +2,13 @@ import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { type Accessor, createMemo } from 'solid-js';
+import { useIsSignedIn } from './access-facts';
 import type {
   AccountDeviceRow,
   AccountDeviceView,
 } from './account-device-view';
 import { accountDeviceViewOf } from './account-device-view';
-import { useMyDeviceId } from './use-current-user';
+import { useMyAccountId, useMyDeviceId } from './use-current-user';
 import { useDeviceSessionFacts } from './use-device-session-facts';
 
 function readString(value: unknown): string | null {
@@ -51,6 +52,12 @@ export type AccountDevices = {
   readonly devices: Accessor<readonly AccountDeviceView[]>;
   readonly isLoading: Accessor<boolean>;
 };
+
+export function useAccountIdForDevices(): Accessor<string | null> {
+  const signedIn = useIsSignedIn();
+  const accountId = useMyAccountId();
+  return createMemo(() => (signedIn() ? accountId() : null));
+}
 
 export function useAccountDevices(
   accountId: Accessor<string | null>

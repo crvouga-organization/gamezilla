@@ -10,18 +10,17 @@ import { Transfer } from '@platform/ui-semantic-client/semantic-field';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
-import { Handles } from '@product/test-ids-shared/handles';
-
-import type { JSX } from '@solidjs/web';
-import { For, Show } from 'solid-js';
-import { AccountDeviceMenuRow } from './account-device-menu-row';
-import type { AccountDeviceView } from './account-device-view';
-import { useAccountRefreshHeading } from './account-refresh-heading';
-import { AccountSyncErrorNotice } from './account-sync-error-notice';
+import type { AccountDeviceView } from '@product/auth-client/account-device-view';
+import { useAccountRefreshHeading } from '@product/auth-client/account-refresh-heading';
 import {
   SignOutEverywhereConfirm,
   SignOutEverywhereRow,
-} from './sign-out-everywhere';
+} from '@product/auth-client/sign-out-everywhere';
+import { Handles } from '@product/test-ids-shared/handles';
+import type { JSX } from '@solidjs/web';
+import { For, Show } from 'solid-js';
+import { AccountDeviceMenuRow } from './account-device-menu-row';
+import { AccountSyncErrorNotice } from './account-sync-error-notice';
 
 type AccountDevicesStatus = 'signedOut' | 'loading' | 'ready';
 

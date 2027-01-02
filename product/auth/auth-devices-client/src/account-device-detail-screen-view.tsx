@@ -3,11 +3,11 @@ import type { ClipboardCopy } from '@platform/ui-semantic-client/semantic-field'
 import { Page } from '@platform/ui-semantic-client/semantic-page';
 
 import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
+import type { AccountDeviceView } from '@product/auth-client/account-device-view';
 import type { JSX } from '@solidjs/web';
 import { Match, Switch } from 'solid-js';
 import { AccountDeviceDetailBody } from './account-device-detail-body';
 import { AccountDeviceDetailHeader } from './account-device-detail-header';
-import type { AccountDeviceView } from './account-device-view';
 
 export type AccountDeviceDetailScreenViewProps = {
   /**

@@ -75,7 +75,7 @@
         "$TURBO_ROOT$/platform/ui/{design-system-client,ui-client}/storybook/**",
         "$TURBO_ROOT$/product/app-shell/app-root-client/src/**/*.example.tsx",
         "$TURBO_ROOT$/product/app-shell/{app-config-client,app-root-client,app-shell-client,ui-shell-client}/src/**/*.stories.tsx",
-        "$TURBO_ROOT$/product/auth/{auth-client,auth-passkey-client}/src/**/*.stories.tsx",
+        "$TURBO_ROOT$/product/auth/{auth-client,auth-devices-client,auth-passkey-client}/src/**/*.stories.tsx",
         "$TURBO_ROOT$/product/billing/billing-client/src/**/*.example.tsx",
         "$TURBO_ROOT$/product/billing/billing-client/src/**/*.stories.tsx",
         "$TURBO_ROOT$/product/feedback/feedback-client/src/**/*.example.tsx",

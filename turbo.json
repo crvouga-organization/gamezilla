@@ -1842,6 +1842,7 @@
         "product/app-shell/app-env-client/src/**/*.{ts,tsx}",
         "product/app-shell/app-root-client/src/**/*.{ts,tsx}",
         "product/auth/auth-client/src/**/*.{ts,tsx}",
+        "product/auth/auth-devices-client/src/**/*.{ts,tsx}",
         "product/auth/auth-passkey-client/src/**/*.{ts,tsx}",
         "product/games/battleship/battleship-client/src/**/*.{ts,tsx}",
         "product/billing/billing-client/src/**/*.{ts,tsx}",

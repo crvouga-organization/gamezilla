@@ -3,7 +3,7 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 // regression: isolated-auth-component-entrypoint
-import { AccountDeviceMetaPair } from '@product/auth-client/account-device-meta-pair';
+import { AccountDeviceMetaPair } from '@product/auth-devices-client/account-device-meta-pair';
 
 import { cleanup } from '@solidjs/testing-library';
 
