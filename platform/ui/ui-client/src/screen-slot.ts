@@ -17,6 +17,7 @@ import {
   flush,
   untrack,
 } from 'solid-js';
+import { useArrivalHold } from './steady-arrival/arrival-scope';
 
 export function createScreenSlot(read: Accessor<JSX.Element>) {
   const content = children(read);
@@ -84,7 +85,12 @@ export function useStageReady(
   const paints = PAINTS_BEFORE[priority];
   if (paints === 0 || !frame?.synchronizedWithPaint || !timers)
     return () => true;
-  return useVisibleTurn((start) => afterPaints(frame, timers, paints, start));
+  const ready = useVisibleTurn((start) =>
+    afterPaints(frame, timers, paints, start)
+  );
+  const active = useScreenActive();
+  useArrivalHold(() => !ready() && active());
+  return ready;
 }
 
 /** The rest a page gets after a drawing heavy enough to be felt. */

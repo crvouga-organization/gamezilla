@@ -78,6 +78,7 @@ import {
   useSetupPresets,
 } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
+import { useGameStarting } from './use-game-starting';
 
 export { preloadPlayScreens } from './shared-game-screens';
 
@@ -476,6 +477,10 @@ function useGameMenuNavigation(game: () => GameClient) {
       )
   );
   const activeScreen = createMemo(() => screens().get(navigation.screen()));
+  useGameStarting(
+    () => game().shared.id,
+    () => activeScreen() !== undefined
+  );
   return {
     opening,
     openAfterShowing,
