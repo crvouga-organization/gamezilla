@@ -12,6 +12,7 @@ import { ModalBackdrop } from '@platform/ui-client/modal-backdrop';
 import { ModalContent } from '@platform/ui-client/modal-content';
 import {
   useOptionalNavigationTransition,
+  useRegisterModalPrefixes,
   useRegisterTabPaths,
 } from '@platform/ui-client/navigation-transition';
 import { KeepAlivePane } from '@platform/ui-client/screen-focus';
@@ -249,6 +250,64 @@ describe('navigation transition stack and interactive edge-back', () => {
   });
 });
 
+describe('registered tab paths and modal prefixes', () => {
+  test('re-registers tab paths and modal prefixes when they change, and unregisters on unmount', () => {
+    const history = memoryHistory();
+    history.set({ value: '/' });
+    const [tabPaths, setTabPaths] = createSignal<readonly string[]>([
+      '/',
+      '/games',
+    ]);
+    const [modalPrefixes, setModalPrefixes] = createSignal<readonly string[]>([
+      '/modal',
+    ]);
+    let nav: ReturnType<typeof useOptionalNavigationTransition>;
+    function Probe(): JSX.Element {
+      nav = useOptionalNavigationTransition();
+      useRegisterTabPaths(tabPaths);
+      useRegisterModalPrefixes(modalPrefixes);
+      return null;
+    }
+    const Router = createRouter({
+      history,
+      routes: [
+        { path: '/', component: () => <div>Home</div> },
+        { path: '/games', component: () => <div>Games</div> },
+        { path: '/more', component: () => <div>More</div> },
+        { path: '/modal', component: () => <div>Modal</div> },
+      ],
+    });
+    const { clock, timers } = createHarnessClock();
+    render(() => (
+      <ClockProvider clock={clock} timers={timers}>
+        <Router>
+          {(route) => (
+            <AppRouterProvider>
+              <Probe />
+              {route.children}
+            </AppRouterProvider>
+          )}
+        </Router>
+      </ClockProvider>
+    ));
+    flush();
+    expect(nav?.isTabPath('/games')).toBe(true);
+    expect(nav?.isTabPath('/more')).toBe(false);
+    expect(nav?.isModalPath('/modal/child')).toBe(true);
+
+    setTabPaths(['/more']);
+    setModalPrefixes(['/sheet']);
+    flush();
+    expect(nav?.isTabPath('/more')).toBe(true);
+    expect(nav?.isTabPath('/games')).toBe(false);
+    expect(nav?.isModalPath('/sheet/child')).toBe(true);
+    expect(nav?.isModalPath('/modal/child')).toBe(false);
+
+    cleanup();
+    expect(nav?.isTabPath('/more')).toBe(false);
+    expect(nav?.isModalPath('/sheet/child')).toBe(false);
+  });
+});
 describe('interactive edge-back and underlay parallax', () => {
   test('reveals retained KeepAlivePane underlay during edge-swipe-back and emits threshold haptic', () => {
     const { view, cues } = mountEdgeBackHarness();
