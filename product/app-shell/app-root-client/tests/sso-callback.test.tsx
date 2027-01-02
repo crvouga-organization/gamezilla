@@ -8,6 +8,7 @@ import { createAppSyncEnginePool } from '@product/app-env-client/sync-engine-poo
 import SsoCallbackRoute from '@product/app-root-client/sso-callback';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { SIGN_IN_PENDING_KEY } from '@product/auth-shared/auth-storage-keys';
+import { cleanup } from '@solidjs/testing-library';
 import { authClientPortDouble } from './auth-client-port-double';
 import { clientEnvDouble } from './client-env-double';
 import { renderChrome } from './render-chrome';
@@ -64,3 +65,50 @@ test.each(['success', 'failure'] as const)(
     expect(calls).toEqual(['exchange', '/space/original?tab=players']);
   }
 );
+
+// regression: claim-username-cancel-returns-to-edit
+test('a callback mounted again by the sign-in still returns to the original screen', async () => {
+  const env = clientEnvDouble();
+  await env.secureStorage.write(
+    SIGN_IN_PENDING_KEY,
+    JSON.stringify({
+      startedAt: '1970-01-01T00:00:00.000Z',
+      returnHref: '/space/original?tab=players',
+    })
+  );
+  const pool = createAppSyncEnginePool({
+    loadMutations: () => Promise.resolve({}),
+  });
+  const port = authClientPortDouble({
+    completeHostedAuthRedirect: () => Promise.resolve(),
+  });
+  const returned: string[] = [];
+  const router: AppRouter = {
+    push: () => undefined,
+    replace: (href) => returned.push(hrefToPath(href)),
+    back: () => undefined,
+    canGoBack: () => false,
+    currentHref: () => '/sso-callback?code=one-time-code',
+  };
+  const mount = () =>
+    renderChrome(() => (
+      <ClientEnvProvider env={env} syncEnginePool={pool}>
+        <I18nProvider i18n={i18n}>
+          <AuthClientProvider port={port}>
+            <TaskSession scope="content" destination={router}>
+              <SsoCallbackRoute />
+            </TaskSession>
+          </AuthClientProvider>
+        </I18nProvider>
+      </ClientEnvProvider>
+    ));
+  mount();
+  cleanup();
+  await env.secureStorage.write(SIGN_IN_PENDING_KEY, null);
+  mount();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(returned.at(-1)).toBe('/space/original?tab=players');
+  expect(returned).not.toContain('/');
+});

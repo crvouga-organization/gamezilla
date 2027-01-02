@@ -159,3 +159,59 @@ test('an email link that no longer works is published to the sign-in modal', asy
   expect(port.session.getSnapshot().error).toBeInstanceOf(AuthFlowError);
   expect(port.session.getSnapshot().session).toBeNull();
 });
+
+function oneTimeCodeServer() {
+  const exchanges: string[] = [];
+  const bearerStore = createBearerTokenStore({
+    storageKey: 'myapp.auth.bearer',
+  });
+  const client = () =>
+    createInhouseAuthClient({
+      baseURL: 'https://api.test',
+      callbackUrl: CALLBACK,
+      ...createHarnessClock(),
+      bearerStore,
+      fetch: async (_input, init) => {
+        if (init?.method === 'POST') {
+          exchanges.push(String(init.body));
+          if (exchanges.length > 1)
+            return Response.json({ error: 'invalid_code' }, { status: 400 });
+        }
+        return Response.json({
+          token: 'new-bearer',
+          user: { id: 'person', email: 'person@example.com' },
+          expiresAt: '2030-01-01T00:00:00.000Z',
+        });
+      },
+    });
+  return { client, exchanges };
+}
+
+// regression: sign-in-claim-username-waits-for-handle
+test('a callback screen that mounts again does not spend the code twice', async () => {
+  setCallback('?code=one-time-code');
+  const { client, exchanges } = oneTimeCodeServer();
+  const port = client();
+  await Promise.all([
+    port.completeHostedAuthRedirect?.(),
+    port.completeHostedAuthRedirect?.(),
+  ]);
+  await port.completeHostedAuthRedirect?.();
+  expect(exchanges).toHaveLength(1);
+  expect(port.session.getSnapshot().session?.externalUserId).toBe('person');
+});
+
+test('going back to a spent callback leaves the person signed in', async () => {
+  setCallback('?code=one-time-code');
+  const { client } = oneTimeCodeServer();
+  await client().completeHostedAuthRedirect?.();
+  const reopened = client();
+  await expect(reopened.completeHostedAuthRedirect?.()).rejects.toThrow(
+    'invalid_code'
+  );
+  expect(await reopened.getFreshToken()).toBe('new-bearer');
+  expect(reopened.session.getSnapshot()).toMatchObject({
+    error: null,
+    session: { externalUserId: 'person' },
+  });
+});
