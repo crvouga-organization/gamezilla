@@ -495,7 +495,7 @@
   "platform/ui/ui-client/src/icons.ts": 22037,
   "platform/ui/ui-client/src/illustration/brand.tsx": 3712,
   "platform/ui/ui-client/src/illustration/frame.tsx": 1093,
-  "platform/ui/ui-client/src/illustration/late.tsx": 1071,
+  "platform/ui/ui-client/src/illustration/late.tsx": 1341,
   "platform/ui/ui-client/src/illustration/navigation.tsx": 3195,
   "platform/ui/ui-client/src/illustration/tabletop.tsx": 1040,
   "platform/ui/ui-client/src/landmarks/index.tsx": 874,
