@@ -370,3 +370,65 @@ test('explicit rebindAuth records lastReboundToken so next syncHttp skips duplic
   expect((await p)?.status).toBe(200);
   f.pubsub.close();
 });
+
+test('syncHttp retries once over the socket after a rebind hint and falls back if retry also hints rebind', async () => {
+  const f = socketHarness({ mux: true });
+  const ws = await f.admit(0);
+  const paths = { queryPath: '/api/query', mutationsPath: '/api/mutations' };
+  expect(f.mux.rebindAuth('tok-hibernated')).toBe(true);
+  ws.sent.length = 0;
+
+  const p1 = f.syncHttp({
+    method: 'POST',
+    path: '/api/query',
+    ...paths,
+    body: JSON.stringify({ queries: [] }),
+    bearer: 'tok-hibernated',
+  });
+  const q1 = parseClientFrame(ws.sent[0] ?? '');
+  if (q1?.op !== 'sync.q') throw new Error('expected initial sync.q');
+  ws.handlers.onMessage(
+    encodeFrame({ op: 'sync.http', id: q1.id, reason: 'busy', rebind: true })
+  );
+  await Promise.resolve();
+  const retryFrames = ws.sent.slice(1).map((raw) => parseClientFrame(raw));
+  expect(retryFrames.map((frame) => frame?.op)).toEqual([
+    'auth.rebind',
+    'sync.q',
+  ]);
+  const q2 = retryFrames[1];
+  if (q2?.op !== 'sync.q') throw new Error('expected retried sync.q');
+  ws.handlers.onMessage(
+    encodeFrame({ op: 'sync.qr', id: q2.id, status: 200, results: { ok: 2 } })
+  );
+  const r1 = await p1;
+  expect(r1?.status).toBe(200);
+  expect(await r1?.json()).toEqual({ ok: 2 });
+
+  ws.sent.length = 0;
+  const p2 = f.syncHttp({
+    method: 'POST',
+    path: '/api/mutations',
+    ...paths,
+    body: JSON.stringify({ mutations: [] }),
+    bearer: 'tok-hibernated',
+  });
+  const m1 = parseClientFrame(ws.sent[0] ?? '');
+  if (m1?.op !== 'sync.m') throw new Error('expected sync.m');
+  ws.handlers.onMessage(
+    encodeFrame({ op: 'sync.http', id: m1.id, reason: 'busy', rebind: true })
+  );
+  await Promise.resolve();
+  const m2 = parseClientFrame(ws.sent.at(-1) ?? '');
+  if (m2?.op !== 'sync.m') throw new Error('expected retried sync.m');
+  ws.handlers.onMessage(
+    encodeFrame({ op: 'sync.http', id: m2.id, reason: 'busy', rebind: true })
+  );
+  expect(await p2).toBeNull();
+  expect(ws.sent.map((raw) => parseClientFrame(raw)?.op)).toEqual([
+    'sync.m',
+    'auth.rebind',
+    'sync.m',
+  ]);
+  f.pubsub.close();
+});

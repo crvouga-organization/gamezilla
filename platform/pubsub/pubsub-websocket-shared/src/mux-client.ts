@@ -73,8 +73,13 @@ export type MuxSocketTarget = {
   readonly send: (raw: string) => void;
 };
 
+type SettledSync = {
+  readonly result: PubSubMuxSyncResult;
+  readonly rebind: boolean;
+};
+
 type PendingMuxRequest = {
-  readonly resolve: (result: PubSubMuxSyncResult) => void;
+  readonly resolve: (settled: SettledSync) => void;
   readonly timer: unknown;
   readonly live: MuxSocketTarget;
   requestPhase?: 'checking' | 'sent';
@@ -196,7 +201,7 @@ export class MuxClientController {
     this.pending.delete(id);
     this.deps.timers.clearTimeout(entry.timer);
     entry.detachAbort?.();
-    entry.resolve(result);
+    entry.resolve({ result, rebind });
   }
 
   failFor(live: MuxSocketTarget | null, result: PubSubMuxSyncResult): void {
@@ -245,6 +250,20 @@ export class MuxClientController {
     };
   }
 
+  private shouldRetryRebind(
+    live: MuxSocketTarget,
+    bearer: string | null,
+    settled: SettledSync
+  ): boolean {
+    return (
+      settled.rebind &&
+      settled.result.kind === 'http' &&
+      bearer !== null &&
+      bearer.length > 0 &&
+      this.deps.activeLive() === live
+    );
+  }
+
   private async sendSyncHttp(
     input: PubSubMuxSyncHttpInput
   ): Promise<Response | null> {
@@ -254,8 +273,11 @@ export class MuxClientController {
     const batch = op === null ? null : parseSmallBatch(input.body);
     if (op === null || batch === null) return null;
     this.rebindIfRotated(live, input.bearer);
-    const reply = await this.sendSync({ op, batch });
-    return toMuxResponse(reply);
+    const first = await this.sendSyncOutcome({ op, batch });
+    if (!this.shouldRetryRebind(live, input.bearer, first))
+      return toMuxResponse(first.result);
+    this.rebindIfRotated(live, input.bearer);
+    return toMuxResponse((await this.sendSyncOutcome({ op, batch })).result);
   }
 
   private rebindIfRotated(live: MuxSocketTarget, bearer: string | null): void {
@@ -269,15 +291,31 @@ export class MuxClientController {
     options?: { readonly timeoutMs?: number },
     check?: RequestCheck
   ): Promise<PubSubMuxSyncResult> {
+    return this.sendSyncOutcome(request, options, check).then(
+      (settled) => settled.result
+    );
+  }
+
+  private sendSyncOutcome(
+    request: PubSubMuxSyncRequest,
+    options?: { readonly timeoutMs?: number },
+    check?: RequestCheck
+  ): Promise<SettledSync> {
     const live = this.deps.activeLive();
     if (live === null) {
-      return Promise.resolve({ kind: 'http', reason: 'unavailable' });
+      return Promise.resolve({
+        result: { kind: 'http', reason: 'unavailable' },
+        rebind: false,
+      });
     }
     this.nextId += 1;
     const id = `m${String(this.nextId)}`;
     const encoded = encodeFrame({ ...request, id });
     if (!frameBytesAtMost(encoded, MAX_MUX_SYNC_BYTES)) {
-      return Promise.resolve({ kind: 'http', reason: 'too_large' });
+      return Promise.resolve({
+        result: { kind: 'http', reason: 'too_large' },
+        rebind: false,
+      });
     }
     const timeoutMs = options?.timeoutMs ?? DEFAULT_MUX_REQUEST_TIMEOUT_MS;
     assert.positive(

@@ -271,10 +271,10 @@ test('losing the hub token uses HTTP once then verifies the same token again on 
   expect(w.httpCalls).toHaveLength(0);
   w.hubTokens.clear();
   await upload(2);
-  expect(w.httpCalls).toHaveLength(1);
+  expect(w.httpCalls).toHaveLength(0);
   await upload(3);
   await upload(4);
-  expect(w.httpCalls).toHaveLength(1);
+  expect(w.httpCalls).toHaveLength(0);
   expect(verified).toBe(2);
   expect(await w.countNotes()).toBe(4);
 });

@@ -45,6 +45,10 @@ test('sync transport counts socket replies, HTTP fallback and direct HTTP separa
     w.hubTokens.clear();
     await read();
     await read();
+    expect(w.httpCalls).toHaveLength(0);
+    await w.client.postQueries([
+      { name: 'listNotes', params: { pad: 'x'.repeat(33_000) } },
+    ]);
     w.pubsub.close();
     await read();
     expect(w.httpCalls).toHaveLength(2);
@@ -62,7 +66,7 @@ test('sync transport counts socket replies, HTTP fallback and direct HTTP separa
       ])
     ).toEqual([
       ['write', 'socket_ok', 1],
-      ['read', 'socket_ok', 2],
+      ['read', 'socket_ok', 3],
       ['read', 'fallback', 1],
       ['read', 'http', 1],
     ]);

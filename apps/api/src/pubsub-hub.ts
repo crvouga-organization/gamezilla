@@ -39,6 +39,7 @@ import {
   type HubTelemetryBatcher,
   hubMetricsOptions,
 } from './hub-telemetry';
+import { MuxTokenStore } from './mux-token-store';
 
 const METRICS_INGEST_PATH = '/__metrics/ingest';
 const METRICS_FLUSH_PATH = '/__metrics/flush';
@@ -96,8 +97,7 @@ export class PubSubHub {
   private readonly ctx: MuxStorage;
   private readonly env: ApiWorkerEnv;
   private readonly flags: FeatureFlagRegistry;
-  private readonly muxTokens = new Map<string, string>();
-  private readonly openMuxConns = new Set<string>();
+  private readonly muxTokens: MuxTokenStore;
   private hubHostPromise: Promise<HubHost> | undefined;
   private muxExecutorPromise: Promise<HubMuxHandler> | undefined;
   private metricsAggregator: HubMetricsAggregator | undefined;
@@ -115,6 +115,7 @@ export class PubSubHub {
     this.ctx = ctx;
     this.env = env;
     this.flags = options.flags ?? FEATURE_FLAGS;
+    this.muxTokens = new MuxTokenStore(ctx);
   }
 
   private isMuxEnabledFor(identity: HubMuxIdentity): boolean {
@@ -140,13 +141,10 @@ export class PubSubHub {
           now: wallClock.now,
           mux: this.muxHandler(),
           onMuxOpen: (connId, _identity, request) => {
-            this.openMuxConns.add(connId);
-            const token = readUpgradeToken(request);
-            if (token !== undefined) this.muxTokens.set(connId, token);
+            this.muxTokens.open(connId, readUpgradeToken(request));
           },
           onMuxClose: (connId) => {
-            this.openMuxConns.delete(connId);
-            this.muxTokens.delete(connId);
+            this.muxTokens.close(connId);
           },
         });
         return new BasePubSubHub(ctx);
@@ -179,8 +177,8 @@ export class PubSubHub {
       reserveOpponentSearch: true,
       isEnabledFor: (identity) => this.isMuxEnabledFor(identity),
       tokenFor: (connId) => this.muxTokens.get(connId),
-      setToken: (connId, token) => this.storeMuxToken(connId, token),
-      deleteToken: (connId) => this.clearMuxToken(connId),
+      setToken: (connId, token) => this.muxTokens.set(connId, token),
+      deleteToken: (connId) => this.muxTokens.delete(connId),
       onWarn: (message, details) => hubLog.warn(message, details),
       dispatch: async (request) => {
         const runtime = await ensureProductRuntime(this.env);
@@ -215,18 +213,6 @@ export class PubSubHub {
     void promise.catch((error: unknown) =>
       hubLog.warn('hub mux background work failed', { error: String(error) })
     );
-  }
-
-  private storeMuxToken(connId: string, token: string): void {
-    crash(connId.length > 0, 'mux token connection id');
-    crash(token.length > 0, 'mux token value');
-    if (!this.openMuxConns.has(connId)) return;
-    this.muxTokens.set(connId, token);
-  }
-
-  private clearMuxToken(connId: string): void {
-    crash(connId.length > 0, 'mux token clear connection id');
-    this.muxTokens.delete(connId);
   }
 
   private getMuxExecutor(): Promise<HubMuxHandler> {
