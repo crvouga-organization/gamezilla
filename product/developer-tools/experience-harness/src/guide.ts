@@ -82,7 +82,7 @@ export const sections = [
   {
     title: 'Select a run',
     paragraphs: [
-      'The default is one stack at a time, 1920 × 1080 per desktop, 1100 ms of presentation pacing per step and H.264 CRF 21. Use --small for 1280 × 720, --pace=1500, --crf=24 or --jobs=2 as appropriate. Three concurrent stacks can saturate a developer machine and invalidate recordings. Each actor of a journey always runs at the same time as its peers. Use walkthrough:run crowd --actors=5 for 3–8 people. Phone and tablet profiles use Chromium touch emulation at 390 × 844 and 820 × 1180.',
+      'The default is one stack at a time, 1920 × 1080 per desktop, 1100 ms of presentation pacing per step and H.264 CRF 21. Use --small for 1280 × 720, --pace=1500, --crf=24 or --jobs=2 as appropriate. Use --shard=2/6 to record one of six equal parts. Three concurrent stacks can saturate a developer machine and invalidate recordings. Each actor of a journey always runs at the same time as its peers. Use walkthrough:run crowd --actors=5 for 3–8 people. Phone and tablet profiles use Chromium touch emulation at 390 × 844 and 820 × 1180.',
     ],
   },
   {

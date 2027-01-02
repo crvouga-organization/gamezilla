@@ -60,20 +60,33 @@ test('every native local action reference has a committed manifest, including ne
   }
 });
 
-test('walkthrough recording runs journeys in parallel so a full scope fits the one-hour ceiling', () => {
+test('walkthrough recording splits journeys over machines and workers so each part fits the one-hour ceiling', () => {
   const text = readFileSync(
     join(ROOT, '.github/workflows/verify-experience-walkthroughs.yml'),
     'utf8'
   );
   const commands = text.match(/bun run [^\n]*--no-review[^\n]*/g) ?? [];
   expect(commands).toHaveLength(1);
-  for (const command of commands) expect(command).toContain('--jobs=3');
+  for (const command of commands) {
+    expect(command).toContain('--jobs=3');
+    expect(command).toContain('--shard="$SHARD"');
+  }
   const workflow = readYamlFixture(
     join(ROOT, '.github/workflows/verify-experience-walkthroughs.yml')
   );
   expect(
     valueAt(workflow, 'jobs', 'walkthroughs-record', 'timeout-minutes')
   ).toBe(60);
+  expect(
+    valueAt(
+      workflow,
+      'jobs',
+      'walkthroughs-record',
+      'strategy',
+      'matrix',
+      'shard'
+    )
+  ).toEqual([1, 2, 3, 4, 5, 6]);
 });
 
 test('the iOS offline startup suite gets a second attempt when a starved simulator misses its cold launch', () => {

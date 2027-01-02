@@ -9,6 +9,7 @@ import type { Options, Plan } from './capture';
 import { browserPath, root, storage } from './environment';
 import { clean, readLibrary, report, review } from './library';
 import { changes } from './repository';
+import { shareOf } from './shard';
 import { select } from './spec-coverage';
 
 process.chdir(root);
@@ -21,6 +22,7 @@ const { positionals, values: v } = parseArgs({
     decode: { type: 'boolean' },
     finalize: { type: 'boolean' },
     jobs: { type: 'string' },
+    shard: { type: 'string' },
     small: { type: 'boolean' },
     'no-review': { type: 'boolean' },
     'capture-only': { type: 'boolean' },
@@ -219,7 +221,7 @@ async function record(plans: Plan[], specs: Scenario[]) {
     report(specs);
     return inspect(specs);
   }
-  const chosen = selection(specs);
+  const chosen = shareOf(selection(specs), v.shard);
   if (v.list) return output(chosen.map((s) => (v.json ? s : s.id)));
   if (!chosen.length) return output('No affected journeys');
   const failed = await execute(plans.filter((p) => chosen.includes(p.spec)));
