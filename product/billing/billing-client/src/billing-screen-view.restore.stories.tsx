@@ -148,11 +148,11 @@ function verifyAccess(partial: boolean): NonNullable<Story['play']> {
 }
 
 export const PurchasesRestored: Story = {
-  render: applyReceipts(false),
+  render: (args, context) => applyReceipts(false)(args, context),
   play: verifyAccess(false),
 };
 
 export const SomePurchasesRestored: Story = {
-  render: applyReceipts(true),
+  render: (args, context) => applyReceipts(true)(args, context),
   play: verifyAccess(true),
 };

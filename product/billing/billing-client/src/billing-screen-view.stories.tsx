@@ -277,7 +277,7 @@ function feedbackStory(
 
 /** Canceled with access through the last day, with optional feedback. */
 export const Canceling: Story = {
-  render: feedbackStory('new'),
+  render: (args, context) => feedbackStory('new')(args, context),
   args: {
     view: subscriptionView('active', { cancel_at_period_end: 1 }, 3 * DAY),
   },
@@ -290,29 +290,35 @@ const openFeedback: NonNullable<Story['play']> = async ({ canvasElement }) => {
   await page.findByRole('dialog', { name: /Canceled.*Nov 15, 2026/ });
 };
 
-function savedFeedback(state: FeedbackExampleState): Story {
-  return {
-    render: feedbackStory(state),
-    args: { ...Canceling.args },
-    play: async (context) => {
-      await openFeedback(context);
-      const page = within(context.canvasElement.ownerDocument.body);
-      const sheet = within(page.getByRole('dialog'));
-      await expect(sheet.getByTestId('billing-feedback-saved')).toBeVisible();
-      await expect(sheet.getByRole('button', { name: 'Done' })).toBeEnabled();
-      await expect(sheet.queryByTestId('billing-feedback-save')).toBeNull();
-    },
-  };
-}
+const savedFeedback: NonNullable<Story['play']> = async (context) => {
+  await openFeedback(context);
+  const page = within(context.canvasElement.ownerDocument.body);
+  const sheet = within(page.getByRole('dialog'));
+  await expect(sheet.getByTestId('billing-feedback-saved')).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Done' })).toBeEnabled();
+  await expect(sheet.queryByTestId('billing-feedback-save')).toBeNull();
+};
 
-export const CancellationFeedbackWaiting = savedFeedback('waiting');
-export const CancellationFeedbackShared = savedFeedback('shared');
-export const CancellationFeedbackOffline = savedFeedback('offline');
+export const CancellationFeedbackWaiting: Story = {
+  render: (args, context) => feedbackStory('waiting')(args, context),
+  args: { ...Canceling.args },
+  play: savedFeedback,
+};
+export const CancellationFeedbackShared: Story = {
+  render: (args, context) => feedbackStory('shared')(args, context),
+  args: { ...Canceling.args },
+  play: savedFeedback,
+};
+export const CancellationFeedbackOffline: Story = {
+  render: (args, context) => feedbackStory('offline')(args, context),
+  args: { ...Canceling.args },
+  play: savedFeedback,
+};
 
 /** A failed first save keeps the answer and the retry inside the feedback form. */
 export const CancellationFeedbackFailure: Story = {
   args: { ...Canceling.args },
-  render: feedbackStory('failure'),
+  render: (args, context) => feedbackStory('failure')(args, context),
   play: async (context) => {
     await openFeedback(context);
     const canvas = within(context.canvasElement.ownerDocument.body);

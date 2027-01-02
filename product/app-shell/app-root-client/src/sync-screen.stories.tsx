@@ -108,7 +108,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 function syncWithRefusals(named: boolean) {
-  return () => (
+  return (
     <AppStory
       path="/more/sync"
       app={SYNC_APP}
@@ -120,7 +120,7 @@ function syncWithRefusals(named: boolean) {
 
 /** A working connection and two rejected edits with separate review paths. */
 export const RefusedChanges: Story = {
-  render: syncWithRefusals(true),
+  render: () => syncWithRefusals(true),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     await waitFor(async () => {
@@ -158,7 +158,7 @@ export const RefusedChanges: Story = {
 
 /** Older records can have no task name. Their private server diagnostics stay hidden. */
 export const UnidentifiedChanges: Story = {
-  render: syncWithRefusals(false),
+  render: () => syncWithRefusals(false),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const details = await page.findByRole(

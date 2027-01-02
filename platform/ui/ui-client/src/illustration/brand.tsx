@@ -60,6 +60,7 @@ function Leaves() {
   );
 }
 
+/** Decorative dinosaur scene for brand moments; hidden from assistive technology and sized by `size`. */
 export function BrandScene(
   props: Pick<IconProps, 'size' | 'dataSet'>
 ): JSX.Element {

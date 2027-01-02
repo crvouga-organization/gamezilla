@@ -60,7 +60,7 @@ const meta = {
   id: 'screens-account-sign-in',
   title: 'Screens/Account/Sign in',
   component: SignInModalView,
-  render: withMethods(false),
+  render: (args) => withMethods(false)(args),
   tags: ['autodocs'],
   parameters: {
     appRouter: true,
@@ -111,7 +111,7 @@ export const AppleOnly: Story = {
 
 /** This device also supports signing in with an emailed link, offered above the providers so nothing moves when they load. */
 export const WithEmail: Story = {
-  render: withMethods(true),
+  render: (args) => withMethods(true)(args),
 };
 
 /** A device that cannot use passkeys says so and what to do instead. */
@@ -132,7 +132,7 @@ export const NoPasskeysHere: Story = {
 /** The copy result stays inside the dialog so the next tab stop remains usable. */
 export const ClipboardRetry: Story = {
   args: { passkeys: null },
-  render: withMethods(false, true),
+  render: (args) => withMethods(false, true)(args),
   play: async ({ args, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const dialog = within(await body.findByRole('dialog'));

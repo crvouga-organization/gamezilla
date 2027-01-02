@@ -108,6 +108,7 @@ function Guide(props: { rules: readonly Rule[] }) {
   );
 }
 
+/** Legend explaining the clue symbols a path-grid board uses; renders nothing when the board has no symbol rules. */
 export function PathSymbols(props: { definition: Board }) {
   const rules = createMemo(() => boardRules(props.definition));
   return (

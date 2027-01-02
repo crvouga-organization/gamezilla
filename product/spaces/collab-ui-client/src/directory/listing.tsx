@@ -480,6 +480,7 @@ export function SpaceCardView(props: Card): JSX.Element {
   );
 }
 
+/** Names who hosts the invited space, or says the viewer hosts it. */
 export function InvitationHost(props: { space: SpaceCardData }) {
   return <SpaceHostPhrase space={props.space} />;
 }
