@@ -290,7 +290,7 @@ function recentStatement(
   };
 }
 
-function oncePerQuery(
+export function oncePerQuery(
   rows: readonly StatementHygieneRow[]
 ): ReadonlyMap<string, StatementHygieneRow> {
   const byQuery = new Map<string, StatementHygieneRow>();
@@ -299,7 +299,8 @@ function oncePerQuery(
     const calls = num(row.calls) + num(seen?.calls ?? 0);
     const total = num(row.total_exec_ms) + num(seen?.total_exec_ms ?? 0);
     byQuery.set(row.query_id, {
-      ...row,
+      query_id: row.query_id,
+      query: row.query,
       calls,
       total_exec_ms: total,
       mean_exec_ms: calls > 0 ? total / calls : 0,
@@ -309,17 +310,28 @@ function oncePerQuery(
   return byQuery;
 }
 
+function counterOf({ query_id, role_id = '' }: StatementHygieneRow): string {
+  return `${query_id} ${role_id}`;
+}
+
+/**
+ * Compares each role's counter with itself. Postgres drops counters that are
+ * seldom used, so the sum over the roles of a query can fall without a reset.
+ */
 function statementsSince(
   previous: readonly StatementHygieneRow[],
   current: readonly StatementHygieneRow[]
 ): StatementHygieneRow[] {
-  const prior = oncePerQuery(previous);
-  const recent: StatementHygieneRow[] = [];
-  for (const row of oncePerQuery(current).values()) {
-    const next = recentStatement(row, prior.get(row.query_id));
-    if (next !== undefined) recent.push(next);
-  }
-  return recent;
+  const isPerRole = previous.every(({ role_id }) => role_id !== undefined);
+  const countersOf = (rows: readonly StatementHygieneRow[]) =>
+    isPerRole ? rows : [...oncePerQuery(rows).values()];
+  const prior = new Map(
+    countersOf(previous).map((row) => [counterOf(row), row])
+  );
+  const recent = countersOf(current).flatMap(
+    (row) => recentStatement(row, prior.get(counterOf(row))) ?? []
+  );
+  return [...oncePerQuery(recent).values()];
 }
 
 export function snapshotWithRecentStatements(

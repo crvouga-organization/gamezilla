@@ -55,8 +55,10 @@ export function statementStatsKey(environment: string): string {
 function parseStatement(value: unknown): StatementHygieneRow {
   if (!isJsonRecord(value))
     throw new Error('statement stats row must be an object');
+  const role = value['role_id'];
   return {
     query_id: requireString(value['query_id'], 'query_id'),
+    ...(role === undefined ? {} : { role_id: requireString(role, 'role_id') }),
     query: requireString(value['query'], 'query'),
     calls: requireNumber(value['calls'], 'calls'),
     total_exec_ms: requireNumber(value['total_exec_ms'], 'total_exec_ms'),
@@ -83,6 +85,7 @@ export function encodeStatementStatsSnapshot(
     version: SNAPSHOT_VERSION,
     statements: statements.map((row) => ({
       query_id: row.query_id,
+      role_id: row.role_id,
       query: row.query,
       calls: Number(row.calls),
       total_exec_ms: Number(row.total_exec_ms),

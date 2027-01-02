@@ -8,11 +8,14 @@ import {
   evaluateUnusedIndexes,
   type IndexHygieneRow,
   num,
+  oncePerQuery,
   type StorageHygieneRow,
 } from './db-physical-hygiene';
 
 export type StatementHygieneRow = {
   readonly query_id: string;
+  /** The role it ran as: Postgres counts, and forgets, each role apart. */
+  readonly role_id?: string;
   readonly query: string;
   readonly calls: number | string;
   readonly total_exec_ms: number | string;
@@ -161,7 +164,7 @@ function evaluateStatementHygiene(
     readonly meanMs: number;
     readonly calls: number;
   }[] = [];
-  for (const row of snapshot.statements) {
+  for (const row of oncePerQuery(snapshot.statements).values()) {
     if (isIgnorableStatement(row.query)) continue;
     const totalMs = num(row.total_exec_ms);
     totalExecMs += totalMs;
@@ -330,6 +333,7 @@ export function statementHygieneQuery(
     )
     SELECT
       s.queryid::text AS query_id,
+      s.userid::text AS role_id,
       min(s.query) AS query,
       sum(s.calls)::bigint AS calls,
       sum(s.total_exec_time) AS total_exec_ms,
@@ -341,9 +345,9 @@ export function statementHygieneQuery(
       AND s.userid NOT IN (
         SELECT oid FROM pg_roles WHERE rolname = ${PROVIDER_CONTROL_PLANE_ROLE}
       )
-    GROUP BY s.queryid
+    GROUP BY s.queryid, s.userid
     ORDER BY total_exec_ms DESC
-    LIMIT 200
+    LIMIT 400
   `;
 }
 

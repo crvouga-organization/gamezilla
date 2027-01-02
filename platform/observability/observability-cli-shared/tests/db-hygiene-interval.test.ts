@@ -118,3 +118,79 @@ test('a retired query stays quiet when another role still runs it a little', () 
     true
   );
 });
+
+test('a retired query stays quiet when Postgres forgets a role that seldom ran it', () => {
+  const query = {
+    query_id: '423',
+    query: 'SELECT id FROM chess_puzzles',
+    mean_exec_ms: 12.7,
+  };
+  const retired = {
+    ...query,
+    role_id: '16498',
+    calls: 20_448,
+    total_exec_ms: 258_881,
+    rows: 20_448,
+  };
+  const live = {
+    ...query,
+    role_id: '32522',
+    calls: 1_008,
+    total_exec_ms: 12_800,
+    rows: 1_008,
+  };
+  const forgotten = {
+    ...query,
+    role_id: '16495',
+    calls: 3,
+    total_exec_ms: 40,
+    rows: 3,
+  };
+  const recent = snapshotWithRecentStatements(snapshot([retired, live]), [
+    retired,
+    live,
+    forgotten,
+  ]);
+  expect(recent.statements).toEqual([]);
+});
+
+test('a slow query is still found when several roles share its work', () => {
+  const query = {
+    query_id: '217',
+    query: 'SELECT id FROM spaces',
+    mean_exec_ms: 14.1,
+  };
+  const ran = (role_id: string, calls: number) => ({
+    ...query,
+    role_id,
+    calls,
+    total_exec_ms: calls * 14.1,
+    rows: calls,
+  });
+  const recent = snapshotWithRecentStatements(
+    snapshot([ran('1', 6_000), ran('2', 5_000)]),
+    [ran('1', 1_000)]
+  );
+  expect(recent.statements).toHaveLength(1);
+  expect(Number(recent.statements[0]?.calls)).toBe(10_000);
+  expect(
+    evaluateDbHygiene(recent, PERFORMANCE_DB_HYGIENE_THRESHOLDS).findings.map(
+      ({ kind }) => kind
+    )
+  ).toContain('dominant_slow_query');
+});
+
+test('a query whose counters started over is judged by what it did since', () => {
+  const reset = {
+    query_id: '217',
+    query: 'SELECT id FROM spaces',
+    calls: 80,
+    total_exec_ms: 1_128,
+    mean_exec_ms: 14.1,
+    rows: 80,
+  };
+  const recent = snapshotWithRecentStatements(snapshot([reset]), [
+    { ...reset, calls: 901, total_exec_ms: 12_704, rows: 901 },
+  ]);
+  expect(recent.statements).toEqual([reset]);
+});
