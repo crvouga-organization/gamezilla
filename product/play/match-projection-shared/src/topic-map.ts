@@ -80,6 +80,7 @@ export const MULTIPLAYER_TOPIC_MAP = {
   chess_multiplayer_games: {
     topics: (row, _ctx, db) => gameTopics(row, db),
     topicsByRow: (rows, _ctx, db) => gameTopicsByRow(rows, db),
+    rowImage: NOTIFY_ONLY,
     reachesBehindBookmarks: (row) =>
       rowOwners(row).some((id) => id.startsWith('deleted:')) ||
       hasErasedMatchHistorySeat(row['meta']),
