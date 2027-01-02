@@ -72,10 +72,7 @@ const puzzleFeedInteractionsTable = defineTable({
     at: 'timestamp',
     activity_order: { type: 'integer', backfill: { sql: '0' } },
   },
-  indexes: [
-    ['owner_id', 'activity_order'],
-    ['owner_id', 'puzzle_id'],
-  ],
+  indexes: [['owner_id', 'puzzle_id']],
   retiredColumns: [
     {
       name: 'rating_before',
