@@ -235,23 +235,37 @@ export async function resolveBatchQuota(
   if (unrated.length === 0) return [];
   const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
   const needCharge = unrated.filter((entry) => entry.chargeQuota === true);
-  const evaluation = await evaluateQuotaWithLedger(ctx.tx, {
+  const evalBase = {
     identity: ctx.env,
     quota: ACTION.puzzleRatedSolve,
     nowMs,
     clientAtMs: Math.min(ctx.env.now().getTime(), nowMs),
+  };
+  const evaluation = await evaluateQuotaWithLedger(ctx.tx, {
+    ...evalBase,
     amount: Math.max(1, needCharge.length),
   });
   if (evaluation.decision.allowed && evaluation.decision.limit === undefined) {
     return [];
   }
-  assertQuotaReady(unrated, needCharge.length, evaluation);
-  if (needCharge.length === 0) return [];
+  const toInsert = needCharge.filter(
+    (entry) =>
+      !hasPrefixCharge(evaluation.ledger, ratedStartKeyPrefix(entry.puzzleId))
+  );
+  const finalEvaluation =
+    toInsert.length !== needCharge.length && toInsert.length > 0
+      ? await evaluateQuotaWithLedger(ctx.tx, {
+          ...evalBase,
+          amount: toInsert.length,
+        })
+      : evaluation;
+  assertQuotaReady(unrated, toInsert.length, finalEvaluation);
+  if (toInsert.length === 0) return [];
   return buildQuotaInserts(
     ctx,
-    needCharge,
+    toInsert,
     atMs,
-    evaluation.decision.policyVersion
+    finalEvaluation.decision.policyVersion
   );
 }
 
@@ -261,12 +275,33 @@ export async function verifySingleQuota(
 ): Promise<void> {
   const atMs = ctx.env.now().getTime();
   const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
+  const clientAtMs = Math.min(atMs, nowMs);
+  const evaluation = await evaluateQuotaWithLedger(ctx.tx, {
+    identity: ctx.env,
+    quota: ACTION.puzzleRatedSolve,
+    nowMs,
+    clientAtMs,
+    amount: 1,
+  });
+  if (evaluation.decision.allowed && evaluation.decision.limit === undefined) {
+    return;
+  }
+  if (hasPrefixCharge(evaluation.ledger, ratedStartKeyPrefix(args.puzzleId))) {
+    return;
+  }
+  if (!evaluation.decision.allowed) {
+    throw new MutationError(
+      evaluation.decision.reason ?? 'not_granted',
+      `Quota ${ACTION.puzzleRatedSolve} denied.`,
+      { decision: evaluation.decision }
+    );
+  }
   const key = ratedStartKey(args.puzzleId, atMs);
   const prepared = await prepareConsume(
     ctx.tx,
     ctx.env,
     { id: key, quota: ACTION.puzzleRatedSolve, idempotencyKey: key, amount: 1 },
-    { nowMs, clientAtMs: Math.min(atMs, nowMs) }
+    { nowMs, clientAtMs }
   );
   if (prepared !== null) await writeConsumeCharge(ctx.tx, prepared);
 }

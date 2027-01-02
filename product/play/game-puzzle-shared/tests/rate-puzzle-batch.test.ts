@@ -342,7 +342,7 @@ test('batched readAhead uses batched IN lookups instead of single-entry prefetch
     const ledger = await db.query(sql<{ readonly quota: string }>`
       SELECT quota FROM permissions_quota_ledger WHERE owner_id = ${OWNER}
     `);
-    expect(ledger).toEqual([{ quota: ACTION.puzzleRatedSolve }]);
+    expect(ledger).toEqual([]);
   } finally {
     await db.disconnect();
   }
@@ -461,6 +461,71 @@ test('limited-quota batch bulk-inserts charges up to the daily limit and denies 
     } finally {
       await second.db.disconnect();
     }
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('limited-quota single chargeQuota writes once, dedupes pre-charged starts, and denies excess', async () => {
+  const { db, limitedEnv, entry } = await openLimitedQuotaDb();
+  try {
+    await ratePuzzleAttemptMutation.run(
+      { tx: db, env: limitedEnv },
+      entry(0, { chargeQuota: true })
+    );
+    const iso = new Date(limitedEnv.now().getTime()).toISOString();
+    const preKey = `${ratedStartKeyPrefix(entry(1).puzzleId)}pre`;
+    await db.run(sql`
+      INSERT INTO permissions_quota_ledger (
+        id, owner_id, quota, idempotency_key, amount, consumed_at, policy_version
+      ) VALUES (
+        ${preKey}, ${limitedEnv.actorId}, ${ACTION.puzzleRatedSolve}, ${preKey},
+        ${1}, ${iso}, ${'test'}
+      )
+    `);
+    await ratePuzzleAttemptMutation.run(
+      { tx: db, env: limitedEnv },
+      entry(1, { chargeQuota: true })
+    );
+    const ledger = await db.query(sql<{ readonly id: string }>`
+      SELECT id FROM permissions_quota_ledger WHERE owner_id = ${limitedEnv.actorId}
+    `);
+    expect(ledger).toHaveLength(2);
+    await expect(
+      ratePuzzleAttemptMutation.run(
+        { tx: db, env: limitedEnv },
+        entry(2, { chargeQuota: true })
+      )
+    ).rejects.toThrow(`Quota ${ACTION.puzzleRatedSolve} denied.`);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('limited-quota batch with one pre-charged and one uncharged puzzle charges only the uncharged entry', async () => {
+  const { db, limitedEnv, entry } = await openLimitedQuotaDb();
+  try {
+    const iso = new Date(limitedEnv.now().getTime()).toISOString();
+    const preKey = `${ratedStartKeyPrefix(entry(0).puzzleId)}pre`;
+    await db.run(sql`
+      INSERT INTO permissions_quota_ledger (
+        id, owner_id, quota, idempotency_key, amount, consumed_at, policy_version
+      ) VALUES (
+        ${preKey}, ${limitedEnv.actorId}, ${ACTION.puzzleRatedSolve}, ${preKey},
+        ${1}, ${iso}, ${'test'}
+      )
+    `);
+    await ratePuzzleAttemptMutation.run(
+      { tx: db, env: limitedEnv },
+      {
+        ...entry(1, { chargeQuota: true }),
+        earlier: [entry(0, { chargeQuota: true })],
+      }
+    );
+    const ledger = await db.query(sql<{ readonly id: string }>`
+      SELECT id FROM permissions_quota_ledger WHERE owner_id = ${limitedEnv.actorId}
+    `);
+    expect(ledger).toHaveLength(2);
   } finally {
     await db.disconnect();
   }

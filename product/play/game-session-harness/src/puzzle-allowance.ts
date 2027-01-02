@@ -19,7 +19,10 @@ import {
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import { actorLocalSql } from '@product/test-world-harness/identity';
+import {
+  actorLocalSql,
+  playerIdOf,
+} from '@product/test-world-harness/identity';
 import type { TurnHarnessGame } from './harness-game';
 import { turnHarnessGameOf } from './harness-game-of';
 import { openPuzzleLink, puzzleLinkTo } from './puzzle-link';
@@ -99,10 +102,19 @@ export const useUpPuzzleStartsToday = scenarioAction({
   name: 'useUpPuzzleStartsToday',
   act: async (s, actorId: string, allowance: number) => {
     const device = localSql(s, actorId);
-    const first = (await readLocalPuzzleStartLedger(s, actorId))[0];
-    if (first === undefined) {
-      throw new Error(`${actorId} has not started a rated puzzle today`);
+    const existing = await readLocalPuzzleStartLedger(s, actorId);
+    const ownerId =
+      existing[0]?.owner_id ?? (await playerIdOf(s, actorId));
+    if (ownerId === null) {
+      throw new Error(`${actorId} has no player identity`);
     }
+    const first = existing[0] ?? {
+      id: 'quota-anchor',
+      owner_id: ownerId,
+      idempotency_key: `${PUZZLE_START_QUOTA}:anchor`,
+      consumed_at: new Date(s.harness.clock.now()).toISOString(),
+    };
+    const count = Math.max(0, allowance - existing.length);
     const env = deviceMutationEnv(
       first.owner_id,
       await s.harness.client(actorId)
@@ -110,10 +122,10 @@ export const useUpPuzzleStartsToday = scenarioAction({
     const server = s.harness.serverSql.sqlClient;
     const capture = await server.transaction(async (tx) => {
       const wrapped = wrapMutationDb(tx, env);
-      await writeEarlierStarts(wrapped.tx, first, allowance);
+      await writeEarlierStarts(wrapped.tx, first, count);
       return wrapped.getCapture();
     });
-    await writeEarlierStarts(device, first, allowance);
+    await writeEarlierStarts(device, first, count);
     const pubsub = s.harness.server.events;
     if (pubsub === null) throw new Error('Puzzle quota fixture needs pubsub');
     await notifyChannels({
@@ -134,9 +146,8 @@ export const useUpPuzzleStartsToday = scenarioAction({
 async function writeEarlierStarts(
   db: SqlTx,
   first: PuzzleStartLedgerRow,
-  allowance: number
+  count: number
 ): Promise<void> {
-  const count = Math.max(0, allowance - 1);
   const rows = Array.from({ length: count }, (_, i) => [
     `quota-fixture-${String(i)}`,
     first.owner_id,
