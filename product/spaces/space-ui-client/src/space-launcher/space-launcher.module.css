@@ -185,3 +185,62 @@
 :global([data-reduced-motion="true"]) .tile {
   transition: none;
 }
+
+.picker {
+  width: 100%;
+  min-width: 0;
+}
+
+.picker :global([data-component="SelectTrigger"]) {
+  min-height: 4rem;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  gap: var(--ui-space-3);
+  background-color: var(--ui-color-surface);
+  background-image: var(--ui-finish-raised);
+  box-shadow: var(--ui-elev-button);
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-easing-standard),
+    box-shadow var(--ui-duration-fast) var(--ui-easing-standard);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .picker :global([data-component="SelectTrigger"]):not(:disabled):hover {
+    border-color: var(--ui-color-outline);
+  }
+}
+
+.picker :global([data-component="SelectTrigger"]):not(:disabled):active {
+  box-shadow: var(--ui-elev-button-pressed);
+}
+
+.pickerArt {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+.pickerWords {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: calc(var(--ui-space-1) / 2);
+  text-align: start;
+}
+
+.pickerName {
+  color: var(--ui-color-text);
+}
+
+.pickerCaption {
+  color: var(--ui-color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .picker :global([data-component="SelectTrigger"]) {
+    transition: none;
+  }
+}

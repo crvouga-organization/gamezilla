@@ -3,6 +3,7 @@ import { SdkButton } from '@platform/ui-client/button-parts';
 import { OutlineHeading } from '@platform/ui-client/heading';
 import { ChevronRightIcon } from '@platform/ui-client/icons';
 import { useStageReady } from '@platform/ui-client/screen-slot';
+import { Select } from '@platform/ui-client/select';
 import { Spinner } from '@platform/ui-client/spinner';
 import { SwapText } from '@platform/ui-client/text';
 import { useUiCue } from '@platform/ui-client/theme-context';
@@ -14,6 +15,8 @@ import {
 } from '@platform/ui-semantic-client/semantic-state';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
+import type { SelectOption } from '@platform/ui-shared/select-types';
+import { GamePicture } from '@product/game-ui-client/game-tile';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { SpaceViewerCan } from '../space-types';
@@ -298,6 +301,90 @@ export function SpaceLauncher(props: SpaceLauncherProps): JSX.Element {
       <Show when={props.controlsPainted === true || controlsReady()}>
         <SpaceLauncherModesSection launcher={props} copy={copy} />
       </Show>
+    </div>
+  );
+}
+
+export type GamePickerOption = {
+  readonly id: string;
+  readonly family: string;
+  readonly label: string;
+  readonly caption?: string | undefined;
+  readonly testId?: string | undefined;
+};
+
+type GamePickerProps = {
+  readonly label: JSX.Element;
+  readonly question?: JSX.Element | undefined;
+  readonly help?: JSX.Element | undefined;
+  readonly value: string;
+  readonly options: readonly GamePickerOption[];
+  readonly disabled?: boolean | undefined;
+  readonly onOpen?: (() => void) | undefined;
+  readonly onChange: (family: string) => void;
+  readonly triggerDataSet?: ComponentDataSet | undefined;
+};
+
+function GameOptionFace(props: {
+  readonly label: string;
+  readonly caption?: string | undefined;
+}): JSX.Element {
+  return (
+    <span class={styles['pickerWords']}>
+      <span class={`${styles['pickerName']} text textHeading`}>
+        {props.label}
+      </span>
+      <Show when={props.caption}>
+        {(caption) => (
+          <span class={`${styles['pickerCaption']} text textCaption`}>
+            {caption()}
+          </span>
+        )}
+      </Show>
+    </span>
+  );
+}
+
+function toSelectOption(option: GamePickerOption): SelectOption {
+  return {
+    value: option.family,
+    searchText: option.caption
+      ? `${option.label} ${option.caption}`
+      : option.label,
+    get preview() {
+      return (
+        <span class={styles['pickerArt']}>
+          <GamePicture game={option.id} size="lg" />
+        </span>
+      );
+    },
+    get label() {
+      return <GameOptionFace label={option.label} caption={option.caption} />;
+    },
+    dataSet:
+      option.testId === undefined ? undefined : { testid: option.testId },
+  };
+}
+
+/** Illustrated game selector showing each eligible game's emblem, name, and tagline. */
+export function GamePicker(props: GamePickerProps): JSX.Element {
+  const layout = useLayoutMode();
+  const options = createMemo(() => props.options.map(toSelectOption));
+  return (
+    <div class={styles['picker']}>
+      <Select
+        size="lg"
+        label={props.label}
+        help={props.help}
+        surfaceTitle={props.question}
+        surfacePresentation={layout() === 'wide' ? 'dropdown' : 'responsive'}
+        options={options()}
+        value={props.value}
+        onValueChange={props.onChange}
+        onOpen={props.onOpen}
+        disabled={props.disabled}
+        triggerDataSet={props.triggerDataSet}
+      />
     </div>
   );
 }

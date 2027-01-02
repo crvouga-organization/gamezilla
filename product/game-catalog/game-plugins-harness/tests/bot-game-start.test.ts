@@ -120,7 +120,10 @@ test('looking at Play Bots and going back leaves no set-up for the next game', a
   await s.apply(goBackInGame, 'alice');
   await ui.get(Handles.spaceModes).expect.visible();
   await s.apply(openSpaceMode, 'alice', 'vs-bot', 'connect-four');
-  await ui.get('play-bots-mode').expect.text('Connect Four', { exact: false });
+  await ui.get('play-bots-mode').expect.text('Play a bot', { exact: false });
+  expect(await ui.get(Handles.spaceGameSelect).attribute('data-target')).toBe(
+    'connect-four'
+  );
   await ui.get('game-session-start').expect.visible();
   await ui.get('play-bots-setup-seats').expect.visible();
   const seen = await s.read(gameSessionView, 'alice');

@@ -342,6 +342,20 @@ function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
   );
 }
 
+function UntimedPace(props: {
+  readonly find: MultiplayerFindChoice;
+}): JSX.Element {
+  return (
+    <Show when={!props.find.timed}>
+      <Narrative purpose="metadata">
+        <Phrase purpose="citation" testId="multiplayer-find-clock">
+          {turnLimitText(props.find.turnSeconds) ?? <Trans>Untimed</Trans>}
+        </Phrase>
+      </Narrative>
+    </Show>
+  );
+}
+
 function MatchSettings(input: { readonly match: FindProps }): JSX.Element {
   const props = input.match;
   const gameName = useSetupGameName();
@@ -361,10 +375,13 @@ function MatchSettings(input: { readonly match: FindProps }): JSX.Element {
         timed={props.find.timed}
         target={turnLimitText(props.find.turnSeconds)}
         name={gameName() ?? props.title}
+      />
+      <SpaceGameSelect
+        onOpen={props.onOpenSettings}
         help={<MatchGuide match={props} />}
       />
-      <SpaceGameSelect onOpen={props.onOpenSettings} />
       <GameSetupMode activity="matchmaking" onOpen={props.onOpenSettings} />
+      <UntimedPace find={props.find} />
       <ClockChoice match={props} />
       <StakesChoice match={props} />
       <StakesLine find={props.find} />

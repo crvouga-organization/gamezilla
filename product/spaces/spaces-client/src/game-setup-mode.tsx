@@ -1,9 +1,12 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Choice,
-  Selection,
   SetupChoice,
 } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  GamePicker,
+  type GamePickerOption,
+} from '@product/space-ui-client/visit';
 import type {
   GameClientAction,
   GameClientMode,
@@ -17,6 +20,7 @@ type SpaceGameOption = {
   readonly id: string;
   readonly family: string;
   readonly label: string;
+  readonly caption?: string | undefined;
 };
 
 export type SpaceModeGameContextValue = {
@@ -52,29 +56,32 @@ export function useSetupGameName(): () => string | undefined {
   return () => mode?.gameName;
 }
 
-/** Normal select input letting a mode choose which eligible game to play. */
+/** Illustrated game select input letting a mode choose which eligible game to play. */
 export function SpaceGameSelect(props: {
   readonly onOpen?: (() => void) | undefined;
   readonly disabled?: boolean | undefined;
+  readonly help?: JSX.Element | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   const mode = useContext(SpaceModeGameContext);
-  const options = createMemo(() =>
+  const options = createMemo<readonly GamePickerOption[]>(() =>
     (mode?.games ?? []).map((game) => ({
-      value: game.family,
+      id: game.id,
+      family: game.family,
       label: game.label,
-      dataSet: { testid: Handles.spaceGameOption(game.family) },
+      caption: game.caption,
+      testId: Handles.spaceGameOption(game.family),
     }))
   );
   const idByFamily = createMemo(
     () => new Map((mode?.games ?? []).map((game) => [game.family, game.id]))
   );
   return (
-    <Show when={mode !== null && options().length > 0}>
-      <Selection<string>
-        purpose="answer"
+    <Show when={mode !== null && options().length > 0} fallback={props.help}>
+      <GamePicker
         label={t`Game`}
         question={t`Choose a game`}
+        help={props.help}
         value={mode?.selectedFamily ?? ''}
         options={options()}
         disabled={
@@ -84,11 +91,11 @@ export function SpaceGameSelect(props: {
           options().length <= 1
         }
         onOpen={props.onOpen}
-        change={(family) => {
+        onChange={(family) => {
           const targetId = idByFamily().get(family);
           if (targetId !== undefined) mode?.onSelectGame?.(targetId);
         }}
-        inputDataSet={
+        triggerDataSet={
           mode === null
             ? { testid: Handles.spaceGameSelect }
             : { testid: Handles.spaceGameSelect, target: mode.selectedFamily }

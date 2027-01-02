@@ -71,7 +71,7 @@ function playBotsStartPart1(): void {
     );
     expect(shown('game-session-ready')).toBe(false);
     expect(screen.getByTestId('play-bots-mode').textContent).toContain(
-      'Counting race'
+      'Play a bot'
     );
     fireEvent.click(screen.getByTestId('game-session-start'));
     expect(starts).toBe(1);
@@ -105,7 +105,7 @@ function botBoardPreparation(): void {
     expect(shown('game-session-setup-random')).toBe(false);
     // regression: bot-board-setup-omitted-play-bots-mode
     expect(screen.getByTestId('play-bots-mode').textContent).toContain(
-      'Play against bots'
+      'Play a bot'
     );
     expect(filled()).toEqual(['game-session-start']);
     fireEvent.click(screen.getByTestId('game-session-start'));

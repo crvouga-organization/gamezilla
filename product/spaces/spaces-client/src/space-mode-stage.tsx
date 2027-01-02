@@ -164,6 +164,7 @@ function SpaceModeGameProvider(props: {
       id: group.primary.id,
       family: group.family,
       label: group.label,
+      caption: group.primary.caption,
     }))
   );
   return (

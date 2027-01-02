@@ -31,6 +31,8 @@
   display: none;
 }
 .modeArt {
+  display: grid;
+  place-items: center;
   flex: none;
   width: 3.5rem;
   height: 3.5rem;

@@ -60,12 +60,11 @@ test('what is played opens the screen as one compact card, and the one command i
     const conditions = screen.getByTestId('multiplayer-find-conditions');
     expect(conditions.getAttribute('data-component')).toBe('GameModeCard');
     expect(conditions.querySelector('[data-component="Badge"]')).toBeNull();
-    expect(conditions.querySelector('button')).toBe(
-      screen.getByTestId('multiplayer-guide')
-    );
+    expect(conditions.querySelector('button')).toBeNull();
     expect(conditions.querySelector('dl')).toBeNull();
 
-    expect(conditions.querySelector('h1')?.textContent).toBe('Connect Four');
+    expect(conditions.querySelector('h1')?.textContent).toBe('Find a match');
+    expect(conditions.textContent).not.toContain('Connect Four');
     expect(conditions.textContent).not.toContain('Rated match');
     expect(conditions.textContent).not.toContain('Ranked');
     expect(conditions.textContent).not.toContain('Four in a row wins.');
@@ -244,7 +243,8 @@ test('the search is one lobby column in reading order, with no column beside it'
     expect(container.querySelector('[data-component="GameLayout"]')).toBeNull();
     const card = screen.getByTestId('multiplayer-find-conditions');
     const guide = screen.getByTestId('multiplayer-guide');
-    expect(card.contains(guide)).toBe(true);
+    expect(card.contains(guide)).toBe(false);
+    expect(guide).toBeVisible();
     expect(screen.queryByTestId('multiplayer-rating-game')).toBeNull();
     cleanup();
   }

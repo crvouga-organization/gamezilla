@@ -401,6 +401,27 @@ function CourseBody(props: { lesson: GameLesson; room: Classroom }) {
   );
 }
 
+function CourseSettingsButton(props: {
+  readonly visible: boolean;
+  readonly onOpen: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show when={props.visible}>
+      <Action
+        scope="item"
+        purpose="support"
+        task="preferences"
+        label={t`Settings`}
+        name={t`Course settings`}
+        opens="dialog"
+        run={props.onOpen}
+        dataSet={{ testid: 'practice-settings' }}
+      />
+    </Show>
+  );
+}
+
 export function Syllabus(props: {
   title: string;
   summary?: JSX.Element | undefined;
@@ -413,30 +434,32 @@ export function Syllabus(props: {
   const ready = () => progressReady(props.room);
   const canOpenSettings = () =>
     !props.room.watching() && ready() && props.room.reset !== undefined;
+  const hasGamePicker = () => props.gameControl !== undefined;
   return (
     <>
       <Activity
         purpose="catalogue"
         route="game-how-to-play"
-        title={<Trans>How to play {props.title}</Trans>}
-        description={props.summary}
+        title={
+          hasGamePicker() ? (
+            <Trans>How to play</Trans>
+          ) : (
+            <Trans>How to play {props.title}</Trans>
+          )
+        }
+        description={hasGamePicker() ? undefined : props.summary}
         actions={
-          <Show when={canOpenSettings()}>
-            <Action
-              scope="item"
-              purpose="support"
-              task="preferences"
-              label={t`Settings`}
-              name={t`Course settings`}
-              opens="dialog"
-              run={() => setSettingsOpen(true)}
-              dataSet={{ testid: 'practice-settings' }}
-            />
-          </Show>
+          <CourseSettingsButton
+            visible={canOpenSettings()}
+            onOpen={() => setSettingsOpen(true)}
+          />
         }
         dataSet={{ testid: 'game-how-to-play' }}
       >
         {props.gameControl}
+        <Show when={hasGamePicker() ? props.summary : undefined}>
+          {(summary) => <Narrative purpose="annotation">{summary()}</Narrative>}
+        </Show>
         <Show
           when={ready()}
           fallback={

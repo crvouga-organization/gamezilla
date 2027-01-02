@@ -34,7 +34,11 @@ import { type SpaceScreenChrome, SpaceShell } from './space-shell';
 import { SpaceStageTemplate } from './space-stage-template';
 import type { SpaceViewerCan } from './space-types';
 
-export type { SpaceLauncherMode as SpaceModeChoice } from './space-launcher';
+export {
+  GamePicker,
+  type GamePickerOption,
+  type SpaceLauncherMode as SpaceModeChoice,
+} from './space-launcher';
 export type { SpacePersonCapability } from './space-person-actions';
 export type { SpaceShellTestIds as SpaceReferences } from './space-shell';
 export type { SpacePerson, SpaceUpdate, SpaceViewerCan } from './space-types';
