@@ -21,6 +21,10 @@ Feature: Watch someone live
       Given Alice is watching Bob live
       When Alice requests an update after 5 seconds
       Then Alice still sees the last place with no newer report after 5 seconds
+
+    Scenario: A new report after a quiet update shows where the person went
+      Given Alice is watching Bob live
+      And Alice requests an update after 5 seconds
       When Bob opens Settings
       Then Alice sees a new report within 5 seconds
       And Alice sees Bob's place in the app is Settings within 5 seconds
