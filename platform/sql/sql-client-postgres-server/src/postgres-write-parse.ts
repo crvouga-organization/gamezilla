@@ -16,7 +16,10 @@ const UNSAFE_WRITE_CLAUSES =
 const ON_CONFLICT_DO_NOTHING_RE =
   /\bon\s+conflict(?:\s*\([^)]*\)|\s+on\s+constraint\s+"?[a-z_][a-z0-9_]*"?)?\s+do\s+nothing\b/i;
 const DO_UPDATE_RE = /\bdo\s+update\b/i;
-const RETURNING_RE = /\breturning\b/i;
+const STAR_RETURNING_RE = /\breturning\s+\*\s*$/i;
+const SIMPLE_STAR_SELECT_RE =
+  /^\s*select\s+\*\s+from\s+(?:"?[a-z_][a-z0-9_]*"?\.)?"?([a-z_][a-z0-9_]*)"?(?:\s+(?:as\s+)?[a-z_][a-z0-9_]*)?(?:\s+where\b|\s+order\b|\s+limit\b|\s*$)/i;
+const MULTI_TABLE_SELECT_RE = /\b(?:join|union|intersect|except)\b/i;
 const PG_TIMESTAMPTZ_JSON_RE =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?[+-]\d{2}:\d{2}$/;
 
@@ -88,6 +91,21 @@ function isAppendOnlyInsert(
   );
 }
 
+export function isStarReturning(querySql: string): boolean {
+  return STAR_RETURNING_RE.test(querySql.trim());
+}
+
+export function detectStarSelectTable(querySql: string): string | null {
+  const stripped = stripSingleQuotedLiterals(querySql);
+  if (MULTI_TABLE_SELECT_RE.test(stripped) || COMMA_JOIN_RE.test(stripped)) {
+    return null;
+  }
+  const match = SIMPLE_STAR_SELECT_RE.exec(stripped);
+  const table = match?.[1]?.toLowerCase();
+  if (table === undefined || SKIPPED_TABLE_KEYWORDS.has(table)) return null;
+  return table;
+}
+
 export function parseCoalescableWrite(
   query: Sql<unknown>,
   mode: 'query' | 'run'
@@ -101,7 +119,7 @@ export function parseCoalescableWrite(
   if (rawTarget === undefined || SKIPPED_TABLE_KEYWORDS.has(rawTarget)) {
     return null;
   }
-  const hasReturning = RETURNING_RE.test(stripped);
+  const hasReturning = /\breturning\b/i.test(stripped);
   if (mode === 'query' && !hasReturning) return null;
   const readTables = collectTablesMatching(stripped, READ_TABLE_REF_RE);
   const allTables = collectTablesMatching(stripped, TABLE_REF_RE);
@@ -159,12 +177,21 @@ function isRowRecord<T extends Record<string, unknown>>(
 
 function hydrateRow<T extends Record<string, unknown>>(
   row: unknown,
-  timestampColumns: ReadonlySet<string>
+  timestampColumns: ReadonlySet<string>,
+  fillNullColumns?: readonly string[]
 ): T {
   if (!isRowRecord<T>(row)) {
     throw new Error('coalesced write returned a non-object row');
   }
   let overrides: Record<string, unknown> | null = null;
+  if (fillNullColumns !== undefined) {
+    for (const column of fillNullColumns) {
+      if (!(column in row)) {
+        overrides ??= {};
+        overrides[column] = null;
+      }
+    }
+  }
   for (const [key, value] of Object.entries(row)) {
     if (
       typeof value === 'string' &&
@@ -178,19 +205,61 @@ function hydrateRow<T extends Record<string, unknown>>(
       }
     }
   }
-  return overrides === null ? row : { ...row, ...overrides };
+  return overrides === null ? row : ({ ...row, ...overrides } as T);
+}
+
+type ColumnarCell = {
+  readonly k: readonly string[];
+  readonly r: readonly (readonly unknown[])[];
+};
+
+function isColumnarCell(value: unknown): value is ColumnarCell {
+  return (
+    isRowRecord(value) && Array.isArray(value['k']) && Array.isArray(value['r'])
+  );
+}
+
+function hydrateColumnarCell<T extends Record<string, unknown>>(
+  cell: ColumnarCell,
+  timestampColumns: ReadonlySet<string>
+): T[] {
+  const { k: keys, r: rows } = cell;
+  return rows.map((values) => {
+    const out: Record<string, unknown> = {};
+    for (let i = 0; i < keys.length; i += 1) {
+      const key = keys[i];
+      if (key === undefined) continue;
+      let value = values[i] ?? null;
+      if (
+        typeof value === 'string' &&
+        isTimestampColumn(key, timestampColumns) &&
+        PG_TIMESTAMPTZ_JSON_RE.test(value)
+      ) {
+        const parsed = new Date(value);
+        if (!Number.isNaN(parsed.getTime())) value = parsed.toISOString();
+      }
+      out[key] = value;
+    }
+    return out as T;
+  });
 }
 
 export function parseRowsCell<T extends Record<string, unknown>>(
   cell: unknown,
-  timestampColumns: ReadonlySet<string>
+  timestampColumns: ReadonlySet<string>,
+  fillNullColumns?: readonly string[]
 ): T[] {
   if (cell === null || cell === undefined) return [];
   const parsed: unknown = typeof cell === 'string' ? JSON.parse(cell) : cell;
+  if (isColumnarCell(parsed)) {
+    return hydrateColumnarCell<T>(parsed, timestampColumns);
+  }
   if (!Array.isArray(parsed)) {
     throw new Error('coalesced write cell is not an array');
   }
-  return parsed.map((row) => hydrateRow<T>(row, timestampColumns));
+  return parsed.map((row) =>
+    hydrateRow<T>(row, timestampColumns, fillNullColumns)
+  );
 }
 
 export function readLastInsertRowid(

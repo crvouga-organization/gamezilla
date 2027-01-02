@@ -7,6 +7,7 @@ export type DispatchableTxItem = {
   readonly query: Sql<Record<string, unknown>>;
   readonly hasReturning?: boolean;
   readonly skipAllNullRows?: boolean;
+  readonly stripTopLevelNulls?: boolean;
   readonly parseCell: (
     cell: unknown,
     timestampColumns: ReadonlySet<string>
@@ -29,22 +30,41 @@ function cteForItem(item: DispatchableTxItem, index: number): Sql<unknown> {
     : sql`${raw(`_w${String(index)}`)} AS (${item.query} RETURNING 1 AS _c)`;
 }
 
+function strippedRowsExpr(cte: string, alias: string): string {
+  return `(SELECT jsonb_agg(COALESCE((SELECT jsonb_object_agg(k, v) FROM jsonb_each(to_jsonb(_r)) AS _e(k, v) WHERE v <> 'null'::jsonb), '{}'::jsonb)) FROM ${cte} AS _r) AS ${alias}`;
+}
+
+function columnarOrJsonbRowsExpr(cte: string, alias: string): string {
+  return `CASE WHEN (SELECT count(*) FROM ${cte}) <= 1 THEN (SELECT jsonb_agg(_r) FROM ${cte} AS _r) ELSE json_build_object('k', (SELECT json_agg(key) FROM json_object_keys((SELECT row_to_json(_t) FROM ${cte} AS _t LIMIT 1)) AS key), 'r', (SELECT json_agg((SELECT json_agg(value) FROM json_each(row_to_json(_r)))) FROM ${cte} AS _r)) END AS ${alias}`;
+}
+
 function projectionForItem(
   item: DispatchableTxItem,
   index: number
 ): Sql<unknown> {
+  const alias = `_r${String(index)}`;
   if (item.kind === 'read') {
+    const cte = `_b${String(index)}`;
     return raw(
-      `(SELECT jsonb_agg(_r) FROM _b${String(index)} AS _r) AS _r${String(index)}`
+      item.stripTopLevelNulls === true
+        ? strippedRowsExpr(cte, alias)
+        : columnarOrJsonbRowsExpr(cte, alias)
     );
   }
-  return item.hasReturning === true
-    ? raw(
-        item.skipAllNullRows === true
-          ? `(SELECT jsonb_agg(_r) FROM _w${String(index)} AS _r WHERE _r IS NOT NULL) AS _r${String(index)}`
-          : `(SELECT jsonb_agg(_r) FROM _w${String(index)} AS _r) AS _r${String(index)}`
-      )
-    : raw(`(SELECT count(*) FROM _w${String(index)}) AS _c${String(index)}`);
+  const cte = `_w${String(index)}`;
+  if (item.hasReturning !== true) {
+    return raw(`(SELECT count(*) FROM ${cte}) AS _c${String(index)}`);
+  }
+  if (item.skipAllNullRows === true) {
+    return raw(
+      `(SELECT jsonb_agg(_r) FROM ${cte} AS _r WHERE _r IS NOT NULL) AS ${alias}`
+    );
+  }
+  return raw(
+    item.stripTopLevelNulls === true
+      ? strippedRowsExpr(cte, alias)
+      : columnarOrJsonbRowsExpr(cte, alias)
+  );
 }
 
 function cellKey(item: DispatchableTxItem, index: number): string {

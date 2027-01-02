@@ -5,7 +5,7 @@ Target: **`~$660/mo`** (`$6.60/M` matches) across Wave 1 + Wave 2 while preservi
 
 ## Guardrails & Held Items
 
-- **Architecture:** Single-node PlanetScale Postgres (no 3-node HA, no D1); Postgres `SERIALIZABLE` matchmaking stays.
+- **Architecture:** Single-node PlanetScale Postgres (no 3-node HA, no D1); Postgres `SERIALIZABLE` matchmaking stays. **Phase 4 R2 cold history extraction is HELD** to design/measurement until the user explicitly confirms reversing the "single Postgres, no cold blob storage" rule; Postgres monthly time-partitioning of ephemeral tables proceeds. **Phase 5 WebRTC** strictly follows `room-hides-direct-play.md` (hidden in `platform/room/`, one-way `direct -> server` handoff, rated room-authoritative, property/fault/TLA+/Lean verified before enabling). **Phase 3A** requires comparing `#5700`/`#6038` forced-reset loss before any rated change.
 - **Safety:** Tampering always caught, honest player never loses anything, no unapproved mutations/deletions of existing production rows, protected workflow files untouched without approval.
 - **Held pending user yes (do not merge):** `sync_engine_observability_events` 30d -> 7d retention cut; `ONLINE_MOVES_PER_SAVED_ROW` 80 -> 120 flip; folding `#6013`/`#6014` `prepare` step; `#5068`.
 
@@ -13,21 +13,23 @@ Target: **`~$660/mo`** (`$6.60/M` matches) across Wave 1 + Wave 2 while preservi
 
 | Phase | Lever | Target Delta (4M MAU) | Status | Owner | PR # | Local Measurement | Live Prod Verification | Credited Delta |
 |---|---|---:|---|---|---|---|---|---:|
-| 0A | Coalesce same-request mutation + outbox PubSub notices & filter mapped outbox tables | `-$29/mo` (part of `6 -> 2` notices) | Merged (prod deploy pending) | Coordinator | #6248 | `onlineMatch` notices `6 -> 5` (`user:bob` search+pair merged with `coversFromPushSeq`); outbox payloads `242 B -> 141 B`; DbC 0 violations | Pending | `$0` (calibrating in v32) |
-| 0B | Fix `#6198` `chess_multiplayer_games` `NOTIFY_ONLY` regression via safe row-image projection + `coversFromPushSeq` `list-positions` range step | Recovers `+$600/mo` regression on `main` | Merging | Coordinator | Pending | `onlineMatch` requests `11 -> 6` (0 `user_games` refetches for both players); `#5867` & `#5868` exploratory replays PASS | Pending | `$0` |
-| 0C | Trim `onlineMatch` Postgres egress (`stored-client-config` delta, `allocate-topic-push-seq` topic-only `RETURNING`, `idp_sessions`/outbox trims) | `-$55/mo` (`10.5 KB -> ~3–4 KB/seat`) | Partial (PR 1 merging) | Coordinator | Pending | `onlineMatch` egress `50,132 B -> 21,796 B` (`-3,180 B/match` below v31); next: trim `RETURNING *` nulls & `formulas` JSON | Pending | `$0` |
+| 0A | Coalesce same-request mutation + outbox PubSub notices & filter mapped outbox tables | `-$29/mo` (part of `6 -> 2` notices) | Live & Verified | Coordinator | #6248 | `onlineMatch` notices `6 -> 5` (`user:bob` search+pair merged with `coversFromPushSeq`); outbox payloads `242 B -> 141 B`; DbC 0 violations | Passed (`4bee85c422`, 2-player Scholar's Mate + both `/profile/games`) | `$0` (calibrating in v32) |
+| 0B | Fix `#6198` `chess_multiplayer_games` `NOTIFY_ONLY` regression via safe row-image projection + `coversFromPushSeq` `list-positions` range step | Recovers `+$600/mo` regression on `main` | Live & Verified | Coordinator | #6266 | `onlineMatch` requests `11 -> 6` (0 `user_games` refetches for both players); `#5867` & `#5868` exploratory replays PASS | Passed (`4bee85c422`, 2-player Scholar's Mate + Review 7/7 + both `/profile/games`) | `$0` |
+| 0C | Trim `onlineMatch` Postgres egress (`stored-client-config` delta, `allocate-topic-push-seq` topic-only `RETURNING`, universal null-stripped `RETURNING *` + columnar multi-row reads) | `-$55/mo` (`10.5 KB -> ~3–4 KB/seat`) | PR #2 live; PR #3 merging | Coordinator | #6266 + PR #3 | `onlineMatch` egress `24,976 B -> 20,409 B` (`-4,567 B/match` below v31, `~8.4 KB/seat`); `openAfterPlay` `6,968 B -> 5,292 B` (`-24.1%`) | `#6266` passed; PR #3 pending | `$0` |
 | 0D | Further hub notice trims (`5 -> 2/match`) | `-$88/mo` | Planned | Coordinator | — | Pending | Pending | `$0` |
-| 1A | Telemetry DO elimination (`0.2` calls/req -> Analytics Engine / sampled) & idle DO storage cleanup | `-$45/mo` | Launching | Subagent 1A | — | Pending | Pending | `$0` |
-| 1B | Verify & credit real DO awake time (`awakeMsPerCommand` -> `objectMsPerMessage` / `objectMsPerCall`) | `-$388/mo` | Launching | Subagent 1B/2A | — | Pending | Pending | `$0` |
-| 2A | WS Mux to ~95% (`mux_session_ws`) + real Worker CPU calibration | `-$437/mo` | Launching | Subagent 1B/2A | — | Pending | Pending | `$0` |
-| 2B | Signed Match Grant Tokens (direct WS connect/seed to Match Room DO, cut `roomCalls`) | `-$180/mo` | Launching | Subagent 2B | — | Pending | Pending | `$0` |
-| 3A | Zero-DO-write clean-finish online matches (WS attachments + HMAC-sealed copies, room-signed final PGN) | `-$266/mo` | Queued (Wave B) | Subagent 3 | — | Pending | Pending | `$0` |
-| 3B | Friend games 15 -> 120-ply grouping + `joinFriend` DO write trims (`<50M` free tier) | `-$107/mo` | Queued (Wave B) | Subagent 3 | — | Pending | Pending | `$0` |
-| 4 | Hot/Cold history tiering to R2 (`>30d` compressed bundles, local-first SQLite) + monthly time-partitioning | `-$425/mo` | Queued (Wave B) | Subagent 4 | — | Pending | Pending | `$0` |
-| 5 | WebRTC P2P (with DO fallback) for unrated casual & friend games (rated stays DO-authoritative) | `-$100–$170/mo` | Queued (Wave B) | Subagent 5 | — | Pending | Pending | `$0` |
+| 1A | Telemetry DO elimination (`0.2` calls/req -> Analytics Engine / sampled) & idle DO storage cleanup | `-$45/mo` | In Progress | Subagent 1A | — | Running in isolated worktree | Pending | `$0` |
+| 1B | Verify & credit real DO awake time (`awakeMsPerCommand` -> `objectMsPerMessage` / `objectMsPerCall`) | `-$388/mo` | Audited (collecting 7d) | Subagent 2A/1B | #6268 | RoomServer handler `4.17 ms/cmd` (`0.45 ms` chess), CF billed `30.38 ms/req`; PubSubHub `85.94 ms/req` blended with telemetry DO; hold crediting until 7d post-1A/2A | Read-only prod audit done | `$0` |
+| 2A | WS Mux to ~95% (`mux_session_ws`) + real Worker CPU calibration | `-$437/mo` | Merged (deploying) | Subagent 2A/1B | #6268 | In-band server-verified `grants.refresh` (`grants.updated`/`grants.retry`), concurrent `auth.rebind` dedup, `obs.beat` bearer rotation; 197/197 tests, 0 DbC violations | Deploying; watch `over60s` share | `$0` |
+| 2B | Signed Match Grant Tokens (direct WS connect/seed to Match Room DO, cut `roomCalls`) | `-$180/mo` | In Progress | Subagent 2B | — | Research done; implementing in isolated worktree | Pending | `$0` |
+| 3A | Zero-DO-write clean-finish online matches (WS attachments + HMAC-sealed copies; check `#5700`/`#6038` forced-reset loss before any rated change) | `-$266/mo` | Queued (gated check) | — | — | Pending | Pending | `$0` |
+| 3B | Friend games 15 -> 120-ply grouping + `joinFriend` DO write trims (`<50M` free tier) | `-$107/mo` | In Progress | Subagent 3B | — | Running in isolated worktree | Pending | `$0` |
+| 4A | Monthly Postgres time-partitioning on ephemeral/prunable tables (additive, `DROP PARTITION`, zero prod row mutation) | Vacuum/bloat + ops win | In Progress | Subagent 4A | — | Running in isolated worktree | Pending | `$0` |
+| 4B | Hot/Cold history tiering to R2 (`>30d` bundles) — **HELD** pending user confirmation on single-Postgres rule | `-$425/mo` | Held (user check) | — | — | Design/measurement only until confirmed | — | `$0` |
+| 5 | WebRTC P2P direct play for unrated casual & friend games (hidden in `platform/room/`, one-way handoff, rated stays DO-authoritative, TLA+/Lean verified, default OFF) | `-$100–$170/mo` | In Progress | Subagent 5 | — | Running in isolated worktree | Pending | `$0` |
 
 ## Shipped Log
 
 - **2027-01-02 (`2027-01-v31` baseline):** `#6163`, `#6174`, `#6175`, `#6178`, `#6182` live and verified (`$2,739.95/mo` planned, single-node `PS_160`, 2-player Scholar's Mate E2E + cross-player `/profile/games` delivery passed).
-- **2027-01-02 (`#6248`):** Coalesced same-request mutation+outbox PubSub notices (`onlineMatch` `6 -> 5`), filtered internal outbox/matchmaking tables from push payloads, created `docs/COST_ROADMAP_PROGRESS.md`.
+- **2027-01-02 (`#6248`, `#6266`):** Live and verified (`4bee85c422`, 2-player Scholar's Mate E2E + Review 7/7 + `/profile/games` on both White and Black, 0 errors). `onlineMatch` notices `6 -> 5`, recovered `#6198` `+$600/mo` regression (`11 -> 6` requests, `50,132 B -> 21,796 B` egress, `#5867` & `#5868` replays pass).
+- **2027-01-02 (`#6268`):** Phase 2A WS mux merged (in-band `grants.refresh`, concurrent `auth.rebind` dedup, `obs.beat` bearer rotation; 197/197 tests, 0 DbC violations) + Phase 1B prod telemetry audit recorded.
 - *(New shipped PRs appended here after merge and live production verification.)*

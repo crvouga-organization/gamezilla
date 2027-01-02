@@ -16,6 +16,8 @@ import { createTxChunkScheduler } from './dispatch-postgres-tx-chunks';
 import { partitionTxWave } from './partition-postgres-tx-wave';
 import {
   collectReadTables,
+  detectStarSelectTable,
+  isStarReturning,
   type ParsedWrite,
   parseCoalescableWrite,
   parseRowsCell,
@@ -31,9 +33,19 @@ const MAX_SETTLE_TICKS = 24;
 const TX_BATCHED_SYMBOL = Symbol.for(
   '@platform/sql-client-postgres-server/tx-batched'
 );
+const TX_TABLE_COLUMNS_SYMBOL = Symbol.for(
+  '@platform/sql-client-postgres-server/tx-table-columns'
+);
 
 export function isPostgresTransactionBatched(db: object): boolean {
   return Reflect.get(db, TX_BATCHED_SYMBOL) === true;
+}
+
+export function getPostgresTableColumns(
+  db: object
+): ReadonlyMap<string, readonly string[]> | undefined {
+  const value: unknown = Reflect.get(db, TX_TABLE_COLUMNS_SYMBOL);
+  return value instanceof Map ? value : undefined;
 }
 
 const DEFAULT_TIMESTAMP_COLUMNS: ReadonlySet<string> = new Set([
@@ -46,6 +58,7 @@ export type PostgresTransactionBatchOptions = {
   readonly maxPerStatement?: number | undefined;
   readonly maxWritesPerStatement?: number | undefined;
   readonly timestampColumns?: ReadonlySet<string> | undefined;
+  readonly tableColumns?: ReadonlyMap<string, readonly string[]> | undefined;
   readonly inTransaction?: boolean | undefined;
 };
 
@@ -54,6 +67,7 @@ type QueuedTxRead = {
   readonly query: Sql<Record<string, unknown>>;
   readonly readTables: ReadonlySet<string> | null;
   readonly sqlWeight: number;
+  readonly stripTopLevelNulls?: boolean;
   readonly parseCell: (
     cell: unknown,
     timestampColumns: ReadonlySet<string>
@@ -70,6 +84,7 @@ type QueuedTxWrite = {
   readonly allTables: ReadonlySet<string>;
   readonly hasReturning: boolean;
   readonly skipAllNullRows?: boolean;
+  readonly stripTopLevelNulls?: boolean;
   readonly appendOnlyInsert: boolean;
   readonly parseCell: (
     cell: unknown,
@@ -85,6 +100,7 @@ type TxBatchLimits = {
   readonly maxPerStatement: number;
   readonly maxWritesPerStatement: number;
   readonly timestampColumns: ReadonlySet<string>;
+  readonly tableColumns: ReadonlyMap<string, readonly string[]> | undefined;
   readonly inTransaction: boolean;
 };
 
@@ -123,16 +139,22 @@ function runDirectRequest<T>(
 
 function createQueuedTxRead<T extends Record<string, unknown>>(
   query: Sql<T>,
+  tableColumns: ReadonlyMap<string, readonly string[]> | undefined,
   resolve: (rows: T[]) => void,
   reject: (error: unknown) => void
 ): QueuedTxRead {
+  const starTable =
+    tableColumns === undefined ? null : detectStarSelectTable(query.sql);
+  const fillNullColumns =
+    starTable === null ? undefined : tableColumns?.get(starTable);
   return {
     kind: 'read',
     query: Sql.retype<Record<string, unknown>>(query),
     readTables: collectReadTables(query.sql),
     sqlWeight: readSqlWeight(query.sql),
+    ...(fillNullColumns !== undefined ? { stripTopLevelNulls: true } : {}),
     parseCell: (cell, tsCols) => {
-      const rows = parseRowsCell<T>(cell, tsCols);
+      const rows = parseRowsCell<T>(cell, tsCols, fillNullColumns);
       return () => resolve(rows);
     },
     reject,
@@ -141,11 +163,20 @@ function createQueuedTxRead<T extends Record<string, unknown>>(
 }
 
 function createQueuedTxWriteQuery<T extends Record<string, unknown>>(
-  query: Sql<T>,
-  parsed: ParsedWrite,
+  input: {
+    readonly query: Sql<T>;
+    readonly parsed: ParsedWrite;
+    readonly tableColumns: ReadonlyMap<string, readonly string[]> | undefined;
+  },
   resolve: (rows: T[]) => void,
   reject: (error: unknown) => void
 ): QueuedTxWrite {
+  const { query, parsed, tableColumns } = input;
+  const skipNullRows = shouldSkipAllNullRows(query);
+  const fillNullColumns =
+    !skipNullRows && isStarReturning(query.sql)
+      ? tableColumns?.get(parsed.writeTable)
+      : undefined;
   return {
     kind: 'write',
     query: Sql.retype<Record<string, unknown>>(query),
@@ -153,10 +184,11 @@ function createQueuedTxWriteQuery<T extends Record<string, unknown>>(
     readTables: parsed.readTables,
     allTables: parsed.allTables,
     hasReturning: parsed.hasReturning,
-    ...(shouldSkipAllNullRows(query) ? { skipAllNullRows: true } : {}),
+    ...(skipNullRows ? { skipAllNullRows: true } : {}),
+    ...(fillNullColumns !== undefined ? { stripTopLevelNulls: true } : {}),
     appendOnlyInsert: parsed.appendOnlyInsert,
     parseCell: (cell, tsCols) => {
-      const rows = parseRowsCell<T>(cell, tsCols);
+      const rows = parseRowsCell<T>(cell, tsCols, fillNullColumns);
       return () => resolve(rows);
     },
     reject,
@@ -229,16 +261,19 @@ type EnqueueTx = <T>(
 function buildQueueExec(
   db: SqlTx,
   enqueue: EnqueueTx,
-  afterChain: <T>(work: () => Promise<T>) => Promise<T>
+  afterChain: <T>(work: () => Promise<T>) => Promise<T>,
+  tableColumns: ReadonlyMap<string, readonly string[]> | undefined
 ) {
   return {
     query: <T extends Record<string, unknown>>(q: Sql<T>): Promise<T[]> => {
       if (isCoalescableRead(q))
-        return enqueue((res, rej) => createQueuedTxRead(q, res, rej));
+        return enqueue((res, rej) =>
+          createQueuedTxRead(q, tableColumns, res, rej)
+        );
       const parsed = parseCoalescableWrite(q, 'query');
       if (parsed !== null)
         return enqueue((res, rej) =>
-          createQueuedTxWriteQuery(q, parsed, res, rej)
+          createQueuedTxWriteQuery({ query: q, parsed, tableColumns }, res, rej)
         );
       return afterChain(() => db.query(q));
     },
@@ -294,7 +329,7 @@ function createTxQueue(db: SqlTx, limits: TxBatchLimits) {
       flush();
       scheduler.scheduleCommit(commit);
     },
-    ...buildQueueExec(db, enqueue, afterChain),
+    ...buildQueueExec(db, enqueue, afterChain, limits.tableColumns),
   };
 }
 
@@ -312,6 +347,7 @@ function resolveTxBatchLimits(
       options.maxWritesPerStatement ?? DEFAULT_MAX_WRITES_PER_STATEMENT
     ),
     timestampColumns: options.timestampColumns ?? DEFAULT_TIMESTAMP_COLUMNS,
+    tableColumns: options.tableColumns,
     inTransaction: options.inTransaction ?? hasPipelinedCommit(db),
   };
 }
@@ -323,6 +359,7 @@ function hasDefaultBatchOptions(
     options.maxPerStatement === undefined &&
     options.maxWritesPerStatement === undefined &&
     options.timestampColumns === undefined &&
+    options.tableColumns === undefined &&
     options.inTransaction === undefined
   );
 }
@@ -380,5 +417,9 @@ export function withPostgresTransactionBatching(
     });
   }
   Reflect.set(wrapper, TX_BATCHED_SYMBOL, true);
+  const resolvedColumns = options.tableColumns ?? getPostgresTableColumns(db);
+  if (resolvedColumns !== undefined) {
+    Reflect.set(wrapper, TX_TABLE_COLUMNS_SYMBOL, resolvedColumns);
+  }
   return propagateRequestMeta(db, wrapper);
 }
