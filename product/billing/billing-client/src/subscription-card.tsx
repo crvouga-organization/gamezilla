@@ -237,7 +237,11 @@ export function SubscriptionCard(props: SubscriptionCardProps): JSX.Element {
   return (
     <Task>
       <Show
-        when={props.view.state !== 'loading'}
+        when={
+          props.view.state !== 'loading' &&
+          `${props.view.state} ${props.view.entitlement}`
+        }
+        keyed
         fallback={
           <BillingStatusLine view={props.view} formatDate={props.formatDate} />
         }

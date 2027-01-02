@@ -272,45 +272,51 @@ function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
   const { t } = useLingui();
   const copy = useControlCopy(() => props.device);
   const spinnerOnly = () => props.plan().syncOnly;
+  const titled = () => !spinnerOnly() && copy.title() !== '';
+  const takeover = () => !spinnerOnly() && props.device.following;
+  const parts = () =>
+    [titled(), takeover(), syncing(props.device)].map(String).join();
   return (
-    <Section
-      purpose="presence"
-      dataSet={{
-        testid: 'space-device-control-status',
-        control: controlAttribute(props.device, props.locked),
-      }}
-    >
-      <Show when={!spinnerOnly() && copy.title()}>
-        <Section purpose="badge">
-          <Status
-            label={copy.title()}
-            meaning={disconnected(props.device) ? 'warning' : 'info'}
-            signal={disconnected(props.device) ? 'offline' : 'spectating'}
-          />
-        </Section>
-        <Supplement purpose="description">
-          {copy.role()}{' '}
-          <Show when={props.device.following}>
-            <Show
-              when={props.device.online || props.device.checking}
-              fallback={<Trans>Reconnect to use this device.</Trans>}
-            >
-              <Trans>Another device is in control.</Trans>
+    <Show when={parts()} keyed>
+      <Section
+        purpose="presence"
+        dataSet={{
+          testid: 'space-device-control-status',
+          control: controlAttribute(props.device, props.locked),
+        }}
+      >
+        <Show when={titled()}>
+          <Section purpose="badge">
+            <Status
+              label={copy.title()}
+              meaning={disconnected(props.device) ? 'warning' : 'info'}
+              signal={disconnected(props.device) ? 'offline' : 'spectating'}
+            />
+          </Section>
+          <Supplement purpose="description">
+            {copy.role()}{' '}
+            <Show when={props.device.following}>
+              <Show
+                when={props.device.online || props.device.checking}
+                fallback={<Trans>Reconnect to use this device.</Trans>}
+              >
+                <Trans>Another device is in control.</Trans>
+              </Show>
             </Show>
-          </Show>
-        </Supplement>
-      </Show>
-      <Show when={!spinnerOnly() && props.device.following}>
-        <TakeControlButton device={props.device} plan={props.plan} />
-      </Show>
-      <Show when={syncing(props.device)}>
-        <Loading
-          scope="sync"
-          label={t`Waiting for the space to sync…`}
-          dataSet={{ testid: 'space-sync-indicator' }}
-        />
-      </Show>
-    </Section>
+          </Supplement>
+        </Show>
+        <Show when={takeover()}>
+          <TakeControlButton device={props.device} plan={props.plan} />
+        </Show>
+        <Show when={syncing(props.device)}>
+          <Loading
+            scope="sync"
+            label={t`Waiting for the space to sync…`}
+            dataSet={{ testid: 'space-sync-indicator' }}
+          />
+        </Show>
+      </Section>
+    </Show>
   );
 }
 

@@ -15,11 +15,12 @@ import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
-function mount() {
+function mount({ connected: first = true } = {}) {
   const time = createHarnessClock();
   const [phase, setPhase] = createSignal<'turn' | 'waiting' | 'finished'>(
     'turn'
   );
+  const [connected, setConnected] = createSignal(first);
   const sent: Message[] = [];
   const listeners = new Set<(message: Message) => void>();
   const channel = {
@@ -35,7 +36,11 @@ function mount() {
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext viewport={{ width: 390, height: 844 }}>
-        <MatchReactions me="alice" live={channel} phase={phase()} />
+        <MatchReactions
+          me="alice"
+          live={connected() ? channel : null}
+          phase={phase()}
+        />
       </TaskContext>
     </ClockProvider>
   ));
@@ -44,6 +49,7 @@ function mount() {
     sent,
     time,
     setPhase,
+    setConnected,
     receive(from: string) {
       for (const listener of listeners)
         listener(MatchReaction({ from, id: 'thanks' }));
@@ -69,6 +75,21 @@ test('one press clears the current reaction and muted phrases never replay', () 
   time.clock.advance(4_000);
   flush();
   expect(screen.getByTestId('match-react')).toHaveTextContent('React');
+});
+
+test('the buttons hold their place while the room connects, and work once it has', () => {
+  const { sent, setConnected } = mount({ connected: false });
+  const react = screen.getByTestId('match-react');
+  expect(react).toBeDisabled();
+
+  setConnected(true);
+  flush();
+
+  expect(screen.getByTestId('match-react')).toBe(react);
+  expect(react).not.toBeDisabled();
+  press('match-react');
+  press('react-well-played');
+  expect(sent).toEqual([ReactToMatch('well-played')]);
 });
 
 test('the picker sends only an id and closes without changing the board', () => {
