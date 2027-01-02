@@ -201,12 +201,12 @@ export const COST_ASSUMPTIONS = {
   },
   telemetryCallsPerRequest: {
     label: 'Calls to the metric totals per request',
-    low: 0.05,
-    expected: 0.2,
-    high: 1,
+    low: 0,
+    expected: 0,
+    high: 0,
     basis: 'code',
     source:
-      'A Worker reports at most every ten seconds; high is the week measured before that',
+      '#6291/#6298 removed PUBSUB_HUB("metrics-aggregate") DO calls; adaptive direct R2 OTLP metric exports are charged under fileWrites',
   },
   logBytesPerRequest: {
     label: 'Platform log bytes kept per request',
@@ -303,6 +303,11 @@ export function assumptionValues(
         'cost assumption serverFree must be non-negative'
       );
       assert.ok(value < 1, 'cost assumption serverFree must stay below 1');
+    } else if (id === 'telemetryCallsPerRequest') {
+      assert.nonNegative(
+        value,
+        'cost assumption telemetryCallsPerRequest must be non-negative'
+      );
     } else {
       assert.positive(value, `cost assumption ${id} must be positive`);
     }

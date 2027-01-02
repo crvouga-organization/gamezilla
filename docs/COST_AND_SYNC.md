@@ -72,7 +72,7 @@ Busy rooms stay on old code for up to a day, installed apps much longer. Release
 
 ## Storage forecast
 
-The `v31` forecast budgets **$2,739.95/month planned** (`$27.24` per million matches, p10–p90 `$25.42–$36.37/M`, one `PS_160` node) at 4 million active players and 100 million monthly matches, using [Cloudflare's public rates](https://developers.cloudflare.com/durable-objects/platform/pricing/). The cost report prints the rest.
+The `v32` forecast budgets **$2,636.19/month planned** (`$26.20` per million matches, p10–p90 `$24.29–$34.87/M`, one `PS_160` node) at 4 million active players and 100 million monthly matches, using [Cloudflare's public rates](https://developers.cloudflare.com/durable-objects/platform/pricing/). The cost report prints the rest.
 
 - With unlimited puzzle quota, `ratePuzzleAttempt` takes `chargeQuota: true` instead of a separate `consumeQuota` mutation.
 - Online match groups hold 80 entries (120 when every socket allows it), at most 12,000 bytes. Disconnects, private events, effects and endings flush at once.

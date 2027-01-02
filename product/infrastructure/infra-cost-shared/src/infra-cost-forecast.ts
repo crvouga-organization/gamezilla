@@ -47,7 +47,9 @@ const MONTHS_OF_PLAY = 12;
 const MESSAGES_PER_BILLED_CALL = 20;
 const MOVES_WHEN_MEASURED = 4;
 const ONLINE_MOVES_PER_SAVED_ROW = 80;
-const FRIEND_MOVES_PER_SAVED_ROW = 15;
+const FRIEND_MOVES_PER_SAVED_ROW = 120;
+const PEOPLE_PER_TELEMETRY_ISOLATE = 100_000;
+const TELEMETRY_ARCHIVE_PUTS_PER_ISOLATE_MINUTE = 1.5;
 const ONLINE_EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE = 116 / 62;
 const FRIEND_EXTRA_ARCHIVE_PAYLOAD_BYTES_PER_EXTRA_MOVE = 59 / 62;
 
@@ -350,6 +352,15 @@ function peopleLoadFromPlay(
       shards * SECONDS_PER_MONTH * POSITION_READS_PER_HUB_SECOND
     );
   const spaceFiles = spaceFileCount(known, values, side);
+  const telemetryFiles =
+    side === 'now'
+      ? Math.min(
+          requests,
+          Math.max(1, Math.ceil(known / PEOPLE_PER_TELEMETRY_ISOLATE)) *
+            TELEMETRY_ARCHIVE_PUTS_PER_ISOLATE_MINUTE *
+            MINUTES_PER_MONTH
+        )
+      : 0;
   const { objectRequests, objectGbSeconds } = billedObjectMetrics({
     played,
     values,
@@ -371,7 +382,7 @@ function peopleLoadFromPlay(
       objectStoredGb:
         (known * values.accountsPerActive * values.roomBytesPerAccount) /
         BYTES_PER_GB,
-      fileWrites: spaceFiles,
+      fileWrites: spaceFiles + telemetryFiles,
       filesStoredGb:
         (spaceFiles * monthsOfPlay * values.fileBytesPerSpace) / BYTES_PER_GB,
       logGb: (requests * values.logBytesPerRequest) / BYTES_PER_GB,
