@@ -29,7 +29,7 @@ import { isClientCommandId } from './wire';
 export const DIRECT_PLAY_GENESIS_HASH = '0000000000000000' as const;
 export const MAX_DIRECT_PLAY_REORDER_WINDOW = 16 as const;
 
-export function computeDirectPlayEntryHash(fields: {
+function computeDirectPlayEntryHash(fields: {
   readonly topic: string;
   readonly seq: number;
   readonly prevHash: string;

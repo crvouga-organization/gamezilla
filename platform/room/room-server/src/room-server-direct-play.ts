@@ -340,7 +340,7 @@ export function createRoomServerDirectPlay<
   return { directPlay, handleSignal };
 }
 
-export function signalHandlerForRoom<Identity>(deps: {
+function signalHandlerForRoom<Identity>(deps: {
   readonly directPlay: RoomServerDirectPlay;
   readonly connections: Map<string, RoomConnection>;
   readonly clock: import('@platform/clock-shared/types').Clock;
@@ -379,7 +379,7 @@ export function signalHandlerForRoom<Identity>(deps: {
     });
 }
 
-export function routeRoomSignal<Identity>(args: {
+function routeRoomSignal<Identity>(args: {
   readonly directPlay: RoomServerDirectPlay;
   readonly connections: Map<string, RoomConnection>;
   readonly connection: RoomConnection;
