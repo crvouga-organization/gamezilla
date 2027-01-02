@@ -136,16 +136,21 @@ async function buildReleaseArtifacts() {
   }
 }
 
-async function buildAndUploadVersion() {
+async function checkWorkerContracts(): Promise<void> {
   const { assertWorkerContracts } = await import(
     '@apps/api/scripts/contract-manifest'
   );
   await assertWorkerContracts();
+}
+
+async function buildAndUploadVersion() {
   const [
-    ,
-    { config: prebuiltConfig, previousVersion },
-    [rawSecrets, before, handover],
-  ] = await buildReleaseArtifacts();
+    [
+      ,
+      { config: prebuiltConfig, previousVersion },
+      [rawSecrets, before, handover],
+    ],
+  ] = await Promise.all([buildReleaseArtifacts(), checkWorkerContracts()]);
   const dist = join(productDir, 'dist');
   writeFileSync(
     join(dist, 'artifact-provenance.json'),

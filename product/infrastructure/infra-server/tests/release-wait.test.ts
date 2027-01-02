@@ -69,7 +69,7 @@ test('promotion starts within one second of the handoff, without waiting for the
     sha256: DIGEST,
   });
   expect(world.elapsed()).toBeLessThanOrEqual(36_000);
-  expect(world.asked.length).toBeLessThan(20);
+  expect(world.asked.length).toBeLessThan(28);
   expect(world.asked[1]).toBe(
     `release-version-1 @${String(QUICKEST_BUILD_MS)}`
   );

@@ -1,0 +1,4 @@
+{
+  "summary": "A mobile release also updates the apps installed before the last native change, but that list was tied to one native version. The next native change emptied it, so every app installed before it stayed on the web code of that day while each release reported success.",
+  "regressionTest": "apps/stack/scripts/publish-mobile-update.test.ts"
+}

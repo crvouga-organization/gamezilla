@@ -1,10 +1,10 @@
 import { fieldOf } from './wire-shape.ts';
 
 export const BUILD_JOB = 'Build and upload release';
-export const QUICKEST_BUILD_MS = 20_000;
-const POLL_MS = 1_000;
+export const QUICKEST_BUILD_MS = 24_000;
+const POLL_MS = 500;
 const REFUSED_POLL_MS = 5_000;
-const BUILD_CHECK_EVERY = 10;
+const BUILD_CHECK_EVERY = 20;
 export const LONGEST_WAIT_MS = 13 * 60_000;
 
 export type ReleaseWaitPorts = {

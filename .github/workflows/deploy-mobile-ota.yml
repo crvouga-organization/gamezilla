@@ -33,13 +33,49 @@ jobs:
       group: mobile-ota-${{ github.sha }}
       cancel-in-progress: false
     steps:
+      - name: Fetch the pinned tools while the code arrives
+        id: start
+        env:
+          BUN_VERSION: 1.5.0
+          BUN_SHA256: a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e
+          NODE_VERSION: 26.12.0
+          NODE_SHA256: d9f88af72ad34f7ddf8e67289829f1698f54b6254f7d4f54b7453117ff1a3d2c
+        run: |
+          echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          mkdir "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          fetch() {
+            curl -fsSL --retry 3 --retry-all-errors --connect-timeout 10 --max-time 60 "$2" -o "$1"
+            echo "$3  $1" | sha256sum --check --strict
+          }
+          {
+            fetch bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v$BUN_VERSION/bun-linux-x64.zip" "$BUN_SHA256" \
+              && unzip -q bun.zip && mv bun-linux-x64 bun && ln -s bun bun/bunx && echo ok > bun.done || echo failed > bun.done
+          } > bun.log 2>&1 &
+          {
+            fetch node.tar.gz "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.gz" "$NODE_SHA256" \
+              && mkdir node && tar -xzf node.tar.gz -C node --strip-components=1 && echo ok > node.done || echo failed > node.done
+          } > node.log 2>&1 &
+      - name: Restore the source already fetched today
+        id: source
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git
+          key: release-source-v1-${{ steps.start.outputs.day }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          tools: bun node
-          workspace: 'false'
+          clean: false
+      - name: Use the pinned tools
+        run: |
+          cd "$RUNNER_TEMP/tools"
+          for _ in $(seq 1200); do
+            [[ -f bun.done && -f node.done ]] && break
+            sleep 0.1
+          done
+          cat bun.log node.log
+          [[ "$(cat bun.done node.done)" == $'ok\nok' ]]
+          printf '%s\n' "$PWD/bun" "$PWD/node/bin" >> "$GITHUB_PATH"
       - uses: ./.github/actions/release-setup
         with:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
