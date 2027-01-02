@@ -128,7 +128,7 @@ Run `bun run spec:ownership` to check a branch's commits since `origin/main`.
 [Resume Verification](../.github/workflows/ops-resume-verification.yml) checks
 main after ten minutes. It dispatches missing runs, retries a skipped, cancelled
 or timed-out first attempt once and starts every scheduled workflow that is 20
-minutes late and idle, once per missed time. Each must do the same work when
+minutes late and idle once per missed time. Each must do the same work when
 dispatched without inputs. Each availability round restarts reporting and
 verification sweeps idle for 15 minutes. Secret scanning and
 schema evolution cover commits since their own last success.
@@ -138,15 +138,15 @@ critical flow (sign-up, test-Stripe subscribing, multiplayer, matchmaking)
 against production every 30 minutes and films it into one report.
 [Diagnostics](../.github/workflows/verify-live-journey-diagnostics.yml) checks one.
 Each [Verify Availability](../.github/workflows/verify-availability.yml) run
-starts the next after the five-minute `factory-clock` wait, because GitHub drops
+starts the next after the five-minute `factory-clock` wait: GitHub drops
 scheduled runs.
 
 ## Failure reporting
 
 [Ops Failure Reconciliation](../.github/workflows/ops-failure-reconciliation.yml)
 scans from its last success and gives a missed schedule 45 minutes of grace.
-A resumed run meets the schedule; failing jobs report their own issues. An
-overdue issue means recovery did not start it. Dispatch it after an outage.
+A resumed run meets the schedule; failing jobs report their own issues;
+overdue issues mean recovery failed. Dispatch after an outage.
 
 [Ops Crash Reports](../.github/workflows/ops-crash-reports.yml) adds the failing
 source lines to automatic crash reports and closes repeats. It reads the unserved

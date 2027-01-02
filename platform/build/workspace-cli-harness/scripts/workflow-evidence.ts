@@ -119,7 +119,7 @@ export function passedObservers(runs: readonly Run[]) {
   return runs.flatMap((observer) => {
     const [, id, sha] = origin(observer) ?? [];
     const source = sources.get(Number(id));
-    if (observer.conclusion !== 'success' || source?.head_sha !== sha)
+    if (observer.conclusion !== 'success' || !source || source.head_sha !== sha)
       return [];
     return [
       {

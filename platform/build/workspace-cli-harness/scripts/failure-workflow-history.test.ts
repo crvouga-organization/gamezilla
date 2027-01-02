@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { reconcile } from './failure-reconciliation-report';
 import { currentIssueKey, resultKey } from './failure-workflow-history';
 import { skipDisplacedRun, superseded } from './verification-replacement';
-import { observedRun } from './workflow-evidence';
+import { observedRun, passedObservers } from './workflow-evidence';
 import { coveredUntil, scheduleObserved } from './workflow-schedule';
 
 test('only equivalent verification triggers share active issues', () => {
@@ -113,6 +113,21 @@ test('a dispatch that repeats the scheduled work meets the schedule whatever its
     )[0]?.key;
   const path = '.github/workflows/' + narrowed + '.yml';
   expect(issue(path, 'workflow_dispatch')).toBe(issue(path, 'schedule'));
+});
+
+test('a passing run that observes nothing is not an observer', () => {
+  const run = {
+    id: 10,
+    head_sha: 'a'.repeat(40),
+    html_url: '',
+    event: 'schedule',
+    created_at: '',
+    updated_at: '',
+    conclusion: 'success',
+    run_attempt: 1,
+    path: '.github/workflows/verify-health.yml',
+  };
+  expect(passedObservers([run])).toEqual([]);
 });
 
 test('a run covers the ticks that pass while it works', () => {
