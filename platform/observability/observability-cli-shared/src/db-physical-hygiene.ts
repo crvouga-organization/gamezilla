@@ -290,13 +290,32 @@ function recentStatement(
   };
 }
 
+function oncePerQuery(
+  rows: readonly StatementHygieneRow[]
+): ReadonlyMap<string, StatementHygieneRow> {
+  const byQuery = new Map<string, StatementHygieneRow>();
+  for (const row of rows) {
+    const seen = byQuery.get(row.query_id);
+    const calls = num(row.calls) + num(seen?.calls ?? 0);
+    const total = num(row.total_exec_ms) + num(seen?.total_exec_ms ?? 0);
+    byQuery.set(row.query_id, {
+      ...row,
+      calls,
+      total_exec_ms: total,
+      mean_exec_ms: calls > 0 ? total / calls : 0,
+      rows: num(row.rows) + num(seen?.rows ?? 0),
+    });
+  }
+  return byQuery;
+}
+
 function statementsSince(
   previous: readonly StatementHygieneRow[],
   current: readonly StatementHygieneRow[]
 ): StatementHygieneRow[] {
-  const prior = new Map(previous.map((row) => [row.query_id, row]));
+  const prior = oncePerQuery(previous);
   const recent: StatementHygieneRow[] = [];
-  for (const row of current) {
+  for (const row of oncePerQuery(current).values()) {
     const next = recentStatement(row, prior.get(row.query_id));
     if (next !== undefined) recent.push(next);
   }
