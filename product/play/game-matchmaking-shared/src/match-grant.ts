@@ -42,7 +42,7 @@ const matchGrantClaimsSchema = z
   })
   .strict();
 
-export type MatchGrantClaims = z.infer<typeof matchGrantClaimsSchema>;
+type MatchGrantClaims = z.infer<typeof matchGrantClaimsSchema>;
 
 export type MatchGrantVerifyFailureReason =
   | 'missing_secret'
@@ -136,12 +136,12 @@ function validControlsForRoster(
   return true;
 }
 
-export function matchGrantCommandId(matchId: string): string {
+function matchGrantCommandId(matchId: string): string {
   assert.nonEmptyString(matchId, 'match grant matchId must be non-empty');
   return `match:${matchId}:initial`;
 }
 
-export function matchGrantSeedPayload(
+function matchGrantSeedPayload(
   claims: Pick<MatchGrantClaims, 'game' | 'controls'>
 ) {
   return claims.controls.length === 0

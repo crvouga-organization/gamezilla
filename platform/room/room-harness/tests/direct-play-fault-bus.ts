@@ -22,7 +22,7 @@ import {
 import type { RoomState, RoomTamperRefusal } from '@platform/room-shared/types';
 import { testPorts } from './ports';
 
-export const TURN_IP = '198.51.100.10';
+const TURN_IP = '198.51.100.10';
 
 export function sampleSdp(includeHost: boolean): string {
   const lines = [

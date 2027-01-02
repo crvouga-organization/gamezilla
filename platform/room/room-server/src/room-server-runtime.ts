@@ -16,7 +16,7 @@ import type {
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { LiveStateWriter } from './room-server-live-state';
 
-export function roomRuntimePorts<C extends RoomCommandPayload>(args: {
+function roomRuntimePorts<C extends RoomCommandPayload>(args: {
   readonly storage: RoomStorage;
   readonly topic: string;
   readonly broadcast: LiveRoomPorts<C>['broadcast'];

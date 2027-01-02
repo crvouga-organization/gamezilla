@@ -24,7 +24,7 @@ export type RoomServiceReadyContext = {
   readonly commandType?: string;
 };
 
-export type RoomUpgradeServer = {
+type RoomUpgradeServer = {
   readonly lastSeq: number;
   injectServiceCommand(message: {
     readonly id: string;

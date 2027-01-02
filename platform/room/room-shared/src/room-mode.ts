@@ -33,7 +33,7 @@ export type RoomOptimizationFlags = {
   readonly clientCheckedEndReplay: boolean;
 };
 
-export type RoomParticipantPolicy = {
+type RoomParticipantPolicy = {
   readonly relationship: RoomRelationshipFact;
   readonly relayOnlyRequested: boolean;
 };

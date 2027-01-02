@@ -9,15 +9,6 @@ import {
   type DirectPlayWireMessage,
   narrowDirectPlaySignal,
 } from '@platform/room-shared/direct-play-phase';
-import {
-  createDirectPlayTransport,
-  type DirectPlayTransportArgs,
-} from '@platform/room-shared/peer-transport';
-import type { ClientTransport } from '@platform/room-shared/transport';
-import {
-  WebSocketRoomTransport,
-  type WebSocketRoomTransportOptions,
-} from './websocket-transport';
 
 export type WebRtcDataChannelPort = {
   readonly readyState: string;
@@ -322,22 +313,4 @@ export function createWebRtcPeerLinkFactory(
   assert.defined(options, 'createWebRtcPeerLinkFactory requires options');
   return ({ iceTransportPolicy, callbacks }) =>
     new BrowserWebRtcPeerLink(callbacks, iceTransportPolicy, options);
-}
-
-export function createWebDirectPlayTransport(
-  args: Omit<DirectPlayTransportArgs, 'serverTransport' | 'peerLinkFactory'> & {
-    readonly websocket: WebSocketRoomTransportOptions;
-    readonly webrtc?: WebRtcPeerLinkOptions;
-  }
-): ClientTransport {
-  assert.defined(
-    args.websocket,
-    'createWebDirectPlayTransport requires websocket options'
-  );
-  const serverTransport = new WebSocketRoomTransport(args.websocket);
-  return createDirectPlayTransport({
-    ...args,
-    serverTransport,
-    peerLinkFactory: createWebRtcPeerLinkFactory(args.webrtc),
-  });
 }

@@ -46,9 +46,7 @@ import {
   WIRE_VERSION,
 } from './wire';
 
-export const DEFAULT_DIRECT_PLAY_ICE_TIMEOUT_MS = 5_000;
-
-export type { DirectPlayRoomModule } from './channel-session';
+const DEFAULT_DIRECT_PLAY_ICE_TIMEOUT_MS = 5_000;
 
 export type DirectPlayTransportArgs = {
   readonly serverTransport: ClientTransport;
