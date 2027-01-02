@@ -3,31 +3,49 @@ import {
   type SpaceTabItem,
   SpaceTabStrip,
 } from '@product/collab-ui-client/space-directory';
+import { storedText } from '@product/moderation-shared/stored-text';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, mapArray } from 'solid-js';
+import { useGamesRegistry } from './games-registry-context';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
-import { closeSpaceDetail, openSpaceDetail } from './space-routes';
+import { leaveForSpaces, openSpaceDetail } from './space-routes';
 import { useRequestStopSpace } from './stop-space-modal-provider';
 import { useOpenSpacePresence } from './use-open-space-presence';
 import { useOpenSpaceSessionIds } from './use-open-space-session-ids';
 import { useSpaceCan } from './use-space-can';
-import { useSpaceDisplayTitle } from './use-space-display-title';
+import { useSpaceIdentity } from './use-space-display-title';
 import { useStartSpace } from './use-start-space';
 
 function useSpaceTabEntries(
   tabIds: Accessor<readonly string[]>,
   currentSpaceId: () => string
 ) {
+  const games = useGamesRegistry();
   return mapArray(tabIds, (spaceId) => {
-    const title = useSpaceDisplayTitle(() => spaceId);
+    const identity = useSpaceIdentity(() => spaceId);
     const presence = useOpenSpacePresence(() => spaceId);
     const canStop = useSpaceCan(() => spaceId, PERMISSION.spacesStop);
     const canLeave = useSpaceCan(() => spaceId, PERMISSION.spacesLeave);
+    const gameTitle = createMemo(() => {
+      const id = presence.selectedGameId();
+      if (id === null) return null;
+      const game = games.find((each) => each.id === id);
+      return game === undefined
+        ? null
+        : (game.mode?.game ?? game.presentation?.name() ?? game.title);
+    });
+    const label = createMemo(() => {
+      const customTitle = storedText(identity.space.title()).trim();
+      if (customTitle.length > 0) {
+        return identity.title() || spaceId;
+      }
+      return gameTitle() ?? (identity.title() || spaceId);
+    });
     return {
       spaceId,
       get title() {
-        return title() || spaceId;
+        return label();
       },
       get active() {
         return currentSpaceId() === spaceId;
@@ -84,7 +102,7 @@ export function ConnectedSpaceTabStrip(props: {
               const remaining = tabIds().find((id) => id !== spaceId);
               if (router === undefined) return;
               if (remaining !== undefined) openSpaceDetail(router, remaining);
-              else closeSpaceDetail(router);
+              else leaveForSpaces(router);
             },
           }
         : undefined;
@@ -109,7 +127,7 @@ export function ConnectedSpaceTabStrip(props: {
         });
       }}
       onShowOverview={() => {
-        if (router !== undefined) closeSpaceDetail(router);
+        if (router !== undefined) leaveForSpaces(router);
       }}
     />
   );
