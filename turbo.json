@@ -1946,6 +1946,7 @@
       ],
       "outputs": [
         "apps/client-swift/src/assets.xcassets/table-*.colorset/Contents.json",
+        "platform/ui/ui-client/src/game-surface-tokens.css",
         "platform/ui/ui-client/src/theme.css",
         "platform/ui/ui-client/src/tokens.css",
         "platform/ui/ui-client/src/tokens.json",

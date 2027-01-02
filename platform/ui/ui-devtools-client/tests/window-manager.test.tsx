@@ -1,4 +1,13 @@
-import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import {
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  mock,
+  spyOn,
+  test,
+} from 'bun:test';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { OverlayPortalProvider } from '@platform/ui-client/overlay-portal';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import {
@@ -17,6 +26,9 @@ import { createSignal } from 'solid-js';
 import { WindowManager } from '../src/window-manager/index';
 import type { WindowPanel } from '../src/window-manager-types';
 import { renderUi } from './render';
+
+// Menus open in the same turn as the press; load their panel first.
+beforeAll(prefetchDeferred);
 
 function mustAt<T>(items: readonly T[], index: number): T {
   const item = items[index];

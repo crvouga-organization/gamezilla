@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { afterEach, beforeAll, describe, expect, mock, test } from 'bun:test';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
@@ -27,6 +27,10 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, flush, Show } from 'solid-js';
 import { installNativeTouchFeedback } from '../src/press-feedback';
 import { ScreenBaseCompact } from '../src/screen-base-compact/index';
+import { preloadSwipeDismiss } from '../src/swipe-dismiss';
+
+// The swipe engine loads after first paint; these tests swipe at once.
+beforeAll(preloadSwipeDismiss);
 
 afterEach(() => {
   cleanup();

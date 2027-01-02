@@ -4,7 +4,7 @@ import {
   SHARED_MATCHMAKING_SCREEN,
 } from '@product/game-matchmaking-shared/multiplayer-link';
 import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
-import { CLASSROOM_SCREEN } from '@product/spaces-shared/games';
+import { CLASSROOM_SCREEN } from '@product/spaces-shared/game-screens';
 import type { SpaceModeOutline } from '@product/spaces-shared/space-mode';
 import { GAME_CAPABILITY_ID } from './game-capabilities';
 

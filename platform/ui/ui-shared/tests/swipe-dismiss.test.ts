@@ -1,13 +1,13 @@
 import { describe, expect, mock, test } from 'bun:test';
+import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';
 import {
   moveSwipe,
   shouldDismissSwipe,
   startSwipe,
-  swipeBackdropOpacity,
   swipeDirectionFromDelta,
   swipeProgress,
   swipeTransformCss,
-} from '@platform/ui-shared/escape-dismiss-stack';
+} from '@platform/ui-shared/swipe-gesture';
 import {
   swipeDismissDurationMs,
   swipeRubberBandOffset,

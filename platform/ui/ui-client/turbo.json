@@ -7,6 +7,7 @@
       "dependsOn": [
         "@platform/a11y-shared#src",
         "@platform/assert-shared#src",
+        "@platform/async-shared#src",
         "@platform/browser-client#src",
         "@platform/cache-shared#src",
         "@platform/clock-client#src",

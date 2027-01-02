@@ -1,3 +1,4 @@
+import '@platform/ui-client/game-surface-tokens.css';
 import { t } from '@lingui/core/macro';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { AvatarSeatColor } from '@platform/ui-client/avatar';

@@ -8,6 +8,7 @@ import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 
 import type { GameCommandContext, GameDefinition, HeldGame } from './game';
+import { CLASSROOM_SCREEN } from './game-screens';
 
 export type SelectedGameId = string | null;
 
@@ -214,7 +215,7 @@ export function createGamesEventReducer() {
     }));
 }
 
-export const CLASSROOM_SCREEN = 'classroom';
+export { CLASSROOM_SCREEN };
 
 const key = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(value);

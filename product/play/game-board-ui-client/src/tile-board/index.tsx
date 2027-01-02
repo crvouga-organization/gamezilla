@@ -1,3 +1,4 @@
+import '@platform/ui-client/game-surface-tokens.css';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {

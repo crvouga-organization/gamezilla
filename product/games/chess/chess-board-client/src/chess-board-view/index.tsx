@@ -1,3 +1,4 @@
+import '@platform/ui-client/game-surface-tokens.css';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useOptionalColorScheme } from '@platform/ui-client/theme-context';

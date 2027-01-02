@@ -11,11 +11,8 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
-import {
-  createScreenGhostController,
-  type GhostPresentation,
-  type ScreenGhostController,
-} from './screen-ghost';
+import type { GhostPresentation, ScreenGhostController } from './screen-ghost';
+import { createDeferredScreenGhostController } from './screen-ghost-deferred';
 
 export type NavigationDirection =
   | 'initial'
@@ -499,7 +496,7 @@ export function createNavigationTransitionRuntime(
     tabPathSets: new Set(),
     modalPrefixSets: new Set(),
     frameListeners: new Set(),
-    ghost: createScreenGhostController(),
+    ghost: createDeferredScreenGhostController(),
     pendingDirection: undefined,
     pendingSkip: false,
     releaseMotionHold: null,

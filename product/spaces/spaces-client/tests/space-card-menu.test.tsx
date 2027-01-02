@@ -1,4 +1,5 @@
-import { afterEach, expect, mock, test } from 'bun:test';
+import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
+import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -16,6 +17,9 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
+
+// Menus open in the same turn as the press; load their panel first.
+beforeAll(prefetchDeferred);
 
 afterEach(cleanup);
 

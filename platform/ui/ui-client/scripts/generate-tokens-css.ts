@@ -9,7 +9,11 @@ import {
 import { slashPath } from '@platform/os-shared/slash-path';
 import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';
 import { parseCssColor } from '@platform/ui-shared/css-color';
-import { renderThemeCss, renderTokensCss } from '@platform/ui-shared/css-vars';
+import {
+  renderGameSurfaceTokensCss,
+  renderOpeningTokensCss,
+  renderThemeCss,
+} from '@platform/ui-shared/css-vars';
 import { kebab } from '@platform/ui-shared/document-palette';
 import { renderTokenNamesTs } from '@platform/ui-shared/render-token-names';
 import { renderTokensJson } from '@platform/ui-shared/render-tokens-json';
@@ -88,7 +92,11 @@ const OUTPUTS: readonly { readonly file: string; readonly text: string }[] = [
   appleColorSet('surface'),
   appleColorSet('surfaceElevated'),
   appleColorSet('text'),
-  { file: path.join(PKG, 'src', 'tokens.css'), text: renderTokensCss() },
+  { file: path.join(PKG, 'src', 'tokens.css'), text: renderOpeningTokensCss() },
+  {
+    file: path.join(PKG, 'src', 'game-surface-tokens.css'),
+    text: renderGameSurfaceTokensCss(),
+  },
   { file: path.join(PKG, 'src', 'theme.css'), text: renderThemeCss() },
   { file: path.join(PKG, 'src', 'tokens.json'), text: renderTokensJson() },
   {

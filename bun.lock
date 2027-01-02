@@ -4198,6 +4198,7 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@platform/async-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@solidjs/testing-library": "catalog:",
@@ -4299,6 +4300,7 @@
         "@lingui/core": "catalog:",
         "@platform/a11y-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/browser-client": "workspace:*",
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-client": "workspace:*",
@@ -4359,6 +4361,7 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
+        "@platform/async-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@solidjs/testing-library": "catalog:",

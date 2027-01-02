@@ -1,3 +1,4 @@
+import { deferredModule } from '@platform/async-shared/deferred';
 import {
   createSteadyEffect,
   createSteadySignal,
@@ -36,7 +37,25 @@ import {
 } from 'solid-js';
 import { createMediaQuery } from '../media-query';
 import { observeElementResize } from '../observe-element-resize';
-import { installNativeTouchFeedback } from '../press-feedback';
+
+// Touch press feedback only matters once someone touches the screen, so it
+// loads after the opening screen instead of with it.
+const PRESS_FEEDBACK = deferredModule(() => import('../press-feedback'));
+
+function installTouchFeedbackSoon(doc: Document): () => void {
+  let live = true;
+  let release: (() => void) | undefined;
+  PRESS_FEEDBACK.load().then(
+    (feedback) => {
+      if (live) release = feedback.installNativeTouchFeedback(doc);
+    },
+    () => undefined
+  );
+  return () => {
+    live = false;
+    release?.();
+  };
+}
 
 export const UI_CUES = [
   'press',
@@ -407,7 +426,7 @@ export function ThemeProvider(props: ThemeProviderProps): JSX.Element {
   createSteadyEffect(host, (element) =>
     element === undefined
       ? undefined
-      : installNativeTouchFeedback(element.ownerDocument)
+      : installTouchFeedbackSoon(element.ownerDocument)
   );
   const layout = createHostLayout(host, fixed.layout);
   const breakpoint = createMemo(() => getBreakpoint(layout().width));

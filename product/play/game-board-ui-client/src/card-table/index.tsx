@@ -1,3 +1,4 @@
+import '@platform/ui-client/game-surface-tokens.css';
 import { createSteadySignal } from '@platform/clock-client/steady';
 import { Button } from '@platform/ui-client/button';
 import { SdkButton } from '@platform/ui-client/button-parts';

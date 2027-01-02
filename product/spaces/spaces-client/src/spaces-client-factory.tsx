@@ -22,7 +22,7 @@ import {
   SpaceDockPlace,
   SpaceDockReservationProvider,
 } from './space-dock-reservation';
-import { SpaceModeOutlinesContext } from './space-modes-context';
+import { SpaceModeOutlinesContext } from './space-modes-provider';
 import { preloadSpaceRoomComposer } from './space-room-composer';
 import { SPACE_SCREEN } from './space-screen-module';
 import { SpacesScreen } from './spaces-screen';

@@ -1,3 +1,4 @@
+import '@platform/ui-client/game-surface-tokens.css';
 import { assert } from '@platform/assert-shared/singleton';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
