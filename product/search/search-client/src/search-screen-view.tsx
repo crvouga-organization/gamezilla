@@ -354,6 +354,7 @@ function SearchIdle(
 ): JSX.Element {
   const { t } = useLingui();
   const puzzle = () => t`puzzle`;
+  const explore = createMemo(() => props.explore);
   const hasRecent = () =>
     props.recentQueries.length > 0 || props.recentStatus !== undefined;
   return (
@@ -366,20 +367,14 @@ function SearchIdle(
           onClear={() => props.onClearRecent()}
         />
       </Show>
-      <Show
-        when={props.explore}
-        fallback={
-          <Show when={!hasRecent()}>
-            <Narrative purpose="annotation">
-              <Trans>
-                Search for people, public spaces, or games like “{puzzle()}”.
-              </Trans>
-            </Narrative>
-          </Show>
-        }
-      >
-        {(explore) => explore()}
+      <Show when={explore() === undefined && !hasRecent()}>
+        <Narrative purpose="annotation">
+          <Trans>
+            Search for people, public spaces, or games like “{puzzle()}”.
+          </Trans>
+        </Narrative>
       </Show>
+      {explore()}
     </Records>
   );
 }
