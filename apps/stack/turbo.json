@@ -242,6 +242,7 @@
         "@product/app-root-shared#src",
         "@product/app-shell-client#src",
         "@product/app-shell-harness#src",
+        "@product/app-shell-server#src",
         "@product/app-shell-shared#src",
         "@product/app-shell-vite-server#src",
         "@product/auth-shared#src",

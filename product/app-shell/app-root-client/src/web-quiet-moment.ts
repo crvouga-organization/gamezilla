@@ -33,6 +33,17 @@ function isSounding(media: Element): boolean {
   return media instanceof HTMLMediaElement && !media.paused && !media.muted;
 }
 
+const FORGOTTEN_MS = 60_000;
+
+function isTypingIn(document: Document, idleMs: number): boolean {
+  const field = document.activeElement;
+  if (!field?.matches(`select, ${EDITABLE}`)) return false;
+  const isLeftAlone = !document.hasFocus() || idleMs >= FORGOTTEN_MS;
+  return (
+    !isLeftAlone || field.matches('select') || wordsIn(field).trim() !== ''
+  );
+}
+
 export function watchQuietMoment(document: Document, now: () => number) {
   let lastActivity = now();
   const drafts = new Set<Element>();
@@ -59,7 +70,7 @@ export function watchQuietMoment(document: Document, now: () => number) {
       return false;
     },
     isInUse: () =>
-      document.activeElement?.matches(`select, ${EDITABLE}`) === true ||
+      isTypingIn(document, now() - lastActivity) ||
       document.querySelector(OPEN_LAYER) !== null ||
       Boolean(document.fullscreenElement) ||
       [...document.querySelectorAll(SEARCH)].some(

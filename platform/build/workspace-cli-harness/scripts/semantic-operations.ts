@@ -5,7 +5,7 @@ import { moduleOwner, packageSpecifier, sourceOwner } from './workspace-model';
 const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ['@product/game-sensory-client', /^(?:feedback|live-position)$/],
   ['@product/space-ui-client', /^visit$/],
-  ['@platform/ui-shared', /^document-build$/],
+  ['@platform/ui-shared', /^(?:document-build|held-screen(?:-page)?)$/],
   ['@platform/ui-tools-server', /^(?:setup|documents)$/],
   ['@platform/ui-evidence-shared', /^(?:identity-sample|documents)$/],
   ['@platform/device-capacitor-client', /^wall-capacitor(?:-sqlite)?$/],
@@ -63,6 +63,7 @@ const OPERATIONS = new Set(
     'useAvailableTasks useFindTask useDeviceBack usePathname useNavigationState useLocalSearchParams useOptionalRouter useRouter',
     'dinosaurPreset sameDinosaurLook',
     'commitNavigation useConfirmNavigation usePendingOperation normalizePath',
+    'canHoldScreen restartBehindHeldScreen',
     'explained enableSubjectActions createFailureHandler createReportHost captureEvidence copyPicture savePicture renderReport openNotificationSession',
     'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState preloadInTurn preloadOpening registerUiAgentTools createNativeSqliteClient',
   ].flatMap((group) => group.split(' '))

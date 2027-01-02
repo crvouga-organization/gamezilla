@@ -73,6 +73,7 @@
     "@platform/turn-game-shared": "workspace:*",
     "@platform/ui-evidence-shared": "workspace:*",
     "@platform/ui-recovery-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/uuid-client": "workspace:*",
     "@platform/uuid-shared": "workspace:*",

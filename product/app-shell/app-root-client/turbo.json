@@ -60,6 +60,7 @@
         "@platform/ui-evidence-shared#src",
         "@platform/ui-recovery-client#src",
         "@platform/ui-semantic-client#src",
+        "@platform/ui-shared#src",
         "@platform/uuid-shared#src",
         "@product/app-config-client#src",
         "@product/app-config-shared#src",

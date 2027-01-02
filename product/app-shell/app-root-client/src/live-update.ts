@@ -3,8 +3,11 @@ import type { Timers } from '@platform/clock-shared/types';
 export const CHECK_EVERY_MS = 10_000;
 const SETTLE_EVERY_MS = 1_000;
 const RETRY_MS = 60_000;
-const AWAY_MS = 10_000;
+const AWAY_MS = 5_000;
+const LONG_AWAY_MS = 60_000;
+const RETURNED_MS = 10_000;
 const UNTOUCHED_MS = 5 * 60_000;
+const UNTOUCHED_UNSEEN_MS = 60_000;
 const ABANDONED_MS = 30 * 60_000;
 
 export type RestartOutcome = 'restarting' | 'interrupted';
@@ -33,6 +36,7 @@ export type LiveUpdatePorts = {
   };
   readonly moment: QuietMoment;
   readonly worksInBackground: boolean;
+  readonly restartsUnseen: boolean;
   readonly find: (
     staged: StagedUpdate | undefined
   ) => Promise<StagedUpdate | undefined>;
@@ -48,30 +52,40 @@ export function isPlaying(moment: QuietMoment): boolean {
 
 export function canRestart(
   moment: QuietMoment,
-  awayMs: number | undefined
+  awayMs: number | undefined,
+  untouchedMs = UNTOUCHED_MS
 ): boolean {
   if (moment.wouldLose()) return false;
   if (moment.isBroken()) return true;
-  if (moment.isBusy()) return moment.idleMs() >= ABANDONED_MS;
-  return (
-    (awayMs !== undefined && awayMs >= AWAY_MS) ||
-    moment.idleMs() >= UNTOUCHED_MS
-  );
+  const away = awayMs ?? 0;
+  if (moment.isBusy()) return Math.max(moment.idleMs(), away) >= ABANDONED_MS;
+  return away >= AWAY_MS || moment.idleMs() >= untouchedMs;
 }
 
 function createPresence(ports: LiveUpdatePorts) {
   const { now, lifecycle, moment } = ports;
   let leftAt = lifecycle.isForeground() ? undefined : now();
   let returnedAt = -Infinity;
+  let wasAwayMs = 0;
+  const justReturnedFrom = (): number | undefined => {
+    const sinceReturn = now() - returnedAt;
+    return ports.restartsUnseen &&
+      wasAwayMs >= LONG_AWAY_MS &&
+      sinceReturn < RETURNED_MS &&
+      moment.idleMs() >= sinceReturn
+      ? wasAwayMs
+      : undefined;
+  };
   return {
     leave: () => {
       leftAt ??= now();
     },
     comeBack: () => {
+      wasAwayMs = leftAt === undefined ? 0 : now() - leftAt;
       leftAt = undefined;
       returnedAt = now();
     },
-    awayMs: () => (leftAt === undefined ? undefined : now() - leftAt),
+    awayMs: () => (leftAt === undefined ? justReturnedFrom() : now() - leftAt),
     moment: {
       ...moment,
       idleMs: () => Math.min(moment.idleMs(), now() - returnedAt),
@@ -110,7 +124,8 @@ function createRestarter(
   const { moment } = presence;
   let staged: StagedUpdate | undefined;
   let retryAt = -Infinity;
-  const mayRestart = () => canRestart(moment, presence.awayMs());
+  const untouchedMs = ports.restartsUnseen ? UNTOUCHED_UNSEEN_MS : UNTOUCHED_MS;
+  const mayRestart = () => canRestart(moment, presence.awayMs(), untouchedMs);
   const settle = () => {
     ports.onPlaying(isPlaying(moment));
     if (!staged || !work.mayStart()) return;
