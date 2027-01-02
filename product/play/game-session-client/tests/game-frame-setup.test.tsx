@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { GameOptionGroup } from '@platform/turn-game-shared/game-frame';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
@@ -20,7 +22,7 @@ import {
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -195,6 +197,39 @@ function renderOptions(editable: boolean) {
   ));
   return { applied, settle: () => settle() };
 }
+
+test('each rule is built in a turn of its own, after the screen has painted', () => {
+  const start = '3:s';
+  const { clock, timers } = createHarnessClock();
+  const waiting: (() => void)[] = [];
+  const frame: FramePort = {
+    synchronizedWithPaint: true,
+    request: (callback) => waiting.push(() => callback(0)),
+    cancel: () => undefined,
+  };
+  renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
+      <TaskContext>
+        <GameFrameOptions
+          options={[TARGET, SIZE]}
+          position={start}
+          editable
+          apply={() => Promise.resolve()}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const shown = (id: string) => screen.queryByTestId(id) !== null;
+  expect(shown('game-session-option-target-score-value')).toBe(false);
+  expect(shown('game-session-option-size')).toBe(false);
+
+  for (const paint of waiting.splice(0)) paint();
+  clock.advance(0);
+  flush();
+
+  expect(shown('game-session-option-target-score-value')).toBe(true);
+  expect(shown('game-session-option-size')).toBe(true);
+});
 
 // regression: nightly-target-score-range-unsaid
 test('the host steps a count option, which applies the choice it encodes', async () => {

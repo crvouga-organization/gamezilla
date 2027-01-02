@@ -132,9 +132,14 @@ test('a space shows its bar first and builds what is in it after that has painte
   expect(byTestId(container, Handles.spaceLoading)).toBeNull();
   expect(built).toBe(0);
 
-  frame.paint();
-  time.clock.advance(0);
-  flush();
+  const paint = (): void => {
+    frame.paint();
+    time.clock.advance(0);
+    flush();
+  };
+  paint();
+  expect(built).toBe(0);
+  paint();
   const stage = container.querySelector('[data-space-row="stage"]');
   expect(stage?.contains(byTestId(container, 'games'))).toBe(true);
   expect(built).toBe(1);

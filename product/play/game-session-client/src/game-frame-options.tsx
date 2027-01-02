@@ -8,6 +8,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { GameRule } from '@product/game-ui-client/game-command';
+import { AfterOpening } from '@product/space-ui-client/visit';
 import type { JSX } from '@solidjs/web';
 import {
   createMemo,
@@ -32,46 +33,48 @@ function RuleFields(props: GameFrameOptionsProps): JSX.Element {
   return (
     <For each={props.options}>
       {(option) => (
-        <Switch>
-          <Match when={option.kind === 'choice' ? option : undefined}>
-            {(choice) => (
-              <GameRule
-                kind="choice"
-                id={choice().id}
-                label={choice().label()}
-                value={choice().read(props.position)}
-                gamePosition={props.position}
-                options={choice().options.map((item) => ({
-                  ...item,
-                  label: () => item.label(props.position),
-                }))}
-                summary={choice().summary}
-                save={
-                  props.editable
-                    ? (value) => props.apply(choice().encode(value))
-                    : undefined
-                }
-              />
-            )}
-          </Match>
-          <Match when={option.kind === 'count' ? option : undefined}>
-            {(count) => (
-              <GameRule
-                kind="count"
-                id={count().id}
-                label={count().label()}
-                value={count().read(props.position)}
-                min={count().min}
-                max={count().max}
-                save={
-                  props.editable
-                    ? (value) => props.apply(count().encode(value))
-                    : undefined
-                }
-              />
-            )}
-          </Match>
-        </Switch>
+        <AfterOpening>
+          <Switch>
+            <Match when={option.kind === 'choice' ? option : undefined}>
+              {(choice) => (
+                <GameRule
+                  kind="choice"
+                  id={choice().id}
+                  label={choice().label()}
+                  value={choice().read(props.position)}
+                  gamePosition={props.position}
+                  options={choice().options.map((item) => ({
+                    ...item,
+                    label: () => item.label(props.position),
+                  }))}
+                  summary={choice().summary}
+                  save={
+                    props.editable
+                      ? (value) => props.apply(choice().encode(value))
+                      : undefined
+                  }
+                />
+              )}
+            </Match>
+            <Match when={option.kind === 'count' ? option : undefined}>
+              {(count) => (
+                <GameRule
+                  kind="count"
+                  id={count().id}
+                  label={count().label()}
+                  value={count().read(props.position)}
+                  min={count().min}
+                  max={count().max}
+                  save={
+                    props.editable
+                      ? (value) => props.apply(count().encode(value))
+                      : undefined
+                  }
+                />
+              )}
+            </Match>
+          </Switch>
+        </AfterOpening>
       )}
     </For>
   );
@@ -212,12 +215,14 @@ export function GameFrameOptions(props: GameFrameOptionsProps): JSX.Element {
         options={props.options.filter((option) => !option.custom)}
       />
       <Show when={custom().length > 0}>
-        <CustomRules
-          options={custom()}
-          position={props.position}
-          editable={props.editable}
-          apply={props.apply}
-        />
+        <AfterOpening>
+          <CustomRules
+            options={custom()}
+            position={props.position}
+            editable={props.editable}
+            apply={props.apply}
+          />
+        </AfterOpening>
       </Show>
     </>
   );

@@ -148,6 +148,31 @@ function setupBody(
   props: { session: FramePlaceProps },
   { table, friends, bots, bot, friend, sheet }: SetupState
 ) {
+  const terms = () => (
+    <Show
+      when={table()}
+      fallback={
+        <Show
+          when={props.session.canCreate}
+          fallback={<WaitingForHost session={props.session} />}
+        >
+          <Show
+            when={bots()}
+            fallback={<FriendTerms session={props.session} choices={friend} />}
+          >
+            {props.session.presets}
+            {bot.difficulty()}
+          </Show>
+        </Show>
+      }
+    >
+      {(live) => (
+        <Show when={bots()}>
+          <PlayBotsSetupPlace session={live()} />
+        </Show>
+      )}
+    </Show>
+  );
   return (
     <>
       <Show when={friends()}>
@@ -155,31 +180,7 @@ function setupBody(
           <PlayFriendSetupPlace session={players()} sheet={sheet} />
         )}
       </Show>
-      <Show
-        when={table()}
-        fallback={
-          <Show
-            when={props.session.canCreate}
-            fallback={<WaitingForHost session={props.session} />}
-          >
-            <Show
-              when={bots()}
-              fallback={
-                <FriendTerms session={props.session} choices={friend} />
-              }
-            >
-              {props.session.presets}
-              {bot.difficulty()}
-            </Show>
-          </Show>
-        }
-      >
-        {(live) => (
-          <Show when={bots()}>
-            <PlayBotsSetupPlace session={live()} />
-          </Show>
-        )}
-      </Show>
+      <AfterOpening>{terms()}</AfterOpening>
     </>
   );
 }
@@ -333,10 +334,8 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
         />
         <PlayerSetup session={props.session} open={table() !== null} />
       </Show>
-      <AfterOpening>
-        {setupBody(props, state)}
-        {props.session.otherGame}
-      </AfterOpening>
+      <AfterOpening>{setupBody(props, state)}</AfterOpening>
+      <AfterOpening>{props.session.otherGame}</AfterOpening>
     </FrameLobbyPage>
   );
 }
