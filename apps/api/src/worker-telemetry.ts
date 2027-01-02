@@ -4,21 +4,14 @@ import { monotonicClock, wallClock } from '@platform/clock-shared/wall';
 import { wallTimers } from '@platform/clock-shared/wall-timers';
 import type { HttpClient } from '@platform/http-client-shared/types';
 import { createLogger } from '@platform/logger-shared/logger';
-import { createBatchedArchiveHttp } from '@platform/observability-archive-shared/batched-archive-http';
 import {
   createOtlpArchiveHttp,
   OTLP_ARCHIVE_URLS,
 } from '@platform/observability-archive-shared/otlp-archive-sink';
 import { createBusinessEventDelivery } from '@platform/observability-server/event-delivery';
-import {
-  createAggregateMetricExporter,
-  flushMetricsAggregateTarget,
-  METRICS_AGGREGATE_NAME,
-  METRICS_PAGE_INGEST_PATH,
-  sendMetricsAggregateRequest,
-} from '@platform/observability-server/metrics-aggregate-handler';
 import { observedWaitUntil } from '@platform/observability-server/observe-background-work';
 import {
+  createDeltaJsonMetricExporter,
   createWorkerMetrics,
   createWorkerTelemetry,
   extractRequestContext,
@@ -32,17 +25,21 @@ import {
   pipelineHeartbeatContract,
 } from '@platform/observability-shared/pipeline-metrics';
 import { withSpan } from '@platform/observability-shared/span';
-import type { ApiWorkerEnv, RoomNamespace } from '@product/app-root-shared/env';
+import {
+  createTelemetryShareMeter,
+  TELEMETRY_SHARE_HEADER,
+} from '@platform/observability-shared/telemetry-share';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 import { SERVER_SERVICE_NAME } from '@product/infra-observability-shared/service-names';
 import { createCoalescedFlush } from './coalesced-flush';
 import { createOnceCell } from './once-cell';
 import {
-  deployedMetricsAggregate,
   deployedTelemetryArchive,
   flushesTogether,
   isDeployed,
   localOtlpUrls,
+  metricSampleRatiosForEnv,
   type OtlpUrls,
   observabilityOff,
   ROOM_SERVICE_NAME,
@@ -50,6 +47,11 @@ import {
   telemetryIsDisabled,
   traceSampleRatioForEnv,
 } from './telemetry-config';
+import {
+  hasOtlpMetricPoints,
+  shouldExportMetricPayload,
+  unitSampleFromId,
+} from './telemetry-metric-sampling';
 
 export type DbOpenObserver = <T>(work: () => Promise<T>) => Promise<T>;
 
@@ -75,7 +77,7 @@ export type TelemetrySink = {
 };
 
 export function telemetrySink(
-  env: TelemetrySinkEnv & Pick<ApiWorkerEnv, 'PUBSUB_HUB'>,
+  env: TelemetrySinkEnv,
   http: HttpClient,
   createId: () => string
 ): TelemetrySink | undefined {
@@ -86,23 +88,15 @@ export function telemetrySink(
   }
   const store = deployedTelemetryArchive(env, http);
   if (store === null) return undefined;
-  const archive = createOtlpArchiveHttp({
-    store,
-    environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
-    now: wallClock.now,
-    id: createId,
-    fallback: http,
-  });
-  const aggregate = deployedMetricsAggregate(env);
   return {
     urls: OTLP_ARCHIVE_URLS,
-    http:
-      aggregate === undefined
-        ? archive
-        : createBatchedArchiveHttp({
-            batcher: aggregateFetcher(aggregate),
-            archive,
-          }),
+    http: createOtlpArchiveHttp({
+      store,
+      environment: deploymentTelemetryEnvironment(env.DEPLOYMENT_ENVIRONMENT),
+      now: wallClock.now,
+      id: createId,
+      fallback: http,
+    }),
   };
 }
 
@@ -110,75 +104,26 @@ const workerTelemetryCell = createOnceCell<WorkerTelemetryRuntime>();
 const roomTelemetryCell =
   createOnceCell<Pick<WorkerTelemetryRuntime, 'flushWith'>>();
 
-type RoomTelemetryEnv = TelemetrySinkEnv &
-  Pick<ApiWorkerEnv, 'BUILD_SHA' | 'PUBSUB_HUB'>;
+type RoomTelemetryEnv = TelemetrySinkEnv & Pick<ApiWorkerEnv, 'BUILD_SHA'>;
 
 const SCHEDULED_ROUND_SPAN = 'outbox.drain';
-
-const METRIC_DATA_FIELDS = [
-  'sum',
-  'gauge',
-  'histogram',
-  'exponentialHistogram',
-  'summary',
-] as const;
-
-function readArrayField(
-  value: unknown,
-  field: string
-): readonly unknown[] | null {
-  if (typeof value !== 'object' || value === null || !(field in value)) {
-    return null;
-  }
-  const candidate: unknown = Reflect.get(value, field);
-  return Array.isArray(candidate) ? candidate : null;
-}
-
-function hasRecordDataPoints(metric: unknown): boolean {
-  if (typeof metric !== 'object' || metric === null) return false;
-  for (const field of METRIC_DATA_FIELDS) {
-    if (!(field in metric)) continue;
-    const points = readArrayField(Reflect.get(metric, field), 'dataPoints');
-    if (points !== null && points.length > 0) return true;
-  }
-  return false;
-}
-
-function hasScopeMetricPoints(scopeMetric: unknown): boolean {
-  const metrics = readArrayField(scopeMetric, 'metrics');
-  return metrics !== null && metrics.some(hasRecordDataPoints);
-}
-
-function hasResourceMetricPoints(resourceMetric: unknown): boolean {
-  const scopes = readArrayField(resourceMetric, 'scopeMetrics');
-  return scopes !== null && scopes.some(hasScopeMetricPoints);
-}
-
-function hasOtlpMetricPoints(payload: ArrayBuffer): boolean {
-  if (payload.byteLength === 0) return false;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(new TextDecoder().decode(payload));
-  } catch {
-    return true;
-  }
-  const resources = readArrayField(parsed, 'resourceMetrics');
-  if (resources === null) return true;
-  return resources.some(hasResourceMetricPoints);
-}
 
 export function ensureRoomTelemetry(
   env: RoomTelemetryEnv,
   createId: () => string,
-  http: HttpClient
+  http: HttpClient,
+  random: () => number = unitSampleFromId(createId)
 ): Pick<WorkerTelemetryRuntime, 'flushWith'> {
-  return roomTelemetryCell.get(() => buildRoomTelemetry(env, createId, http));
+  return roomTelemetryCell.get(() =>
+    buildRoomTelemetry(env, createId, http, random)
+  );
 }
 
 function buildRoomTelemetry(
   env: RoomTelemetryEnv,
   createId: () => string,
-  http: HttpClient
+  http: HttpClient,
+  random: () => number
 ): Pick<WorkerTelemetryRuntime, 'flushWith'> {
   const sink = telemetrySink(env, http, createId);
   if (sink === undefined) return { flushWith: () => undefined };
@@ -198,29 +143,38 @@ function buildRoomTelemetry(
     keepFailedTraces: true,
     otlpUrl: sink.urls.traces,
     logsUrl: sink.urls.logs,
-    ...metricOptions(env, sink),
+    ...metricOptions(env, sink, metricSampleRatiosForEnv(env).room, random),
   });
   return { flushWith: runtime.flushWith };
 }
 
-function aggregateFetcher(aggregate: RoomNamespace) {
-  return (req: Request) =>
-    aggregate
-      .get(aggregate.idFromName(METRICS_AGGREGATE_NAME), {
-        locationHint: 'enam',
-      })
-      .fetch(req);
+function directArchiveMetricExporter(args: {
+  readonly sink: TelemetrySink;
+  readonly sampleRatio: number;
+  readonly random: () => number;
+}) {
+  return createDeltaJsonMetricExporter((body) => {
+    if (!shouldExportMetricPayload(body, args.sampleRatio, args.random)) {
+      return Promise.resolve(new Response(null, { status: 204 }));
+    }
+    return args.sink.http.fetch(args.sink.urls.metrics, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+    });
+  });
 }
 
-function metricOptions(env: RoomTelemetryEnv, sink: TelemetrySink) {
-  const aggregate = deployedMetricsAggregate(env);
-  if (aggregate !== undefined)
-    return {
-      metricExporter: createAggregateMetricExporter(
-        aggregateFetcher(aggregate)
-      ),
-    };
-  return isDeployed(env) ? {} : { metricsUrl: sink.urls.metrics };
+function metricOptions(
+  env: RoomTelemetryEnv,
+  sink: TelemetrySink,
+  sampleRatio: number,
+  random: () => number
+) {
+  if (!isDeployed(env)) return { metricsUrl: sink.urls.metrics };
+  return {
+    metricExporter: directArchiveMetricExporter({ sink, sampleRatio, random }),
+  };
 }
 
 function sinkOptions(sink: TelemetrySink | undefined) {
@@ -275,17 +229,19 @@ const NO_TELEMETRY: WorkerTelemetryRuntime = {
 export function ensureWorkerTelemetry(
   env: ApiWorkerEnv,
   createId: () => string,
-  http: HttpClient
+  http: HttpClient,
+  random: () => number = unitSampleFromId(createId)
 ): WorkerTelemetryRuntime {
   return workerTelemetryCell.get(() =>
-    buildWorkerTelemetry(env, createId, http)
+    buildWorkerTelemetry(env, createId, http, random)
   );
 }
 
 function buildWorkerTelemetry(
   env: ApiWorkerEnv,
   createId: () => string,
-  http: HttpClient
+  http: HttpClient,
+  random: () => number
 ): WorkerTelemetryRuntime {
   if (telemetryIsDisabled(env)) return NO_TELEMETRY;
   const sink = telemetrySink(env, http, createId);
@@ -306,7 +262,9 @@ function buildWorkerTelemetry(
     alwaysSampledRoots: [SCHEDULED_ROUND_SPAN],
     ...sinkOptions(sink),
     ...trailRecordOptions(env),
-    ...(sink === undefined ? {} : metricOptions(env, sink)),
+    ...(sink === undefined
+      ? {}
+      : metricOptions(env, sink, metricSampleRatiosForEnv(env).worker, random)),
   });
   return withTracedFetch(env, runtime);
 }
@@ -368,12 +326,42 @@ async function runTracedWorkerFetch(
   }
 }
 
+function createDirectBrowserMetricsIngest(args: {
+  readonly env: ApiWorkerEnv;
+  readonly sink: TelemetrySink;
+  readonly random: () => number;
+}) {
+  const shareMeter = createTelemetryShareMeter(wallClock.now);
+  const baseRatio = metricSampleRatiosForEnv(args.env).browser;
+  return async (payload: ArrayBuffer): Promise<Response> => {
+    if (!hasOtlpMetricPoints(payload)) {
+      return new Response(null, { status: 204 });
+    }
+    const share = shareMeter.report();
+    const headers = { [TELEMETRY_SHARE_HEADER]: String(share) };
+    const effectiveRatio = Math.min(baseRatio, share);
+    if (!shouldExportMetricPayload(payload, effectiveRatio, args.random)) {
+      return new Response(null, { status: 204, headers });
+    }
+    const exported = await args.sink.http.fetch(args.sink.urls.metrics, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: payload,
+    });
+    await exported.body?.cancel();
+    return new Response(null, {
+      status: exported.ok ? 204 : exported.status,
+      headers,
+    });
+  };
+}
+
 export function telemetryEndpointOptions(
   env: ApiWorkerEnv,
   http: HttpClient,
-  createId: () => string
+  createId: () => string,
+  random: () => number = unitSampleFromId(createId)
 ) {
-  const aggregate = deployedMetricsAggregate(env);
   const sink = telemetrySink(env, http, createId);
   return {
     ...(sink === undefined
@@ -382,29 +370,20 @@ export function telemetryEndpointOptions(
     observabilityEnvironment: deploymentTelemetryEnvironment(
       env.DEPLOYMENT_ENVIRONMENT
     ),
-    ...(aggregate === undefined
-      ? {}
-      : {
-          ingestBrowserMetrics: (payload: ArrayBuffer) => {
-            if (!hasOtlpMetricPoints(payload)) {
-              return Promise.resolve(new Response(null, { status: 204 }));
-            }
-            return sendMetricsAggregateRequest(
-              aggregateFetcher(aggregate),
-              METRICS_PAGE_INGEST_PATH,
-              payload
-            );
-          },
-        }),
+    ...(sink !== undefined && isDeployed(env)
+      ? {
+          ingestBrowserMetrics: createDirectBrowserMetricsIngest({
+            env,
+            sink,
+            random,
+          }),
+        }
+      : {}),
   };
 }
 
 const scheduledMetrics =
   createOnceCell<ReturnType<typeof buildScheduledMetrics>>();
-const scheduledLog = createLogger({
-  name: 'metrics-aggregate-flush',
-  now: wallClock.now,
-});
 
 export function recordScheduledHeartbeat(
   env: ApiWorkerEnv,
@@ -419,19 +398,6 @@ export function recordScheduledHeartbeat(
   const environment = deploymentTelemetryEnvironment(
     env.DEPLOYMENT_ENVIRONMENT
   );
-  const aggregate = deployedMetricsAggregate(env);
-  if (aggregate !== undefined) {
-    createMetric(pipelineHeartbeatContract(environment))(1, {
-      [ATTR.DEPLOYMENT_ENVIRONMENT_NAME]: environment,
-    });
-    return {
-      forceFlush: () =>
-        flushMetricsAggregateTarget({
-          fetchStub: aggregateFetcher(aggregate),
-          onWarn: (message, details) => scheduledLog.warn(message, details),
-        }),
-    };
-  }
   if (!isDeployed(env)) {
     createMetric(pipelineHeartbeatContract(environment))(1, {
       [ATTR.DEPLOYMENT_ENVIRONMENT_NAME]: environment,

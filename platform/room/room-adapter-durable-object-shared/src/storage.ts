@@ -297,7 +297,7 @@ export class DurableObjectRoomStorage
       this.hydratedEventDedup = false;
       this.legacyRowsPresent = false;
       this.lastSeq = null;
-      if (this.hasPersistedRows) await this.kv.deleteAllOf(this.ns.everything);
+      await this.kv.deleteAllOf(this.ns.everything);
       this.deferredOpening = [];
       this.hasPersistedRows = false;
       if (hadDeferred && !this.tail.hasSealKey) this.tail.releaseHolders();

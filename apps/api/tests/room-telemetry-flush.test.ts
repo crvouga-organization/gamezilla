@@ -8,15 +8,6 @@ import { assertRoomModuleName } from '@platform/room-shared/types';
 
 function productionRoom() {
   const payloads: string[] = [];
-  const hub = {
-    idFromName: () => ({}),
-    get: () => ({
-      fetch: async (request: Request) => {
-        payloads.push(await request.text());
-        return new Response(null, { status: 204 });
-      },
-    }),
-  };
   const runtime = ensureRoomTelemetry(
     {
       DEPLOYMENT_PROTECTION: 'production',
@@ -26,14 +17,16 @@ function productionRoom() {
       S3_BUCKET: 'objects',
       S3_ENDPOINT: 'https://objects.example',
       S3_REGION: 'auto',
-      PUBSUB_HUB: hub,
     },
     () => 'id-1',
     {
-      fetch: async () => {
-        throw new Error('unexpected archive request');
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        payloads.push(await request.text());
+        return new Response(null, { status: 200 });
       },
-    }
+    },
+    () => 0
   );
   return { runtime, payloads };
 }

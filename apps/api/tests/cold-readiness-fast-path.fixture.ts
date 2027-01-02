@@ -1,9 +1,7 @@
 import { mock, spyOn } from 'bun:test';
 import { readUtf8 } from '@platform/object-store-shared/helpers';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
-import { createTelemetryBatcher } from '@platform/observability-archive-shared/archive-batcher';
 import { TELEMETRY_BATCH_PATH } from '@platform/observability-archive-shared/batched-archive-http';
-import { writeTelemetryDocument } from '@platform/observability-archive-shared/telemetry-archive';
 
 const counts = {
   productServerLoaded: 0,
@@ -159,37 +157,15 @@ async function archivedTraces() {
   };
 }
 
-const ARCHIVED_AT_MS = 1_800_000_000_000;
-const kept = new Map<string, unknown>();
-const archivedDocuments = { count: 0 };
-const telemetryBatcher = createTelemetryBatcher({
-  storage: {
-    put: async (entries) => {
-      for (const [key, value] of Object.entries(entries)) kept.set(key, value);
-    },
-    list: async ({ prefix }) =>
-      new Map([...kept].filter(([key]) => key.startsWith(prefix))),
-    delete: async (keys) => {
-      for (const key of keys) kept.delete(key);
-    },
-  },
-  write: async (document) => {
-    await writeTelemetryDocument(archive, { environment: 'prd', ...document });
-  },
-  now: () => ARCHIVED_AT_MS,
-  timers: { setTimeout: (save) => queueMicrotask(save) },
-  createId: () => `document-${String(++archivedDocuments.count)}`,
-});
-
 const hubNamespace = {
   idFromName: (name: string) => ({ name }),
   get: () => ({
     fetch: async (request: Request) => {
       if (new URL(request.url).pathname === TELEMETRY_BATCH_PATH) {
-        return telemetryBatcher.fetch(request);
+        throw new Error('unexpected telemetry batch DO call');
       }
       if (new URL(request.url).pathname.startsWith('/__metrics/')) {
-        return new Response(null, { status: 204 });
+        throw new Error('unexpected metrics aggregate DO call');
       }
       counts.hubPublishes += 1;
       if (mode === 'parallel-check') {
@@ -353,7 +329,6 @@ if (mode === 'cold-untraced') {
     ctx
   );
   await Promise.all(background.splice(0));
-  await telemetryBatcher.flush();
   const archived = await archivedTraces();
   process.stdout.write(
     JSON.stringify({

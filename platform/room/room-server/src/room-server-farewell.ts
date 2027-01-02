@@ -88,8 +88,10 @@ async function answerService<S extends RoomState, Identity>(
   const decided = () => structuredClone(ledger.state);
   const forget =
     isLast === true ? storage.forget?.bind(storage, topic) : undefined;
-  if (ledger.lastSeq === 0 && (forget !== undefined || mayBegin === false))
+  if (ledger.lastSeq === 0 && (forget !== undefined || mayBegin === false)) {
+    if (forget !== undefined) await forget();
     return { ok: true, state: decided() };
+  }
   if (forget === undefined)
     return decisions.inject(
       command,

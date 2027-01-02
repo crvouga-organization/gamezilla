@@ -275,3 +275,20 @@ test('a schedule-only injected command re-arms the DO alarm with zero log writes
     server.dispose();
   }
 });
+
+test('hasNeeded tracks active module schedules and clears on forget', async () => {
+  const kv = new AlarmKv();
+  const { hub } = hubOn(kv);
+  expect(hub.hasNeeded('clocks')).toBe(false);
+  await hub.need('clocks', 5_000);
+  await hub.need('bots', 9_000);
+  expect(hub.hasNeeded('clocks')).toBe(true);
+  expect(hub.hasNeeded('bots')).toBe(true);
+
+  hub.forget('clocks');
+  expect(hub.hasNeeded('clocks')).toBe(false);
+  expect(hub.hasNeeded('bots')).toBe(true);
+
+  await hub.need('bots', null);
+  expect(hub.hasNeeded('bots')).toBe(false);
+});

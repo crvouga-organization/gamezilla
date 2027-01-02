@@ -23,8 +23,17 @@ export class PackedStorage extends PackedRows {
   }
 
   async deleteAllOf(prefix: string): Promise<void> {
+    assert.nonEmptyString(prefix, 'deleteAllOf prefix must be non-empty');
     const first = await this.storage.list({ limit: 1 });
-    if (first.size === 0) return;
+    if (first.size === 0) {
+      if (
+        this.storage.getAlarm !== undefined &&
+        (await this.storage.getAlarm()) !== null
+      ) {
+        await this.storage.deleteAlarm?.();
+      }
+      return;
+    }
     const last = await this.storage.list({ limit: 1, reverse: true });
     assert.ok(
       [...first.keys(), ...last.keys()].every((key) => key.startsWith(prefix)),
