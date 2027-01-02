@@ -10,6 +10,7 @@ export const LINGUI_CATALOG_SOURCES = [
   'product/app-shell/app-shell-client/src',
   'product/app-shell/ui-records-client/src',
   'product/auth/auth-client/src',
+  'product/auth/auth-devices-client/src',
   'product/auth/auth-passkey-client/src',
   'product/billing/billing-client/src',
   'product/friends/friends-client/src',

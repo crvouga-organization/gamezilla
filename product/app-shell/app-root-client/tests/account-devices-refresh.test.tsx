@@ -24,10 +24,10 @@ import {
 } from '@platform/sync-engine-snapshots-client/sync-status';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
-import { AccountDevicesScreen } from '@product/auth-client/account-devices-screen';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { AuthModalsProvider } from '@product/auth-client/auth-modals-provider';
 import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
+import { AccountDevicesScreen } from '@product/auth-devices-client/account-devices-screen';
 import {
   DEVICE_ID_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,

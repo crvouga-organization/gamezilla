@@ -3,10 +3,10 @@ import {
   useLocalSearchParams,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
+import { useAccountDevice } from '@product/auth-client/use-account-device';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { AccountDeviceDetailScreenView } from './account-device-detail-screen-view';
-import { useAccountDevice } from './use-account-device';
 
 function normalizeDeviceId(raw: string | undefined): string | null {
   if (raw === undefined) return null;

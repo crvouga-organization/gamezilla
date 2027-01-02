@@ -5,11 +5,11 @@ import {
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import type { ClipboardCopy } from '@platform/ui-semantic-client/semantic-field';
+import type { AccountDeviceView } from '@product/auth-client/account-device-view';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { AccountDeviceIdField } from './account-device-id-field';
 import { AccountDeviceMetaGrid } from './account-device-meta-grid';
-import type { AccountDeviceView } from './account-device-view';
 
 export type AccountDeviceDetailBodyProps = {
   readonly device: AccountDeviceView;

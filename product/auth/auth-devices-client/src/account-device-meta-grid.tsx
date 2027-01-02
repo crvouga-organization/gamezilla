@@ -4,10 +4,10 @@ import {
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import type { AccountDeviceView } from '@product/auth-client/account-device-view';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { AccountDeviceMetaPair } from './account-device-meta-pair';
-import type { AccountDeviceView } from './account-device-view';
 import {
   formatModelLine,
   formatOsLine,

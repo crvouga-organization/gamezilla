@@ -5,14 +5,16 @@ import { createSubscriptionSignal } from '@platform/solid-context-client/subscri
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useSignInModal } from '@product/auth-client/auth-modals-context';
+import {
+  useAccountDevices,
+  useAccountIdForDevices,
+} from '@product/auth-client/use-account-devices';
+import { useMyAccountId } from '@product/auth-client/use-current-user';
+import { useSignOutEverywhere } from '@product/auth-client/use-sign-out-everywhere';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo } from 'solid-js';
-import { useIsSignedIn } from './access-facts';
+import type { Accessor } from 'solid-js';
 import { AccountDevicesScreenView } from './account-devices-screen-view';
-import { useSignInModal } from './auth-modals-context';
-import { useAccountDevices } from './use-account-devices';
-import { useMyAccountId } from './use-current-user';
-import { useSignOutEverywhere } from './use-sign-out-everywhere';
 
 const DEVICE_QUERIES = ['ownDevices', 'ownAccountDevices'] as const;
 
@@ -60,15 +62,14 @@ export function AccountDevicesScreen(
 ): JSX.Element {
   const router = useRouter();
   const accountId = useMyAccountId();
-  const signedIn = useIsSignedIn();
   const signIn = useSignInModal();
   const clipboard = useClipboard();
   const everywhere = useSignOutEverywhere();
-  const scopedAccountId = createMemo(() => (signedIn() ? accountId() : null));
+  const scopedAccountId = useAccountIdForDevices();
   const updates = useDeviceUpdates(scopedAccountId, props.serverDemand);
   const devices = useAccountDevices(scopedAccountId);
   const status = () => {
-    if (!signedIn() || accountId() === null) return 'signedOut';
+    if (scopedAccountId() === null) return 'signedOut';
     return devices.isLoading() ? 'loading' : 'ready';
   };
   return (

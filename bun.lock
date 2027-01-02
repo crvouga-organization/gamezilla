@@ -4780,6 +4780,7 @@
         "@product/app-root-shared": "workspace:*",
         "@product/app-sync-shared": "workspace:*",
         "@product/auth-client": "workspace:*",
+        "@product/auth-devices-client": "workspace:*",
         "@product/auth-passkey-client": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/feedback-client": "workspace:*",
@@ -5574,6 +5575,35 @@
         "@platform/ui-evidence-client": "workspace:*",
         "@product/app-module-shared": "workspace:*",
         "@solidjs/router": "catalog:",
+        "@solidjs/testing-library": "catalog:",
+        "@typescript/native": "catalog:",
+        "storybook": "catalog:",
+        "storybook-solidjs-vite": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "product/auth/auth-devices-client": {
+      "name": "@product/auth-devices-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/clock-client": "workspace:*",
+        "@platform/device-client": "workspace:*",
+        "@platform/intl-format-client": "workspace:*",
+        "@platform/lingui-solid-client": "workspace:*",
+        "@platform/solid-context-client": "workspace:*",
+        "@platform/sync-engine-client": "workspace:*",
+        "@platform/sync-engine-snapshots-client": "workspace:*",
+        "@platform/ui-semantic-client": "workspace:*",
+        "@product/auth-client": "workspace:*",
+        "@product/test-ids-shared": "workspace:*",
+        "@solidjs/web": "catalog:",
+        "solid-js": "catalog:",
+      },
+      "devDependencies": {
+        "@lingui/core": "catalog:",
+        "@platform/bun-test-solid-client": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
+        "@platform/ui-evidence-client": "workspace:*",
         "@solidjs/testing-library": "catalog:",
         "@typescript/native": "catalog:",
         "storybook": "catalog:",
@@ -12619,6 +12649,8 @@
     "@product/arcade-scenarios-harness": ["@product/arcade-scenarios-harness@workspace:product/game-catalog/arcade-scenarios-harness"],
 
     "@product/auth-client": ["@product/auth-client@workspace:product/auth/auth-client"],
+
+    "@product/auth-devices-client": ["@product/auth-devices-client@workspace:product/auth/auth-devices-client"],
 
     "@product/auth-passkey-client": ["@product/auth-passkey-client@workspace:product/auth/auth-passkey-client"],
 

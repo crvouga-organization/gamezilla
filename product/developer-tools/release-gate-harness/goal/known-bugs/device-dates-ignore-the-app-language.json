@@ -1,4 +1,4 @@
 {
   "summary": "The dates and times on Devices were written in the language of the browser instead of the language of the app, so an English sentence could end in “30 oct. 2026” or “2026/10/30”.",
-  "regressionTest": "product/auth/auth-client/tests/device-dates-in-app-language.test.tsx"
+  "regressionTest": "product/auth/auth-devices-client/tests/device-dates-in-app-language.test.tsx"
 }

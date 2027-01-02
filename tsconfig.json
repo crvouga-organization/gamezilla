@@ -584,6 +584,9 @@
         "./product/game-catalog/arcade-scenarios-harness/src/*"
       ],
       "@product/auth-client/*": ["./product/auth/auth-client/src/*"],
+      "@product/auth-devices-client/*": [
+        "./product/auth/auth-devices-client/src/*"
+      ],
       "@product/auth-passkey-client/*": [
         "./product/auth/auth-passkey-client/src/*"
       ],

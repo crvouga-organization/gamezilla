@@ -70,6 +70,7 @@
         "@product/app-root-shared#src",
         "@product/app-sync-shared#src",
         "@product/auth-client#src",
+        "@product/auth-devices-client#src",
         "@product/auth-passkey-client#src",
         "@product/auth-shared#src",
         "@product/feedback-client#src",

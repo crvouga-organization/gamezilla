@@ -1,4 +1,4 @@
-import type { AccountDeviceView } from './account-device-view';
+import type { AccountDeviceView } from '@product/auth-client/account-device-view';
 
 export const PHONE: AccountDeviceView = {
   id: 'a1f0c2d3-0000-4000-8000-000000000001',

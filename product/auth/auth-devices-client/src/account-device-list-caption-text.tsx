@@ -1,8 +1,8 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
+import type { AccountDeviceView } from '@product/auth-client/account-device-view';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-import type { AccountDeviceView } from './account-device-view';
 import {
   deviceGivenName,
   formatDay,
