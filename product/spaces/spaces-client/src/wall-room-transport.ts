@@ -49,13 +49,17 @@ async function buildRealTransport(
     connectTimeoutMs: ROOM_CONNECT_TIMEOUT_MS,
     onRoundTrip: measures.roomRoundTrip,
     url: async () => {
-      const roomTicket = await roomUrl.requestRoomTicket(post, {
+      const admission = await roomUrl.requestRoomAdmission(post, {
         apiUrl: args.apiUrl,
         topic: args.topic,
         installId: args.installId,
         sessionToken: await args.getSessionToken(),
       });
-      return roomUrl.apiUrlToRoomWebSocketUrl({ ...args, roomTicket });
+      return roomUrl.apiUrlToRoomWebSocketUrl({
+        ...args,
+        roomTicket: admission.ticket,
+        matchGrant: admission.matchGrant,
+      });
     },
   });
 }

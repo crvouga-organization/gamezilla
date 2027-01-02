@@ -37,6 +37,8 @@ import {
   registerMultiplayerNoticeActions,
 } from './multiplayer-notices-consumer';
 import {
+  applyMatchSeedGrant,
+  issueMatchSeedGrant,
   multiplayerRoomGrants,
   registerMatchRoomConsumers,
   reseedEmptyMatchRoom,
@@ -190,6 +192,8 @@ export function createGameSessionServer(
       ...(await multiplayerRoomGrants(ctx)),
     ],
     roomAdmitted: reseedEmptyMatchRoom(rooms),
+    roomSeedGrant: issueMatchSeedGrant,
+    applyRoomSeedGrant: applyMatchSeedGrant,
     authorizeMutation: opponentSearchGuard(rooms),
     register: registerMultiplayerNoticeActions,
     registerOutbox(registry) {

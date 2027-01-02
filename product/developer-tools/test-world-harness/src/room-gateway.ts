@@ -5,12 +5,18 @@ import type { AuthProviderModule } from '@platform/sign-in-shared/auth-provider-
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import {
+  composeApplyRoomSeedGrant,
   composeRoomAdmitted,
   composeRoomGrants,
+  composeRoomSeedGrant,
 } from '@product/app-module-shared/compose-server';
-import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
+import {
+  HARNESS_AUTH_SECRET,
+  HARNESS_SERVER_URL,
+} from '@product/app-module-shared/harness-constants';
 import { admissionDb } from '@product/app-root-server/admission-db';
 import { API_PATH_PREFIX } from '@product/app-root-shared/auth-provider';
+import { ApiSecretName } from '@product/app-root-shared/secret-names';
 import { ANON_ID_HEADER, appAuth } from '@product/auth-shared/auth-context';
 import { SessionAuth } from '@product/auth-shared/session-middleware';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
@@ -114,6 +120,14 @@ async function resolveGatewayActor(args: {
   };
 }
 
+async function readGrantSecret(secrets?: SecretStore): Promise<string> {
+  const value = (
+    await secrets?.getOptional(ApiSecretName.authSecret)
+  )?.readSecretValue();
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  return trimmed.length > 0 ? trimmed : HARNESS_AUTH_SECRET;
+}
+
 export function harnessRoomGateway(args: {
   readonly composition: HarnessComposition;
   readonly serverSql: HarnessSql;
@@ -125,8 +139,13 @@ export function harnessRoomGateway(args: {
 }): HarnessRoomGateway {
   let grants: ReturnType<typeof composeRoomGrants> | null = null;
   let admitted: ReturnType<typeof composeRoomAdmitted> | null = null;
+  let seedGrant: ReturnType<typeof composeRoomSeedGrant> | null = null;
+  let applySeedGrant: ReturnType<typeof composeApplyRoomSeedGrant> | null =
+    null;
   let sessionAuthPromise: Promise<SessionAuth> | null = null;
   const { auth, secrets, createId } = args;
+  const subServers = () =>
+    args.composition.servers({ billing: null, rooms: args.rooms });
   const resolveActor: HarnessRoomGateway['resolveActor'] =
     auth !== undefined && secrets !== undefined && createId !== undefined
       ? ({ token, deviceId }) =>
@@ -149,9 +168,7 @@ export function harnessRoomGateway(args: {
       : undefined;
   return {
     roomGrants: ({ topic, actor }) => {
-      grants ??= composeRoomGrants(
-        args.composition.servers({ billing: null, rooms: args.rooms })
-      );
+      grants ??= composeRoomGrants(subServers());
       return grants({
         db: admissionDb(args.serverSql.sqlClient),
         topic,
@@ -160,15 +177,34 @@ export function harnessRoomGateway(args: {
       });
     },
     roomAdmitted: ({ topic, actor, grants: admittedWith }) => {
-      admitted ??= composeRoomAdmitted(
-        args.composition.servers({ billing: null, rooms: args.rooms })
-      );
+      admitted ??= composeRoomAdmitted(subServers());
       return admitted({
         db: admissionDb(args.serverSql.sqlClient),
         topic,
         actor,
         grants: admittedWith,
         nowMs: args.clock.now(),
+      });
+    },
+    roomSeedGrant: async ({ topic, actor }) => {
+      seedGrant ??= composeRoomSeedGrant(subServers());
+      return seedGrant({
+        db: admissionDb(args.serverSql.sqlClient),
+        topic,
+        actor,
+        nowMs: args.clock.now(),
+        secret: await readGrantSecret(secrets),
+      });
+    },
+    applyRoomSeedGrant: async ({ topic, actor, grant, server }) => {
+      applySeedGrant ??= composeApplyRoomSeedGrant(subServers());
+      return applySeedGrant({
+        topic,
+        actor,
+        grant,
+        secret: await readGrantSecret(secrets),
+        nowMs: args.clock.now(),
+        server,
       });
     },
     ...(resolveActor === undefined ? {} : { resolveActor }),

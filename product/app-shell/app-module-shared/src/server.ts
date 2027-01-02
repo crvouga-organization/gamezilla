@@ -1,8 +1,10 @@
 import type { Clock } from '@platform/clock-shared/types';
+import type { Message } from '@platform/message-shared/message';
 import type { EventContract } from '@platform/observability-shared/event-contract';
 import type { createEventOutbox } from '@platform/observability-shared/event-outbox';
 import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import type { Topic } from '@platform/pubsub-shared/topic';
+import type { RoomServiceReceipt } from '@platform/room-shared/room-service';
 import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { ExternalEventHandler } from '@platform/sync-engine-results-shared/external-event';
@@ -54,6 +56,30 @@ export type RoomAdmittedCtx = RoomGrantsCtx & {
   readonly grants: readonly string[];
 };
 
+export type RoomSeedGrantCtx = RoomGrantsCtx & {
+  readonly secret: string;
+};
+
+export type RoomSeedTarget = {
+  readonly lastSeq: number;
+  injectServiceCommand(message: {
+    readonly id: string;
+    readonly identity: string;
+    readonly payload: Message;
+    readonly isLast?: boolean;
+    readonly mayBegin?: boolean;
+  }): Promise<RoomServiceReceipt>;
+};
+
+export type ApplyRoomSeedGrantCtx = {
+  readonly topic: string;
+  readonly actor: RoomGrantsCtx['actor'];
+  readonly grant: string;
+  readonly secret: string;
+  readonly nowMs: number;
+  readonly server: RoomSeedTarget;
+};
+
 export type SessionAdmissionCtx = {
   readonly db: SqlClient;
   readonly accountId: string | null;
@@ -91,6 +117,10 @@ export type SubServer = {
   readonly roomGrants?: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
   readonly roomAdmitted?: (ctx: RoomAdmittedCtx) => Promise<void>;
   readonly roomEnded?: (ctx: RoomGrantsCtx) => Promise<boolean>;
+  readonly roomSeedGrant?: (ctx: RoomSeedGrantCtx) => Promise<string | null>;
+  readonly applyRoomSeedGrant?: (
+    ctx: ApplyRoomSeedGrantCtx
+  ) => Promise<boolean>;
   readonly authorizeMutation?: MutationAuthorize;
   readonly queryRunners?: readonly ResultQueryRunner<unknown, unknown>[];
   readonly externalEventHandlers?: readonly ExternalEventHandlerDeclaration[];

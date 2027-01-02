@@ -203,7 +203,8 @@ export type RoomTamperCode =
   | 'settled_match_mutation_blocked'
   | 'active_player_slot_conflict'
   | 'blocked_actor_match_room'
-  | 'match_decision_refused';
+  | 'match_decision_refused'
+  | 'match_grant_refused';
 
 export type RoomTamperRefusal = {
   readonly code: RoomTamperCode;

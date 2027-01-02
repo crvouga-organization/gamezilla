@@ -76,11 +76,8 @@ test('waiting searches do not pre-open match rooms before players match', async 
       sql<{ id: string }>`SELECT id FROM chess_multiplayer_games`
     );
     expect(games).toHaveLength(1);
-    const topic = matchRoomTopic(games[0]?.id ?? '');
     expect(opened).toEqual([]);
-    expect(sent).toEqual([
-      { topic, options: { isLast: false, mayBegin: true } },
-    ]);
+    expect(sent).toEqual([]);
   } finally {
     await db.disconnect();
   }
@@ -336,9 +333,7 @@ test('accepting a rematch opens the fresh match room and refuses blocked or non-
     );
     await drainOutbox({ db, clock: { now: () => NOW_MS }, createId, registry });
     expect(opened.filter((topic) => topic === rematchTopic)).toEqual([]);
-    expect(sent.filter((call) => call.topic === rematchTopic)).toEqual([
-      { topic: rematchTopic, options: { isLast: false, mayBegin: true } },
-    ]);
+    expect(sent.filter((call) => call.topic === rematchTopic)).toEqual([]);
     await assertRematchGrants(db, rematchTopic);
   } finally {
     await db.disconnect();

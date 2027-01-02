@@ -1,6 +1,7 @@
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { RoomEffectHandler } from '@platform/room-shared/handler';
 import type { RoomServerConfig } from '@platform/room-shared/room-server-types';
+import type { RoomServiceReceipt } from '@platform/room-shared/room-service';
 import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type {
   RoomCommandPayload,
@@ -21,6 +22,31 @@ export type RoomServiceReadyContext = {
   readonly moduleName: RoomModuleName;
   readonly operation: string;
   readonly commandType?: string;
+};
+
+export type RoomUpgradeServer = {
+  readonly lastSeq: number;
+  injectServiceCommand(message: {
+    readonly id: string;
+    readonly identity: string;
+    readonly payload: RoomCommandPayload;
+    readonly isLast?: boolean;
+    readonly mayBegin?: boolean;
+  }): Promise<RoomServiceReceipt>;
+};
+
+export type RoomUpgradeContext<Env> = {
+  readonly env: Env;
+  readonly request: Request;
+  readonly url: URL;
+  readonly topic: string;
+  readonly moduleName: RoomModuleName;
+  readonly identity: string;
+  readonly identityRaw: string;
+  readonly clientId: string;
+  readonly grants: readonly string[];
+  readonly server: RoomUpgradeServer;
+  readonly nowMs: number;
 };
 
 export type ResolvedAdapterConfig<
@@ -51,6 +77,9 @@ export type ResolvedAdapterConfig<
   readRoom: ((env: Env, topic: string) => Promise<RoomState>) | undefined;
   ready: () => Promise<void>;
   readyForService: (context: RoomServiceReadyContext) => boolean;
+  onBeforeUpgrade?:
+    | ((context: RoomUpgradeContext<Env>) => Promise<Response | null>)
+    | undefined;
   onAuthorityChange:
     | ((env: Env, topic: string, online: boolean) => Promise<void>)
     | undefined;

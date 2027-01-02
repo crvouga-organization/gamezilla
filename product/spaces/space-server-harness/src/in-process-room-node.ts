@@ -13,7 +13,10 @@ import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import type { RoomActor, RoomState } from '@platform/room-shared/types';
 import type { CreateRoomTransport } from '@product/app-env-client/client-env';
-import type { RoomGrantsCtx } from '@product/app-module-shared/server';
+import type {
+  RoomGrantsCtx,
+  RoomSeedTarget,
+} from '@product/app-module-shared/server';
 import type { EnvTime } from '@product/app-module-shared/sync';
 import {
   leftWhileConnecting,
@@ -42,6 +45,16 @@ type RoomGateway = {
     readonly actor: Member;
     readonly grants: readonly string[];
   }) => Promise<void>;
+  readonly roomSeedGrant?: (args: {
+    readonly topic: string;
+    readonly actor: Member;
+  }) => Promise<string | null>;
+  readonly applyRoomSeedGrant?: (args: {
+    readonly topic: string;
+    readonly actor: Member;
+    readonly grant: string;
+    readonly server: RoomSeedTarget;
+  }) => Promise<boolean>;
 };
 
 type RoomTopicView = {
@@ -263,8 +276,42 @@ function buildLoopbackTransport(
   );
 }
 
+async function admitMatchTransport(
+  state: RoomNodeState,
+  entry: TopicEntry,
+  args: {
+    readonly topic: string;
+    readonly actor: Member;
+    readonly grants: readonly string[];
+  },
+  cancelled: () => boolean
+): Promise<Admission> {
+  const { roomSeedGrant, applyRoomSeedGrant, roomAdmitted } = state.gateway;
+  if (roomSeedGrant !== undefined && applyRoomSeedGrant !== undefined) {
+    const grant = await roomSeedGrant({ topic: args.topic, actor: args.actor });
+    if (cancelled()) return admitWith([]);
+    if (grant !== null) {
+      const ok = await applyRoomSeedGrant({
+        ...args,
+        grant,
+        server: entry.server,
+      });
+      if (!ok) throw new Error('invalid match grant');
+    }
+  }
+  if (entry.server.lastSeq !== 0 || roomAdmitted === undefined)
+    return admitWith(args.grants);
+  return {
+    grants: args.grants,
+    afterOpening: async () => {
+      if (!state.disposed) await roomAdmitted(args);
+    },
+  };
+}
+
 async function admitLoopbackTransport(
   state: RoomNodeState,
+  entry: TopicEntry,
   args: TransportArgs,
   cancelled: () => boolean
 ): Promise<Admission> {
@@ -288,7 +335,14 @@ async function admitLoopbackTransport(
   if (resolved.memberId !== args.identity) {
     throw new Error('session identity mismatch');
   }
-  if (args.module !== 'space') return admitWith(grants);
+  if (args.module !== 'space') {
+    return admitMatchTransport(
+      state,
+      entry,
+      { topic: args.topic, actor: resolved, grants },
+      cancelled
+    );
+  }
   return {
     grants,
     afterOpening: async () => {
@@ -402,11 +456,9 @@ function roomTransports(state: RoomNodeState): RoomTransports {
   return {
     createTransport: (args) => {
       if (state.disposed) throw new Error('RoomServerApp: disposed');
-      return buildLoopbackTransport(
-        env,
-        getOrCreate(args.topic),
-        args,
-        (cancelled) => admitLoopbackTransport(state, args, cancelled)
+      const entry = getOrCreate(args.topic);
+      return buildLoopbackTransport(env, entry, args, (cancelled) =>
+        admitLoopbackTransport(state, entry, args, cancelled)
       );
     },
     createAdmittedTransport: (args) => {

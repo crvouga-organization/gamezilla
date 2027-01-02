@@ -230,16 +230,28 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       const server = await this.getOrCreateServer(topic, moduleName);
       const { identity, identityRaw } = auth;
       const clientId = this.resolveClientId(request);
-      const response = this.acceptUpgrade({
+      const nowMs = this.config.clock.now();
+      const base = {
         server,
         identity,
         identityRaw,
-        schemaVersion,
         clientId,
         grants,
         moduleName,
         topic,
-        connectedAt: this.config.clock.now(),
+      };
+      const refusal = await this.config.onBeforeUpgrade?.({
+        ...base,
+        env: this._env,
+        request,
+        url,
+        nowMs,
+      });
+      if (refusal !== undefined && refusal !== null) return refusal;
+      const response = this.acceptUpgrade({
+        ...base,
+        schemaVersion,
+        connectedAt: nowMs,
       });
       await this.authority.upgraded(moduleName, topic, grants);
       this.ctx.waitUntil(this.ensureReady().catch(() => undefined));

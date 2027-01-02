@@ -266,6 +266,15 @@ function mountSubRouters(
   for (const router of subRouters) shell.route('/', router);
 }
 
+function roomAppFor(s: ComposedSubServers) {
+  return createRoomApp(
+    s.roomGrants,
+    s.roomAdmitted,
+    s.roomEnded,
+    s.roomSeedGrant
+  );
+}
+
 function mountFeatureRouters(
   shell: Hono<ApiHonoEnv<AuthContext>>,
   args: {
@@ -284,10 +293,7 @@ function mountFeatureRouters(
     .route('/', buildAuthApiRoutes(env, nextCheckpoint, authHintCache))
     .route('/', sync)
     .route('/', createPubSubApp(servers, env.events ?? undefined))
-    .route(
-      '/',
-      createRoomApp(servers.roomGrants, servers.roomAdmitted, servers.roomEnded)
-    )
+    .route('/', roomAppFor(servers))
     .route('/', createBugReporterTrustApp());
 }
 
@@ -340,34 +346,25 @@ function createServerRouter(args: {
     desiredClientConfig,
     servers,
   });
-
+  const health = createHealthApp(
+    { clock: env.clock, timers: env.timers, pubsub: env.events },
+    API_PATH_PREFIX
+  );
+  const publicAnswers = createPublicAnswersApp({
+    questions: args.publicQuestions,
+    registry: args.app.queries,
+    now: env.clock.now,
+    edgeCache: env.edgeCache,
+    database,
+  });
   const shell = new Hono<ApiHonoEnv<AuthContext>>()
     .use('*', createRequestTelemetryMiddleware(env.clock.now))
     .use('*', createServerCors(env))
     .route('/', createCompanionAudioApp(env.blob, protection !== 'production'))
-    .route(
-      '/',
-      createPublicAnswersApp({
-        questions: args.publicQuestions,
-        registry: args.app.queries,
-        now: env.clock.now,
-        edgeCache: env.edgeCache,
-        database,
-      })
-    )
+    .route('/', publicAnswers)
     .route('/', createDoorbellApp(env.events, { now: env.clock.now }))
     .use('*', database)
-    .route(
-      '/',
-      createHealthApp(
-        {
-          clock: env.clock,
-          timers: env.timers,
-          pubsub: env.events,
-        },
-        API_PATH_PREFIX
-      )
-    );
+    .route('/', health);
   mountFeatureRouters(shell, {
     env,
     auth,
