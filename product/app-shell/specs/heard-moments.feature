@@ -4,7 +4,7 @@ Feature: The app lets a person hear what happens around them
   hear it, so they notice it without looking at the app.
 
   Rule: A new notification is heard while the inbox is open
-    An app left on another screen asks for news now and then, and keeps no live
+    An app left open somewhere else asks for news now and then, and keeps no live
     connection for it.
 
     Scenario: A new friend request is heard

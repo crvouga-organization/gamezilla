@@ -24,7 +24,6 @@ import { lazyObjectStore } from './lazy-object-store';
 import { createApiObjectStore } from './object-store';
 import { openRequestDb } from './open-request-db-postgres';
 import type { drainAndNotifyOutbox } from './outbox-drain';
-import { runRoundOver } from './scheduled-outbox-round';
 import type { ServerHosts } from './server-hosts';
 
 async function resolveCronDbUrl(
@@ -91,6 +90,7 @@ export async function drainOutboxOnCron(
     clock.now
   );
   const dbUrl = await resolveCronDbUrl(env, secretStore, secretsEnv);
+  const { runRoundOver } = await import('./scheduled-outbox-round');
   return runRoundOver(
     {
       open: (onStatement) =>

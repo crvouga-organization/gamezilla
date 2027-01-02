@@ -83,7 +83,6 @@ import type {
   ExportedHandler,
   ScheduledController,
 } from '@product/app-root-shared/worker-handler';
-import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
@@ -145,6 +144,7 @@ function buildServerEnv(args: {
   readonly billing: SubscriptionProviders | null;
   readonly openSqlClient: ServerEnv['openSqlClient'];
   readonly serverUrl: ReturnType<typeof readOptionalApiUrlOverride>;
+  readonly auth: ServerEnv['auth'];
 }): ServerEnv {
   const { env, secretStore } = args;
   return {
@@ -160,7 +160,7 @@ function buildServerEnv(args: {
     blob: args.objectStore,
     billing: args.billing,
     secrets: secretStore,
-    auth: APP_AUTH_PROVIDER,
+    auth: args.auth,
     moderation: shippedModerationRules(),
     protection: readDeploymentProtection(env),
     adminAccountIds: readAdminAccountIds(env),
@@ -223,11 +223,13 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
       ? {}
       : { extraModules: [embeddedSlot.providerModule] }),
   });
-  const [billing, cache, { bootProductServer }] = await Promise.all([
-    billingSetup,
-    import('./worker-edge-cache'),
-    import('./product-server-mount'),
-  ]);
+  const [billing, cache, authProvider, { bootProductServer }] =
+    await Promise.all([
+      billingSetup,
+      import('./worker-edge-cache'),
+      import('@product/app-shell-server/app-auth-provider'),
+      import('./product-server-mount'),
+    ]);
   if (billing === null) {
     log.warn('no billing provider configured; billing routes will return 503');
   }
@@ -239,6 +241,7 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     billing,
     openSqlClient,
     serverUrl,
+    auth: authProvider.APP_AUTH_PROVIDER,
   });
   const rooms = createWorkerRoomService({
     env,
