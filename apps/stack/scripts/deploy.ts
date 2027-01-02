@@ -143,14 +143,28 @@ async function checkWorkerContracts(): Promise<void> {
   await assertWorkerContracts();
 }
 
+async function bundleReleaseData(): Promise<void> {
+  const outdir = process.env['RELEASE_DATA_DIR'];
+  if (!outdir) return;
+  const entry = 'apps/stack/scripts/release.ts';
+  const options = ['--target=bun', '--splitting', '--outdir', outdir];
+  await runAsync('bun', ['build', ...options, '--root=.', entry], {
+    cwd: REPO_ROOT,
+    label: 'Release data bundle',
+  });
+}
+
+/**
+ * The build keeps every core busy and the upload mostly waits for the network,
+ * so the checks and the data bundle run during the upload. A failed one still
+ * stops the release: the uploaded version is never handed to promotion.
+ */
 async function buildAndUploadVersion() {
   const [
-    [
-      ,
-      { config: prebuiltConfig, previousVersion },
-      [rawSecrets, before, handover],
-    ],
-  ] = await Promise.all([buildReleaseArtifacts(), checkWorkerContracts()]);
+    ,
+    { config: prebuiltConfig, previousVersion },
+    [rawSecrets, before, handover],
+  ] = await buildReleaseArtifacts();
   const dist = join(productDir, 'dist');
   writeFileSync(
     join(dist, 'artifact-provenance.json'),
@@ -160,6 +174,8 @@ async function buildAndUploadVersion() {
   const [upload] = await Promise.all([
     uploadAppWorker({ ...release, prebuiltConfig, previousVersion }),
     publishReleaseAssets(dist),
+    checkWorkerContracts(),
+    bundleReleaseData(),
   ]);
   return upload;
 }

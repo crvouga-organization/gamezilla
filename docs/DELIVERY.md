@@ -42,7 +42,9 @@ keep updating only while
 [`previousLanes`](../apps/stack/scripts/publish-mobile-update.ts) lists their line.
 
 Caching `node_modules` or the Bun download cache, filtered installs, partial
-clones, source archives and more parallel uploads gained nothing.
+clones, source archives, more parallel uploads and ARM runners gained nothing.
+The runner has two real cores and the build fills them, so other work belongs in
+the upload, which mostly waits for the network.
 
 [Verify Release Integrity](../.github/workflows/verify-release-integrity.yml) checks
 artifact, SBOM, provenance and bundle. [Verify Production Smoke](../.github/workflows/verify-production-smoke.yml)

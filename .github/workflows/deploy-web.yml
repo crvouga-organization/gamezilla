@@ -134,21 +134,13 @@ jobs:
           SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
           VITE_COMMIT_HASH: ${{ github.sha }}
           CRASH_MAPS_DIR: ${{ github.workspace }}/.cache/crash-maps
-        run: |
-          {
-            bun build --target=bun --splitting --outdir="$RUNNER_TEMP/data" \
-              --root=. apps/stack/scripts/release.ts
-            tar -C "$RUNNER_TEMP/data" -cf - . | zstd -1 -T0 -o "$RUNNER_TEMP/data.tar.zst"
-          } &
-          data=$!
-          bun run apps/stack/scripts/release.ts build
-          wait "$data"
+        run: RELEASE_DATA_DIR="$RUNNER_TEMP/data" bun run apps/stack/scripts/release.ts build
       - name: Package the immutable release handoff
         run: |
           mkdir "$RUNNER_TEMP/release-version"
           cp apps/stack/.cache/release-upload.json "$RUNNER_TEMP/release-version/"
           sha256sum apps/stack/dist/index.html | cut -d' ' -f1 > "$RUNNER_TEMP/release-version/opening.sha256"
-          mv "$RUNNER_TEMP/data.tar.zst" "$RUNNER_TEMP/release-version/"
+          tar -C "$RUNNER_TEMP/data" -cf - . | zstd -1 -T0 -o "$RUNNER_TEMP/release-version/data.tar.zst"
       - name: Hand the uploaded version to promotion
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
