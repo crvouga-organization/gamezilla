@@ -72,15 +72,20 @@ function useRenderer(p: ModelProps) {
     }),
     ({ model, ...state }) => model?.update(state)
   );
-  return { attach, live: () => status() === 'live' };
+  return {
+    attach,
+    live: () => status() === 'live',
+    loading: () => status() === 'loading',
+  };
 }
 
 /**
  * Displays the live model when its first frame is ready. Supply an
- * illustration as children for loading and context loss.
+ * illustration as children for a slow load and context loss: a quick load
+ * goes straight from the plain plate to the model.
  */
 export function DinosaurModel(p: ModelProps): JSX.Element {
-  const { attach, live } = useRenderer(p);
+  const { attach, live, loading } = useRenderer(p);
   return (
     <span
       data-dinosaur-root=""
@@ -90,6 +95,7 @@ export function DinosaurModel(p: ModelProps): JSX.Element {
       data-motion={p.cue?.action ?? 'idle'}
       data-zoom={p.cue?.zoom ?? 1}
       data-renderer={live() ? '3d' : 'static'}
+      data-arriving={loading() ? 'drawing' : undefined}
     >
       <canvas ref={attach} aria-hidden="true" />
       <Show when={!live()}>{p.children}</Show>
@@ -99,7 +105,8 @@ export function DinosaurModel(p: ModelProps): JSX.Element {
 
 /**
  * Draws one still frame for a visible portrait on capable devices. Keeps the
- * supplied fallback until the frame is painted.
+ * plate plain while that frame is on its way, and shows the supplied fallback
+ * when it is slow or cannot come.
  */
 export function DinosaurThumbnail(props: {
   look: DinosaurParts;
@@ -107,6 +114,11 @@ export function DinosaurThumbnail(props: {
 }): JSX.Element {
   const [canvas, attach] = createSignal<HTMLCanvasElement>();
   const [painted, show] = createSignal(false);
+  const [arriving, setArriving] = createSignal<'offscreen' | 'drawing'>();
+  const settle = (drawn: boolean) => {
+    show(drawn);
+    setArriving(undefined);
+  };
   const { visibility, loadDisplay } = usePetSettings();
   const enabled = useContext(Preview3D);
   createEffect(
@@ -116,27 +128,30 @@ export function DinosaurThumbnail(props: {
     }),
     ({ canvas: node, look }) => {
       const host = node?.ownerDocument.defaultView;
-      show(false);
       if (
         !node ||
         !host ||
         quality(host.navigator) !== 'full' ||
         typeof WebGL2RenderingContext === 'undefined'
-      )
+      ) {
+        settle(false);
         return;
+      }
+      setArriving('offscreen');
       let active = true;
       const stillMounted = () => active;
       const cancel = whenVisible(
         node,
         () => {
+          setArriving('drawing');
           void loadDisplay()
             .then(async ({ thumbnail }) => {
               if (!active) return;
               const drawn = await thumbnail(node, look, stillMounted);
-              if (stillMounted()) show(drawn);
+              if (stillMounted()) settle(drawn);
             })
             .catch(() => {
-              if (active) show(false);
+              if (active) settle(false);
             });
         },
         visibility
@@ -153,6 +168,7 @@ export function DinosaurThumbnail(props: {
       class={styles['model']}
       data-portrait="true"
       data-renderer={painted() ? 'still' : 'static'}
+      data-arriving={arriving()}
     >
       <canvas ref={attach} aria-hidden="true" width={136} height={136} />
       <Show when={!painted()}>{props.children}</Show>

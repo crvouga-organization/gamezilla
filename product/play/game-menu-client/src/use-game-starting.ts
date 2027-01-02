@@ -1,10 +1,8 @@
 import { useStillArriving } from '@platform/ui-semantic-client/semantic-arrival';
-import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
-import { quickPlayKind } from '@product/quick-play-client/quick-play-kind';
-import {
-  SPACE_GAME_PARAM,
-  SPACE_PLAY_PARAM,
-} from '@product/spaces-client/space-routes';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useSpaceSessionUi } from '@product/spaces-client/space-session-ui-context';
+import { useStartingLink } from '@product/spaces-client/starting-link';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
 
 /**
  * A link that starts a game passes through this menu on its way. The person
@@ -14,13 +12,13 @@ export function useGameStarting(
   gameId: () => string,
   chosen: () => boolean
 ): void {
-  const params = useLocalSearchParams<{
-    game?: string | undefined;
-    play?: string | undefined;
-  }>();
+  const session = useSpaceSessionUi();
+  const link = useStartingLink(
+    useSpaceCan(() => session.spaceId, PERMISSION.spacesShowScreen)
+  );
   useStillArriving(() => {
-    const kind = quickPlayKind(params()[SPACE_PLAY_PARAM]);
-    if (kind === null || params()[SPACE_GAME_PARAM] !== gameId()) return false;
-    return kind !== 'person' || !chosen();
+    const starting = link();
+    if (starting?.game !== gameId()) return false;
+    return starting.kind !== 'person' || !chosen();
   }, true);
 }

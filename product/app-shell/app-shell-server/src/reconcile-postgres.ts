@@ -50,7 +50,6 @@ const STATS_RESET_FIELD = releaseKvKey('release/pg-stat-statements-reset-done');
 
 export const RETIRED_DECLARED_INDEX_NAMES: readonly string[] = [
   'ix_entity_store_4f779b6968bfb79a',
-  'ix_chess_puzzles_9f3005d7dd0f5330',
   'ix_chess_puzzles_54b92e9729410f06',
   'ix_chess_puzzles_dbcdeb483a16a5cb',
   'ix_chess_puzzle_rating_events_723d68c097ebab5d',

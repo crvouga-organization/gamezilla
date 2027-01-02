@@ -56,6 +56,11 @@
     animation: cuddle var(--dino-duration-slow) var(--dino-easing-standard);
   }
 }
+@keyframes late-drawing {
+  from {
+    visibility: hidden;
+  }
+}
 @keyframes cuddle {
   25% {
     transform: scale(1.045, 0.93);
@@ -89,6 +94,13 @@
   }
   &[data-renderer="static"] canvas {
     visibility: hidden;
+  }
+  &[data-arriving="offscreen"] > svg {
+    visibility: hidden;
+  }
+  /* Two pictures in a row read as a flash, so the drawing waits its turn. */
+  &[data-arriving="drawing"] > svg {
+    animation: late-drawing 1ms linear 1500ms backwards;
   }
   &[data-portrait="false"] canvas {
     touch-action: pan-y pinch-zoom;
