@@ -1,6 +1,6 @@
 {
   "tlc": "apalache-0.56.1 tlc2.TLC",
-  "module": "room.tla; unsaved.tla for every configuration whose name starts with unsaved-",
+  "module": "room.tla; unsaved.tla for unsaved-* configs; directplay.tla for direct-play-* configs",
   "workers": 1,
   "tlcArguments": ["-deadlock", "-workers", "1"],
   "bounds": [
@@ -10,7 +10,8 @@
     "Network: a set of in-flight frames with arbitrary delivery order, loss, and duplicate delivery; closing a connection discards its in-flight frames.",
     "Payloads are abstract: valid, invalid by the game rule, and owner-only. The game fold is the log itself, so state equals the fold by construction.",
     "Server crash loses volatile memory and every connection of the room; storage is atomic per command and survives; hydration rebuilds memory from storage.",
-    "unsaved.tla, a room that confirms moves before it saves them: two players, three moves of which at most two wait, one crash and one dropped line in the pull-request configurations; the nightly ones add a second crash, a fourth move or a third player."
+    "unsaved.tla, a room that confirms moves before it saves them: two players, three moves of which at most two wait, one crash and one dropped line in the pull-request configurations; the nightly ones add a second crash, a fourth move or a third player.",
+    "directplay.tla: two peers over all 64 combinations of stakes, visibility, clock, relationship, relay-only toggle, and capability gate; up to two moves and one fault (relay fallback, server handoff, or hostile equivocation) plus arbitrary downgrade attempts."
   ],
   "notEstablished": [
     "Nothing here is an unbounded proof; every verdict holds only for the bounds above and for the abstractions listed. Safety for more clients, ids or faults is not claimed by this model.",
@@ -553,6 +554,72 @@
       "role": "mutant",
       "note": "the saved log does not say that more may follow, so nobody waits",
       "violationMessage": "Invariant NothingToldIsLostWhenAllReturnInTime is violated."
+    },
+    {
+      "id": "direct-play-safe",
+      "config": "direct-play-safe.cfg",
+      "kind": "safety",
+      "properties": [
+        "TypeOK",
+        "OneWayHandoffMonotone",
+        "RatedNeverDirect",
+        "StrangerNeverDirect",
+        "NoSplitBrainAcrossHandoff"
+      ],
+      "expect": "pass",
+      "note": "two peers across all 64 RoomModeConfig combinations with direct moves, relay fallback, server handoff, hostile equivocation, and downgrade attempts"
+    },
+    {
+      "id": "direct-play-liveness",
+      "config": "direct-play-liveness.cfg",
+      "kind": "liveness",
+      "properties": ["TypeOK", "EventuallyConvergesOnServer"],
+      "expect": "pass",
+      "note": "weak fairness on server sync and settlement; once a room enters server phase both peers converge to the authoritative server log"
+    },
+    {
+      "id": "direct-play-mutant-downgrade",
+      "config": "direct-play-mutant-downgrade.cfg",
+      "kind": "mutant",
+      "properties": ["OneWayHandoffMonotone"],
+      "violates": "OneWayHandoffMonotone",
+      "expect": "violation",
+      "role": "mutant",
+      "note": "allows transitioning backward from server/relayed to direct",
+      "violationMessage": "Invariant OneWayHandoffMonotone is violated."
+    },
+    {
+      "id": "direct-play-mutant-rated-direct",
+      "config": "direct-play-mutant-rated-direct.cfg",
+      "kind": "mutant",
+      "properties": ["RatedNeverDirect"],
+      "violates": "RatedNeverDirect",
+      "expect": "violation",
+      "role": "mutant",
+      "note": "disables rated/hidden/timed/capability server-only enforcement",
+      "violationMessage": "Invariant RatedNeverDirect is violated"
+    },
+    {
+      "id": "direct-play-mutant-stranger-direct",
+      "config": "direct-play-mutant-stranger-direct.cfg",
+      "kind": "mutant",
+      "properties": ["StrangerNeverDirect"],
+      "violates": "StrangerNeverDirect",
+      "expect": "violation",
+      "role": "mutant",
+      "note": "allows strangers or relay-only peers to start in direct mode and expose host candidates",
+      "violationMessage": "Invariant StrangerNeverDirect is violated"
+    },
+    {
+      "id": "direct-play-mutant-split-brain",
+      "config": "direct-play-mutant-split-brain.cfg",
+      "kind": "mutant",
+      "properties": ["NoSplitBrainAcrossHandoff"],
+      "violates": "NoSplitBrainAcrossHandoff",
+      "expect": "violation",
+      "role": "mutant",
+      "note": "accepts a hostile equivocating fork without handing off to server",
+      "violationMessage": "Invariant NoSplitBrainAcrossHandoff is violated."
     }
   ],
   "nightly": [

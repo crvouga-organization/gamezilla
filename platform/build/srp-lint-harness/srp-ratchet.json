@@ -631,7 +631,7 @@
     "SRP-PKG-FILES": 1
   },
   "platform/room/room-shared": {
-    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-COHESION": 0,
     "SRP-PKG-FILES": 1
   },
   "product/spaces/space-ui-client": {

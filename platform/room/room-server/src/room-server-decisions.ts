@@ -20,6 +20,7 @@ import type {
 } from '@platform/room-shared/types';
 import type { WireCommand } from '@platform/room-shared/wire';
 import {
+  commandRefusals,
   processRoomCommand,
   processRoomCommands,
   type RefuseCommand,
@@ -168,4 +169,16 @@ export class RoomDecisions<S extends RoomState, Identity> {
       refuse,
     });
   }
+}
+
+export function createRoomDecisions<S extends RoomState, Identity>(
+  ports: Omit<DecisionPorts<S, Identity>, 'refuse'>
+): RoomDecisions<S, Identity> {
+  const refuse = commandRefusals(
+    ports.storage,
+    ports.topic,
+    ports.ledger,
+    ports.onTamper
+  );
+  return new RoomDecisions({ ...ports, refuse });
 }

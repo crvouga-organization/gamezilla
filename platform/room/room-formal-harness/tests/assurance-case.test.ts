@@ -38,7 +38,7 @@ const context: Context = {
     .filter((name) => name.endsWith('.lean'))
     .map((name) => readFileSync(join(proofDir, name), 'utf8'))
     .join('\n'),
-  tlaSource: ['room.tla', 'unsaved.tla']
+  tlaSource: ['room.tla', 'unsaved.tla', 'directplay.tla']
     .map((module) => readFileSync(join(tlaDir, module), 'utf8'))
     .join('\n'),
   tlaChecks: new Map(

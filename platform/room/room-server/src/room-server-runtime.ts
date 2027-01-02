@@ -160,3 +160,36 @@ export class RoomServerRuntime<
     this.config.onError(error);
   }
 }
+
+export function createRoomServerRuntime<
+  S extends RoomState,
+  C extends RoomCommandPayload,
+  E extends RoomEvent,
+  Identity,
+>(
+  config: RoomServerConfig<S, C, E, Identity>,
+  deps: {
+    readonly storage: RoomStorage;
+    readonly topic: string;
+    readonly broadcast: LiveRoomPorts<C>['broadcast'];
+    readonly enqueue: <T>(work: () => Promise<T>) => Promise<T>;
+    readonly tip: () => number;
+    readonly state: () => S;
+    readonly inject: (id: string, payload: C) => Promise<void>;
+  }
+): RoomServerRuntime<S, C, E, Identity> {
+  const runtime: RoomServerRuntime<S, C, E, Identity> = new RoomServerRuntime(
+    config,
+    roomRuntimePorts({
+      storage: deps.storage,
+      topic: deps.topic,
+      broadcast: deps.broadcast,
+      enqueue: deps.enqueue,
+      tip: deps.tip,
+      acceptsLiveState: (p) => runtime.recover(deps.state(), p) !== null,
+      inject: deps.inject,
+      onError: (error) => runtime.report(error),
+    })
+  );
+  return runtime;
+}

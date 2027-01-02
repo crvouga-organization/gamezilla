@@ -50,3 +50,15 @@ import roomproofs
 #print axioms roomproofs.class_guard_blocks_system_id_claim
 #print axioms roomproofs.unchecked_system_commit_diverges
 #print axioms roomproofs.checked_system_commit_fails_closed
+#print axioms roomproofs.direct_play_rated_never_direct
+#print axioms roomproofs.direct_play_hidden_never_direct
+#print axioms roomproofs.direct_play_timed_never_direct
+#print axioms roomproofs.direct_play_disabled_always_server
+#print axioms roomproofs.direct_play_stranger_never_direct
+#print axioms roomproofs.direct_play_handoff_monotone_step
+#print axioms roomproofs.direct_play_handoff_monotone_run
+#print axioms roomproofs.direct_play_server_never_returns_direct
+#print axioms roomproofs.direct_play_settled_absorbing
+#print axioms roomproofs.direct_play_no_split_brain_across_handoff
+#print axioms roomproofs.direct_play_unchecked_downgrade_breaks_monotonicity
+#print axioms roomproofs.direct_play_unchecked_rated_mode_allows_direct

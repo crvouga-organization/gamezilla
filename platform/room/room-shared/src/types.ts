@@ -185,7 +185,8 @@ export type RoomTamperLayer =
   | 'adapter'
   | 'room-server'
   | 'storage'
-  | 'matchmaking';
+  | 'matchmaking'
+  | 'direct-play';
 
 export type RoomTamperCode =
   | 'missing_entries_unvalidated_return'
@@ -204,7 +205,12 @@ export type RoomTamperCode =
   | 'active_player_slot_conflict'
   | 'blocked_actor_match_room'
   | 'match_decision_refused'
-  | 'match_grant_refused';
+  | 'match_grant_refused'
+  | 'direct_play_downgrade_blocked'
+  | 'direct_play_equivocation'
+  | 'direct_play_tamper'
+  | 'direct_play_ip_leak_blocked'
+  | 'direct_play_signal_refused';
 
 export type RoomTamperRefusal = {
   readonly code: RoomTamperCode;
