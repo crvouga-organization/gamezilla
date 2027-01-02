@@ -56,6 +56,7 @@ export function SpaceDeviceControlProvider(props: {
       }
       following={control.following()}
       controlReleased={control.controlReleased()}
+      multiDevice={control.multiDevice()}
       online={control.online()}
       controllerAbsent={control.controllerAbsent()}
       hostWaiting={control.hostWaiting()}

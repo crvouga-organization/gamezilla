@@ -129,6 +129,18 @@
   min-width: 0;
 }
 
+.backButton {
+  max-inline-size: min(14rem, 100%);
+  flex-shrink: 1;
+}
+
+.backButtonLabel {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .spaceBarWhere {
   position: absolute;
   width: 1px;

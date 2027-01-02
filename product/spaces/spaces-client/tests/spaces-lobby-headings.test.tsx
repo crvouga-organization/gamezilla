@@ -14,7 +14,7 @@ import {
 import { LOBBY_SPACES } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
 
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, screen } from '@solidjs/testing-library';
 
 beforeAll(() => Promise.all([preloadSpaceCards(), preloadSpacesList()]));
 afterEach(cleanup);
@@ -102,33 +102,19 @@ test('on a phone New space stands under the list, never over its last card', () 
   ).toBeNull();
 });
 
-test('each phone filter owns one scroll area and only Active has a creation footer', () => {
+test('phone spaces screen owns one scroll area with no filter tabs and keeps the New space footer', () => {
   const container = mount({ width: 320, height: 568 }, true);
-  expect(screen.getAllByRole('tab')).toHaveLength(2);
-  const active = screen.getByRole('tab', { name: /Active/ });
-  const discover = screen.getByRole('tab', { name: /Discover/ });
-  for (const tab of [active, discover, active]) {
-    fireEvent.click(tab);
-    expect(screen.getByRole('tab', { selected: true })).toBe(tab);
-    const panel = screen.getByRole('tabpanel');
-    expect(panel.classList.contains('min-h-0')).toBe(true);
-    const lists = container.querySelectorAll(
-      '[data-component="ScreenBodyScrollView"]'
-    );
-    expect(lists).toHaveLength(1);
-    const list = present(lists[0], 'filter scroller');
-    expect(panel.contains(list)).toBe(true);
-    const footer = container.querySelector('[data-component="ScreenFooter"]');
-    if (tab === active) {
-      expect(footer).toContainElement(screen.getByTestId(Handles.spaceStart));
-    } else {
-      expect(footer).toBeNull();
-      expect(screen.queryByTestId(Handles.spaceStart)).toBeNull();
-    }
-    expect(
-      list
-        .querySelector('[data-component="EmptyState"]')
-        ?.getAttribute('data-variant')
-    ).toBe('fill');
-  }
+  expect(screen.queryByRole('tab')).toBeNull();
+  const lists = container.querySelectorAll(
+    '[data-component="ScreenBodyScrollView"]'
+  );
+  expect(lists).toHaveLength(1);
+  const list = present(lists[0], 'spaces scroller');
+  const footer = container.querySelector('[data-component="ScreenFooter"]');
+  expect(footer).toContainElement(screen.getByTestId(Handles.spaceStart));
+  expect(
+    list
+      .querySelector('[data-component="EmptyState"]')
+      ?.getAttribute('data-variant')
+  ).toBe('fill');
 });

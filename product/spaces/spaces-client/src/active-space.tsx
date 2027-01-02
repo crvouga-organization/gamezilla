@@ -4,7 +4,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { ActiveSpaceBody } from './active-space-body';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
-import { closeSpaceDetail } from './space-routes';
+import { leaveForSpaces } from './space-routes';
 import { useRequestStopSpace } from './stop-space-modal-provider';
 
 export type ActiveSpaceProps = {
@@ -22,7 +22,7 @@ export function ActiveSpace(props: ActiveSpaceProps): JSX.Element {
   const requestStopSpace = useRequestStopSpace();
   const requestLeaveSpace = useRequestLeaveSpace();
   const onPressHome = (): void => {
-    closeSpaceDetail(router);
+    leaveForSpaces(router);
   };
 
   return (

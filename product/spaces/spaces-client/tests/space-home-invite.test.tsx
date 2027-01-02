@@ -106,9 +106,9 @@ test('a host alone opens People from the top bar without a second invite', () =>
   const onMembers = mock();
   mount({ hosts: true, people: [AVERY], onShare: noop, onMembers });
   expect(screen.queryByText('Just you so far.')).toBeNull();
-  const invite = screen.getByTestId(Handles.spaceMembersButton);
-  expect(invite.getAttribute('aria-label')).toBe('Invite people');
-  fireEvent.click(invite);
+  const people = screen.getByTestId(Handles.spaceMembersButton);
+  expect(people.getAttribute('aria-label')).toBe('People, 1 in this space');
+  fireEvent.click(people);
   expect(onMembers).toHaveBeenCalledTimes(1);
 });
 

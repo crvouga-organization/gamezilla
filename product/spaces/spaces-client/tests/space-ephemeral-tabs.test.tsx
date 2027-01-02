@@ -14,10 +14,7 @@ import {
 } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
-import {
-  type SpaceCardData,
-  SpaceTabStrip,
-} from '@product/collab-ui-client/space-directory';
+import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import {
   preloadSpaceCards,
   SpaceCardTestIds,
@@ -31,6 +28,7 @@ import {
 } from '@product/spaces-client/leave-space-modal-provider';
 import { SpaceControlSession } from '@product/spaces-client/space-device-control-bar';
 import { SpaceIdleAutoCloseManager } from '@product/spaces-client/space-idle-auto-close';
+import { SpaceManagementView } from '@product/spaces-client/space-management-view';
 import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
 import {
   SpaceOpenRoomsStoreProvider,
@@ -38,6 +36,7 @@ import {
   useSpaceOpenRoomsRegistry,
 } from '@product/spaces-client/space-open-rooms-store';
 import { SpacesList } from '@product/spaces-client/spaces-list';
+import { SpacesScreenView } from '@product/spaces-client/spaces-screen-view';
 import {
   FRIEND_SPACE,
   HOSTED_SPACE,
@@ -147,55 +146,75 @@ test.each([390, 1280])(
   }
 );
 
-test('SpaceTabStrip renders browser-style tabs with select, close, overview, and new-tab actions', () => {
-  const selected: string[] = [];
-  const closed: string[] = [];
-  let newTabs = 0;
-  let overviews = 0;
+test('SpacesScreenView renders only user spaces with no filter tabs and no sign-in CTA', async () => {
+  const { clock, timers } = createHarnessClock();
   renderWithI18n(() => (
-    <TaskContext scope="content" viewport={{ width: 1280, height: 800 }}>
-      <SpaceTabStrip
-        tabs={[
-          {
-            spaceId: 's1',
-            title: 'Chess table',
-            active: true,
-            realtime: true,
-            controlState: 'controlling',
-          },
-          {
-            spaceId: 's2',
-            title: 'Word tiles',
-            active: false,
-            controlState: 'spectating',
-          },
-        ]}
-        onSelect={(id) => selected.push(id)}
-        onClose={(id) => closed.push(id)}
-        onNewTab={() => {
-          newTabs += 1;
-        }}
-        onShowOverview={() => {
-          overviews += 1;
-        }}
-      />
-    </TaskContext>
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext scope="application" viewport={{ width: 1280, height: 800 }}>
+        <SpacesScreenView
+          status="ready"
+          hostedCount={1}
+          spaces={[PREVIEW_CARD]}
+          renderGames={() => <div>Games catalog</div>}
+          showDiscover
+          accountAction={<div>Sign in to save your progress</div>}
+          onStartSpace={() => Promise.resolve()}
+          onOpenSpace={() => undefined}
+        />
+      </TaskContext>
+    </ClockProvider>
   ));
 
-  fireEvent.click(screen.getByRole('tab', { name: 'Word tiles' }));
-  expect(selected).toEqual(['s2']);
-  fireEvent.click(screen.getByTestId('space-tab-close-s2'));
-  expect(closed).toEqual(['s2']);
-  fireEvent.click(screen.getByTestId('space-tab-new'));
-  expect(newTabs).toBe(1);
-  fireEvent.click(screen.getByTestId('space-tab-overview'));
-  expect(overviews).toBe(1);
+  expect(
+    await screen.findByTestId(Handles.spaceLobbyCard(PREVIEW_CARD.spaceId))
+  ).toBeTruthy();
+  expect(screen.queryByRole('tablist')).toBeNull();
+  expect(screen.queryByText('Games')).toBeNull();
+  expect(screen.queryByText('Discover')).toBeNull();
+  expect(screen.queryByText('Sign in to save your progress')).toBeNull();
 });
 
-test('controlling online device offers Release control, and released state offers Take control', () => {
+test('SpaceBar keeps Back with destination label on left, hides Stop from top bar, and places Stop inside Settings', () => {
+  const { clock, timers } = createHarnessClock();
+  let stopped = 0;
+  let closed = 0;
+  renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext scope="application" viewport={{ width: 1280, height: 800 }}>
+        <GameVisit back={() => {}}>
+          <Observation>Board</Observation>
+        </GameVisit>
+        <SpaceManagementView
+          visible
+          page={{ area: 'settings', tab: 'general' }}
+          onNavigate={() => undefined}
+          onClose={() => {
+            closed += 1;
+          }}
+          people={<div>Roster</div>}
+          spaceName="Friday chess"
+          canManage
+          onStop={() => {
+            stopped += 1;
+          }}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+
+  const backButton = screen.getByRole('button', { name: /back/i });
+  expect(backButton.textContent).toContain('Spaces');
+
+  fireEvent.click(screen.getByTestId(Handles.spaceStop));
+  expect(closed).toBe(1);
+  expect(stopped).toBe(1);
+});
+
+test('multi-device controlling session offers Spectate toggle in SpaceBar, and released state offers Take control', () => {
   const { clock, timers } = createHarnessClock();
   const [following, setFollowing] = createSignal(false);
   const [released, setReleased] = createSignal(false);
+  const [multiDevice, setMultiDevice] = createSignal(false);
   let releases = 0;
   let takes = 0;
   renderWithI18n(() => (
@@ -203,6 +222,7 @@ test('controlling online device offers Release control, and released state offer
       <TaskContext scope="content" viewport={{ width: 1280, height: 800 }}>
         <SpaceControlSession
           online
+          multiDevice={multiDevice()}
           following={following()}
           controlReleased={released()}
           onTakeControl={() => {
@@ -220,6 +240,10 @@ test('controlling online device offers Release control, and released state offer
     </ClockProvider>
   ));
 
+  expect(screen.queryByTestId('space-release-control')).toBeNull();
+
+  setMultiDevice(true);
+  flush();
   fireEvent.click(screen.getByTestId('space-release-control'));
   expect(releases).toBe(1);
 
@@ -228,7 +252,7 @@ test('controlling online device offers Release control, and released state offer
   flush();
   expect(screen.getByText('Control released')).toBeTruthy();
   expect(screen.getByText('No device is in control.')).toBeTruthy();
-  fireEvent.click(screen.getByTestId('space-use-this-device'));
+  fireEvent.click(screen.getByTestId('space-control-toggle'));
   expect(takes).toBe(1);
 });
 

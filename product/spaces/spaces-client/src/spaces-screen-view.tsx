@@ -10,11 +10,7 @@ import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-hand
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import type { SpacesFilter, SpacesLobbyStatus } from './spaces-lobby-view';
-import {
-  preloadSpacesList,
-  SpacesLobbyView,
-  useSpacesFilter,
-} from './spaces-lobby-view';
+import { preloadSpacesList, SpacesLobbyView } from './spaces-lobby-view';
 
 export { preloadSpacesList };
 
@@ -23,23 +19,21 @@ export type SpacesScreenViewProps = {
   readonly status: SpacesLobbyStatus;
   /** Live spaces the viewer hosts; shown as "Hosting N spaces" when any. */
   readonly hostedCount: number;
-  /** Spaces to show, open-on-this-device first. */
+  /** Spaces associated with the viewer, open-on-this-device first. */
   readonly spaces: readonly SpaceCardData[];
-  /** Selected lobby tab. */
+  /** Legacy prop retained for callers; Spaces never renders filter tabs. */
   readonly filter?: SpacesFilter | undefined;
   readonly onFilterChange?: ((filter: SpacesFilter) => void) | undefined;
   readonly renderGames?: (() => JSX.Element) | undefined;
   readonly showDiscover?: boolean | undefined;
   /** A refused start / stop / leave, floated over the lobby. */
   readonly notice?: JSX.Element;
-  /** Sign-in or profile-completion prompt shown under the active lobby content. */
   readonly accountAction?: JSX.Element;
   readonly recommended?: JSX.Element | undefined;
   readonly onStartSpace: Creation['operation'];
   readonly onOpenSpace: (spaceId: string) => void;
-  /** Starts a game at once; offered only while there is no space to list. */
-  readonly onPlayNow: () => void;
-  /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
+  readonly onPlayNow?: (() => void) | undefined;
+  /** Quick actions shown on each space card (Close, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
   readonly wrapLobby?:
     | ((renderLobby: () => JSX.Element) => JSX.Element)
@@ -47,16 +41,14 @@ export type SpacesScreenViewProps = {
 };
 
 /**
- * `/` (the Spaces tab), presentational: the lobby with its loading, empty
- * and populated states and the "New space" action. `SpacesScreen` wires it
- * to local data, space creation and navigation.
+ * `/` (the Spaces tab), presentational: dead-simple grid of the viewer's
+ * spaces and the "New space" action.
  */
 export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
   const { t } = useLingui();
-  const { currentFilter, chooseFilter } = useSpacesFilter(props);
   const primaryAction = createMemo(
     (): Creation => ({
-      available: currentFilter() === 'active',
+      available: true,
       labels: {
         idle: t`New space`,
         loading: t`Opening…`,
@@ -72,14 +64,7 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       status={props.status}
       hostedCount={props.hostedCount}
       spaces={props.spaces}
-      filter={currentFilter()}
-      onFilterChange={chooseFilter}
-      renderGames={props.renderGames}
-      showDiscover={props.showDiscover}
-      recommended={props.recommended}
-      accountAction={props.accountAction}
       onOpenSpace={props.onOpenSpace}
-      onPlayNow={props.onPlayNow}
       cardActions={props.cardActions}
     />
   );

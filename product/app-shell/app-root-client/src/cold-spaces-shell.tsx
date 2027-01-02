@@ -8,7 +8,6 @@ import { createMotionPreference } from '@platform/device-shared/motion-preferenc
 import { KvImplWeb } from '@platform/kv-web-client/impl-kv-web';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { I18nProvider } from '@platform/lingui-solid-client/runtime';
-import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import {
   AccountMenuTrigger,
   Portrait,
@@ -27,7 +26,7 @@ import {
   useOpening,
 } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, onSettled } from 'solid-js';
+import { createMemo, onSettled } from 'solid-js';
 import type { AppTabSpec } from './app-tabs';
 
 export {
@@ -135,7 +134,7 @@ function useColdTabs(): () => readonly ColdTab[] {
       name: 'Search',
       href: '/search',
       path: '/search',
-      label: t`Search`,
+      label: t`Explore`,
       destination: 'search',
       testID: Handles.tabSearch,
     },
@@ -175,59 +174,24 @@ function ColdAccountButton(props: {
   );
 }
 
-function useColdTopics(props: Pick<ColdSpacesShellProps, 'onIntent'>) {
+function useColdTopics() {
   const { t } = useLingui();
-  const [topic, setTopic] = createSignal<ColdTopic>('active');
-  const topics = createMemo((): readonly OpeningTopic[] => [
-    {
-      value: 'active',
-      label: t`Active`,
-      badge: 0,
-      testId: Handles.spacesActiveTab,
-    },
-    {
-      value: 'games',
-      label: t`Games`,
-      testId: Handles.spacesGamesTab,
-    },
-    {
-      value: 'discover',
-      label: t`Discover`,
-      testId: Handles.spacesDiscoverTab,
-    },
-  ]);
-  const select = (next: string) => {
-    if (next === topic()) return;
-    if (next !== 'active' && next !== 'games' && next !== 'discover') return;
-    setTopic(next);
-    props.onIntent({ kind: next });
+  const topics = createMemo((): readonly OpeningTopic[] => []);
+  const select = () => undefined;
+  const title = () => t`No spaces yet`;
+  const body = () => (
+    <Trans>
+      Choose New space to pick a game. Play solo or invite friends with a link.
+    </Trans>
+  );
+  return {
+    topics,
+    topic: () => 'active' as ColdTopic,
+    select,
+    title,
+    body,
+    play: () => undefined,
   };
-  const title = () => {
-    if (topic() === 'games') return t`Games`;
-    return topic() === 'discover' ? t`Recommended spaces` : t`No spaces yet`;
-  };
-  const body = () =>
-    topic() === 'active' ? (
-      <Trans>
-        Choose New space to pick a game. Play solo or invite friends with a
-        link.
-      </Trans>
-    ) : (
-      <Phrase purpose="explanation" update="event">
-        {topic() === 'games'
-          ? t`Loading games…`
-          : t`Looking for spaces you can join…`}
-      </Phrase>
-    );
-  const play = () =>
-    topic() === 'active'
-      ? {
-          label: t`Play now`,
-          testId: Handles.playNow,
-          onPress: () => props.onIntent(coldPlayNow),
-        }
-      : undefined;
-  return { topics, topic, select, title, body, play };
 }
 
 function ColdSpacesBody(
@@ -236,7 +200,7 @@ function ColdSpacesBody(
   const { t } = useLingui();
   const opening = useOpening();
   const tabs = useColdTabs();
-  const { topics, topic, select, title, body, play } = useColdTopics(props);
+  const { topics, topic, select, title, body, play } = useColdTopics();
   onSettled(() => {
     opening.afterReveal(() => props.onUsable());
   });

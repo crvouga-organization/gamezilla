@@ -263,36 +263,6 @@ function TakeControlButton(props: {
   );
 }
 
-function ReleaseControlButton(props: {
-  readonly device: DeviceControlProps;
-  readonly visible: boolean;
-}): JSX.Element {
-  const { t } = useLingui();
-  const canRelease = () =>
-    props.visible &&
-    !props.device.following &&
-    !waiting(props.device) &&
-    props.device.online &&
-    props.device.onReleaseControl !== undefined;
-  return (
-    <Show when={canRelease()}>
-      <Action
-        purpose="support"
-        scope="item"
-        label={props.device.pending ? t`Releasing…` : t`Release control`}
-        name={
-          props.device.pending
-            ? t`Releasing…`
-            : t`Release control on this device`
-        }
-        disabled={props.device.pending}
-        run={() => props.device.onReleaseControl?.()}
-        dataSet={{ testid: 'space-release-control' }}
-      />
-    </Show>
-  );
-}
-
 function controlAttribute(device: DeviceControlProps, locked: boolean): string {
   if (!device.online && locked) return 'offline';
   return device.following ? 'following' : 'controlling';
@@ -333,7 +303,6 @@ function DeviceControlStatus(props: ControlStatusProps): JSX.Element {
       <Show when={!spinnerOnly() && props.device.following}>
         <TakeControlButton device={props.device} plan={props.plan} />
       </Show>
-      <ReleaseControlButton device={props.device} visible={!spinnerOnly()} />
       <Show when={syncing(props.device)}>
         <Loading
           scope="sync"
@@ -401,6 +370,29 @@ export function SessionControl(props: {
         !props.device.hostOffline &&
         props.device.online)
   );
+  const controlToggle = createMemo(() => {
+    if (!props.device.online || waiting(props.device)) return undefined;
+    if (props.device.following) {
+      return {
+        spectating: true,
+        released: props.device.controlReleased === true,
+        pending: props.device.pending === true,
+        onToggle: props.device.onTakeControl,
+      };
+    }
+    if (
+      props.device.multiDevice === true &&
+      props.device.onReleaseControl !== undefined
+    ) {
+      return {
+        spectating: false,
+        released: false,
+        pending: props.device.pending === true,
+        onToggle: () => props.device.onReleaseControl?.(),
+      };
+    }
+    return undefined;
+  });
   return (
     <SpaceSessionStatusProvider
       following={props.device.following}
@@ -410,6 +402,7 @@ export function SessionControl(props: {
       checking={catchingUp()}
       liveReadOnly={props.access === 'watch'}
       transientNotice={transient()}
+      controlToggle={controlToggle()}
       toolbar={
         <DeviceToolbar device={props.device} plan={plan} locked={locked()} />
       }

@@ -1,12 +1,8 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { createSteadyEffect } from '@platform/clock-client/steady';
-import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Heading } from '@platform/ui-semantic-client/semantic-content';
-import {
-  Section,
-  type Topic,
-  Topics,
-} from '@platform/ui-semantic-client/semantic-section';
+import { Records, Section } from '@platform/ui-semantic-client/semantic-section';
 import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
 import { useSpaceCardsComplete } from '@product/collab-ui-client/space-cards';
 import type {
@@ -56,29 +52,22 @@ export type SpacesLobbyViewProps = {
   readonly status: SpacesLobbyStatus;
   /** Live spaces the viewer hosts; labels their group "Hosting N spaces". */
   readonly hostedCount: number;
-  /** Spaces to show, open-on-this-device first. */
+  /** Spaces associated with the viewer, open-on-this-device first. */
   readonly spaces: readonly SpaceCardData[];
-  /** Selected lobby tab. */
+  /** Legacy prop retained for callers; Spaces never renders filter tabs. */
   readonly filter?: SpacesFilter | undefined;
   readonly onFilterChange?: ((filter: SpacesFilter) => void) | undefined;
-  /** Mount the catalogue only while the Games tab is selected. */
   readonly renderGames?: (() => JSX.Element) | undefined;
   readonly showDiscover?: boolean | undefined;
-  /** Recommended spaces, shown on the `Discover` tab. */
   readonly recommended?: JSX.Element | undefined;
-  /** Sign-in or profile-completion prompt, shown at the foot of the `Active` tab. */
   readonly accountAction?: JSX.Element | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
-  /** Starts a game at once; offered only while there is no space to list. */
-  readonly onPlayNow: () => void;
-  /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
+  readonly onPlayNow?: (() => void) | undefined;
+  /** Quick actions shown on each space card (Close, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
 };
 
-function SpacesEmptyState(props: {
-  readonly onPlayNow: () => void;
-}): JSX.Element {
-  const { t } = useLingui();
+function SpacesEmptyState(): JSX.Element {
   return (
     <Empty
       scope="page"
@@ -92,11 +81,6 @@ function SpacesEmptyState(props: {
         </Trans>
       }
       besideMainAction
-      action={{
-        label: t`Play now`,
-        onClick: () => props.onPlayNow(),
-        dataSet: { testid: Handles.playNow },
-      }}
     />
   );
 }
@@ -178,7 +162,6 @@ function HostedSpaces(props: {
 
 function EmptyLobbyBody(props: {
   readonly hostedCount: number;
-  readonly onPlayNow: () => void;
   readonly onOpenSpace: (spaceId: string) => void;
 }): JSX.Element {
   return (
@@ -189,7 +172,7 @@ function EmptyLobbyBody(props: {
         onOpenSpace={props.onOpenSpace}
       />
       <Show when={props.hostedCount === 0}>
-        <SpacesEmptyState onPlayNow={props.onPlayNow} />
+        <SpacesEmptyState />
       </Show>
     </>
   );
@@ -200,32 +183,17 @@ function ActiveSpacesPanel(props: {
   readonly spaces: readonly SpaceCardData[];
   readonly hosted: readonly SpaceCardData[];
   readonly shared: readonly SpaceCardData[];
-  readonly onPlayNow: () => void;
   readonly onOpenSpace: (spaceId: string) => void;
   readonly cardActions?: SpaceCardQuickActions | undefined;
-  readonly accountAction?: JSX.Element | undefined;
 }): JSX.Element {
-  const accountSlot = createMemo(
-    () =>
-      `${props.hostedCount > 0 ? 1 : 0}:${props.hosted.length}:${props.shared.length}`
-  );
-  const account = (): JSX.Element => (
-    <Show when={accountSlot()} keyed>
-      {(_slot) => <>{props.accountAction}</>}
-    </Show>
-  );
   return (
     <Show
       when={props.spaces.length > 0}
       fallback={
-        <>
-          <EmptyLobbyBody
-            hostedCount={props.hostedCount}
-            onPlayNow={props.onPlayNow}
-            onOpenSpace={props.onOpenSpace}
-          />
-          {account()}
-        </>
+        <EmptyLobbyBody
+          hostedCount={props.hostedCount}
+          onOpenSpace={props.onOpenSpace}
+        />
       }
     >
       <Section purpose="directory">
@@ -243,44 +211,9 @@ function ActiveSpacesPanel(props: {
             cardActions={props.cardActions}
           />
         </Show>
-        {account()}
       </Section>
     </Show>
   );
-}
-
-function useSpacesFilterTopics(
-  props: SpacesLobbyViewProps
-): Accessor<readonly Topic<SpacesFilter>[]> {
-  const { t } = useLingui();
-  const hasDiscover = (): boolean =>
-    props.showDiscover === true || props.recommended !== undefined;
-  const activeCount = createMemo(() => props.spaces.length);
-  return createMemo((): readonly Topic<SpacesFilter>[] => {
-    const items: Topic<SpacesFilter>[] = [
-      {
-        value: 'active',
-        label: t`Active`,
-        testId: Handles.spacesActiveTab,
-        badge: activeCount(),
-      },
-    ];
-    if (props.renderGames !== undefined) {
-      items.push({
-        value: 'games',
-        label: t`Games`,
-        testId: Handles.spacesGamesTab,
-      });
-    }
-    if (hasDiscover()) {
-      items.push({
-        value: 'discover',
-        label: t`Discover`,
-        testId: Handles.spacesDiscoverTab,
-      });
-    }
-    return items;
-  });
 }
 
 function ActiveSpaces(props: {
@@ -298,10 +231,8 @@ function ActiveSpaces(props: {
       spaces={props.lobby.spaces}
       hosted={hosted()}
       shared={shared()}
-      onPlayNow={props.lobby.onPlayNow}
       onOpenSpace={props.lobby.onOpenSpace}
       cardActions={props.lobby.cardActions}
-      accountAction={props.lobby.accountAction}
     />
   );
 }
@@ -319,30 +250,17 @@ export function useSpacesFilter(
 }
 
 /**
- * Each lobby tab owns its scroll area. Only the selected tab mounts its
- * content, so browsing games and discovering spaces stay off the startup path.
+ * Dead-simple Spaces lobby showing only spaces associated with the user
+ * (hosted and shared), with no filter tabs or sign-in prompts.
  */
 export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
-  const { t } = useLingui();
-  const { currentFilter, chooseFilter } = useSpacesFilter(props);
   const listComplete = useSpaceListComplete(() => true);
   const menusComplete = useSpaceCardsComplete(() => true);
-  const topics = useSpacesFilterTopics(props);
-  const renderPanel = (tab: SpacesFilter): JSX.Element => {
-    if (tab === 'games') return props.renderGames?.();
-    if (tab === 'discover') return props.recommended;
-    return <ActiveSpaces lobby={props} />;
-  };
-  // Starting a game refreshes the space list. Keep the selected catalogue
-  // mounted through that refresh so its filter lasts until we leave Games.
-  const browsing = () =>
-    currentFilter() === 'games' && props.renderGames !== undefined;
   return (
     <Show
       when={
-        browsing() ||
-        (props.status === 'ready' &&
-          (props.spaces.length === 0 || (listComplete() && menusComplete())))
+        props.status === 'ready' &&
+        (props.spaces.length === 0 || (listComplete() && menusComplete()))
       }
       fallback={
         <Section purpose="process">
@@ -351,15 +269,9 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
       }
     >
       <Section purpose="process" testId={Handles.spacesListReady}>
-        <Topics<SpacesFilter>
-          purpose="directory"
-          label={t`Spaces filter`}
-          topics={topics()}
-          current={currentFilter()}
-          choose={chooseFilter}
-        >
-          {(tab) => renderPanel(tab)}
-        </Topics>
+        <Records purpose="spaces">
+          <ActiveSpaces lobby={props} />
+        </Records>
       </Section>
     </Show>
   );

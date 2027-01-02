@@ -21,12 +21,8 @@ export function FreshLandingHome(props: {
           status="ready"
           hostedCount={0}
           spaces={[]}
-          filter="active"
-          renderGames={() => null}
-          showDiscover
           onStartSpace={NOOP_START}
           onOpenSpace={NOOP_PRESS}
-          onPlayNow={NOOP_PRESS}
         />
       )}
     />

@@ -31,6 +31,7 @@ import {
 import { EnsureGamesLoadedContext } from '@product/spaces-client/game-registry-source';
 import { HostingAccount } from '@product/spaces-client/hosting-invite';
 import { LeaveSpaceModalProvider } from '@product/spaces-client/leave-space-modal-provider';
+import LobbyGames from '@product/spaces-client/lobby-games';
 import {
   createQuickMatchVisit,
   QuickMatchContext,
@@ -41,7 +42,7 @@ import { preloadStartSpaceMutation } from '@product/spaces-client/use-start-spac
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush, type ParentProps } from 'solid-js';
+import { createSignal, flush, type ParentProps, Show } from 'solid-js';
 import { paintedFrame } from './painted-frame';
 import {
   answeredEmpty,
@@ -156,15 +157,37 @@ function createLobbyEnvironment(mutations: string[], options: LobbyOptions) {
     routes: [
       {
         path: '/',
-        component: () => (
-          <QuickPlayGamesContext value={() => GAMES}>
-            <EnsureGamesLoadedContext value={loadGames}>
-              <ScreenActivityContext value={{ active }}>
-                <SpacesScreen />
-              </ScreenActivityContext>
-            </EnsureGamesLoadedContext>
-          </QuickPlayGamesContext>
-        ),
+        component: () => {
+          const [view, setView] = createSignal<'spaces' | 'explore'>('spaces');
+          return (
+            <QuickPlayGamesContext value={() => GAMES}>
+              <EnsureGamesLoadedContext value={loadGames}>
+                <ScreenActivityContext value={{ active }}>
+                  <button
+                    type="button"
+                    data-testid={Handles.spacesActiveTab}
+                    onClick={() => setView('spaces')}
+                  >
+                    Spaces
+                  </button>
+                  <button
+                    type="button"
+                    data-testid={Handles.spacesGamesTab}
+                    onClick={() => setView('explore')}
+                  >
+                    Games
+                  </button>
+                  <Show
+                    when={view() === 'spaces'}
+                    fallback={<LobbyGames games={GAMES} />}
+                  >
+                    <SpacesScreen />
+                  </Show>
+                </ScreenActivityContext>
+              </EnsureGamesLoadedContext>
+            </QuickPlayGamesContext>
+          );
+        },
       },
       { path: '/space/:spaceId', component: () => null },
     ],
@@ -269,17 +292,18 @@ test('tapping New space paints before starting the space mutation', async () => 
   expect(rig.mutations).toEqual(['startSpace']);
 });
 
-test('returning to Active shows the same pending creation until it opens', async () => {
+test('returning to Spaces shows the same pending creation until it opens', async () => {
   const created = Promise.withResolvers<void>();
   const rig = mountSpacesScreen({ created: created.promise });
   await rig.paintThenRun();
   fireEvent.click(screen.getByTestId(Handles.spaceStart));
   await rig.paintThenRun();
-  fireEvent.click(screen.getByTestId(Handles.spacesGamesTab));
-  expect(screen.queryByTestId(Handles.spaceStart)).toBeNull();
+  rig.setActive(false);
+  flush();
   rig.clock.advance(500);
   flush();
-  fireEvent.click(screen.getByTestId(Handles.spacesActiveTab));
+  rig.setActive(true);
+  flush();
   expect(screen.getByTestId(Handles.spaceStart)).toHaveAttribute(
     'aria-busy',
     'true'
@@ -418,7 +442,7 @@ test('leaving Games before paint cancels the pending choice', async () => {
   await rig.paintThenRun();
   expect(rig.loadGames).not.toHaveBeenCalled();
   expect(rig.mutations).toEqual([]);
-  expect(screen.getByTestId(Handles.playNow)).toBeVisible();
+  expect(screen.getByTestId(Handles.spaceStart)).toBeVisible();
 });
 
 async function chooseGame(options: LobbyOptions = {}) {

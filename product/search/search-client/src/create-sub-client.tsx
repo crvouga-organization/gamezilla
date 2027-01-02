@@ -8,7 +8,7 @@ import type { JSX } from '@solidjs/web';
 
 function searchTabLabel(): string {
   const { t } = useLingui();
-  return t`Search`;
+  return t`Explore`;
 }
 
 type DeferredRoute = (() => JSX.Element) & {

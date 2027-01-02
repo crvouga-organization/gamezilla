@@ -52,6 +52,8 @@ export type SearchScreenViewProps = {
   readonly recentStatus?: HistoryStatus | undefined;
   /** Matching games for the current query, before any people it found. */
   readonly games?: JSX.Element | undefined;
+  /** Discoverable content (public spaces, games, people) shown while browsing Explore. */
+  readonly explore?: JSX.Element | undefined;
   readonly search: PeopleSearchState;
   /** Set when the person may not search people; shown once they type. */
   readonly denial?: DenialView | undefined;
@@ -343,29 +345,40 @@ function SearchResults(props: SearchResultsProps): JSX.Element {
 function SearchIdle(
   props: Pick<
     SearchScreenViewProps,
-    'recentQueries' | 'recentStatus' | 'onSelectRecent' | 'onClearRecent'
+    | 'explore'
+    | 'recentQueries'
+    | 'recentStatus'
+    | 'onSelectRecent'
+    | 'onClearRecent'
   >
 ): JSX.Element {
   const { t } = useLingui();
   const puzzle = () => t`puzzle`;
+  const hasRecent = () =>
+    props.recentQueries.length > 0 || props.recentStatus !== undefined;
   return (
     <Records purpose="search">
-      <Show
-        when={props.recentQueries.length > 0 || props.recentStatus}
-        fallback={
-          <Narrative purpose="annotation">
-            <Trans>
-              You can also search for “{puzzle()}” or a player’s location.
-            </Trans>
-          </Narrative>
-        }
-      >
+      <Show when={hasRecent()}>
         <SearchRecentQueries
           queries={props.recentQueries}
           status={props.recentStatus}
           onSelect={(query) => props.onSelectRecent(query)}
           onClear={() => props.onClearRecent()}
         />
+      </Show>
+      <Show
+        when={props.explore}
+        fallback={
+          <Show when={!hasRecent()}>
+            <Narrative purpose="annotation">
+              <Trans>
+                Search for people, public spaces, or games like “{puzzle()}”.
+              </Trans>
+            </Narrative>
+          </Show>
+        }
+      >
+        {(explore) => explore()}
       </Show>
     </Records>
   );
@@ -381,15 +394,15 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   return (
     <Directory
       route="search"
-      trail={[{ name: t`Search` }]}
+      trail={[{ name: t`Explore` }]}
       tools={
         <Field
           meaning="search"
           name="people-search"
           value={props.query}
           onEdit={(query) => props.onQueryChange(query)}
-          placeholder={t`Game title or username`}
-          accessibleName={t`Search games and people`}
+          placeholder={t`Search people, spaces, and games`}
+          accessibleName={t`Explore people, spaces, and games`}
           initial
           dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}
         />
@@ -397,6 +410,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
     >
       <Show when={showRecent()}>
         <SearchIdle
+          explore={props.explore}
           recentQueries={props.recentQueries}
           recentStatus={props.recentStatus}
           onSelectRecent={props.onSelectRecent}

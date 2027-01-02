@@ -22,12 +22,10 @@ import {
   Show,
   useContext,
 } from 'solid-js';
-import { useOptionalRequestLeaveSpace } from './leave-space-modal-provider';
 import { useQuickMatchVisit } from './quick-match-visit';
 import { SpaceHostOfflineNotice } from './space-connection-notice';
 import { SpaceDeviceControlProvider } from './space-device-control-bar';
 import { SpaceGameInvites } from './space-management-context';
-import { ConnectedSpaceTabStrip } from './space-open-tab-strip';
 import {
   useSpaceParticipants,
   useSpacePresenceFaces,
@@ -51,7 +49,6 @@ import {
   useSpacesNavPlace,
   useSpacesNavTitle,
 } from './spaces-nav-context';
-import { useOptionalRequestStopSpace } from './stop-space-modal-provider';
 import { useIdleMemberIds } from './use-idle-members';
 import { useSpaceActivity } from './use-space-activity-pill';
 import { useSpaceAccess } from './use-space-can';
@@ -75,6 +72,7 @@ export type SpaceScreenChromeValue = {
   readonly status: SpaceDetailStatus;
   readonly onBack: () => void;
   readonly backLabel: string | undefined;
+  readonly backTarget: string;
   readonly backDisabled?: boolean | undefined;
   readonly onShare?: (() => void) | undefined;
   readonly onMembers: () => void;
@@ -85,7 +83,6 @@ export type SpaceScreenChromeValue = {
   readonly onStop: (() => void) | undefined;
   readonly endActionPending?: boolean | undefined;
   readonly onMinimize: () => void;
-  readonly tabStrip?: JSX.Element | undefined;
   readonly onPersonAction: (personId: string, action: string) => void;
   readonly personCapabilities: readonly SpacePersonCapability[];
   readonly testIds: SpaceReferences;
@@ -146,6 +143,10 @@ function useBack(title: Accessor<string>) {
       if (registered() === null) return undefined;
       const where = name();
       return where === undefined ? t`Back` : t`Back to ${where}`;
+    },
+    target: (): string => {
+      if (registered() === null) return t`Spaces`;
+      return name() ?? t`Back`;
     },
     disabled: (): boolean =>
       registered() !== null && (session?.readOnly ?? false),
@@ -218,9 +219,6 @@ function useSpaceChromeSources() {
   const runsRoom = can(PERMISSION.spacesRunRoom);
   const items = useSpaceFeed();
   const { activity, describe } = useSpaceActivity(items, overlays.activityOpen);
-  const hasTabCloseModals =
-    useOptionalRequestStopSpace() !== null &&
-    useOptionalRequestLeaveSpace() !== null;
   return {
     feed: { items, describe },
     activity,
@@ -240,7 +238,6 @@ function useSpaceChromeSources() {
     canLeave,
     roleKnown,
     runsRoom,
-    hasTabCloseModals,
   };
 }
 
@@ -335,16 +332,14 @@ function spaceChromeValue(
     get backLabel() {
       return sources.back.label();
     },
+    get backTarget() {
+      return sources.back.target();
+    },
     get backDisabled() {
       return sources.back.disabled();
     },
     get activity() {
       return sources.activity();
-    },
-    get tabStrip() {
-      return sources.hasTabCloseModals ? (
-        <ConnectedSpaceTabStrip currentSpaceId={sources.spaceId()} />
-      ) : undefined;
     },
     get testIds() {
       return chromeTestIds(sources.back.testId());
@@ -377,6 +372,8 @@ export function SpaceScreenChromeProvider(
               spaceName={sources.title()}
               canManage={sources.canManage()}
               canRename={sources.canRename()}
+              onStop={value.onStop}
+              onLeave={value.onLeave}
               overlays={sources.overlays}
               feed={sources.feed}
             />

@@ -21,8 +21,16 @@ import {
   useContext,
 } from 'solid-js';
 
+export type SpaceSessionControlToggle = {
+  readonly spectating: boolean;
+  readonly released: boolean;
+  readonly pending: boolean;
+  readonly onToggle: () => void;
+};
+
 export type SpaceSessionStatus = {
   readonly toolbar?: JSX.Element;
+  readonly controlToggle?: SpaceSessionControlToggle | undefined;
   readonly following?: boolean;
   readonly paused?: boolean;
   readonly connecting?: boolean;
@@ -48,6 +56,9 @@ function createMemoizedSessionStatus(
   return {
     get toolbar() {
       return props.toolbar;
+    },
+    get controlToggle() {
+      return props.controlToggle;
     },
     get content() {
       return props.content;

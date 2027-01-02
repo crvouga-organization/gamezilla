@@ -100,6 +100,8 @@ type SpaceScreenOverlaysProps = {
   readonly spaceName: string;
   readonly canManage: boolean;
   readonly canRename: boolean;
+  readonly onStop?: (() => void) | undefined;
+  readonly onLeave?: (() => void) | undefined;
   readonly overlays: SpaceOverlays;
   readonly feed: {
     readonly items: () => readonly SpaceFeedItem[];
@@ -137,6 +139,8 @@ export function SpaceScreenOverlays(
             onActivity={props.overlays.openActivity}
             onClose={() => props.overlays.navigate(null)}
             onRename={props.canRename ? () => setRenaming(true) : undefined}
+            onStop={props.onStop}
+            onLeave={props.onLeave}
             canManage={props.canManage}
           />
         )}

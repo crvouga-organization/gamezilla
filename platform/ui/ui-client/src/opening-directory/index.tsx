@@ -230,15 +230,20 @@ function OpeningTopicsBody(props: {
 }): JSX.Element {
   return (
     <div class="box flex-1 gap-ui-md" data-testid={props.listReadyTestId}>
-      <Tabs
-        aria-label={props.topicsLabel}
-        fill
-        items={props.topics}
-        value={props.currentTopic}
-        onValueChange={props.onSelectTopic}
+      <Show
+        when={props.topics.length > 0}
+        fallback={props.panel(props.currentTopic)}
       >
-        {(value) => props.panel(value)}
-      </Tabs>
+        <Tabs
+          aria-label={props.topicsLabel}
+          fill
+          items={props.topics}
+          value={props.currentTopic}
+          onValueChange={props.onSelectTopic}
+        >
+          {(value) => props.panel(value)}
+        </Tabs>
+      </Show>
     </div>
   );
 }

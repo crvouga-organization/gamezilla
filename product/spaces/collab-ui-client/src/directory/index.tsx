@@ -5,11 +5,6 @@ import type { Directory } from './space-card-types';
 import { SpaceCardTileView } from './tile';
 
 export {
-  type SpaceTabItem,
-  SpaceTabStrip,
-  type SpaceTabStripProps,
-} from '../tab-strip';
-export {
   InvitationHost,
   spaceCardOthers,
 } from './listing';
