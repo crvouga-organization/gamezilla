@@ -1,17 +1,32 @@
 name: Ops Regression Findings
-run-name: "Ops Regression Findings · attempt ${{ github.event.workflow_run.run_attempt }} · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
+run-name: "Ops Regression Findings · attempt ${{ github.event.workflow_run.run_attempt || inputs.attempt }} · source run ${{ github.event.workflow_run.id || inputs.run_id }} · ${{ github.event.workflow_run.head_sha || inputs.sha }}"
 
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [Verify Regression Testing]
     branches: [main]
     types: [completed]
+  # GitHub starts no workflow_run for a run that the repository token dispatched, so a dispatched run asks for this itself.
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Regression run to read
+        required: true
+        type: string
+      attempt:
+        description: Attempt of that run
+        required: true
+        type: string
+      sha:
+        description: Commit that run replayed
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.workflow_run.id }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.workflow_run.id || inputs.run_id }}
   cancel-in-progress: false
   queue: max
 
@@ -23,11 +38,12 @@ jobs:
   regression-testing-resolve:
     name: regression-testing:resolve
     if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (
       github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.path == '.github/workflows/verify-regression-testing.yml' &&
-      (github.event.workflow_run.event == 'schedule' || github.event.workflow_run.event == 'workflow_dispatch') &&
-      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+      github.event.workflow_run.event == 'schedule' &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
@@ -39,6 +55,22 @@ jobs:
       actions: read # read evidence from the triggering verification attempt
       issues: write # label findings whose counterexample no longer fails on main, reopen the others
     steps:
+      - name: Check that the requested run verified main
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          SOURCE_SHA: ${{ inputs.sha }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" |
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$SOURCE_SHA" --arg attempt "$ATTEMPT" '
+              .path == ".github/workflows/verify-regression-testing.yml" and
+              .head_repository.full_name == $repo and .head_branch == "main" and
+              .event == "workflow_dispatch" and
+              .head_sha == $sha and (.run_attempt | tostring) == $attempt
+            ' >/dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -48,15 +80,15 @@ jobs:
           generate: runtime
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
           github-token: ${{ github.token }}
-          pattern: regression-evidence-${{ github.event.workflow_run.run_attempt }}-*
+          pattern: regression-evidence-${{ github.event.workflow_run.run_attempt || inputs.attempt }}-*
           path: ${{ runner.temp }}/regression-evidence
           merge-multiple: true
       - name: Bind every evidence file to the triggering run and commit
         env:
-          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
-          SOURCE_URL: ${{ github.event.workflow_run.html_url }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || inputs.sha }}
+          SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id || inputs.run_id }}
         run: |
           for file in "$RUNNER_TEMP"/regression-evidence/*.json; do
             jq -e --arg sha "$SOURCE_SHA" --arg url "$SOURCE_URL" '.sha == $sha and .url == $url' "$file" >/dev/null

@@ -83,7 +83,10 @@ function alreadyReported(run: Run, prior: Issue | undefined, pass: boolean) {
   if (Number(marker[2]) !== run.id) return Number(marker[2]) > run.id;
   if (Number(marker[3]) !== run.run_attempt)
     return Number(marker[3]) > run.run_attempt;
-  return !(pass && run.event.startsWith('completion-'));
+  return !(
+    pass &&
+    (run.event.startsWith('completion-') || run.event === 'missing-observer')
+  );
 }
 
 function addResult(
@@ -269,12 +272,15 @@ function allShardsPassed(siblings: Job[]) {
   });
 }
 
+const latestEvidence = (run: Run) =>
+  run.event === 'push' || run.event === 'missing-observer';
+
 const priorRun =
   /^(?:\[Run \d+, attempt \d+\]\(https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+\)|Run \d+, attempt \d+) · commit `[a-f0-9]{40}`(?=\n\n<!-- ci-result:)/m;
 
 export function updatedEvidence(current: string, change: Change) {
   const marked = current.replace(metadata, () => identity(change.body));
-  return change.state === 'open' && change.run.event === 'push'
+  return change.state === 'open' && latestEvidence(change.run)
     ? marked.replace(priorRun, () => evidence(change.run))
     : marked;
 }
@@ -299,6 +305,7 @@ function newFailureRevision(change: Change, old: string) {
 export function unchangedFailure(change: Change, old: string) {
   return (
     change.state === 'open' &&
+    change.run.event !== 'missing-observer' &&
     !newFailureRevision(change, old) &&
     sourceOrder(change.body) === sourceOrder(old)
   );

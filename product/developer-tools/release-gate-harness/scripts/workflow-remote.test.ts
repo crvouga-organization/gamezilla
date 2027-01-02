@@ -213,6 +213,7 @@ test('regression verification replays both fidelities with no issue write access
   expect(Object.keys(verify['jobs'] ?? {})).toEqual([
     'regression-testing-replay',
     'regression-testing-localhost',
+    'regression-testing-handoff',
   ]);
   expect(JSON.stringify(verify)).not.toMatch(
     /"issues":"write"|exploratory-findings\.ts resolve/
@@ -252,12 +253,42 @@ test('only the matching regression attempt can resolve or reopen tracked finding
     jsonString(step['uses'])?.startsWith('actions/download-artifact@')
   );
   expect(download?.['with']).toMatchObject({
-    'run-id': '${{ github.event.workflow_run.id }}',
+    'run-id': '${{ github.event.workflow_run.id || inputs.run_id }}',
     pattern:
-      'regression-evidence-${{ github.event.workflow_run.run_attempt }}-*',
+      'regression-evidence-${{ github.event.workflow_run.run_attempt || inputs.attempt }}-*',
   });
+  expect(steps[0]?.['if']).toBe("github.event_name == 'workflow_dispatch'");
+  for (const guard of [
+    '.path == ".github/workflows/verify-regression-testing.yml"',
+    '.head_repository.full_name == $repo',
+    '.head_branch == "main"',
+    '.head_sha == $sha',
+  ])
+    expect(steps[0]?.['run']).toContain(guard);
   expect(steps.at(-2)?.['run']).toContain('.sha == $sha and .url == $url');
   expect(steps.at(-1)?.['run']).toContain('exploratory-findings.ts resolve');
+});
+
+test('a dispatched replay asks for its findings to be resolved', () => {
+  const verify = readYamlFixture(
+    join(WORKFLOWS, 'verify-regression-testing.yml')
+  );
+  const ops = readYamlFixture(join(WORKFLOWS, 'ops-regression-findings.yml'));
+  const job = 'regression-testing-handoff';
+  expect(valueAt(verify, 'jobs', job, 'permissions')).toEqual({
+    actions: 'write',
+  });
+  expect(valueAt(verify, 'jobs', job, 'if')).toContain(
+    "github.event_name == 'workflow_dispatch'"
+  );
+  expect(
+    valueAt(ops, 'jobs', 'regression-testing-resolve', 'if')
+  ).not.toContain("workflow_run.event == 'workflow_dispatch'");
+  const command = jsonString(stepsOf(verify, job)[0]?.['run']) ?? '';
+  expect(command).toContain('ops-regression-findings.yml --ref main');
+  const sent = [...command.matchAll(/-f (\w+)=/g)].map((match) => match[1]);
+  const inputs = valueAt(ops, 'on', 'workflow_dispatch', 'inputs');
+  expect(sent).toEqual(Object.keys(inputs ?? {}));
 });
 
 // regression: outside-probes-skip-every-other-slice

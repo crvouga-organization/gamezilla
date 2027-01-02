@@ -512,6 +512,51 @@ test('a failed replay or exploration still requires its findings observer', () =
   }
 });
 
+test('runs without an observer share one issue that closes once a later run is observed', () => {
+  const script = `
+ const now=Date.now();
+ const at=minutes=>new Date(now-minutes*60000).toISOString();
+ const sha=digit=>digit.repeat(40);
+ const url=id=>'https://github.com/example/repo/actions/runs/'+id;
+ const file='.github/workflows/ops-regression-findings.yml';
+ const scope=encodeURIComponent(JSON.stringify([file,'missing-observer'])).replaceAll('-','%2D');
+ const source=(id,minutes)=>({id,name:'Verify Regression Testing',path:'.github/workflows/verify-regression-testing.yml',event:'workflow_dispatch',head_sha:sha(String(id)[0]),html_url:url(id),run_attempt:1,created_at:at(minutes),updated_at:at(minutes),conclusion:'failure'});
+ const observer=(id,of,minutes)=>({...source(id,minutes),name:'Ops Regression Findings',path:file,conclusion:'success',display_title:'Ops Regression Findings · attempt 1 · source run '+of+' · '+sha(String(of)[0])});
+ let runs=[source(20,48),source(30,47)];
+ const issues=[{number:1,state:'open',user:{login:'github-actions[bot]'},title:'old',
+  body:'old\\n\\n[Run 10, attempt 1]('+url(10)+') · commit \`'+sha('1')+'\`\\n\\n<!-- ci-result:'+scope+'.source%20run%2010 10 1 '+sha('1')+' - -->'}];
+ const open=()=>issues.filter(i=>i.state==='open'&&i.body.includes(scope));
+ globalThis.fetch=async (input,options)=>{
+  const {pathname,searchParams}=new URL(input);
+  if(pathname.endsWith('/actions/workflows'))return Response.json({workflows:[]});
+  if(pathname.endsWith('/jobs'))return Response.json({jobs:[{name:'job',conclusion:pathname.includes('/40/')||pathname.includes('/50/')?'success':'failure'}]});
+  if(pathname.endsWith('/actions/runs'))return Response.json({total_count:runs.length,workflow_runs:runs});
+  if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[]});
+  if(pathname.includes('/compare/'))return Response.json({status:'diverged'});
+  if(pathname.endsWith('/issues')){
+    if(!options.method)return Response.json(issues.filter(i=>i.state===searchParams.get('state')));
+    const issue={...JSON.parse(options.body),state:'open',number:issues.length+1,user:{login:'github-actions[bot]'}};
+    issues.push(issue);
+    return Response.json(issue);
+  }
+  const found=issues.find(i=>i.number===Number(pathname.split('/').at(-1)));
+  if(options.method==='PATCH')Object.assign(found,JSON.parse(options.body));
+  return Response.json(found);
+ };
+ const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
+ await sweep();
+ if(open().length!==1||open()[0].number!==1)throw Error('repeated gaps opened '+open().length+' issues');
+ if(!open()[0].body.includes('[Run 30, attempt 1]'))throw Error('latest gap missing');
+ runs=[...runs,observer(40,20,5)];
+ await sweep();
+ if(open().length!==1)throw Error('an observer of an older run hid the newest gap');
+ runs=[...runs,source(35,10),observer(50,35,4)];
+ await sweep();
+ if(open().length)throw Error('recovery left the issue open');
+ `;
+  fixture(script);
+});
+
 test('newly created workflows are not overdue before their first post-creation tick plus grace', () => {
   const createdAt = Date.parse('2026-12-31T21:36:52Z');
   const crons = [{ cron: '2-57/5 * * * *' }];

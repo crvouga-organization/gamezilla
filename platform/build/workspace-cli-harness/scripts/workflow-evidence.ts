@@ -33,7 +33,7 @@ export const runShape = objectOf({
 });
 export type Run = GuardedType<typeof runShape> & { conclusion: string };
 export const origin = (run: Run) =>
-  run.event === 'workflow_run'
+  run.event === 'workflow_run' || run.event === 'workflow_dispatch'
     ? run.display_title?.match(/source run (\d+) · ([a-f0-9]{40})$/)
     : undefined;
 export function observedRun(run: Run): Run {
@@ -83,7 +83,7 @@ export function observers() {
   for (const file of workflowFiles()) {
     const path = '.github/workflows/' + file;
     const source = workflowSource(path);
-    if (!source.includes('source run ${{ github.event.workflow_run.id }}'))
+    if (!source.includes('source run ${{ github.event.workflow_run.id '))
       continue;
     const parsed = definition(path);
     if (!shape(parsed)) continue;
@@ -102,6 +102,29 @@ export function observers() {
     }
   }
   return result;
+}
+
+const observation = (path: string, source: Run): Run => ({
+  ...source,
+  path,
+  event: 'missing-observer',
+});
+
+export function passedObservers(runs: readonly Run[]) {
+  const sources = new Map(runs.map((run) => [run.id, run]));
+  return runs.flatMap((observer) => {
+    const [, id, sha] = origin(observer) ?? [];
+    const source = sources.get(Number(id));
+    if (observer.conclusion !== 'success' || source?.head_sha !== sha)
+      return [];
+    return [
+      {
+        ...observation(observer.path, source),
+        run_attempt: sourceAttempt(observer),
+        conclusion: 'success',
+      },
+    ];
+  });
 }
 
 export function missingObservers(
@@ -125,9 +148,7 @@ export function missingObservers(
     for (const path of expected.get(r.name + ':' + r.conclusion) ?? []) {
       if (!seen.has([path, r.id, r.run_attempt, r.head_sha].join('@')))
         missing.push({
-          ...r,
-          path,
-          event: 'missing-observer',
+          ...observation(path, r),
           conclusion: 'no observer for ' + r.html_url,
         });
     }

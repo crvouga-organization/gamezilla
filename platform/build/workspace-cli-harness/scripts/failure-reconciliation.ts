@@ -25,7 +25,6 @@ import {
   currentIssueKey,
   currentRun,
   definition,
-  sourceAttempt,
   sourceJob,
   workflowFiles,
 } from './failure-workflow-history';
@@ -43,7 +42,7 @@ import {
   missingObservers,
   observedRun,
   observers,
-  origin,
+  passedObservers,
   type Run,
   runShape,
   stalled,
@@ -248,27 +247,18 @@ async function freshness(
         r,
         [
           {
-            name: sourceJob(String(r.id), r.run_attempt),
+            name: sourceJob(r.name),
             conclusion: r.conclusion,
           },
         ],
         known
       )
     );
+  for (const r of passedObservers(runs))
+    await apply(
+      reconcile(r, [{ name: sourceJob(r.name), conclusion: 'success' }], known)
+    );
   for (const run of runs) {
-    const id = origin(run)?.[1];
-    if (id && run.conclusion === 'success')
-      await apply(
-        reconcile(
-          {
-            ...observedRun(run),
-            event: 'missing-observer',
-            conclusion: 'success',
-          },
-          [{ name: sourceJob(id, sourceAttempt(run)), conclusion: 'success' }],
-          known
-        )
-      );
     const status = completion(run, from, now);
     if (!status) continue;
     await apply(
@@ -364,8 +354,7 @@ async function applicable(
   if (prior === '-') return false;
   if (!prior) return change.state === 'open';
   if (!/^[a-f0-9]{40}$/.test(run.head_sha)) return false;
-  if (prior === run.head_sha) return true;
-  if (run.event === 'missing-observer') return false;
+  if (prior === run.head_sha || run.event === 'missing-observer') return true;
   const path = 'compare/' + prior + '...' + run.head_sha + '?per_page=1';
   const cached = comparisons.get(path);
   if (cached !== undefined) return cached;
