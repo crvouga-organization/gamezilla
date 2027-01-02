@@ -120,7 +120,7 @@ export const renewOpponentSearchMutation = defineMutation({
             WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
               AND space_id IS NULL AND standing = 'waiting'
               AND deleted_at IS NULL AND lease_until_ms > ${now}
-            RETURNING id`)
+            RETURNING *`)
         : await ctx.tx.query(sql<{ readonly id: string }>`
             UPDATE chess_opponent_searches
             SET lease_until_ms = ${now + SEARCH_LEASE_MS}, updated_at = ${new Date(now).toISOString()}
@@ -130,7 +130,7 @@ export const renewOpponentSearchMutation = defineMutation({
               AND EXISTS (SELECT 1 FROM spaces WHERE id = ${args.spaceId}
                 AND host_member_id = ${ctx.env.actorId} AND stopped_at IS NULL
                 AND ended_at IS NULL AND deleted_at IS NULL)
-            RETURNING id`);
+            RETURNING *`);
     if (updated.length > 0) return;
     const rows = await ctx.tx.query(sql<{ readonly space_id: string | null }>`
       SELECT space_id FROM chess_opponent_searches
@@ -164,6 +164,6 @@ export async function endSpaceSearches(
   const owners = await tx.query(sql<{ owner_id: string }>`
     UPDATE chess_opponent_searches SET standing = 'ended', observed_at_ms = ${nowMs}, updated_at = ${nowIso}
     WHERE space_id = ${spaceId} AND search_id IN (${join(ids)}) AND standing = 'waiting'
-      AND deleted_at IS NULL RETURNING owner_id`);
+      AND deleted_at IS NULL RETURNING *`);
   return owners.map((row) => row.owner_id);
 }
