@@ -312,3 +312,147 @@ test('an empty holder has no history to release', () => {
   const socket = makeSocketWithRawHeld(undefined);
   expect(readRoomSocketHeader(socket)?.hasHeld).toBe(false);
 });
+
+const FRIEND_PROGRESSED_TYPE = asKeyword('chess-custom-evt/progressed');
+const BASE_FRIEND_GAME = {
+  id: UUID_GAME,
+  creator: UUID_WHITE,
+  mode: 'vs-human',
+  status: 'active',
+  white: { kind: 'person', person: UUID_WHITE },
+  black: { kind: 'person', person: UUID_BLACK },
+  red: { kind: 'closed', person: '' },
+  blue: { kind: 'closed', person: '' },
+  sides: ['white', 'black'],
+  ready: ['white', 'black'],
+  minutes: 10,
+  increment: 2,
+  difficulty: {
+    white: 'medium',
+    black: 'medium',
+    red: 'medium',
+    blue: 'medium',
+  },
+  revision: 2,
+  startedAt: START_MS,
+  endedAt: null,
+  moves: [],
+  outcome: '',
+  outcomeReason: '',
+  drawAcceptedBy: [],
+  drawOfferedBy: '',
+  declinedOffers: [],
+  awaiting: [],
+  committed: [],
+  standIns: [],
+  hadStandIn: false,
+} as const;
+
+function makeFriendProgressedEntry(idx: number) {
+  const isWhite = idx % 2 === 0;
+  const fen = `rnbqkbnr/pppppppp/8/8/4P3/8/PPPP${String(1 + (idx % 4))}PPP/RNBQKBNR ${isWhite ? 'b' : 'w'} KQkq - ${String(idx % 20)} ${String(Math.floor(idx / 2) + 1)}`;
+  return {
+    seq: idx + 11,
+    event: {
+      type: FRIEND_PROGRESSED_TYPE,
+      payload: {
+        game: {
+          ...BASE_FRIEND_GAME,
+          turnStartedAt: START_MS + (idx + 1) * 1_500,
+          remaining: {
+            white: 600_000 - idx * 900,
+            black: 600_000 - idx * 700,
+            red: 0,
+            blue: 0,
+          },
+          turn: isWhite ? 'black' : 'white',
+          fen,
+        },
+        base: idx,
+        moves: [
+          { uci: isWhite ? 'g1f3' : 'g8f6', san: isWhite ? 'Nf3' : 'Nf6' },
+        ],
+        commandId: makeUuidV4(idx + 1),
+        reason: '',
+      },
+    },
+    actor: {
+      id: isWhite ? UUID_WHITE : UUID_BLACK,
+      clientId: isWhite ? 'client-white.c' : 'client-black.c',
+    },
+    ts: START_MS + (idx + 1) * 1_500,
+    _cid: makeUuidV4(idx + 1),
+  };
+}
+
+function makeFriendProgressedHeld(count: number): HeldEntries {
+  return {
+    after: 10,
+    entries: Array.from({ length: count }, (_, idx) =>
+      makeFriendProgressedEntry(idx)
+    ),
+  };
+}
+
+test('70 and 120 friend GameSessionProgressed plies compress under 12k UTF-8 and 16k V8 caps with lossless seal', async () => {
+  const topic = `space:${UUID_GAME}`;
+  const key = 'friend-seal-key';
+  const toUnsaved = (value: HeldEntries) => ({
+    after: value.after,
+    ids: value.entries.map((entry) => entry._cid ?? ''),
+    entries: value.entries.map(({ _cid: _drop, ...entry }) => entry),
+  });
+  for (const plies of [70, 120]) {
+    const held = makeFriendProgressedHeld(plies);
+    const bytes = encodeHeldEntriesV2(held);
+    expect(bytes[0]).toBe(0x7a);
+    expect(bytes.byteLength).toBeLessThan(MAX_HELD_BYTES);
+    const v8Bytes = serialize(makeAttachment({ v: 2, bytes })).byteLength;
+    expect(v8Bytes).toBeLessThan(MAX_ATTACHMENT_BYTES);
+    const decoded = decodeHeldEntriesV2(bytes);
+    expect(decoded).not.toBeNull();
+    expect(plainDeepEqual(decoded, held)).toBe(true);
+    const seal = await sealOf(unsavedText(topic, toUnsaved(held)), key);
+    if (decoded !== null) {
+      expect(
+        await isSealOf(unsavedText(topic, toUnsaved(decoded)), seal, key)
+      ).toBe(true);
+    }
+  }
+});
+
+test('decodeHeldEntriesV2 rejects malformed compressed payloads and leaves oversized single entries uncompressed', () => {
+  for (const bad of [
+    new Uint8Array([]),
+    new Uint8Array([0x7a]),
+    new Uint8Array([0x7a, 0xf0]),
+    new Uint8Array([0x7a, 0x20, 0x41]),
+    new Uint8Array([0x7a, 0x10, 0x41, 0x00]),
+    new Uint8Array([0x7a, 0x10, 0x41, 0x00, 0x00]),
+    new Uint8Array([0x7a, 0x10, 0x41, 0x05, 0x00]),
+    new Uint8Array([0x7a, 0x1f, 0x41, 0x01, 0x00, 0xff]),
+    new Uint8Array([0x7a, 0x10, 0x41]),
+  ]) {
+    expect(decodeHeldEntriesV2(bad)).toBeNull();
+  }
+  const oversized: HeldEntries = {
+    after: 1,
+    entries: [
+      {
+        seq: 2,
+        ts: START_MS,
+        _cid: makeUuidV4(1),
+        event: { type: OTHER_TYPE, payload: { note: 'x'.repeat(13_000) } },
+      },
+      {
+        seq: 3,
+        ts: START_MS + 1_000,
+        _cid: makeUuidV4(2),
+        event: { type: OTHER_TYPE, payload: { note: 'x'.repeat(13_000) } },
+      },
+    ],
+  };
+  const encoded = encodeHeldEntriesV2(oversized);
+  expect(encoded[0]).toBe(0x5b);
+  expect(encoded.byteLength).toBeGreaterThan(MAX_HELD_BYTES);
+});

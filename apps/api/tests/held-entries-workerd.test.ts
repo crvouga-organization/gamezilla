@@ -89,6 +89,84 @@ function makeCompactHeld(count: number): TestHeld {
   };
 }
 
+const BASE_FRIEND_GAME = {
+  id: UUID_GAME,
+  creator: UUID_WHITE,
+  mode: 'vs-human',
+  status: 'active',
+  white: { kind: 'person', person: UUID_WHITE },
+  black: { kind: 'person', person: UUID_BLACK },
+  red: { kind: 'closed', person: '' },
+  blue: { kind: 'closed', person: '' },
+  sides: ['white', 'black'],
+  ready: ['white', 'black'],
+  minutes: 10,
+  increment: 2,
+  difficulty: {
+    white: 'medium',
+    black: 'medium',
+    red: 'medium',
+    blue: 'medium',
+  },
+  revision: 2,
+  startedAt: START_MS,
+  endedAt: null,
+  moves: [],
+  outcome: '',
+  outcomeReason: '',
+  drawAcceptedBy: [],
+  drawOfferedBy: '',
+  declinedOffers: [],
+  awaiting: [],
+  committed: [],
+  standIns: [],
+  hadStandIn: false,
+} as const;
+
+function makeFriendEntry(idx: number): Record<string, unknown> {
+  const isWhite = idx % 2 === 0;
+  const fen = `rnbqkbnr/pppppppp/8/8/4P3/8/PPPP${String(1 + (idx % 4))}PPP/RNBQKBNR ${isWhite ? 'b' : 'w'} KQkq - ${String(idx % 20)} ${String(Math.floor(idx / 2) + 1)}`;
+  return {
+    seq: idx + 11,
+    event: {
+      type: 'chess-custom-evt/progressed',
+      payload: {
+        game: {
+          ...BASE_FRIEND_GAME,
+          turnStartedAt: START_MS + (idx + 1) * 1_500,
+          remaining: {
+            white: 600_000 - idx * 900,
+            black: 600_000 - idx * 700,
+            red: 0,
+            blue: 0,
+          },
+          turn: isWhite ? 'black' : 'white',
+          fen,
+        },
+        base: idx,
+        moves: [
+          { uci: isWhite ? 'g1f3' : 'g8f6', san: isWhite ? 'Nf3' : 'Nf6' },
+        ],
+        commandId: makeUuidV4(idx + 1),
+        reason: '',
+      },
+    },
+    actor: {
+      id: isWhite ? UUID_WHITE : UUID_BLACK,
+      clientId: isWhite ? 'client-white.c' : 'client-black.c',
+    },
+    ts: START_MS + (idx + 1) * 1_500,
+    _cid: makeUuidV4(idx + 1),
+  };
+}
+
+function makeFriendHeld(count: number): TestHeld {
+  return {
+    after: 10,
+    entries: Array.from({ length: count }, (_, idx) => makeFriendEntry(idx)),
+  };
+}
+
 function makeUnicodeHeld(repeat: number): TestHeld {
   return {
     after: 1,
@@ -354,10 +432,43 @@ async function bundleWorker(
   return { outDir, script: await output.text() };
 }
 
+async function verifyWorkerdCase(
+  baseUrl: URL,
+  name: string,
+  overhead: number
+): Promise<void> {
+  const writeRes = await fetch(new URL(`/probe?case=${name}`, baseUrl));
+  const written = parseProbeResult(await writeRes.json());
+  expect(written.ok).toBe(true);
+  expect(written.isV2).toBe(true);
+  expect(written.isUint8Array).toBe(true);
+  expect(written.sameBytes).toBe(true);
+  expect(written.deepEqual).toBe(true);
+  const utf8Bytes = written.utf8Bytes ?? Number.POSITIVE_INFINITY;
+  expect(utf8Bytes).toBeLessThan(MAX_HELD_BYTES);
+  expect(utf8Bytes + overhead).toBeLessThan(MAX_ATTACHMENT_BYTES);
+
+  const restoreRes = await fetch(new URL(`/restore?case=${name}`, baseUrl));
+  const restored = parseProbeResult(await restoreRes.json());
+  expect(restored).toMatchObject({
+    ok: true,
+    isV2: true,
+    isUint8Array: true,
+    utf8Bytes,
+    sameBytes: true,
+    deepEqual: true,
+  });
+  process.stdout.write(
+    `workerd ${name}: utf8=${String(utf8Bytes)} B, total=${String(utf8Bytes + overhead)} B (overhead=${String(overhead)} B, cap=${String(MAX_ATTACHMENT_BYTES)} B)\n`
+  );
+}
+
 test('real workerd serializes HeldEntriesV2 Uint8Array at 70 and 120 plies and non-Latin-1 under 16,384 B', async () => {
   const cases: Readonly<Record<string, TestHeld>> = {
     'compact-70': makeCompactHeld(70),
     'compact-120': makeCompactHeld(120),
+    'friend-70': makeFriendHeld(70),
+    'friend-120': makeFriendHeld(120),
     'unicode-3000': makeUnicodeHeld(3_000),
     oversized: makeUnicodeHeld(6_000),
   };
@@ -379,33 +490,14 @@ test('real workerd serializes HeldEntriesV2 Uint8Array at 70 and 120 plies and n
     expect(overheadBody.overhead).toBeGreaterThan(0);
     expect(overheadBody.overhead).toBeLessThan(1_024);
 
-    for (const name of ['compact-70', 'compact-120', 'unicode-3000']) {
-      const writeRes = await fetch(new URL(`/probe?case=${name}`, baseUrl));
-      const written = parseProbeResult(await writeRes.json());
-      expect(written.ok).toBe(true);
-      expect(written.isV2).toBe(true);
-      expect(written.isUint8Array).toBe(true);
-      expect(written.sameBytes).toBe(true);
-      expect(written.deepEqual).toBe(true);
-      const utf8Bytes = written.utf8Bytes ?? Number.POSITIVE_INFINITY;
-      expect(utf8Bytes).toBeLessThan(MAX_HELD_BYTES);
-      expect(utf8Bytes + overheadBody.overhead).toBeLessThan(
-        MAX_ATTACHMENT_BYTES
-      );
-
-      const restoreRes = await fetch(new URL(`/restore?case=${name}`, baseUrl));
-      const restored = parseProbeResult(await restoreRes.json());
-      expect(restored).toMatchObject({
-        ok: true,
-        isV2: true,
-        isUint8Array: true,
-        utf8Bytes,
-        sameBytes: true,
-        deepEqual: true,
-      });
-      process.stdout.write(
-        `workerd ${name}: utf8=${String(utf8Bytes)} B, total=${String(utf8Bytes + overheadBody.overhead)} B (overhead=${String(overheadBody.overhead)} B, cap=${String(MAX_ATTACHMENT_BYTES)} B)\n`
-      );
+    for (const name of [
+      'compact-70',
+      'compact-120',
+      'friend-70',
+      'friend-120',
+      'unicode-3000',
+    ]) {
+      await verifyWorkerdCase(baseUrl, name, overheadBody.overhead);
     }
 
     const oversizedRes = await fetch(new URL('/probe?case=oversized', baseUrl));

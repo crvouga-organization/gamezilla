@@ -139,6 +139,17 @@ function coldServiceShortcut<S extends RoomState>(
   return null;
 }
 
+function shouldFlushAfterService(
+  operation: unknown,
+  seqBefore: number,
+  seqAfter: number,
+  disconnected: boolean
+): boolean {
+  if (disconnected) return true;
+  if (operation === 'send') return seqAfter !== seqBefore;
+  return true;
+}
+
 export async function handleDoRoomServiceFetch<S extends RoomState>(
   request: Request,
   moduleName: RoomModuleName,
@@ -155,16 +166,28 @@ export async function handleDoRoomServiceFetch<S extends RoomState>(
   await deps.ensureRestored();
   const server = await deps.getOrCreateServer(topic, moduleName);
   const hadAuthority = server.hasAuthority();
+  const seqBefore = server.lastSeq;
+  let disconnected = false;
   if (parsed.body['operation'] === 'send') deps.onCommandHandled?.();
   const response = await handleRoomServiceBody(parsed.body, server, {
     identity: deps.serviceIdentity,
     disconnect: (identity) => {
       if (disconnectSockets(deps.ctx, deps.wsMeta, moduleName, identity)) {
+        disconnected = true;
         deps.onAfterDisconnect?.();
       }
     },
   });
-  await deps.flushStorage?.(moduleName);
+  if (
+    shouldFlushAfterService(
+      parsed.body['operation'],
+      seqBefore,
+      server.lastSeq,
+      disconnected
+    )
+  ) {
+    await deps.flushStorage?.(moduleName);
+  }
   if (hadAuthority && !server.hasAuthority()) {
     deps.onAuthorityLost?.(topic);
   }

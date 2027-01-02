@@ -153,9 +153,10 @@ export const gameSessionGroupedSaves: GroupedSaves = {
       const current = event.payload.games.current;
       return (
         current !== null &&
-        current.status === 'configuring' &&
+        (current.status === 'configuring' || current.status === 'active') &&
         current.execution === undefined &&
-        current.tournamentId === undefined
+        current.tournamentId === undefined &&
+        current.tournamentPairing === undefined
       );
     }
     if (!GameSessionProgressed.is(event)) return false;

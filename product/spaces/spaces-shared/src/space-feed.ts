@@ -1,4 +1,6 @@
 import type { LogEntry } from '@platform/room-shared/types';
+import { SpaceDeviceRosterChanged } from '@product/spaces-device-shared/space-device-state';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import { GameSelected } from './games';
 import {
   MemberJoined,
@@ -148,6 +150,19 @@ function comings(): Telling {
   };
 }
 
+function clearUnseen(unseen: Set<string>, { event, actor }: LogEntry): void {
+  if (MemberJoined.is(event)) {
+    unseen.delete(event.payload.memberId);
+    return;
+  }
+  if (SpaceDeviceRosterChanged.is(event)) {
+    for (const member of event.payload.roster)
+      if (isViewingSpaceClient(member.clientId)) unseen.delete(member.id);
+    return;
+  }
+  if (actor !== undefined) unseen.delete(actor.id);
+}
+
 function arrivals() {
   const seated = new Set<string>();
   const unseen = new Set<string>();
@@ -158,7 +173,8 @@ function arrivals() {
     arriving.delete(personId);
   };
   return {
-    observe({ event, actor }: LogEntry): void {
+    observe(entry: LogEntry): void {
+      const { event } = entry;
       if (SpaceSeatJoined.is(event)) {
         const personId = event.payload.memberId;
         if (seated.has(personId)) return;
@@ -168,7 +184,7 @@ function arrivals() {
       }
       if (SpaceSeatLeft.is(event) || MemberLeft.is(event))
         forget(event.payload.memberId);
-      else if (actor !== undefined) unseen.delete(actor.id);
+      else clearUnseen(unseen, entry);
     },
     silences(event: SpaceFeedEvent): boolean {
       if (event.kind === 'away' && unseen.has(event.personId)) {
