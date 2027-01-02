@@ -7,8 +7,15 @@ import {
   createSignal,
   type ParentProps,
 } from 'solid-js';
-import { beginPostPaintFrame, tryClaimPostPaintTurn } from './post-paint-turn';
+import {
+  beginPostPaintFrame,
+  enterPostPaintTurn,
+  isInPostPaintTurn,
+  tryClaimPostPaintTurn,
+} from './post-paint-turn';
 import { createSteadyEffect } from './steady';
+
+export { isInPostPaintTurn };
 
 export type FramePort = {
   readonly monotonicNow?: () => number;
@@ -148,8 +155,13 @@ function drainPostPaint(
     queue.scheduleFrame();
     return;
   }
-  frame.beforePostPaint?.();
-  runDuePostPaint(frame, queue);
+  const leave = enterPostPaintTurn(frame, timers);
+  try {
+    frame.beforePostPaint?.();
+    runDuePostPaint(frame, queue);
+  } finally {
+    leave();
+  }
 }
 
 function createPostPaintQueue(

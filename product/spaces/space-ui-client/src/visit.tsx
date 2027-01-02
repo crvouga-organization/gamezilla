@@ -1,15 +1,12 @@
 import { useShownChoice } from '@platform/clock-client/shown-choice';
-import {
-  createSteadyEffect,
-  createSteadyRenderEffect,
-} from '@platform/clock-client/steady';
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { ActivityRegion } from '@platform/ui-client/activity-region';
 import {
-  KeepAlivePane,
   useScreenActive,
   useStagedScreen,
 } from '@platform/ui-client/screen-focus';
+import { ScreenStackDeck } from '@platform/ui-client/screen-stack-deck';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { useActivityNavigation } from '@platform/ui-semantic-client/semantic-page';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
@@ -171,28 +168,15 @@ export function SpaceHomeDeck(props: {
   readonly home: () => JSX.Element;
   readonly children: JSX.Element;
 }): JSX.Element {
-  const [homeMounted, setHomeMounted] = createSignal(
-    untrack(() => props.showingHome())
-  );
-  createSteadyEffect(
-    () => props.showingHome(),
-    (atHome) => {
-      if (atHome) setHomeMounted(true);
-    }
-  );
   return (
-    <>
-      <Show when={homeMounted()}>
-        <KeepAlivePane
-          active={props.showingHome}
-          paneId="space-home"
-          size="content"
-        >
-          {props.home()}
-        </KeepAlivePane>
-      </Show>
+    <ScreenStackDeck
+      showingRoot={props.showingHome}
+      rootId="space-home"
+      rootSize="content"
+      root={props.home}
+    >
       {props.children}
-    </>
+    </ScreenStackDeck>
   );
 }
 

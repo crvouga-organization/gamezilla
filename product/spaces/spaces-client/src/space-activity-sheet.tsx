@@ -26,6 +26,7 @@ export function filterFeed(
 }
 
 export type SpaceActivitySheetProps = {
+  readonly visible?: boolean | undefined;
   readonly items: readonly SpaceFeedItem[];
   readonly describe: (item: SpaceFeedItem) => SpaceFeedLine;
   readonly onClose: () => void;
@@ -91,6 +92,7 @@ export function SpaceActivitySheet(
   );
   return (
     <SpaceActivitySheetView
+      visible={props.visible}
       days={activity.days()}
       filter={filter()}
       onFilter={(next) => {

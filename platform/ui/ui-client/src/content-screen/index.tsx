@@ -16,6 +16,7 @@ export type ContentScreenProps = Pick<
   | 'footer'
   | 'renderActionsMenu'
   | 'titlePlacement'
+  | 'arriving'
 > & {
   children: JSX.Element;
   /**
@@ -44,6 +45,7 @@ export function ContentScreen(props: ContentScreenProps): JSX.Element {
       leading={props.leading}
       renderActionsMenu={props.renderActionsMenu}
       titlePlacement={props.titlePlacement}
+      arriving={props.arriving}
       measure={width()}
       footer={footerColumn()}
       dataSet={{ component: 'ContentScreen', ...props.dataSet }}

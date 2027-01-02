@@ -32,6 +32,14 @@
   border: var(--dino-ring-edge) solid transparent;
   cursor: pointer;
   overflow-wrap: anywhere;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--ui-duration-fast) var(--ui-easing-spring),
+    border-color var(--ui-duration-fast) var(--ui-easing-standard);
+  &:active {
+    transform: var(--ui-motion-press);
+  }
   &:hover,
   &:has(input:checked) {
     border-color: var(--dino-color-primary);

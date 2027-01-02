@@ -1,4 +1,5 @@
 .row {
+  position: relative;
   mask-image: linear-gradient(
     to right,
     transparent,
@@ -16,4 +17,25 @@
 .row > [role="tab"] > .label {
   min-inline-size: calc(var(--ui-control-size-md) - 2 * var(--ui-space-xs));
   text-align: center;
+}
+
+.indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  transform-origin: left center;
+  border-bottom: var(--ui-ring-focus) solid var(--ui-color-primary-strong);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.indicator[data-animate="true"] {
+  transition: transform var(--ui-duration-normal) var(--ui-easing-settle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator[data-animate="true"] {
+    transition: none;
+  }
 }

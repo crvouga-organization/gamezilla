@@ -58,6 +58,7 @@
     "./sizes": "./src/sizes.ts",
     "./testing": "./src/startup-shell-check.ts",
     "./surface-stack-store": "./src/surface-stack-store.ts",
+    "./swipe-physics": "./src/swipe-physics.ts",
     "./token-names": "./src/token-names.ts",
     "./tones": "./src/tones.ts",
     "./tooltip-coordinator": "./src/tooltip-coordinator.ts",

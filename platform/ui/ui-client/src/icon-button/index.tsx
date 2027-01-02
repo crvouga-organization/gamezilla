@@ -246,7 +246,7 @@ function IconButtonFace(
     <SdkButton
       ref={targetRef}
       class={[
-        `clickable clickableTint ${hitBoxClass()}`,
+        `clickable clickableTint iconBtn ${hitBoxClass()}`,
         {
           'opacity-disabled cursor-not-allowed': props.disabled === true,
         },

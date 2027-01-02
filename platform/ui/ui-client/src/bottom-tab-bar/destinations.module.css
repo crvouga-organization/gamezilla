@@ -90,7 +90,8 @@
   }
 }
 
-.tabBarItem:active .tabBarIndicator[data-current="false"] {
+.tabBarItem:is(:active, [data-touch-pressed="true"])
+  .tabBarIndicator[data-current="false"] {
   background-color: var(--ui-color-interactive-press);
 }
 
@@ -104,7 +105,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tabBarItem:active .tabBarIndicator {
+  .tabBarItem:is(:active, [data-touch-pressed="true"]) .tabBarIndicator {
     transform: var(--ui-motion-nudge);
   }
   .tabBarIndicator[data-current="true"] {
@@ -112,7 +113,9 @@
   }
 }
 
-[data-reduced-motion="true"] .tabBarItem:active .tabBarIndicator {
+[data-reduced-motion="true"]
+  .tabBarItem:is(:active, [data-touch-pressed="true"])
+  .tabBarIndicator {
   transform: none;
 }
 

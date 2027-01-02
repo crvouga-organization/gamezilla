@@ -5,6 +5,8 @@ type Input = {
   readonly hold: () => () => void;
   readonly interact: () => void;
   readonly limited: () => boolean;
+  readonly held: () => boolean;
+  readonly onRelease?: (run: () => void) => () => void;
 };
 const current: { defer?: Defer; input?: Input } = {};
 
@@ -63,6 +65,36 @@ function idleQueue(timers: Timers) {
   };
 }
 
+function holdTracker(onChange: () => void) {
+  const holds = new Set<object>();
+  const releaseListeners = new Set<() => void>();
+  return {
+    held: () => holds.size > 0,
+    hold() {
+      const token = {};
+      holds.add(token);
+      onChange();
+      return () => {
+        if (!holds.delete(token)) return;
+        onChange();
+        if (holds.size === 0) {
+          for (const run of [...releaseListeners]) run();
+        }
+      };
+    },
+    onRelease(run: () => void) {
+      releaseListeners.add(run);
+      return () => {
+        releaseListeners.delete(run);
+      };
+    },
+    clear() {
+      holds.clear();
+      releaseListeners.clear();
+    },
+  };
+}
+
 export function installForegroundWork(
   clock: Clock,
   timers: Timers,
@@ -71,32 +103,24 @@ export function installForegroundWork(
   if (current.defer) throw new Error('Foreground scheduler already installed');
   const idle = idleQueue(timers);
   current.defer = idle.defer;
-  const holds = new Set<object>();
-  const recent = recentInput(clock, timers, update);
   let limited = false;
   let disposed = false;
   let hidden = false;
   let slow = false;
+  const tracker = holdTracker(() => update());
+  const recent = recentInput(clock, timers, () => update());
   function update() {
     if (disposed) return;
-    const next = recent.pending() || hidden || slow || holds.size > 0;
+    const next = recent.pending() || hidden || slow || tracker.held();
     if (next === limited) return;
     limited = next;
     idle.pause(limited);
     pressure(limited);
   }
-  function hold() {
-    const token = {};
-    holds.add(token);
-    update();
-    return () => {
-      if (holds.delete(token)) update();
-    };
-  }
   update();
   const work = {
     interact: recent.interact,
-    hold,
+    hold: tracker.hold,
     hidden(value: boolean) {
       hidden = value;
       update();
@@ -106,6 +130,8 @@ export function installForegroundWork(
       update();
     },
     limited: () => limited,
+    held: tracker.held,
+    onRelease: tracker.onRelease,
     dispose() {
       if (disposed) return;
       disposed = true;
@@ -113,7 +139,7 @@ export function installForegroundWork(
       delete current.input;
       idle.dispose();
       recent.dispose();
-      holds.clear();
+      tracker.clear();
       if (limited) pressure(false);
     },
   };

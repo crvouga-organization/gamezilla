@@ -78,33 +78,64 @@ function watchLayout(row: HTMLElement, fit: () => void) {
   return observer;
 }
 
-export function followSelectedTab(row: HTMLElement, index: number): () => void {
-  const tabs = row.querySelectorAll<HTMLElement>('[role="tab"]');
-  const selected = tabs[index];
+export type TabVisibilityController = {
+  readonly syncSelection: (index: number) => void;
+  readonly dispose: () => void;
+};
+
+export function createTabVisibilityController(
+  row: HTMLElement,
+  onResize?: () => void
+): TabVisibilityController {
+  let selectedIndex = -1;
   let browsing = false;
-  let width: number;
-  let contentWidth: number;
-  const scroll = () => {
-    const away = showOverflow(row, selected);
+  let width = 0;
+  let contentWidth = 0;
+  const selectedTab = (): HTMLElement | undefined =>
+    selectedIndex < 0
+      ? undefined
+      : row.querySelectorAll<HTMLElement>('[role="tab"]')[selectedIndex];
+  const scroll = (): void => {
+    const away = showOverflow(row, selectedTab());
     if (width === row.clientWidth && contentWidth === row.scrollWidth)
       browsing = away;
   };
-  const fit = () => {
-    if (selected && !browsing) revealTab(selected);
+  const fit = (): void => {
+    const tab = selectedTab();
+    if (tab && !browsing) revealTab(tab);
     width = row.clientWidth;
     contentWidth = row.scrollWidth;
-    if (!showOverflow(row, selected)) browsing = false;
+    if (!showOverflow(row, tab)) browsing = false;
+    onResize?.();
   };
-  fit();
   const layout = watchLayout(row, fit);
   const resize =
     typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(fit);
   resize?.observe(row);
-  for (const tab of tabs) resize?.observe(tab);
-  row.addEventListener('scroll', scroll);
-  return () => {
-    layout?.disconnect();
-    resize?.disconnect();
-    row.removeEventListener('scroll', scroll);
+  for (const tab of row.querySelectorAll<HTMLElement>('[role="tab"]')) {
+    resize?.observe(tab);
+  }
+  row.addEventListener('scroll', scroll, { passive: true });
+  return {
+    syncSelection: (index) => {
+      selectedIndex = index;
+      browsing = false;
+      const tab = selectedTab();
+      if (tab) revealTab(tab);
+      width = row.clientWidth;
+      contentWidth = row.scrollWidth;
+      showOverflow(row, tab);
+    },
+    dispose: () => {
+      layout?.disconnect();
+      resize?.disconnect();
+      row.removeEventListener('scroll', scroll);
+    },
   };
+}
+
+export function followSelectedTab(row: HTMLElement, index: number): () => void {
+  const controller = createTabVisibilityController(row);
+  controller.syncSelection(index);
+  return controller.dispose;
 }

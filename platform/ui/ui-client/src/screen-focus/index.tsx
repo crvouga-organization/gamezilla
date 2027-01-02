@@ -17,13 +17,24 @@ import {
   type Accessor,
   createContext,
   createMemo,
+  createSignal,
   onCleanup,
+  Show,
   useContext,
 } from 'solid-js';
 import { focusedElement } from '../move-focus';
+import { useOptionalNavigationTransition } from '../navigation-transition';
 import { flushPendingSettle } from '../observe-element-resize';
 import { useStageReady } from '../screen-slot';
 import { FreezeThemeLayout } from '../theme-context/index';
+import {
+  buildKeepAlivePaneStyle,
+  keepAlivePaneClasses,
+  resolveUnderlayState,
+  type UnderlayVisualState,
+  useKeepAliveTransitions,
+  useUnderlaySwipeDriver,
+} from './keep-alive-motion';
 
 export { useScreenActive } from '@platform/solid-context-client/screen-activity';
 
@@ -36,37 +47,113 @@ export type KeepAlivePaneProps = {
    * ancestor such as `SpaceShell`'s scrollable stage.
    */
   readonly size?: 'viewport' | 'content' | undefined;
+  /**
+   * Whether this retained pane sits directly beneath the currently active
+   * foreground screen (for native push/pop parallax and interactive edge-back
+   * swipe preview).
+   */
+  readonly underlayFor?: Accessor<boolean> | undefined;
+  /**
+   * Explicit transition phase driven by an enclosing {@link ScreenStackDeck}
+   * so local root/detail transitions share the exact same underlay/scrim layer.
+   */
+  readonly deckPhase?: Accessor<'pushLeaving' | 'popReturning' | undefined>;
   readonly children: JSX.Element;
 };
+
+const ScreenUnderlayContext = createContext<Accessor<boolean>>(() => false);
+
+function useKeepAliveState(props: KeepAlivePaneProps) {
+  const parentActive = useScreenActive();
+  const parentUnderlay = useContext(ScreenUnderlayContext);
+  const isActive = createMemo(() => parentActive() && props.active());
+  const nav = useOptionalNavigationTransition();
+  const routeMotion = useKeepAliveTransitions({
+    isActive,
+    paneId: () => props.paneId,
+    hasUnderlay: () => props.underlayFor !== undefined,
+  });
+  const phase = () => props.deckPhase?.() ?? routeMotion.phase();
+  const underlayState = (): UnderlayVisualState =>
+    resolveUnderlayState({
+      isActive: isActive(),
+      isUnderlay: props.underlayFor?.() === true,
+      phase: phase(),
+      pushPhase: nav?.pushPhase(),
+      swipe: nav?.swipe(),
+      deckPhase: props.deckPhase?.(),
+    });
+  const presentation = () => {
+    const swipePres = nav?.swipe().presentation;
+    if (
+      underlayState() === 'swiping' ||
+      underlayState() === 'settling' ||
+      underlayState() === 'dismissing'
+    ) {
+      return swipePres ?? 'stack';
+    }
+    return routeMotion.presentation();
+  };
+  return { isActive, parentUnderlay, phase, presentation, underlayState };
+}
 
 /**
  * Keeps a top-level screen mounted in the DOM when inactive so switching back
  * preserves local state while display subscriptions can pause.
  */
 export function KeepAlivePane(props: KeepAlivePaneProps): JSX.Element {
-  const parentActive = useScreenActive();
-  const isActive = createMemo(() => parentActive() && props.active());
+  const { isActive, parentUnderlay, phase, presentation, underlayState } =
+    useKeepAliveState(props);
   const activity = { active: isActive, refresh: useDisplayRefresh() };
   const contentSized = () => props.size === 'content';
+  const [paneEl, setPaneEl] = createSignal<HTMLDivElement>();
+  const [scrimEl, setScrimEl] = createSignal<HTMLDivElement>();
+  useUnderlaySwipeDriver({
+    pane: paneEl,
+    scrim: scrimEl,
+    state: underlayState,
+    presentation,
+  });
+  const backdropVisible = (): boolean =>
+    underlayState() !== undefined || phase() === 'popLeaving';
+  const shown = (): boolean =>
+    isActive() || backdropVisible() || (parentUnderlay() && props.active());
   return (
     <div
-      class={contentSized() ? 'box' : 'box flex-1 min-h-0'}
-      style={{
-        display: isActive() ? 'flex' : 'none',
-        flex: contentSized() ? '1 0 auto' : undefined,
-        contain: contentSized() ? 'style' : 'layout style',
-      }}
-      hidden={!isActive()}
+      ref={setPaneEl}
+      class={keepAlivePaneClasses({
+        contentSized: contentSized(),
+        backdropVisible: backdropVisible(),
+        underlay: underlayState(),
+        phase: phase(),
+        presentation: presentation(),
+      })}
+      style={buildKeepAlivePaneStyle({
+        shown: shown(),
+        contentSized: contentSized(),
+      })}
+      hidden={!shown()}
       inert={!isActive()}
       aria-hidden={isActive() ? undefined : 'true'}
       data-tab-pane={props.paneId}
       data-tab-active={isActive() ? 'true' : 'false'}
+      data-underlay-state={underlayState()}
+      data-underlay-presentation={
+        underlayState() !== undefined ? presentation() : undefined
+      }
     >
-      <ScreenActivityContext value={activity}>
-        <FreezeThemeLayout active={isActive}>
-          {props.children}
-        </FreezeThemeLayout>
-      </ScreenActivityContext>
+      <ScreenUnderlayContext
+        value={() => backdropVisible() || parentUnderlay()}
+      >
+        <ScreenActivityContext value={activity}>
+          <FreezeThemeLayout active={isActive}>
+            {props.children}
+          </FreezeThemeLayout>
+        </ScreenActivityContext>
+      </ScreenUnderlayContext>
+      <Show when={underlayState() !== undefined || phase() === 'popReturning'}>
+        <div ref={setScrimEl} class="screenUnderlayScrim" aria-hidden="true" />
+      </Show>
     </div>
   );
 }

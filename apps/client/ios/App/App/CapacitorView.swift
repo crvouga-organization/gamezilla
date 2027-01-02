@@ -1,5 +1,6 @@
 import Capacitor
 import Combine
+import ObjectiveC
 import SwiftUI
 import UIKit
 import WebKit
@@ -135,8 +136,65 @@ public final class FeedbackCapturePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+@MainActor
+private final class NoInputAccessoryHelper: NSObject {
+    @objc var inputAccessoryView: UIView? { nil }
+}
+
+@MainActor
+private func hideWebViewFormAccessoryBar(_ webView: WKWebView) {
+    guard let targetView = webView.scrollView.subviews.first(where: {
+        String(describing: type(of: $0)).hasPrefix("WKContent")
+    }) else {
+        return
+    }
+    let noAccessoryClassName = "\(type(of: targetView))_NoInputAccessory"
+    var newClass: AnyClass? = NSClassFromString(noAccessoryClassName)
+    if newClass == nil {
+        guard let targetClass: AnyClass = object_getClass(targetView),
+              let allocated = objc_allocateClassPair(targetClass, noAccessoryClassName, 0)
+        else {
+            return
+        }
+        if let method = class_getInstanceMethod(
+            NoInputAccessoryHelper.self,
+            #selector(getter: NoInputAccessoryHelper.inputAccessoryView)
+        ) {
+            class_addMethod(
+                allocated,
+                #selector(getter: UIResponder.inputAccessoryView),
+                method_getImplementation(method),
+                method_getTypeEncoding(method)
+            )
+            objc_registerClassPair(allocated)
+            newClass = allocated
+        } else {
+            objc_disposeClassPair(allocated)
+            return
+        }
+    }
+    if let newClass {
+        object_setClass(targetView, newClass)
+    }
+}
+
+@MainActor
+private final class StatusBarTapProxy: NSObject, UIScrollViewDelegate {
+    weak var webView: WKWebView?
+
+    func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool {
+        webView?.evaluateJavaScript(
+            "window.dispatchEvent(new CustomEvent('app:status-bar-tap'))",
+            completionHandler: nil
+        )
+        return false
+    }
+}
+
 public final class ProductBridgeViewController: CAPBridgeViewController {
     private let systemChromePlugin = SystemChromePlugin()
+    private let statusBarTapProxy = StatusBarTapProxy()
+    private var statusBarScrollView: UIScrollView?
 
     public var launchCoordinator: AppLaunchCoordinator? {
         didSet {
@@ -172,12 +230,35 @@ public final class ProductBridgeViewController: CAPBridgeViewController {
     private func configureWebView() {
         applySplashBackground()
         guard let webView else { return }
-        webView.allowsBackForwardNavigationGestures = true
+        webView.allowsBackForwardNavigationGestures = false
         webView.isOpaque = false
         webView.scrollView.bounces = false
         webView.scrollView.alwaysBounceVertical = false
         webView.scrollView.alwaysBounceHorizontal = false
+        webView.scrollView.showsVerticalScrollIndicator = false
+        webView.scrollView.showsHorizontalScrollIndicator = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        webView.scrollView.scrollsToTop = false
+        hideWebViewFormAccessoryBar(webView)
+        installStatusBarTapDetector(for: webView)
+    }
+
+    private func installStatusBarTapDetector(for webView: WKWebView) {
+        statusBarTapProxy.webView = webView
+        if statusBarScrollView != nil { return }
+        let detector = UIScrollView(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+        detector.contentSize = CGSize(width: 1, height: 2)
+        detector.contentOffset = CGPoint(x: 0, y: 1)
+        detector.backgroundColor = .clear
+        detector.scrollsToTop = true
+        detector.isUserInteractionEnabled = false
+        detector.isAccessibilityElement = false
+        detector.accessibilityElementsHidden = true
+        detector.showsVerticalScrollIndicator = false
+        detector.showsHorizontalScrollIndicator = false
+        detector.delegate = statusBarTapProxy
+        view.addSubview(detector)
+        statusBarScrollView = detector
     }
 }
 

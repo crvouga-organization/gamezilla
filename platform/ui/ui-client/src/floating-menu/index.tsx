@@ -222,12 +222,31 @@ function FloatingMenuList(props: {
   );
 }
 
+function FloatingMenuNoticeCard(props: {
+  readonly notice: string | undefined;
+}): JSX.Element {
+  return (
+    <Show when={props.notice}>
+      {(notice) => (
+        <p
+          class="surfaceEnter text textCaption text-text-secondary mt-2 px-4 py-3 rounded-card border border-border bg-surface-overlay shadow-float"
+          data-component="FloatingMenuNotice"
+        >
+          {notice()}
+        </p>
+      )}
+    </Show>
+  );
+}
+
 function FloatingMenuPanel(props: {
   position: ReturnType<typeof floatingMenuBounds>;
+  placement: FloatingMenuPlacement;
   content: FloatingMenuContent;
   label: string | undefined;
   notice: string | undefined;
   active: boolean;
+  endingStyle: '' | undefined;
   onClose: () => void;
 }): JSX.Element {
   const headerId = createUniqueId();
@@ -253,6 +272,8 @@ function FloatingMenuPanel(props: {
         <div
           class="box surfaceEnter rounded-card border border-border py-2 bg-surface-overlay shadow-float"
           data-component="FloatingMenuCard"
+          data-placement={props.placement}
+          data-ending-style={props.endingStyle}
         >
           <Show when={props.content.header}>
             {(header) => <FloatingMenuHeader id={headerId} header={header()} />}
@@ -268,16 +289,7 @@ function FloatingMenuPanel(props: {
             }}
           />
         </div>
-        <Show when={props.notice}>
-          {(notice) => (
-            <p
-              class="surfaceEnter text textCaption text-text-secondary mt-2 px-4 py-3 rounded-card border border-border bg-surface-overlay shadow-float"
-              data-component="FloatingMenuNotice"
-            >
-              {notice()}
-            </p>
-          )}
-        </Show>
+        <FloatingMenuNoticeCard notice={props.notice} />
       </OnColorReset>
     </div>
   );
@@ -384,10 +396,12 @@ export function FloatingMenu(props: FloatingMenuProps): JSX.Element {
             />
             <FloatingMenuPanel
               position={position(anchor())}
+              placement={props.placement ?? 'bottom-end'}
               content={props.content}
               label={props.label}
               notice={props.notice}
               active={isTop() && !presence.ending()}
+              endingStyle={presence.endingStyle()}
               onClose={props.onClose}
             />
           </div>

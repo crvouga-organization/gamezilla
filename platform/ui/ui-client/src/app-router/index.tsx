@@ -1,6 +1,7 @@
 import {
   afterPaint,
   type FramePort,
+  isInPostPaintTurn,
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
@@ -28,6 +29,11 @@ import {
   useContext,
 } from 'solid-js';
 import {
+  createNavigationTransitionRuntime,
+  NavigationTransitionProvider,
+  type NavigationTransitionRuntime,
+} from '../navigation-transition';
+import {
   PendingNavigationProvider,
   useConfirmNavigation,
   usePendingNavigation,
@@ -46,6 +52,11 @@ import {
   prepareDeviceBack,
 } from './device-back';
 
+export type {
+  NavigationDirection,
+  NavigationSwipeState,
+  NavigationTransitionController,
+} from '../navigation-transition';
 export { useDeviceBack } from './device-back';
 
 export type AppRouter = {
@@ -164,7 +175,11 @@ function createPaintedGo(
       commit(next.to, next.options);
   };
   return (to, options) => {
-    if (!frame?.synchronizedWithPaint || timers === undefined) {
+    if (
+      !frame?.synchronizedWithPaint ||
+      timers === undefined ||
+      isInPostPaintTurn(frame, timers)
+    ) {
       commit(to, options);
       return true;
     }
@@ -242,10 +257,12 @@ type AppRouterParts = {
   readonly moveDepth: (delta: number) => void;
   readonly canGoBack: Accessor<boolean>;
   readonly scrollMemory: ScrollMemory;
+  readonly transition: NavigationTransitionRuntime;
 };
 
 function createAppRouter(parts: AppRouterParts): AppRouter {
-  const { location, go, confirmNavigation, cursor, scrollMemory } = parts;
+  const { location, go, confirmNavigation, cursor, scrollMemory, transition } =
+    parts;
   const currentHref = () =>
     `${normalizePath(location.pathname)}${location.search}${location.hash}`;
   return {
@@ -254,13 +271,19 @@ function createAppRouter(parts: AppRouterParts): AppRouter {
       if (path === untrack(currentHref)) return;
       confirmNavigation(() => {
         scrollMemory.forget(screenKeyOf(path));
-        if (go(path)) parts.moveDepth(1);
+        const fromPath = untrack(() => location.pathname);
+        transition.recordPush(fromPath, screenPath(path));
+        if (go(path)) {
+          parts.moveDepth(1);
+        }
       });
     },
     replace(href) {
       const path = normalizePath(hrefToPath(href));
       confirmNavigation(() => {
         scrollMemory.forget(screenKeyOf(path));
+        const fromPath = untrack(() => location.pathname);
+        transition.recordReplace(fromPath, screenPath(path));
         go(path, { replace: true });
       });
     },
@@ -268,6 +291,8 @@ function createAppRouter(parts: AppRouterParts): AppRouter {
       if (cursor.depth === 0) return;
       const steps = cursor.buffered === cursor.depth ? 2 : 1;
       confirmNavigation(() => {
+        const fromPath = untrack(() => location.pathname);
+        transition.recordPop(fromPath, 1);
         parts.moveDepth(-steps);
         cursor.poppingFromApp = true;
         go(-steps);
@@ -326,11 +351,8 @@ function createScreenGo(
   };
 }
 
-function createRouterRuntime(props: AppRouterProviderProps) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const navigation = usePendingNavigation();
-  const confirmNavigation = useConfirmNavigation();
+function createHistoryCursor() {
+  const [canGoBack, setCanGoBack] = createSignal(false);
   const cursor: HistoryCursor = {
     confirmed: false,
     poppingFromApp: false,
@@ -339,21 +361,41 @@ function createRouterRuntime(props: AppRouterProviderProps) {
     buffered: 0,
     moveDepth: () => undefined,
   };
-  const go = createScreenGo(navigate, cursor, location);
-  createSteadyEffect(
-    () => location.pathname,
-    () => {
-      cursor.poppingFromApp = false;
-    }
-  );
-  useBeforeLeave((event) => leaveGuard(event, cursor, navigation));
-  const [canGoBack, setCanGoBack] = createSignal(false);
   const moveDepth = (delta: number): void => {
     cursor.depth = Math.max(0, cursor.depth + delta);
     if (cursor.depth < cursor.buffered) cursor.buffered = 0;
     setCanGoBack(cursor.depth > 0);
   };
   cursor.moveDepth = moveDepth;
+  return { cursor, canGoBack, moveDepth };
+}
+
+function createRouterRuntime(props: AppRouterProviderProps) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const navigation = usePendingNavigation();
+  const confirmNavigation = useConfirmNavigation();
+  const { cursor, canGoBack, moveDepth } = createHistoryCursor();
+  const transition = createNavigationTransitionRuntime(
+    untrack(() => location.pathname)
+  );
+  const go = createScreenGo(navigate, cursor, location);
+  createSteadyEffect(
+    () => location.pathname,
+    (pathname) => {
+      cursor.poppingFromApp = false;
+      transition.syncPathname(pathname);
+    }
+  );
+  useBeforeLeave((event) => {
+    leaveGuard(event, cursor, navigation);
+    if (!event.defaultPrevented) {
+      transition.prepareLeave(
+        untrack(() => location.pathname),
+        event.to
+      );
+    }
+  });
   const scrollMemory = createScrollMemory(REMEMBERED_SCREEN_SCROLLS);
   const router = createAppRouter({
     location,
@@ -363,30 +405,40 @@ function createRouterRuntime(props: AppRouterProviderProps) {
     moveDepth,
     canGoBack,
     scrollMemory,
+    transition,
   });
-  const navigationState = createAddressNavigationState(
+  return {
+    router,
+    navigationState: createAddressNavigationState(location, go, scrollMemory),
+    register: registerDeviceBack(cursor, moveDepth, props),
+    scrollMemory,
     location,
-    go,
-    scrollMemory
-  );
-  const register = registerDeviceBack(cursor, moveDepth, props);
-  return { router, navigationState, register, scrollMemory, location };
+    transition: transition.controller,
+  };
 }
 
 function RoutedAppRouter(props: AppRouterProviderProps): JSX.Element {
-  const { router, navigationState, register, scrollMemory, location } =
-    createRouterRuntime(props);
+  const {
+    router,
+    navigationState,
+    register,
+    scrollMemory,
+    location,
+    transition,
+  } = createRouterRuntime(props);
   return (
     <DeviceBackContext value={register}>
-      <AppRouterContext value={router}>
-        <ScrollMemoryContext value={scrollMemory}>
-          <ScreenKeyContext value={() => screenKeyAt(location)}>
-            <NavigationStateContext value={navigationState}>
-              {props.children}
-            </NavigationStateContext>
-          </ScreenKeyContext>
-        </ScrollMemoryContext>
-      </AppRouterContext>
+      <NavigationTransitionProvider value={transition}>
+        <AppRouterContext value={router}>
+          <ScrollMemoryContext value={scrollMemory}>
+            <ScreenKeyContext value={() => screenKeyAt(location)}>
+              <NavigationStateContext value={navigationState}>
+                {props.children}
+              </NavigationStateContext>
+            </ScreenKeyContext>
+          </ScrollMemoryContext>
+        </AppRouterContext>
+      </NavigationTransitionProvider>
     </DeviceBackContext>
   );
 }

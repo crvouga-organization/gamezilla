@@ -132,6 +132,8 @@ export type ScreenBaseProps = {
    * title of its own.
    */
   titlePlacement?: 'header' | 'content' | undefined;
+  /** Temporary loading shell while a lazy route downloads. */
+  arriving?: boolean | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
 };

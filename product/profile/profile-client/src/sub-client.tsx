@@ -55,7 +55,9 @@ export const PROFILE_CLIENT = defineSubClient({
   ownName: useOwnName,
   prefetch: () =>
     Promise.all([
-      ProfileScreen.preload().then(() => ProfileEditScreen.preload()),
+      ProfileScreen.preload()
+        .then(() => ProfileEditScreen.preload())
+        .then(() => ProfileAvatarScreen.preload()),
     ]),
 });
 

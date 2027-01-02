@@ -97,11 +97,13 @@ function jobs() {
   const visible = new Set<Entry>();
   const background = new Set<Entry>();
   let preferVisible = true;
-  function take(turn: number) {
+  function take(turn: number, allowBackground: boolean) {
     const head = visible.values().next().value;
     const ready = head && head.after <= turn;
+    const canBackground = allowBackground && background.size > 0;
+    if (!ready && !canBackground) return undefined;
     const lane =
-      ready && (preferVisible || !background.size) ? visible : background;
+      ready && (preferVisible || !canBackground) ? visible : background;
     const entry = lane.values().next().value;
     if (!entry) return;
     lane.delete(entry);
@@ -115,7 +117,9 @@ function jobs() {
       lane.add(entry);
       return () => lane.delete(entry);
     },
-    pending: () => visible.size + background.size > 0,
+    pending: (allowBackground: boolean) =>
+      visible.size > 0 || (allowBackground && background.size > 0),
+    hasBackground: () => background.size > 0,
   };
 }
 
@@ -193,6 +197,34 @@ function subscribe(pulse: ReturnType<typeof paintPulse>, schedule: () => void) {
   };
 }
 
+function isForegroundHeld(): boolean {
+  return foregroundInput()?.held() === true;
+}
+
+function holdWatcher(
+  pulse: ReturnType<typeof paintPulse>,
+  queue: ReturnType<typeof jobs>
+) {
+  let unwatch: (() => void) | undefined;
+  return () => {
+    if (unwatch !== undefined) return;
+    const input = foregroundInput();
+    if (!input?.onRelease) return;
+    unwatch = input.onRelease(() => {
+      unwatch?.();
+      unwatch = undefined;
+      pulse.schedule(queue.pending(true));
+    });
+  };
+}
+
+function deadlineFor(now: () => number, budget: ReturnType<typeof allowance>) {
+  return () => {
+    const end = now() + budget.remaining();
+    return () => now() >= end;
+  };
+}
+
 function createQueue(frame: Paint, timers: Timers, now: () => number) {
   const queue = jobs();
   const budget = allowance();
@@ -204,15 +236,19 @@ function createQueue(frame: Paint, timers: Timers, now: () => number) {
     budget.reset(at);
     drain();
   });
+  const watchHold = holdWatcher(pulse, queue);
   function schedule() {
-    if (!draining && !execute.busy()) pulse.schedule(queue.pending());
+    if (draining || execute.busy()) return;
+    const held = isForegroundHeld();
+    if (held && queue.hasBackground()) watchHold();
+    pulse.schedule(queue.pending(!held));
   }
   function drain() {
     if (draining || execute.busy()) return;
     draining = true;
     try {
       for (let i = 0; i < MAX_JOBS && !execute.busy() && budget.room(); i++) {
-        const job = queue.take(turn);
+        const job = queue.take(turn, !isForegroundHeld());
         if (!job) break;
         execute.run(job);
       }
@@ -222,8 +258,8 @@ function createQueue(frame: Paint, timers: Timers, now: () => number) {
     }
   }
   function submit(job: Job) {
-    const available = !execute.busy() && !queue.pending() && budget.room();
-    if (available && canRunImmediately(job)) {
+    const idle = !execute.busy() && !queue.pending(!isForegroundHeld());
+    if (idle && budget.room() && canRunImmediately(job)) {
       try {
         execute.run(job);
       } finally {
@@ -231,10 +267,8 @@ function createQueue(frame: Paint, timers: Timers, now: () => number) {
       }
       return undefined;
     }
-    const remove = queue.add({
-      job,
-      after: job.kind === 'refresh' ? turn + 1 : turn,
-    });
+    const after = job.kind === 'refresh' ? turn + 1 : turn;
+    const remove = queue.add({ job, after });
     schedule();
     return () => {
       if (remove()) schedule();
@@ -244,10 +278,7 @@ function createQueue(frame: Paint, timers: Timers, now: () => number) {
     submit,
     observe: subscribe(pulse, schedule),
     inspect: budget.inspect,
-    deadline: () => {
-      const end = now() + budget.remaining();
-      return () => now() >= end;
-    },
+    deadline: deadlineFor(now, budget),
   };
 }
 

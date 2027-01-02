@@ -19,6 +19,7 @@ export type SubRoute = {
   readonly path: string;
   readonly component: Component & { readonly preload?: () => Promise<unknown> };
   readonly tab?: true | undefined;
+  readonly presentation?: 'modal' | undefined;
 };
 
 export type SubTab = {

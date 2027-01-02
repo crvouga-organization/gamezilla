@@ -110,6 +110,7 @@
 
   :is(.clickable.btn, .clickable.fab):is(
     :enabled:active,
+    :enabled[data-touch-pressed="true"],
     [data-pressed="true"]
   ):is(
     [data-face="primary"],
@@ -123,7 +124,9 @@
 
   @media (prefers-reduced-motion: no-preference) {
     @media (hover: hover) and (pointer: fine) {
-      :is(.btn, .fab):enabled:hover:not(:active):not([data-pressed="true"]):is(
+      :is(.btn, .fab):enabled:hover:not(:active):not([data-pressed="true"]):not(
+          [data-touch-pressed="true"]
+        ):is(
           [data-face="primary"],
           [data-face="neutral"],
           [data-face="danger"],
@@ -133,7 +136,11 @@
       }
     }
 
-    :is(.btn, .fab):is(:enabled:active, [data-pressed="true"]):is(
+    :is(.btn, .fab):is(
+        :enabled:active,
+        :enabled[data-touch-pressed="true"],
+        [data-pressed="true"]
+      ):is(
         [data-face="primary"],
         [data-face="neutral"],
         [data-face="danger"],
@@ -233,7 +240,11 @@
     background-color: var(--ui-color-surface-overlay);
   }
 
-  .btn[data-variant="outline"]:enabled:is(:active, [data-pressed="true"]) {
+  .btn[data-variant="outline"]:enabled:is(
+    :active,
+    [data-pressed="true"],
+    [data-touch-pressed="true"]
+  ) {
     border-color: var(--ui-color-focus-ring);
   }
 
@@ -241,23 +252,35 @@
     display: none;
   }
 
-  .btn[data-face$="-ghost"]:is(:enabled:active, [data-pressed="true"]) {
+  .btn[data-face$="-ghost"]:is(
+    :enabled:active,
+    :enabled[data-touch-pressed="true"],
+    [data-pressed="true"]
+  ) {
     background-color: var(--ui-color-interactive-press);
   }
 
-  .btn[data-face="danger-ghost"]:is(:enabled:active, [data-pressed="true"]) {
+  .btn[data-face="danger-ghost"]:is(
+    :enabled:active,
+    :enabled[data-touch-pressed="true"],
+    [data-pressed="true"]
+  ) {
     background-color: var(--ui-color-destructive-surface);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .btn[data-face$="-ghost"]:enabled:hover:not(:active):not(
         [data-pressed="true"]
-      ) {
+      ):not([data-touch-pressed="true"]) {
       background-color: var(--ui-color-interactive-hover);
     }
   }
 
-  .btn[data-face="primary-ghost"]:is(:enabled:active, [data-pressed="true"]) {
+  .btn[data-face="primary-ghost"]:is(
+    :enabled:active,
+    :enabled[data-touch-pressed="true"],
+    [data-pressed="true"]
+  ) {
     color: var(--ui-color-tint-hover);
   }
 

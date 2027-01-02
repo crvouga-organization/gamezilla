@@ -118,14 +118,21 @@ export function ScreenBaseHeader(props: ScreenBaseHeaderProps): JSX.Element {
       }
       center={
         <Show when={hasTitle()}>
-          <TopBarTitle
-            label={layout().title}
-            size={
-              leading() === undefined && !layout().showBack
-                ? 'large'
-                : 'regular'
-            }
-          />
+          <div
+            class={[
+              'box min-w-0 max-w-full',
+              { topBarTitleReveal: props.largeTitle === true },
+            ]}
+          >
+            <TopBarTitle
+              label={layout().title}
+              size={
+                leading() === undefined && !layout().showBack
+                  ? 'large'
+                  : 'regular'
+              }
+            />
+          </div>
         </Show>
       }
       trailing={

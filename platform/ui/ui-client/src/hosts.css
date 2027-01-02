@@ -3,6 +3,8 @@
 @import "./form-controls.css";
 @import "./held-room.css";
 @import "./motion.css";
+@import "./screen-transitions.css";
+@import "./press-feedback.css";
 
 @layer components {
   .box.pageInset {
@@ -344,42 +346,6 @@
     outline: none;
   }
 
-  .clickableTint::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: transparent;
-    transition: background-color var(--ui-duration-fast)
-      var(--ui-easing-standard);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .clickableTint:not(:disabled, [aria-disabled="true"]):hover::after {
-      background: var(--ui-color-interactive-hover);
-    }
-  }
-
-  .clickableTint:not(:disabled, [aria-disabled="true"]):active::after,
-  .clickableTint[data-pressed="true"]::after,
-  .clickableTint[aria-busy="true"]::after {
-    background: var(--ui-color-interactive-press);
-  }
-
-  .panelItem
-    .clickableTint:not(:disabled, [aria-disabled="true"]):active::after {
-    box-shadow: var(--ui-elev-button-pressed);
-  }
-
-  .clickableOpacity {
-    transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
-  }
-
-  .clickableOpacity:not(:disabled, [aria-disabled="true"]):active {
-    opacity: var(--ui-opacity-pressed);
-  }
-
   .scroll {
     display: flex;
     flex-direction: column;
@@ -392,6 +358,7 @@
     contain: layout style;
     -webkit-overflow-scrolling: touch;
     scrollbar-gutter: stable;
+    scrollbar-width: thin;
     scrollbar-color: var(--ui-color-outline) transparent;
   }
 
