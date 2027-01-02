@@ -24,6 +24,7 @@ export class PackedStorage extends PackedRows {
 
   async deleteAllOf(prefix: string): Promise<void> {
     const first = await this.storage.list({ limit: 1 });
+    if (first.size === 0) return;
     const last = await this.storage.list({ limit: 1, reverse: true });
     assert.ok(
       [...first.keys(), ...last.keys()].every((key) => key.startsWith(prefix)),

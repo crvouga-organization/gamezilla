@@ -13,7 +13,10 @@ export type CommandCommit = {
   readonly entries: LogEntry[];
 };
 
-export type CommitOptions = { readonly mayWait: boolean };
+export type CommitOptions = {
+  readonly mayWait: boolean;
+  readonly mayDefer?: boolean;
+};
 
 export interface RoomStorage {
   readonly unsaved?: UnsavedStore;

@@ -43,6 +43,8 @@ export const ROOM_ACTOR_CLIENT_ID_HEADER = 'x-actor-client-id';
 
 export const ROOM_ACTOR_GRANTS_HEADER = 'x-actor-grants';
 
+export const ROOM_EMPTY_HEADER = 'x-room-empty';
+
 const SPACE_ROOM_PREFIX = 'space:';
 
 const MATCH_ROOM_PREFIX = 'chess-match:';
@@ -139,9 +141,30 @@ async function openRoom(
   if (grants === null) return c.json(UNDECIDED, 503);
   const refusal = roomRefusal(topic, grants);
   if (refusal !== null) return c.json({ error: refusal }, 403);
-  const clientId = parseClientId(c.req.raw, topic);
   const stub = ns.get(ns.idFromName(topic), { locationHint: 'enam' });
-  const headers = new Headers(c.req.raw.headers);
+  const response = await stub.fetch(
+    buildUpgradeRequest(c.req.raw, topic, actor, grants)
+  );
+  await settleOpenedRoom({
+    ns,
+    roomGrants,
+    roomAdmitted,
+    topic,
+    actor,
+    grants,
+    response,
+  });
+  return response;
+}
+
+function buildUpgradeRequest(
+  raw: Request,
+  topic: string,
+  actor: RoomActor,
+  grants: readonly string[]
+): Request {
+  const clientId = parseClientId(raw, topic);
+  const headers = new Headers(raw.headers);
   injectRequestHeaders(headers);
   headers.delete('Authorization');
   headers.delete(ROOM_ACTOR_ID_HEADER);
@@ -149,21 +172,44 @@ async function openRoom(
   headers.delete(ROOM_ACTOR_CLIENT_ID_HEADER);
   headers.set(ROOM_ACTOR_ID_HEADER, actor.memberId);
   headers.set(ROOM_ACTOR_GRANTS_HEADER, grants.join(','));
-  if (clientId !== null) {
-    headers.set(ROOM_ACTOR_CLIENT_ID_HEADER, clientId);
-  }
-
-  const url = new URL(c.req.raw.url);
+  if (clientId !== null) headers.set(ROOM_ACTOR_CLIENT_ID_HEADER, clientId);
+  const url = new URL(raw.url);
   url.searchParams.delete('ticket');
   url.searchParams.delete('token');
-  const response = await stub.fetch(new Request(url, { headers }));
-  if (topic.startsWith(SPACE_ROOM_PREFIX) && takesPartInSpace(grants))
+  return new Request(url, { headers });
+}
+
+async function settleOpenedRoom(args: {
+  readonly ns: Parameters<typeof createRoomService>[0];
+  readonly roomGrants: ComposedSubServers['roomGrants'];
+  readonly roomAdmitted: RoomAdmitted | undefined;
+  readonly topic: string;
+  readonly actor: RoomActor;
+  readonly grants: readonly string[];
+  readonly response: Response;
+}): Promise<void> {
+  const { ns, roomGrants, roomAdmitted, topic, actor, grants, response } = args;
+  if (topic.startsWith(SPACE_ROOM_PREFIX) && takesPartInSpace(grants)) {
     await settleAfterResponse(async () => {
-      const args = { topic, actor, grants, db: freshRights() };
-      const left = await disconnectDeparted(ns, roomGrants, args);
-      if (!left) await tellRoomOfAdmission(roomAdmitted, args);
+      const opened = { topic, actor, grants, db: freshRights() };
+      const left = await disconnectDeparted(ns, roomGrants, opened);
+      if (!left) await tellRoomOfAdmission(roomAdmitted, opened);
     });
-  return response;
+    return;
+  }
+  if (
+    topic.startsWith(MATCH_ROOM_PREFIX) &&
+    response.headers.get(ROOM_EMPTY_HEADER) === '1'
+  ) {
+    await settleAfterResponse(() =>
+      tellRoomOfAdmission(roomAdmitted, {
+        topic,
+        actor,
+        grants,
+        db: freshRights(),
+      })
+    );
+  }
 }
 
 type OpenedRoom = {

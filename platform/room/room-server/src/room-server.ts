@@ -217,6 +217,10 @@ export class RoomServer<
     return this.missing.areExpected;
   }
 
+  get lastSeq(): number {
+    return this.ledger.lastSeq;
+  }
+
   getCommittedState(): S {
     return this.ledger.state;
   }

@@ -94,6 +94,7 @@ export function acceptRoomUpgrade<S extends RoomState>(
   const init: WebSocketUpgradeResponseInit = {
     status: 101,
     webSocket: client,
+    ...(server.lastSeq === 0 ? { headers: { 'x-room-empty': '1' } } : {}),
   };
   return new Response(null, init);
 }

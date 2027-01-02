@@ -7,7 +7,10 @@ import type { OutboxPrepareCtx } from '@platform/outbox-shared/types';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import { emitTamperRefusal } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
-import type { RoomGrantsCtx } from '@product/app-module-shared/server';
+import type {
+  RoomAdmittedCtx,
+  RoomGrantsCtx,
+} from '@product/app-module-shared/server';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { emptyMatchRoomIfOver } from '@product/game-matchmaking-shared/live-match-command';
 import {
@@ -289,6 +292,35 @@ function matchRoomMembershipConsumer(rooms: RoomServicePort) {
       );
     },
   });
+}
+
+export function reseedEmptyMatchRoom(
+  rooms: RoomServicePort
+): (ctx: RoomAdmittedCtx) => Promise<void> {
+  return async ({ db, topic }) => {
+    if (!topic.startsWith(`${MATCH_ROOM_MODULE}:`)) return;
+    const gameId = topic.slice(MATCH_ROOM_MODULE.length + 1);
+    const games = new MultiplayerGameRepository(db);
+    const saved = await games.byId(gameId);
+    if (saved === null || saved.outcome !== 'ongoing') return;
+    const controls = await readStandaloneSeatControls(
+      db,
+      multiplayerPeople(saved)
+    );
+    const payload =
+      controls.length === 0
+        ? MultiplayerGameChanged(saved)
+        : SeedMatchRoom({ game: saved, controls });
+    const seeded = await rooms.send(
+      matchRoomTopic(saved.id),
+      `match:${saved.id}:initial`,
+      payload,
+      { mayBegin: true }
+    );
+    if (seeded.ok && seeded.isFirst === true) {
+      await emptyMatchRoomIfOver({ rooms, games }, saved.id);
+    }
+  };
 }
 
 export function registerMatchRoomConsumers(

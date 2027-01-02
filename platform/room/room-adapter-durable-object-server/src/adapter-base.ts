@@ -487,6 +487,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       sendJson,
       ...args,
     });
+    this.storageFlushes.pinOpening(moduleName);
     this.usage.recordConnectionOpened(moduleName);
     return response;
   }

@@ -71,7 +71,10 @@ export class RoomLedger<S extends RoomState> {
     this.failed = false;
   }
 
-  async commit(args: CommitArgs<RoomEvent>): Promise<void> {
+  async commit(
+    args: CommitArgs<RoomEvent>,
+    options?: { readonly mayDefer?: boolean }
+  ): Promise<void> {
     assert.nonEmptyString(args.commandId, 'commandId must be non-empty');
     const planned = this.plan(args);
     if (this.staged !== null) {
@@ -79,7 +82,7 @@ export class RoomLedger<S extends RoomState> {
       this.advance(planned);
       return;
     }
-    await this.save([planned.commit]);
+    await this.save([planned.commit], options?.mayDefer === true);
     this.advance(planned);
     await this.ports.saved([planned.commit]);
   }
@@ -137,11 +140,17 @@ export class RoomLedger<S extends RoomState> {
     this.seq += commit.entries.length;
   }
 
-  private async save(commits: readonly RoomCommit[]): Promise<void> {
+  private async save(
+    commits: readonly RoomCommit[],
+    mayDefer = false
+  ): Promise<void> {
     assert.positive(commits.length, 'a room saves at least one change');
     const { mayWait, storage, topic } = this.ports;
+    const options = mayDefer
+      ? { mayWait: mayWait(commits), mayDefer: true }
+      : { mayWait: mayWait(commits) };
     try {
-      await saveCommits(storage, topic, commits, mayWait(commits));
+      await saveCommits(storage, topic, commits, options);
     } catch (error) {
       this.failed = true;
       throw error;
@@ -153,10 +162,13 @@ async function saveCommits(
   storage: LedgerPorts<RoomState>['storage'],
   topic: string,
   commits: readonly RoomCommit[],
-  mayWait: boolean
+  options: { readonly mayWait: boolean; readonly mayDefer?: boolean }
 ): Promise<void> {
-  if ((mayWait || commits.length > 1) && storage.commitCommands !== undefined) {
-    await storage.commitCommands(topic, commits, { mayWait });
+  if (
+    (options.mayWait || options.mayDefer === true || commits.length > 1) &&
+    storage.commitCommands !== undefined
+  ) {
+    await storage.commitCommands(topic, commits, options);
     return;
   }
   for (const { commandId, entries } of commits)

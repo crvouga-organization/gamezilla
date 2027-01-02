@@ -7,6 +7,7 @@ import {
   createRoomApp,
   ROOM_ACTOR_GRANTS_HEADER,
   ROOM_ACTOR_ID_HEADER,
+  ROOM_EMPTY_HEADER,
 } from '@product/app-root-server/room-route';
 import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
 import { SessionAuth } from '@product/auth-shared/session-middleware';
@@ -29,7 +30,7 @@ function isRights(value: unknown): value is Rights {
   return Array.isArray(value);
 }
 
-function slowRoom() {
+function slowRoom(responseHeaders?: Record<string, string>) {
   const connected = new Map<string, Rights>();
   const asked = Promise.withResolvers<void>();
   const arrival = Promise.withResolvers<void>();
@@ -46,7 +47,10 @@ function slowRoom() {
       request.headers.get(ROOM_ACTOR_ID_HEADER) ?? '',
       (request.headers.get(ROOM_ACTOR_GRANTS_HEADER) ?? '').split(',')
     );
-    return new Response(null, { status: 200 });
+    return new Response(null, {
+      status: 200,
+      ...(responseHeaders === undefined ? {} : { headers: responseHeaders }),
+    });
   };
   return {
     asked: asked.promise,
@@ -67,6 +71,7 @@ function connection(args: {
   readonly rights: () => Promise<Rights>;
   readonly afterResponse?: (work: () => Promise<void>) => void;
   readonly admitted?: Parameters<typeof createRoomApp>[1];
+  readonly responseHeaders?: Record<string, string>;
 }) {
   const time = createHarnessAdapters({ seed: 1, startMs: 1_000 });
   const store = {
@@ -77,7 +82,7 @@ function connection(args: {
     ),
     afterResponse: args.afterResponse,
   };
-  const room = slowRoom();
+  const room = slowRoom(args.responseHeaders);
   const app = createRoomApp(
     ({ db }) => rememberRead(db, 'rights', args.rights, isRights),
     args.admitted
@@ -191,4 +196,39 @@ test('the space is not told about somebody who only visits it', async () => {
 
 test('the space is not told about somebody removed while connecting', async () => {
   expect(await admissionsOf(member, visitor)).toEqual([]);
+});
+
+test('an empty match room triggers roomAdmitted to re-seed from Postgres while a seeded match room skips it', async () => {
+  const matchGrants = ['chess:multiplayer-watch', 'chess:multiplayer-play'];
+  const told: string[] = [];
+  const later: Promise<void>[] = [];
+
+  const seeded = connection({
+    topic: MATCH,
+    rights: () => Promise.resolve(matchGrants),
+    afterResponse: (work) => later.push(work()),
+    admitted: ({ topic }) => {
+      told.push(topic);
+      return Promise.resolve();
+    },
+  });
+  seeded.room.arrive();
+  expect((await seeded.answer).status).toBe(200);
+  await Promise.all(later);
+  expect(told).toEqual([]);
+
+  const empty = connection({
+    topic: MATCH,
+    rights: () => Promise.resolve(matchGrants),
+    afterResponse: (work) => later.push(work()),
+    responseHeaders: { [ROOM_EMPTY_HEADER]: '1' },
+    admitted: ({ topic }) => {
+      told.push(topic);
+      return Promise.resolve();
+    },
+  });
+  empty.room.arrive();
+  expect((await empty.answer).status).toBe(200);
+  await Promise.all(later);
+  expect(told).toEqual([MATCH]);
 });
