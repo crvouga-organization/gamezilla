@@ -4,20 +4,32 @@
   min-width: 0;
   height: 100%;
   border-radius: var(--ui-radius-card);
+  border: var(--ui-space-hairline) solid var(--ui-color-border);
   background: var(--ui-color-surface);
   box-shadow: var(--ui-elev-card);
   overflow: hidden;
   transition:
+    border-color var(--ui-duration-fast) var(--ui-easing-standard),
     box-shadow var(--ui-duration-fast) var(--ui-easing-standard),
     transform var(--ui-duration-fast) var(--ui-easing-standard);
 }
 
 .tabCard[data-active="true"] {
-  box-shadow: 0 0 0 var(--ui-ring-edge) var(--ui-color-tint);
+  border-color: var(--ui-color-tint);
+  box-shadow:
+    inset 0 0 0 var(--ui-space-hairline) var(--ui-color-tint),
+    var(--ui-elev-card);
 }
 
 .tabCard[data-realtime="true"] {
-  box-shadow: 0 0 0 var(--ui-ring-hairline) var(--ui-color-success);
+  border-color: var(--ui-color-success);
+}
+
+.tabCard[data-subscribed="true"] {
+  border-color: var(--ui-color-tint);
+  box-shadow:
+    inset 0 0 0 var(--ui-space-hairline) var(--ui-color-tint),
+    var(--ui-elev-card);
 }
 
 .tabCard:hover {

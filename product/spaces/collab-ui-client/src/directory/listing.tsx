@@ -278,6 +278,7 @@ function TabSubscribeButton(props: Listing): JSX.Element {
               : t`Watch ${props.space.title} live`
           }
           size="sm"
+          background={subscribed() ? 'tintSubtle' : undefined}
           tooltip="default"
           cue="press-secondary"
           aria-pressed={subscribed()}
@@ -286,10 +287,7 @@ function TabSubscribeButton(props: Listing): JSX.Element {
             testid: SpaceCardTestIds.liveToggle(props.space.spaceId),
           }}
         >
-          <RadioIcon
-            size="sm"
-            color={subscribed() || props.space.realtime ? 'tint' : 'icon'}
-          />
+          <RadioIcon size="sm" color={subscribed() ? 'tint' : 'icon'} />
         </IconButton>
       )}
     </Show>
@@ -336,6 +334,7 @@ function SpacePreviewStatusPills(props: {
     props.space.statusKind !== undefined ||
     nonEmptyCardFact(props.space.statusLabel) !== null ||
     props.space.realtime === true ||
+    props.space.previewSubscribed === true ||
     (props.space.controlState !== undefined &&
       props.space.controlState !== 'none');
   return (
@@ -351,6 +350,11 @@ function SpacePreviewStatusPills(props: {
           spaceId={props.space.spaceId}
           state={props.space.controlState}
         />
+        <Show when={props.space.previewSubscribed === true}>
+          <span class={styles['pill']} data-tone="live">
+            <Trans>Watching live</Trans>
+          </span>
+        </Show>
       </div>
     </Show>
   );
