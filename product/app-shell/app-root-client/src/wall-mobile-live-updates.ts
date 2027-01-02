@@ -25,6 +25,7 @@ export function keepMobileAppCurrent(
     lifecycle,
     moment: appQuietMoment(page, window),
     worksInBackground: false,
+    restartsUnseen: false,
     onPlaying: createBackgroundHold(updater),
     onWaiting: () => {
       keptPlace.keep(location);

@@ -38,6 +38,8 @@
     "./focus-trap-logic": "./src/focus-trap-logic.ts",
     "./fonts": "./src/fonts.ts",
     "./fuzzy-match": "./src/fuzzy-match.ts",
+    "./held-screen": "./src/held-screen.ts",
+    "./held-screen-page": "./src/held-screen-page.ts",
     "./history-store": "./src/history-store.ts",
     "./href": "./src/href.ts",
     "./layers": "./src/layers.ts",

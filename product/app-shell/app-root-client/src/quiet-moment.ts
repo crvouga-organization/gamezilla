@@ -12,6 +12,12 @@ const RESTING_PLACES: ReadonlySet<string> = new Set([
   '/notifications',
   '/profile',
   '/more',
+  '/more/about',
+  '/more/performance',
+  '/more/server-status',
+  '/more/sound',
+  '/more/sync',
+  '/more/troubleshooting',
 ]);
 
 export function appQuietMoment(

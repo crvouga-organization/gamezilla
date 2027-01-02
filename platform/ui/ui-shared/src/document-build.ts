@@ -7,6 +7,7 @@ import {
   documentThemeBootScript,
   withDocumentPalette,
 } from './document-palette.ts';
+import { heldScreenScript } from './held-screen-page.ts';
 
 export type OpeningSubject = 'application' | 'installed' | 'site' | 'harness';
 
@@ -85,7 +86,7 @@ export function compileOpening(subject: OpeningSubject) {
       return subject === 'installed' ? installedDocument(paired) : paired;
     },
     inlineStyles: (source: string) =>
-      `<script>${documentThemeBootScript()}</script><style>${withDocumentPalette(source)}</style>`,
+      `<script>${documentThemeBootScript()}</script>${subject === 'site' ? `<script>${heldScreenScript()}</script>` : ''}<style>${withDocumentPalette(source)}</style>`,
     themeSelectors: [
       `[${DOCUMENT_THEME_ATTRIBUTE}]`,
       `[${DOCUMENT_THEME_ATTRIBUTE}=dark]`,

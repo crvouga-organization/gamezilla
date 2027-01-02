@@ -84,10 +84,36 @@ test('a match, an open dialog and a focused field each count as being used', () 
   match.page.stop();
 });
 
-test('only the main screens are resting places, and a held match keeps even those busy', () => {
-  for (const place of ['/', '/search', '/notifications', '/profile', '/more'])
+test('an empty field left focused stops counting after a minute, a filled one never', () => {
+  const { page, moment, at } = open('/search');
+  const search = field('input', 'search');
+  search.focus();
+  at(59_999);
+  expect(moment.isBusy()).toBe(true);
+  at(60_000);
+  expect(moment.isBusy()).toBe(false);
+  search.value = 'forks';
+  expect(moment.isBusy()).toBe(true);
+  page.stop();
+});
+
+test('only screens without unsaved state are resting places, and a held match keeps even those busy', () => {
+  for (const place of [
+    '/',
+    '/search',
+    '/notifications',
+    '/profile',
+    '/more',
+    '/more/sound',
+  ])
     expect(open(place).moment.isBusy()).toBe(false);
-  for (const place of ['/space/one', '/result/board', '/profile/edit', '/new'])
+  for (const place of [
+    '/space/one',
+    '/result/board',
+    '/profile/edit',
+    '/more/account/providers',
+    '/new',
+  ])
     expect(open(place).moment.isBusy()).toBe(true);
   const { moment } = open();
   const release = holdActivity();
