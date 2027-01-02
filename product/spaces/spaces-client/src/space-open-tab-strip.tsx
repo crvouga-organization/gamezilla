@@ -36,8 +36,8 @@ function useSpaceTabEntries(
         : (game.mode?.game ?? game.presentation?.name() ?? game.title);
     });
     const label = createMemo(() => {
-      const customTitle = storedText(identity.space.title()).trim();
-      if (customTitle.length > 0) {
+      const customTitle: unknown = storedText(identity.space.title());
+      if (typeof customTitle === 'string' && customTitle.trim().length > 0) {
         return identity.title() || spaceId;
       }
       return gameTitle() ?? (identity.title() || spaceId);
