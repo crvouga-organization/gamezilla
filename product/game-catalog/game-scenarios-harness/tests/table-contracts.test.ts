@@ -136,7 +136,9 @@ for (const game of TURN_GAMES) {
           'a current deal after the rematch'
         );
         for (const side of seatedSides(table))
-          expect(ownHand(table, side)).toBe(rules.hands?.hand(hidden, side));
+          expect(ownHand(table, side)).toBe(
+            present(rules.hands, 'dealt hands').hand(hidden, side)
+          );
       });
     });
   }
