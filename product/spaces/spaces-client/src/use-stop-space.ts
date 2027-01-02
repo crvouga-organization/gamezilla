@@ -7,7 +7,6 @@ import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot
 import { useMyDeviceId } from '@product/auth-client/use-current-user';
 import { changeWhereItLives } from '@product/solo-spaces-client/solo-space-list';
 import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
-import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 import { untrack } from 'solid-js';
 import {
   useOptionalLocalSoloSpaces,
@@ -15,6 +14,9 @@ import {
 } from './local-solo-spaces';
 import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 
+const STOP_SPACE_MUTATION = deferredModule(
+  () => import('@product/spaces-shared/stop-space-mutation')
+);
 const SOLO_SPACE_ACTIONS = deferredModule(
   () => import('./local-solo-space-actions')
 );
@@ -48,6 +50,7 @@ export function useStopSpace() {
       },
       finishSharing: () => finishSharing(spaceId, 'stop'),
       onServer: async () => {
+        const { stopSpaceMutation } = await STOP_SPACE_MUTATION.load();
         const result = await mutationClient.mutate(stopSpaceMutation, {
           spaceId,
         });

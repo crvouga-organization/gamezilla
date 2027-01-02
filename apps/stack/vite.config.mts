@@ -53,6 +53,7 @@ import { feedbackDevPlugin } from '@product/feedback-server/vite';
 import { brandHtmlPlugin } from '@product/product-brand-shared/brand-html';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
+import { compactSql } from './scripts/compact-sql-indentation.ts';
 import { zodWithoutJsonSchemas } from './scripts/zod-without-json-schemas.ts';
 
 const consoleDir = import.meta.dirname;
@@ -186,6 +187,7 @@ const WEB_STAGES = {
 function devPlugins(): PluginOption[] {
   return [
     compactDesignTokens(),
+    compactSql(),
     openingAssets(),
     ...designSystem.plugins,
     brandHtmlPlugin(),

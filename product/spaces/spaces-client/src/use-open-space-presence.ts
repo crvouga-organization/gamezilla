@@ -15,7 +15,10 @@ import {
   isViewingSpaceClient,
   spaceDeviceClientId,
 } from '@product/spaces-device-shared/space-presence-client-id';
-import { ClassroomBoard, GamesRoomAttr } from '@product/spaces-shared/games';
+import {
+  ClassroomBoard,
+  GamesRoomAttr,
+} from '@product/spaces-shared/games-room-attributes';
 import {
   idleMemberIds,
   nextIdleChangeAt,

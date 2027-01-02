@@ -4,12 +4,12 @@ import {
   spaceDeviceClientId,
 } from '@product/spaces-device-shared/space-presence-client-id';
 import type { HeldGame } from '@product/spaces-shared/game';
-import { ClassroomBoard } from '@product/spaces-shared/games';
+import { ClassroomBoard } from '@product/spaces-shared/games-room-attributes';
 import {
   evaluateSpaceCloseRisk,
   type SpaceCloseRisk,
 } from '@product/spaces-shared/space-close-policy';
-import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
+import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-commands';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { useHeldGameOf } from './space-module-context';
 import {
