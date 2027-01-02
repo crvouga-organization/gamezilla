@@ -43,20 +43,20 @@ test('one read decides admission and throttling, without a transaction', async (
     const device = { accountId: f.createId(), deviceId: f.createId() };
 
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
-    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    expect(recorded.take()).toEqual(['INSERT']);
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
-    expect(recorded.take()).toEqual(['SELECT']);
+    expect(recorded.take()).toEqual(['INSERT', 'SELECT']);
     f.clock.advance(LIVE_HEARTBEAT_MS / 2);
     expect(await live.heartbeat(device, BROWSING)).toEqual({ watched: false });
-    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    expect(recorded.take()).toEqual(['INSERT']);
     await live.heartbeat(device, { ...BROWSING, activity: 'playing' });
-    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    expect(recorded.take()).toEqual(['INSERT']);
     await live.heartbeat(device, { ...BROWSING, game: 'sample-game' });
-    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    expect(recorded.take()).toEqual(['INSERT']);
     await live.heartbeat(device, { ...BROWSING, game: 'sample-game' });
-    expect(recorded.take()).toEqual(['SELECT']);
+    expect(recorded.take()).toEqual(['INSERT', 'SELECT']);
     await live.heartbeat(device, BROWSING);
-    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    expect(recorded.take()).toEqual(['INSERT']);
     await live.end(device);
     expect(recorded.take()).toEqual(['UPDATE']);
   } finally {
@@ -85,12 +85,12 @@ test('with the list of people online full, newcomers are turned away without a w
       watched: false,
       full: true,
     });
-    expect(recorded.take()).toEqual(['SELECT']);
+    expect(recorded.take()).toEqual(['INSERT', 'SELECT']);
     expect(
       await live.heartbeat(listed, { ...BROWSING, activity: 'playing' })
     ).toEqual({ watched: false });
 
-    expect(recorded.take()).toEqual(['SELECT', 'INSERT']);
+    expect(recorded.take()).toEqual(['INSERT']);
     await live.end(listed);
     expect(await live.heartbeat(newcomer, BROWSING)).toEqual({
       watched: false,

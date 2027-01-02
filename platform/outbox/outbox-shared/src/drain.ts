@@ -81,6 +81,7 @@ export type DrainOutboxResult = {
   readonly processed: number;
   readonly exhausted: number;
   readonly notifyUserIds: readonly string[];
+  readonly drainedWholeBatch?: boolean;
 };
 
 async function claimDeliveries(
@@ -160,7 +161,19 @@ export async function drainOutboxPass(
     throw error;
   }
 
-  return { processed, exhausted, notifyUserIds: [...notifyUserIds].sort() };
+  const limit = deps.limit ?? 50;
+  const drainedWholeBatch =
+    batch !== undefined &&
+    batch.length < limit &&
+    delivered === claims.length &&
+    processed === claims.length &&
+    exhausted === 0;
+  return {
+    processed,
+    exhausted,
+    notifyUserIds: [...notifyUserIds].sort(),
+    ...(drainedWholeBatch ? { drainedWholeBatch: true } : {}),
+  };
 }
 
 export async function drainOutbox(
