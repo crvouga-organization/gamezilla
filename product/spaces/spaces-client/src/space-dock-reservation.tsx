@@ -4,7 +4,6 @@ import { createKvState } from '@platform/kv-client/solid';
 import { booleanKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { defineContext } from '@platform/solid-context-client/define-context';
 import { ResumePlace } from '@platform/ui-semantic-client/semantic-collection';
-import { usePathname } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
 
@@ -60,19 +59,13 @@ export function useReportLiveSpaces(): (count: number) => void {
 }
 
 export function SpaceDockPlace(): JSX.Element {
-  const pathname = usePathname();
   const reservation = DockReservationContext.useOptional();
-  const onSpacesHome = (): boolean => pathname() === '/';
   const occupiedSinceMount = createMemo<boolean>(
-    (held) =>
-      (!onSpacesHome() && reservation?.hasLiveSpace() === true) || held === true
+    (held) => reservation?.hasLiveSpace() === true || held === true
   );
   return (
     <ResumePlace
-      expected={
-        !onSpacesHome() &&
-        (occupiedSinceMount() || reservation?.expectsPill() === true)
-      }
+      expected={occupiedSinceMount() || reservation?.expectsPill() === true}
     />
   );
 }

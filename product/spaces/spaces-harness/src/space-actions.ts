@@ -53,6 +53,25 @@ export const openSpacesTab = scenarioAction({
   act: showSpacesTab,
 });
 
+export const APP_TABS = [
+  Handles.tabSearch,
+  Handles.tabNotifications,
+  Handles.tabProfile,
+  Handles.tabSpaces,
+] as const;
+
+export const openAppTab = scenarioAction({
+  name: 'openAppTab',
+  act: async (
+    s: ProductHarness,
+    actorId: string,
+    tab: (typeof APP_TABS)[number]
+  ) => {
+    const ui = await actorUi(s, actorId);
+    await ui.get(tab).tap({ timeoutMs: SPACE_WAIT_MS });
+  },
+});
+
 async function pressNewSpace(s: ProductHarness, actorId: string) {
   await showSpacesTab(s, actorId);
   const ui = await actorUi(s, actorId);
@@ -377,6 +396,7 @@ export const SPACES_HARNESS_ACTIONS = [
   closeSpaceScreen,
   reopenSpaceLink,
   openSpacesTab,
+  openAppTab,
   returnToLobby,
   openLobbyCard,
   joinFromPrompt,

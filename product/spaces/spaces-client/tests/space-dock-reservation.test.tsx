@@ -219,35 +219,14 @@ describe('a docked pill row whose live space changes', () => {
 });
 
 describe('the docked pill row on the Spaces lobby', () => {
-  test('does not reserve a pill row on the Spaces lobby route even when a live space is remembered or reported', async () => {
+  test('is held on Spaces like on every other tab, so moving between them shifts nothing', async () => {
     const { controls } = await open({ remembered: true, pathname: '/' });
-    flush();
-    expect(held()).toBeNull();
-    controls.report(1);
-    flush();
-    expect(held()).toBeNull();
-  });
-
-  test('releases the reservation on Spaces and restores it on other tabs', async () => {
-    const { controls } = await open({ remembered: true, pathname: '/profile' });
     await waitFor(() => expect(held()).not.toBeNull());
-    controls.navigate('/');
-    flush();
-    await waitFor(() => expect(held()).toBeNull());
-    controls.navigate('/search');
-    flush();
-    await waitFor(() => expect(held()).not.toBeNull());
-  });
-
-  test('a space stopped while on Spaces does not leave a phantom reservation on another tab', async () => {
-    const { kv, controls } = await open({ remembered: false, pathname: '/' });
-    controls.report(1);
-    await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(true));
-    expect(held()).toBeNull();
-    controls.report(0);
-    await waitFor(async () => expect((await kv.get(KEY))?.[VALUE]).toBe(false));
-    controls.navigate('/profile');
-    flush();
-    expect(held()).toBeNull();
+    const row = held();
+    for (const href of ['/profile', '/search', '/']) {
+      controls.navigate(href);
+      flush();
+      expect(held()).toBe(row);
+    }
   });
 });

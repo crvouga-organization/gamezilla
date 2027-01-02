@@ -1,5 +1,6 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { SpaceCloseRisk } from '@product/spaces-shared/space-close-policy';
+import { untrack } from 'solid-js';
 import { useLeaveSpace } from './use-leave-space';
 import { useReadSpaceCloseRisk } from './use-space-close-risk';
 import { useStopSpace } from './use-stop-space';
@@ -26,7 +27,7 @@ function runSpaceClose(
   createSteadyEffect(
     () => props.request,
     (request) => {
-      const risk = readRisk(request.spaceId, { isHost });
+      const risk = untrack(() => readRisk(request.spaceId, { isHost }));
       if (!risk.safe || request.confirm) {
         props.onConfirm({ ...request, risk });
         return;
