@@ -3,9 +3,13 @@ import type { Fidelity } from '@platform/deterministic-scenario-shared/taxonomy'
 import type { ReplayEvidence } from '@product/exploratory-findings-server/resolution-plan';
 import { playEach } from './play-each';
 import type { CorpusVerdict } from './regression-corpus';
-import { replayCorpus } from './regression-corpus';
+import { playCorpus, verdictsOn } from './regression-corpus';
 import type { ReplayBatch } from './replay-batches';
-import { counterexamplePlays, evidenceFor } from './replay-evidence';
+import {
+  counterexamplePlays,
+  evidenceFor,
+  playsOfTheSame,
+} from './replay-evidence';
 
 export type GatheredEvidence = {
   readonly evidence: readonly ReplayEvidence[];
@@ -23,8 +27,12 @@ async function evidenceOf(
   { findings, cases }: ReplayBatch,
   fidelity: Fidelity
 ): Promise<GatheredEvidence> {
-  const verdicts = await replayCorpus(cases, fidelity);
-  const played = await playEach(counterexamplePlays(findings, fidelity));
+  const corpus = await playCorpus(cases, fidelity);
+  const verdicts = verdictsOn(corpus);
+  const played = [
+    ...playsOfTheSame(findings, corpus),
+    ...(await playEach(counterexamplePlays(findings, fidelity, corpus))),
+  ];
   const answers = findings.map((finding) => ({
     number: finding.issue.number,
     answer: evidenceFor(

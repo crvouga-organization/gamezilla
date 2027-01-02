@@ -6,12 +6,14 @@ import {
   awaitsEvidence,
   counterexamplePlays,
   evidenceFor,
+  playsOfTheSame,
 } from '../src/replay-evidence';
 import {
   FINGERPRINT,
   FOUND_AT,
   failing,
   played,
+  regressionCase,
   skipping,
   tracked,
   unplayed,
@@ -86,9 +88,31 @@ test('a case that could not be replayed is no evidence that the defect stays fix
 test('every tracked counterexample is played twice where it was found, and one without a recording still gets an answer', () => {
   const unrecorded = tracked({ replay: null });
   expect(
-    counterexamplePlays([tracked(), unrecorded], 'in-process').map(
+    counterexamplePlays([tracked(), unrecorded], 'in-process', []).map(
       ({ fidelity }) => fidelity
     )
   ).toEqual(['in-process', 'in-process']);
   expect([tracked(), unrecorded].map(awaitsEvidence)).toEqual([true, true]);
+});
+
+test('a counterexample the corpus already replayed is played once more, not twice, and still has two attempts', () => {
+  const subject = regressionCase();
+  const other = tracked(
+    { invariant: 'purse.opens', fingerprints: ['f'.repeat(16)] },
+    10
+  );
+  const corpus = [{ subject, replayed: failing() }];
+  const again = counterexamplePlays([tracked(), other], 'in-process', corpus);
+  expect(again.map(({ subject: { issue } }) => issue.number)).toEqual([
+    9, 10, 10,
+  ]);
+  const known = playsOfTheSame([tracked(), other], corpus);
+  expect(known.map(({ subject: { issue } }) => issue.number)).toEqual([9]);
+  expect(
+    evidenceFor(
+      tracked(),
+      [...known.map(({ replayed }) => replayed), played()],
+      []
+    )
+  ).toMatchObject({ replay: 'fails', attempts: 2, reproduced: 1 });
 });

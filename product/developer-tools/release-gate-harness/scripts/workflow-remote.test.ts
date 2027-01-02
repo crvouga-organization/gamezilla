@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
 import { jsonString } from '@platform/workspace-cli-harness/json-fields';
 import {
@@ -268,6 +270,44 @@ test('only the matching regression attempt can resolve or reopen tracked finding
   expect(steps.at(-2)?.['run']).toContain('.sha == $sha and .url == $url');
   expect(steps.at(-1)?.['run']).toContain('exploratory-findings.ts resolve');
 });
+
+test.each([
+  ['no evidence', [], 1, 'No finding was resolved or reopened'],
+  ['evidence of this run', [{ sha: 'abc', url: 'run' }], 0, ''],
+  ['evidence of another commit', [{ sha: 'def', url: 'run' }], 1, ''],
+] as const)(
+  'a regression run that left %s exits with the right answer',
+  (_, files, code, said) => {
+    const ops = readYamlFixture(join(WORKFLOWS, 'ops-regression-findings.yml'));
+    const bind = jsonString(
+      stepsOf(ops, 'regression-testing-resolve').at(-2)?.['run']
+    );
+    const temp = mkdtempSync(join(tmpdir(), 'regression-evidence-'));
+    try {
+      mkdirSync(join(temp, 'regression-evidence'));
+      for (const [index, file] of files.entries())
+        writeFileSync(
+          join(temp, 'regression-evidence', `${String(index)}.json`),
+          JSON.stringify(file)
+        );
+      const done = Bun.spawnSync(
+        ['bash', '-eo', 'pipefail', '-c', bind ?? ''],
+        {
+          env: {
+            ...process.env,
+            RUNNER_TEMP: temp,
+            SOURCE_SHA: 'abc',
+            SOURCE_URL: 'run',
+          },
+        }
+      );
+      expect(done.exitCode).toBe(code);
+      expect(done.stdout.toString()).toContain(said);
+    } finally {
+      removeTree(temp, { whenLocked: 'leave' });
+    }
+  }
+);
 
 test.each([
   ['regression', 'regression-testing-resolve'],

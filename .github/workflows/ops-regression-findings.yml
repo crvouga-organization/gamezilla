@@ -89,7 +89,13 @@ jobs:
           SOURCE_SHA: ${{ github.event.workflow_run.head_sha || inputs.sha }}
           SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id || inputs.run_id }}
         run: |
-          for file in "$RUNNER_TEMP"/regression-evidence/*.json; do
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/regression-evidence/*.json)
+          if ((${#files[@]} == 0)); then
+            echo "::error title=No regression evidence::$SOURCE_URL ended without evidence, so nothing was replayed to the end. No finding was resolved or reopened."
+            exit 1
+          fi
+          for file in "${files[@]}"; do
             jq -e --arg sha "$SOURCE_SHA" --arg url "$SOURCE_URL" '.sha == $sha and .url == $url' "$file" >/dev/null
           done
       - name: Resolve or reopen findings by the evidence
