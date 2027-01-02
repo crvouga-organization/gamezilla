@@ -5,7 +5,9 @@ import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
   BATTLESHIP_BOT_DELAY_MS,
+  battleshipBotScanCandidates,
   battleshipBots,
+  battleshipBotThinkTimeMs,
   chooseBattleshipShot,
 } from '@product/battleship-shared/battleship-bot';
 import fc from 'fast-check';
@@ -164,5 +166,45 @@ describe('battleship bots', () => {
     const hard = average('hard');
     expect(hard).toBeLessThan(medium);
     expect(medium).toBeLessThan(easy);
+  });
+  test('easy bot follows up near an unresolved hit on lower draws like a casual player', () => {
+    const position = at(['e5:hit', 'a1:miss']);
+    const shot = present(
+      chooseBattleshipShot(position, 'easy', () => 0.1),
+      'chooseBattleshipShot easy follow-up'
+    );
+    expect(ADJACENT_TO_E5).toContain(shot);
+  });
+  test('bot think times vary naturally across seeds and respond faster on clear follow-ups', () => {
+    const open = rules.initial();
+    const aligned = at(['e5:hit', 'a1:miss', 'f5:hit', 'a2:miss']);
+    const openSamples = Array.from({ length: 20 }, (_, seed) =>
+      battleshipBotThinkTimeMs(open, 'medium', seed + 1)
+    );
+    const alignedSamples = Array.from({ length: 20 }, (_, seed) =>
+      battleshipBotThinkTimeMs(aligned, 'medium', seed + 1)
+    );
+    expect(new Set(openSamples).size).toBeGreaterThan(5);
+    for (const ms of [...openSamples, ...alignedSamples]) {
+      expect(ms).toBeGreaterThanOrEqual(1250);
+      expect(ms).toBeLessThanOrEqual(3200);
+    }
+    const avg = (xs: readonly number[]) =>
+      xs.reduce((sum, x) => sum + x, 0) / xs.length;
+    expect(avg(alignedSamples)).toBeLessThan(avg(openSamples));
+  });
+  test('scan candidates are distinct legal cells and focus around unresolved hits', () => {
+    const hitPos = at(['e5:hit', 'a1:miss']);
+    const candidates = battleshipBotScanCandidates(
+      hitPos,
+      'medium',
+      createSeededRng('scan-hit').random,
+      4
+    );
+    expect(candidates.length).toBe(4);
+    expect(new Set(candidates).size).toBe(4);
+    for (const cell of candidates) {
+      expect(ADJACENT_TO_E5).toContain(cell);
+    }
   });
 });

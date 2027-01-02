@@ -266,6 +266,8 @@ function CellButton(props: CellButtonProps): JSX.Element {
       }
       data-shot-arrived={cell()?.arrivingShot}
       data-power-drop={cell()?.powerDrop === true ? 'true' : undefined}
+      data-opponent-aim={cell()?.opponentAim === true ? 'true' : undefined}
+      data-premove={cell()?.premove === true ? 'true' : undefined}
       data-tone={cell()?.tone ?? 'open'}
       data-emphasis={cell()?.emphasis ?? 'none'}
       data-outlined={String(cell()?.outlined === true)}

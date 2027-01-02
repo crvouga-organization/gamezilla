@@ -9,6 +9,7 @@ import {
 import { dinosaurMeetups } from '@product/spaces-device-shared/dinosaur-meetup';
 import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
 import {
+  PreviewBoardTarget,
   PreviewPuzzlePath,
   ReleaseSpaceDevice,
   SpaceDeviceCommand,
@@ -69,6 +70,10 @@ export function deviceControlledRuntime(create?: Factory): Factory {
           return null;
         if (PreviewPuzzlePath.is(checked.command.payload)) {
           ports.broadcast(checked.command.payload, [identity]);
+          return null;
+        }
+        if (PreviewBoardTarget.is(checked.command.payload)) {
+          ports.broadcast(checked.command.payload);
           return null;
         }
         if (runtime !== undefined)

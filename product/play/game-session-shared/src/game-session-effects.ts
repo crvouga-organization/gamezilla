@@ -78,11 +78,32 @@ function clockEffects(
   ];
 }
 
-function botDelayMs(gameId: string, rules: TurnGames): number {
-  return (
-    rules.capability(gameId, 'vs-bot')?.bots.delayMs ??
-    GAME_SESSION_BOT_DELAY_MS
-  );
+function turnSeed(game: GameSession, side: GameSession['turn']): number {
+  let hash = 2166136261;
+  const key = `${game.id}:${game.moves.length}:${side}:${game.fen}`;
+  for (let i = 0; i < key.length; i += 1) {
+    hash ^= key.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function botDelayMs(
+  game: GameSession,
+  side: GameSession['turn'],
+  gameId: string,
+  rules: TurnGames
+): number {
+  const bots = rules.capability(gameId, 'vs-bot')?.bots;
+  if (bots?.thinkTimeMs !== undefined) {
+    return Math.max(
+      0,
+      Math.round(
+        bots.thinkTimeMs(game.fen, game.difficulty[side], turnSeed(game, side))
+      )
+    );
+  }
+  return bots?.delayMs ?? GAME_SESSION_BOT_DELAY_MS;
 }
 
 const CANCEL_ALL_SCHEDULES: readonly RoomEffect[] = [
@@ -109,7 +130,7 @@ function schedules(
     (local || !solo) && bot !== null
       ? ScheduleEffect({
           id: BOT_SCHEDULE,
-          at: game.turnStartedAt + botDelayMs(turns.id, rules),
+          at: game.turnStartedAt + botDelayMs(game, bot, turns.id, rules),
           payload: PlayGameSessionBot({ ...wakeOf(game), side: bot }),
         })
       : CancelScheduleEffect({ id: BOT_SCHEDULE }),

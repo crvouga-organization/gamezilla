@@ -100,6 +100,38 @@
     opacity: 1;
   }
 }
+@keyframes boardAttentionPulse {
+  0% {
+    box-shadow:
+      0 0 0 var(--ui-ring-focus) var(--ui-color-game-battleship-accent),
+      0 0 var(--ui-space-2) 0
+        color-mix(
+          in srgb,
+          var(--ui-color-game-battleship-accent) 65%,
+          transparent
+        );
+  }
+  50% {
+    box-shadow:
+      0 0 0 var(--ui-ring-band) var(--ui-color-game-battleship-accent),
+      0 0 var(--ui-space-6) var(--ui-space-hairline)
+        color-mix(
+          in srgb,
+          var(--ui-color-game-battleship-accent) 55%,
+          transparent
+        );
+  }
+  100% {
+    box-shadow:
+      0 0 0 var(--ui-ring-focus) var(--ui-color-game-battleship-accent),
+      0 0 var(--ui-space-5) calc(-1 * var(--ui-space-1))
+        color-mix(
+          in srgb,
+          var(--ui-color-game-battleship-accent) 45%,
+          transparent
+        );
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-paired-panels]
     [data-panel][data-shown="true"]
@@ -123,26 +155,67 @@
   [data-paired-panels] [data-side-by-side="wide"] {
     & [data-panel] .whole[data-focus] {
       animation: none;
+      transition:
+        opacity var(--ui-duration-normal) var(--ui-easing-standard),
+        filter var(--ui-duration-normal) var(--ui-easing-standard);
+    }
+    & .whole[data-focus="active"] {
+      opacity: 1;
+      filter: none;
+    }
+    & .whole[data-focus="resting"] {
+      opacity: 0.72;
+      filter: saturate(0.82);
+    }
+    & .whole[data-focus="resting"]:is(
+        :hover,
+        :focus-within,
+        :has([data-premove="true"])
+      ) {
+      opacity: 1;
+      filter: none;
     }
     & .whole[data-focus] [data-board-theme="battleship"] {
       transition: box-shadow var(--ui-duration-normal) var(--ui-easing-standard);
     }
     & .whole[data-focus="active"] [data-board-theme="battleship"] {
-      box-shadow: 0 0 0 var(--ui-ring-focus)
-        var(--ui-color-game-battleship-accent);
+      box-shadow:
+        0 0 0 var(--ui-ring-focus) var(--ui-color-game-battleship-accent),
+        0 0 var(--ui-space-5) calc(-1 * var(--ui-space-1))
+          color-mix(
+            in srgb,
+            var(--ui-color-game-battleship-accent) 45%,
+            transparent
+          );
+      animation: boardAttentionPulse var(--ui-duration-slow)
+        var(--ui-easing-standard);
     }
     & .whole[data-focus="resting"] [data-board-theme="battleship"] {
       box-shadow: 0 0 0 var(--ui-ring-hairline)
         var(--ui-color-game-battleship-bezel-border);
     }
     & [data-panel]:has(.whole[data-focus]) > :is(h2, h3, h4) {
-      transition: color var(--ui-duration-normal) var(--ui-easing-standard);
+      transition:
+        color var(--ui-duration-normal) var(--ui-easing-standard),
+        opacity var(--ui-duration-normal) var(--ui-easing-standard);
     }
     & [data-panel]:has(.whole[data-focus="active"]) > :is(h2, h3, h4) {
       color: var(--ui-color-text);
+      opacity: 1;
+    }
+    & [data-panel]:has(.whole[data-focus="active"]) > :is(h2, h3, h4)::before {
+      content: "";
+      display: inline-block;
+      inline-size: var(--ui-space-2);
+      block-size: var(--ui-space-2);
+      margin-inline-end: var(--ui-space-2);
+      border-radius: var(--ui-radius-round);
+      background: var(--ui-color-game-battleship-accent);
+      vertical-align: middle;
     }
     & [data-panel]:has(.whole[data-focus="resting"]) > :is(h2, h3, h4) {
       color: var(--ui-color-text-secondary);
+      opacity: 0.78;
     }
   }
 }
@@ -165,26 +238,67 @@
   [data-paired-panels] [data-side-by-side="wide"] {
     & [data-panel] .whole[data-focus] {
       animation: none;
+      transition:
+        opacity var(--ui-duration-normal) var(--ui-easing-standard),
+        filter var(--ui-duration-normal) var(--ui-easing-standard);
+    }
+    & .whole[data-focus="active"] {
+      opacity: 1;
+      filter: none;
+    }
+    & .whole[data-focus="resting"] {
+      opacity: 0.72;
+      filter: saturate(0.82);
+    }
+    & .whole[data-focus="resting"]:is(
+        :hover,
+        :focus-within,
+        :has([data-premove="true"])
+      ) {
+      opacity: 1;
+      filter: none;
     }
     & .whole[data-focus] [data-board-theme="battleship"] {
       transition: box-shadow var(--ui-duration-normal) var(--ui-easing-standard);
     }
     & .whole[data-focus="active"] [data-board-theme="battleship"] {
-      box-shadow: 0 0 0 var(--ui-ring-focus)
-        var(--ui-color-game-battleship-accent);
+      box-shadow:
+        0 0 0 var(--ui-ring-focus) var(--ui-color-game-battleship-accent),
+        0 0 var(--ui-space-5) calc(-1 * var(--ui-space-1))
+          color-mix(
+            in srgb,
+            var(--ui-color-game-battleship-accent) 45%,
+            transparent
+          );
+      animation: boardAttentionPulse var(--ui-duration-slow)
+        var(--ui-easing-standard);
     }
     & .whole[data-focus="resting"] [data-board-theme="battleship"] {
       box-shadow: 0 0 0 var(--ui-ring-hairline)
         var(--ui-color-game-battleship-bezel-border);
     }
     & [data-panel]:has(.whole[data-focus]) > :is(h2, h3, h4) {
-      transition: color var(--ui-duration-normal) var(--ui-easing-standard);
+      transition:
+        color var(--ui-duration-normal) var(--ui-easing-standard),
+        opacity var(--ui-duration-normal) var(--ui-easing-standard);
     }
     & [data-panel]:has(.whole[data-focus="active"]) > :is(h2, h3, h4) {
       color: var(--ui-color-text);
+      opacity: 1;
+    }
+    & [data-panel]:has(.whole[data-focus="active"]) > :is(h2, h3, h4)::before {
+      content: "";
+      display: inline-block;
+      inline-size: var(--ui-space-2);
+      block-size: var(--ui-space-2);
+      margin-inline-end: var(--ui-space-2);
+      border-radius: var(--ui-radius-round);
+      background: var(--ui-color-game-battleship-accent);
+      vertical-align: middle;
     }
     & [data-panel]:has(.whole[data-focus="resting"]) > :is(h2, h3, h4) {
       color: var(--ui-color-text-secondary);
+      opacity: 0.78;
     }
   }
 }

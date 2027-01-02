@@ -80,6 +80,27 @@ export const PreviewPuzzlePath = preview(
       (typeof value['action'] === 'string' && value['action'].length <= 8192))
 );
 
+type BoardTargetPreview = {
+  readonly gameId: string;
+  readonly side: string;
+  readonly target: string | null;
+};
+
+const boardTargetPreview = createMessageNamespace('board-target-preview');
+export const PreviewBoardTarget = boardTargetPreview(
+  'show',
+  (value): value is BoardTargetPreview =>
+    isPlainRecord(value) &&
+    isId(value['gameId']) &&
+    typeof value['side'] === 'string' &&
+    value['side'].length > 0 &&
+    value['side'].length <= 32 &&
+    (value['target'] === null ||
+      (typeof value['target'] === 'string' &&
+        value['target'].length > 0 &&
+        value['target'].length <= 64))
+);
+
 export function isSpaceDevicePassiveCommand(payload: Message): boolean {
   return (
     RequestSimulationSnapshot.is(payload) ||

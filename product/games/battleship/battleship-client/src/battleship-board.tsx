@@ -26,6 +26,7 @@ import {
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';
+import { createBotAimPreview } from './battleship-bot-aim';
 import { useDensityGuide } from './battleship-companion';
 import { panelLabels, sideName } from './battleship-copy';
 import {
@@ -155,7 +156,8 @@ function createPlayTargeting(
   props: GameBoardProps,
   battle: () => PlayBattle,
   interactive: () => boolean,
-  onQueue: () => void
+  onQueue: () => void,
+  readyToLock: () => boolean
 ) {
   const { round, powers, setSelected } = createRoundSelection(props, battle);
   const tactics = createTactics(props, battle, interactive, powers);
@@ -170,7 +172,13 @@ function createPlayTargeting(
     () => interactive() && !salvo.active() && aim.aiming() === null,
     aim.fire
   );
-  const queue = createShotQueue(props, battle, interactive, lock.lockOn);
+  const queue = createShotQueue(
+    props,
+    battle,
+    interactive,
+    lock.lockOn,
+    readyToLock
+  );
   const patterns = createRoundAim({
     enabled: () =>
       hasPowers(battle().mode) && !salvo.active() && !tactics.armed(),
@@ -200,6 +208,7 @@ function createPlayTargeting(
     salvo,
     patterns,
     locked: lock.locked,
+    releaseLock: lock.release,
     remaining: lock.remaining,
     queueable: queue.queueable,
     queued: queue.queued,
@@ -213,22 +222,29 @@ function createOwnGrids(
   fleet: () => ReturnType<typeof parseFleet> | null,
   side: () => 'white' | 'black',
   animate: () => boolean,
-  battle: () => PlayBattle
+  battle: () => PlayBattle,
+  opponentTarget: () => string | null
 ) {
   const rival = () => otherSide(side());
   const incoming = () => battle().shots[rival()];
   const ownDrop = () => battle().drops?.[rival()];
   const own = useShotHistory(() => {
     const mine = fleet();
-    return mine === null
-      ? shotGridCells({
-          mode: battle().mode,
-          drop: ownDrop(),
-          shots: incoming(),
-          interactive: false,
-          aiming: null,
-        })
-      : fleetGridCells(mine, incoming(), battle().mode, ownDrop());
+    const cells =
+      mine === null
+        ? shotGridCells({
+            mode: battle().mode,
+            drop: ownDrop(),
+            shots: incoming(),
+            interactive: false,
+            aiming: null,
+          })
+        : fleetGridCells(mine, incoming(), battle().mode, ownDrop());
+    const aimed = opponentTarget();
+    if (aimed === null) return cells;
+    return cells.map((cell) =>
+      cell.id === aimed ? { ...cell, opponentAim: true } : cell
+    );
   }, animate);
   const ownShips = createMemo(() => {
     const mine = fleet();
@@ -251,14 +267,15 @@ function decorateAim(
   cells: ReturnType<typeof shotGridCells>,
   mode?: string
 ) {
+  const locked = targeting.locked();
+  const queued = targeting.queued();
   const base = targeting.patterns.decorate(
     markAim(
       cells,
-      targeting.aim.aiming() === null
-        ? (targeting.locked() ?? targeting.queued())
-        : null,
+      targeting.aim.aiming() === null ? (locked ?? queued) : null,
       targeting.round(),
-      mode
+      mode,
+      locked === null && queued !== null
     ),
     mode
   );
@@ -332,7 +349,8 @@ function createPlayGrids(
   props: BattleshipBoardProps,
   turn: TurnState,
   targeting: PlayTargeting,
-  review: ReturnType<typeof useBattleReview>
+  review: ReturnType<typeof useBattleReview>,
+  opponentTarget: () => string | null
 ) {
   const battle = review.position;
   const side = () => requireTwoPlayerSide(props.orientation);
@@ -347,7 +365,7 @@ function createPlayGrids(
   );
   const target = createTargetGrids(props, turn, targeting, review);
   return {
-    ...createOwnGrids(fleet, side, target.playback, battle),
+    ...createOwnGrids(fleet, side, target.playback, battle, opponentTarget),
     labels,
     ...target,
   };
@@ -378,6 +396,33 @@ function useBoardTurnFocus(
   });
 }
 
+function useOpponentTarget(
+  props: BattleshipBoardProps,
+  battle: () => PlayBattle
+) {
+  const side = () => requireTwoPlayerSide(props.orientation);
+  const rival = () => otherSide(side());
+  const rivalTurn = () =>
+    isLiveSeatedBattle(props, battle()) && battle().turn === rival();
+  const botDifficulty = createMemo(
+    () => props.seats?.find((seat) => seat.side === rival())?.bot
+  );
+  const botAim = createBotAimPreview({
+    active: () => rivalTurn() && props.opponentAim == null,
+    position: () => props.position,
+    difficulty: botDifficulty,
+  });
+  return createMemo((): string | null => {
+    if (!rivalTurn()) return null;
+    const candidate = props.opponentAim ?? botAim();
+    if (candidate === null) return null;
+    const fired = battle().shots[rival()].some(
+      (shot) => shot.cell === candidate
+    );
+    return fired ? null : candidate;
+  });
+}
+
 function playBoard(props: BattleshipBoardProps): JSX.Element {
   const battle = createMemo(() => playBattle(props.position));
   const liveTurn = () => props.interactive && battle().winner === null;
@@ -387,14 +432,17 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
     props,
     battle,
     interactive,
-    focus.holdTarget
+    focus.holdTarget,
+    () => focus.view() === 'target'
   );
+  const opponentTarget = useOpponentTarget(props, battle);
   const review = useBattleReview(battle);
   const grids = createPlayGrids(
     props,
     { interactive, live: liveTurn },
     targeting,
-    review
+    review,
+    opponentTarget
   );
   return renderEncounter(props, {
     battle,
@@ -402,6 +450,7 @@ function playBoard(props: BattleshipBoardProps): JSX.Element {
     focus,
     interactive,
     targeting,
+    opponentTarget,
     review,
     grids,
   });
@@ -413,6 +462,7 @@ type PlayBoardState = {
   readonly focus: ReturnType<typeof useBoardTurnFocus>;
   readonly interactive: () => boolean;
   readonly targeting: PlayTargeting;
+  readonly opponentTarget: () => string | null;
   readonly review: ReturnType<typeof useBattleReview>;
   readonly grids: ReturnType<typeof createPlayGrids>;
 };
@@ -464,11 +514,16 @@ function renderEncounter(
       target={grids.aimCells()}
       targetShips={grids.targetShips()}
       targetRoster={grids.targetRoster()}
+      opponentTarget={state.opponentTarget()}
       activeTarget={
         targeting.aim.aiming() ?? targeting.locked() ?? targeting.queued()
       }
       cancelAim={targeting.patterns.cancel}
+      cancelLock={targeting.releaseLock}
       onAim={targeting.aimAt}
+      onAimPreview={
+        interactive() ? (cell) => props.onAimPreview?.(cell) : undefined
+      }
       ships={props.setup !== null}
       seated={seated()}
       finished={battleshipOver(props, battle())}

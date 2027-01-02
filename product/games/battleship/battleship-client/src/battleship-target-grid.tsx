@@ -164,7 +164,8 @@ export function markAim(
   cells: readonly Water[],
   target: string | null,
   round: AimRound,
-  mode?: string
+  mode?: string,
+  premove = false
 ): readonly Water[] {
   if (target === null) return cells;
   const footprint =
@@ -172,7 +173,13 @@ export function markAim(
       ? radarArea(target, mode)
       : roundCells(round, target, firedCells(cells), mode);
   return cells.map((cell) =>
-    footprint.includes(cell.id) ? { ...cell, proposal: 'single' } : cell
+    footprint.includes(cell.id)
+      ? {
+          ...cell,
+          proposal: 'single',
+          ...(premove ? { premove: true } : {}),
+        }
+      : cell
   );
 }
 
@@ -385,7 +392,8 @@ export function createShotQueue(
   props: GameBoardProps,
   battle: () => BattleshipPosition,
   interactive: () => boolean,
-  onLockOn: (cell: string) => void
+  onLockOn: (cell: string) => void,
+  readyToLock: () => boolean = interactive
 ) {
   const cues = useGameCuePort();
   const queueable = createMemo(
@@ -402,7 +410,10 @@ export function createShotQueue(
       (shot) => shot.cell === cell
     );
   createSteadyEffect(
-    () => ({ live: interactive(), over: battleshipOver(props, battle()) }),
+    () => ({
+      live: interactive() && readyToLock(),
+      over: battleshipOver(props, battle()),
+    }),
     ({ live, over }) =>
       untrack(() => {
         const next = queued();
@@ -414,7 +425,10 @@ export function createShotQueue(
   );
   return {
     queueable,
-    queued: (): string | null => (queueable() ? queued() : null),
+    queued: (): string | null =>
+      !battleshipOver(props, battle()) && !(interactive() && readyToLock())
+        ? queued()
+        : null,
     toggle: (cell: string): void => {
       if (!queueable() || fired(cell)) return;
       const next = queued() === cell ? null : cell;
