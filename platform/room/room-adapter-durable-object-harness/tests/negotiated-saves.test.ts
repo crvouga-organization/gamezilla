@@ -1,6 +1,16 @@
 import { expect, test } from 'bun:test';
-import { isPlainRecord } from '@platform/message-shared/message';
-import { confirmed, play, playInTurn, savedLog, twoPhones } from './turns';
+import {
+  createMessageNamespace,
+  isPlainRecord,
+} from '@platform/message-shared/message';
+import {
+  confirmed,
+  play,
+  playInTurn,
+  savedLog,
+  turns,
+  twoPhones,
+} from './turns';
 
 test.each([
   { legacy: true, writes: 3 },
@@ -37,4 +47,31 @@ test('both phones recover all 120 held moves after sleep and a crash', async () 
   expect((await savedLog(world)).length).toBe(121);
   expect(phones.map(confirmed)).toEqual([121, 121]);
   expect(world.failures).toEqual([]);
+});
+
+test('a no-op service send does not prematurely flush waiting moves', async () => {
+  const Noop = createMessageNamespace('turns')(
+    'noop',
+    (v): v is Record<string, never> =>
+      typeof v === 'object' && v !== null && !Array.isArray(v)
+  );
+  const { world, phones } = await twoPhones({
+    decide(state, command) {
+      if (Noop.is(command.payload)) return { ok: true, events: [] };
+      return turns.decide(state, command, 'alice');
+    },
+  });
+  await playInTurn(world, phones, 4);
+  expect((await savedLog(world)).length).toBe(1);
+  const before = world.kv.rowsWritten;
+  const answer = await world.serve({
+    operation: 'send',
+    commandId: 'noop-1',
+    payload: Noop({}),
+  });
+  expect(answer.status).toBe(200);
+  expect((await savedLog(world)).length).toBe(1);
+  expect(world.kv.rowsWritten).toBe(before);
+  await world.serve({ operation: 'read' });
+  expect((await savedLog(world)).length).toBe(4);
 });

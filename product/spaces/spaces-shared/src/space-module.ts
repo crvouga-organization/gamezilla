@@ -21,7 +21,10 @@ import {
   spaceDeviceEventReducer,
   spaceDeviceEvtNs,
 } from '@product/spaces-device-shared/space-device-state';
-import { isPresentSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
+import {
+  isPresentSpaceClient,
+  isViewingSpaceClient,
+} from '@product/spaces-device-shared/space-presence-client-id';
 import {
   counterCmdNs,
   counterCommandRouter,
@@ -61,6 +64,7 @@ import {
 import { deviceControlledRuntime } from './space-device-runtime';
 import type { SpaceFeedProjector } from './space-feed';
 import {
+  MemberJoined,
   spaceLogCmdNs,
   spaceLogCommandRouter,
   spaceLogEventReducer,
@@ -70,6 +74,7 @@ import {
   createSpaceMembersEventReducer,
   SpaceAwayChanged,
   SpaceMembersRoomAttr,
+  spaceMemberArrived,
   spaceMembersEvtNs,
   spaceSeatMemberIds,
 } from './space-members-messages';
@@ -153,6 +158,7 @@ function mayWaitSpacePresenceEvent(event: Message): boolean {
     ActivityNoted.is(event) ||
     SpaceAwayChanged.is(event) ||
     SpaceDeviceRosterChanged.is(event) ||
+    MemberJoined.is(event) ||
     GameSelected.is(event) ||
     GameScreenShown.is(event)
   );
@@ -363,6 +369,30 @@ function handleSpaceCommand(
   });
 }
 
+function markViewingArrivals(state: RoomState, event: Message): RoomState {
+  if (!SpaceDeviceRosterChanged.is(event)) return state;
+  const seats = SpaceMembersRoomAttr.seats.from(state);
+  let next = state;
+  for (const actor of event.payload.roster) {
+    if (isViewingSpaceClient(actor.clientId) && seats[actor.id] !== undefined) {
+      next = spaceMemberArrived(next, actor.id);
+    }
+  }
+  return next;
+}
+
+function createSpaceReducer(
+  now: () => number,
+  games: readonly GameDefinition[]
+): SpaceEventReducer {
+  const eventReducer = buildEventReducer(now, games);
+  return (state, event) =>
+    markViewingArrivals(
+      eventReducer.dispatch(state, undefined, event, (s) => s),
+      event
+    );
+}
+
 export function createSpaceModule(
   name: RoomModuleName,
   definitions: readonly GameDefinition[],
@@ -372,9 +402,7 @@ export function createSpaceModule(
   assertUniqueGameIds(definitions);
   const games = gameModules(definitions);
   const commandRouter = buildCommandRouter(definitions, games);
-  const eventReducer = buildEventReducer(now, games);
-  const reduce: SpaceEventReducer = (state, event) =>
-    eventReducer.dispatch(state, undefined, event, (s) => s);
+  const reduce = createSpaceReducer(now, games);
   const route: SpaceCommandRoute = {
     games,
     commandRouter,

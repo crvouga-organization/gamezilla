@@ -8,6 +8,7 @@ import {
   SpaceDeviceRosterChanged,
 } from '@product/spaces-device-shared/space-device-state';
 import { ActivityNoted } from '@product/spaces-shared/space-activity';
+import { MemberJoined } from '@product/spaces-shared/space-log-messages';
 import {
   SpaceAwayChanged,
   SpaceHostObserved,
@@ -96,6 +97,7 @@ test('space module groupedSaves waits for ephemeral presence events and falls ba
       SpaceDeviceRosterChanged({ roster: [{ id: 'alice', clientId: 'c1' }] })
     )
   ).toBe(true);
+  expect(grouped?.mayWait(MemberJoined({ memberId: 'bob' }))).toBe(true);
   expect(grouped?.mayWait(SpaceHostObserved({ memberId: 'alice' }))).toBe(
     false
   );
@@ -114,4 +116,18 @@ test('space module groupedSaves waits for ephemeral presence events and falls ba
     alice: { joinedAt: '2027-01-01T00:00:00.000Z' },
   });
   expect(grouped?.keepers(state)).toEqual(['alice', 'bob']);
+
+  const withRoster = mod.reduce(
+    state,
+    SpaceDeviceRosterChanged({
+      roster: [
+        { id: 'alice', clientId: 'dev-a' },
+        { id: 'bob', clientId: 'away:dev-b' },
+        { id: 'carol', clientId: 'dev-c' },
+      ],
+    })
+  );
+  expect(SpaceMembersRoomAttr.arrived.from(withRoster)).toEqual({
+    alice: true,
+  });
 });

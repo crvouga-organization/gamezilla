@@ -7,9 +7,11 @@ import { isPlainRecord } from '@platform/message-shared/message';
 import type { RoomActor } from '@platform/room-shared/types';
 import { compactGeneratedId } from '@platform/uuid-shared/uuid';
 import type { StoredLogEntry } from './event-rows';
+import { compressHeldBytes, decompressHeldBytes } from './held-entries-lz4';
 import type { HeldEntries } from './unsaved-tail';
 
 const HELD_ENTRIES_V2_VERSION = 2 as const;
+const MAX_SINGLE_ENTRY_CHARS = 12_000;
 const UUID_V4_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const BASE64URL_22_RE = /^[A-Za-z0-9_-]{22}$/;
@@ -154,6 +156,7 @@ export function encodeHeldEntriesV2(held: HeldEntries): Uint8Array {
   const evIndex = new Map<string, number>();
   const actors: EncodedActor[] = [];
   const actorIndex = new Map<string, number>();
+  let allEntriesBounded = true;
   const encoded: EncodedEntry[] = held.entries.map((entry, idx) => {
     assert.equals(
       entry.seq,
@@ -163,15 +166,21 @@ export function encodeHeldEntriesV2(held: HeldEntries): Uint8Array {
     const evIdx = internIndex(evIndex, entry.event.type, () => {
       evTypes.push(entry.event.type);
     });
-    return [
+    const row: EncodedEntry = [
       encodeTimestampDelta(entry.ts, t0),
       encodeCid(entry._cid),
       internActor(entry.actor, actorIndex, actors),
       evIdx,
       entry.event.payload,
     ];
+    if (
+      allEntriesBounded &&
+      JSON.stringify(row).length > MAX_SINGLE_ENTRY_CHARS
+    )
+      allEntriesBounded = false;
+    return row;
   });
-  return utf8Encoder.encode(
+  const raw = utf8Encoder.encode(
     JSON.stringify([
       HELD_ENTRIES_V2_VERSION,
       held.after,
@@ -181,6 +190,7 @@ export function encodeHeldEntriesV2(held: HeldEntries): Uint8Array {
       encoded,
     ])
   );
+  return allEntriesBounded ? compressHeldBytes(raw, held.entries.length) : raw;
 }
 
 function decodeEvTypes(raw: unknown): readonly Keyword[] | null {
@@ -288,9 +298,11 @@ function decodeEntry(
 }
 
 export function decodeHeldEntriesV2(bytes: Uint8Array): HeldEntries | null {
+  const plain = decompressHeldBytes(bytes);
+  if (plain === null) return null;
   let parsed: unknown;
   try {
-    parsed = JSON.parse(utf8Decoder.decode(bytes));
+    parsed = JSON.parse(utf8Decoder.decode(plain));
   } catch {
     return null;
   }

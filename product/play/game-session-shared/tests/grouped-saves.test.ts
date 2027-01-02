@@ -44,17 +44,20 @@ describe('a space saves the moves of a game in groups', () => {
     expect(room.current().status).toBe('active');
   });
 
-  test('but saves the start and the move that ends it at once', () => {
+  test('and groups untimed open-info start while saving the move that ends it at once', () => {
     const { room, start, play } = started();
     const { mayWait } = room.groupedSaves;
-    expect(start.events.map(mayWait)).toEqual([false]);
+    expect(start.events.map(mayWait)).toEqual([true]);
     for (let move = 1; move <= 4; move += 1) play();
     expect(play().events.map(mayWait)).toEqual([false]);
     expect(room.current().status).toBe('completed');
   });
 
   test('and every move against a clock sets a timer', () => {
-    const { play } = started({ minutes: 1 });
+    const { start, play } = started({ minutes: 1 });
+    expect(start.effects.some((effect) => ScheduleEffect.is(effect))).toBe(
+      true
+    );
     const { effects } = play();
     expect(effects.some((effect) => ScheduleEffect.is(effect))).toBe(true);
   });
