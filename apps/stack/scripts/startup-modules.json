@@ -962,7 +962,7 @@
   "product/spaces/spaces-client/src/quick-match-visit.ts": 3819,
   "product/spaces/spaces-client/src/session-provider.tsx": 1913,
   "product/spaces/spaces-client/src/space-admissions-in-flight.ts": 1473,
-  "product/spaces/spaces-client/src/space-dock-reservation.tsx": 1679,
+  "product/spaces/spaces-client/src/space-dock-reservation.tsx": 1527,
   "product/spaces/spaces-client/src/space-module-context.tsx": 1243,
   "product/spaces/spaces-client/src/space-open-rooms-context.tsx": 2104,
   "product/spaces/spaces-client/src/space-open-rooms-store.tsx": 5544,
