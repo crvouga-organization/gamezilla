@@ -17,6 +17,7 @@ import type { Random } from '@platform/uuid-shared/create-id';
 import { SPACE_ROOM_SCHEMA_VERSION } from '@product/app-module-shared/room-schema';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
+  SpaceDeviceRosterChanged,
   spaceDeviceEventReducer,
   spaceDeviceEvtNs,
 } from '@product/spaces-device-shared/space-device-state';
@@ -41,6 +42,7 @@ import {
   heldGame,
 } from './games';
 import {
+  ActivityNoted,
   spaceActivityCmdNs,
   spaceActivityCommandRouter,
   spaceActivityEventReducer,
@@ -62,10 +64,13 @@ import {
 } from './space-log-messages';
 import {
   createSpaceMembersEventReducer,
+  SpaceAwayChanged,
   SpaceMembersRoomAttr,
   spaceMembersEvtNs,
+  spaceSeatMemberIds,
 } from './space-members-messages';
 import {
+  QuietMarked,
   SpaceQuietRoomAttr,
   spaceQuietCmdNs,
   spaceQuietCommandRouter,
@@ -138,15 +143,28 @@ function composedAudience(
   };
 }
 
+function mayWaitSpacePresenceEvent(event: Message): boolean {
+  return (
+    QuietMarked.is(event) ||
+    ActivityNoted.is(event) ||
+    SpaceAwayChanged.is(event) ||
+    SpaceDeviceRosterChanged.is(event)
+  );
+}
+
 function composedGroupedSaves(
   games: readonly GameDefinition[]
 ): Pick<RoomModule<RoomState, Message, Message, string>, 'groupedSaves'> {
   const saves = games.flatMap(({ groupedSaves }) => groupedSaves ?? []);
-  if (saves.length === 0) return {};
   return {
     groupedSaves: {
-      mayWait: (event) => saves.some(({ mayWait }) => mayWait(event)),
-      keepers: (state) => saves.flatMap(({ keepers }) => [...keepers(state)]),
+      mayWait: (event) =>
+        mayWaitSpacePresenceEvent(event) ||
+        saves.some(({ mayWait }) => mayWait(event)),
+      keepers: (state) => {
+        const gameKeepers = saves.flatMap(({ keepers }) => [...keepers(state)]);
+        return gameKeepers.length > 0 ? gameKeepers : spaceSeatMemberIds(state);
+      },
     },
   };
 }

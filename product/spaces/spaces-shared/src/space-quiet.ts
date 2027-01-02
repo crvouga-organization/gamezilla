@@ -44,7 +44,7 @@ export const spaceQuietCmdNs = createMessageNamespace('space-quiet-cmd');
 export const MarkQuiet = spaceQuietCmdNs('mark-quiet', validateMark);
 
 export const spaceQuietEvtNs = createMessageNamespace('space-quiet-evt');
-const QuietMarked = spaceQuietEvtNs('quiet-marked', validateMark);
+export const QuietMarked = spaceQuietEvtNs('quiet-marked', validateMark);
 
 export const spaceQuietCommandRouter: MessageRouter<
   RoomState,
@@ -52,10 +52,14 @@ export const spaceQuietCommandRouter: MessageRouter<
   HandleResult
 > = createMessageRouter<RoomState, GameCommandContext, HandleResult>(
   spaceQuietCmdNs
-).on(MarkQuiet, (_state, _ctx, cmd) => ({
-  ok: true,
-  events: [QuietMarked(cmd.payload)],
-}));
+).on(MarkQuiet, (state, _ctx, cmd) => {
+  const isQuiet =
+    SpaceQuietRoomAttr.quiet.from(state)[cmd.payload.clientId] === true;
+  return {
+    ok: true,
+    events: isQuiet === cmd.payload.quiet ? [] : [QuietMarked(cmd.payload)],
+  };
+});
 
 export const spaceQuietEventReducer: MessageRouter<RoomState, void, RoomState> =
   createMessageRouter<RoomState, void, RoomState>(spaceQuietEvtNs).on(
