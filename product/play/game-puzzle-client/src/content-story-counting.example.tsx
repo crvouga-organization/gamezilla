@@ -2,7 +2,7 @@ import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { CountingTrack } from '@product/game-board-ui-client/diagrams';
+import { CountingTrack } from '@product/game-board-ui-client/fixtures/diagrams';
 import type {
   PuzzleEditorProps,
   PuzzlePackPlayerProps,

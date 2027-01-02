@@ -1,9 +1,9 @@
 import { Button } from '@platform/ui-client/button';
 import { Select } from '@platform/ui-client/select';
 import { P } from '@platform/ui-client/text';
+import { BattleshipRegionOverview } from '@product/game-board-ui-client/battleship-target-layout';
+import { CellGridBoard } from '@product/game-board-ui-client/cell-grid-board';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { BattleshipRegionOverview } from '../battleship-target-layout';
-import { CellGridBoard } from '../cell-grid-board';
 import { BattleshipPlacementLayout } from './index';
 
 const columns = 'ABCDEFGHIJ'.split('');

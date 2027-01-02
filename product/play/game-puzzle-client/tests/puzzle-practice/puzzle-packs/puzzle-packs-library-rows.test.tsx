@@ -5,7 +5,7 @@ import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import { CountingTrack } from '@product/game-board-ui-client/diagrams';
+import { CountingTrack } from '@product/game-board-ui-client/fixtures/diagrams';
 import type { PuzzlePacksHomeScreenViewProps } from '@product/game-puzzle-client/puzzle-packs-home-screen-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
