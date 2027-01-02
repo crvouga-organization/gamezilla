@@ -8,3 +8,4 @@ import roomproofs.projection
 import roomproofs.recovery
 import roomproofs.client
 import roomproofs.obligations
+import roomproofs.directplay

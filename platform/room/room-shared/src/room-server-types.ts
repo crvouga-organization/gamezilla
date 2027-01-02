@@ -1,5 +1,6 @@
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { RoomEffectHandler } from './handler';
+import type { RoomModeConfig } from './room-mode';
 import type { RoomStorage } from './server-core-storage';
 import type {
   RoomActor,
@@ -38,6 +39,8 @@ export type RoomServerConfig<
   onKeepsEntries?: (connectionId: string, entryLimit?: number) => void;
   onForgotten?: () => Promise<void>;
   onTamper?: RoomTamperSink;
+  mode?: RoomModeConfig;
+  allowedTurnHosts?: readonly string[];
 };
 
 type Sender = (payload: unknown) => void;

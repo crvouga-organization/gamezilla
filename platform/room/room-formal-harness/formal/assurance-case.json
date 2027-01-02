@@ -1480,6 +1480,174 @@
       "limitations": [
         "Progress is checked in a bounded model with weak fairness assumed (A-FAIRNESS); there is no Lean liveness theorem and no real-time (signal) liveness model."
       ]
+    },
+    {
+      "id": "DIRECT-PLAY-CAPABILITY-AND-HANDOFF",
+      "area": "authority",
+      "statement": "Direct play is strictly capability-gated (off by default), completely encapsulated inside platform/room, never enabled for rated, hidden-info, or timed rooms, enforces relay-only ICE without IP leakage for strangers, transitions strictly one-way (direct -> relayed -> server -> settled), and converges without split-brain across handoffs.",
+      "claim": "machine-checked-proof",
+      "evidence": [
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_rated_never_direct",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_hidden_never_direct",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_timed_never_direct",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_disabled_always_server",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_stranger_never_direct",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_handoff_monotone_run",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_server_never_returns_direct",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_settled_absorbing",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_no_split_brain_across_handoff",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_unchecked_downgrade_breaks_monotonicity",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "lean-theorem",
+          "name": "roomproofs.direct_play_unchecked_rated_mode_allows_direct",
+          "classification": "machine-checked-proof"
+        },
+        {
+          "kind": "tla-property",
+          "check": "direct-play-safe",
+          "name": "OneWayHandoffMonotone",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-property",
+          "check": "direct-play-safe",
+          "name": "RatedNeverDirect",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-property",
+          "check": "direct-play-safe",
+          "name": "StrangerNeverDirect",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-property",
+          "check": "direct-play-safe",
+          "name": "NoSplitBrainAcrossHandoff",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-property",
+          "check": "direct-play-liveness",
+          "name": "EventuallyConvergesOnServer",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-mutant",
+          "check": "direct-play-mutant-downgrade",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-mutant",
+          "check": "direct-play-mutant-rated-direct",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-mutant",
+          "check": "direct-play-mutant-stranger-direct",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "tla-mutant",
+          "check": "direct-play-mutant-split-brain",
+          "classification": "bounded-model-checking"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/room/room-shared/src/room-mode.ts",
+          "symbol": "resolveEffectiveRoomMode",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/room/room-shared/src/peer-ledger.ts",
+          "symbol": "DirectPlayLedger",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/room/room-shared/src/sdp-privacy.ts",
+          "symbol": "sanitizeSdpForPolicy",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/room/room-server/src/room-server-direct-play.ts",
+          "symbol": "RoomServerDirectPlay",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "runtime",
+          "file": "platform/room/room-shared/src/peer-transport.ts",
+          "symbol": "createDirectPlayTransport",
+          "classification": "runtime-enforced"
+        },
+        {
+          "kind": "test",
+          "role": "property",
+          "file": "platform/room/room-shared/tests/room-mode.test.ts",
+          "name": "property: rated, hidden-info, timed, and disabled rooms never allow direct play",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "property",
+          "file": "platform/room/room-shared/tests/direct-play.property.test.ts",
+          "name": "property: phase transitions are strictly one-way and server/settled never return to direct",
+          "classification": "empirical"
+        },
+        {
+          "kind": "test",
+          "role": "negative",
+          "file": "platform/room/room-harness/tests/direct-play-handoff.test.ts",
+          "name": "fault injection: hostile peer equivocation triggers one-way handoff to RoomServer with zero split-brain",
+          "classification": "empirical"
+        }
+      ],
+      "limitations": [
+        "Direct play remains disabled by default (DIRECT_PLAY_ENABLED_BY_DEFAULT = false) pending production TURN infrastructure and end-to-end browser WebRTC conformance.",
+        "Production TypeScript corresponds to the Lean and TLA+ direct-play models via property and fault-injection suites, not machine-checked refinement."
+      ]
     }
   ],
   "assumptions": [
@@ -1634,6 +1802,30 @@
       "control": "out-of-scope",
       "invariants": ["GAME-RULE-VALIDITY"],
       "note": "Behavioural abuse is not a protocol property; it is not detected here."
+    },
+    {
+      "id": "T-DIRECT-DOWNGRADE",
+      "threat": "A peer attempts to downgrade a room from server or relayed back to direct play, or enable direct play on a rated, hidden-info, or timed match.",
+      "control": "prevented",
+      "invariants": ["DIRECT-PLAY-CAPABILITY-AND-HANDOFF"],
+      "note": "Fail-closed mode resolution and strictly monotone phase transitions enforced on both client and RoomServer."
+    },
+    {
+      "id": "T-DIRECT-STRANGER-IP",
+      "threat": "A peer attempts to leak or harvest a stranger's raw IP address through SDP or ICE candidates.",
+      "control": "prevented",
+      "invariants": ["DIRECT-PLAY-CAPABILITY-AND-HANDOFF"],
+      "note": "Strangers fail closed to relay-only ICE with allowlist SDP re-serialization, raddr/rport/a=rtcp stripping, and TURN host allowlisting."
+    },
+    {
+      "id": "T-DIRECT-EQUIVOCATION",
+      "threat": "A hostile peer sends conflicting or tampered move envelopes over a P2P data channel.",
+      "control": "prevented",
+      "invariants": [
+        "DIRECT-PLAY-CAPABILITY-AND-HANDOFF",
+        "MATCH-SERVER-AUTHORITY"
+      ],
+      "note": "Hash-chain verification detects equivocation and tampering and triggers immediate one-way handoff to the authoritative RoomServer."
     }
   ],
   "trustedComputingBase": [

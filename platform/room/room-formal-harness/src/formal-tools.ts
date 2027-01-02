@@ -30,7 +30,10 @@ export const runTlcPool = createTlcPool({
   formalDir: FORMAL_DIR,
   tlaDir: join(FORMAL_DIR, 'tla'),
   workDir: join(PACKAGE_ROOT, '.cache', 'tlc'),
-  module: (config) =>
-    config.startsWith('unsaved-') ? 'unsaved.tla' : 'room.tla',
+  module: (config) => {
+    if (config.startsWith('unsaved-')) return 'unsaved.tla';
+    if (config.startsWith('direct-play-')) return 'directplay.tla';
+    return 'room.tla';
+  },
   liveness: 'final',
 });

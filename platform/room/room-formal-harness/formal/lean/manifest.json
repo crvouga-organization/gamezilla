@@ -351,6 +351,90 @@
       "file": "roomproofs/negative.lean",
       "class": "negative",
       "claim": "The checked system commit refuses instead, leaving state and log unchanged."
+    },
+    {
+      "id": "ROOM-LEAN-51",
+      "name": "roomproofs.direct_play_rated_never_direct",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "Every rated RoomModeConfig fails closed to server transport with direct play disallowed, regardless of requested transport, friendship, or capability flags."
+    },
+    {
+      "id": "ROOM-LEAN-52",
+      "name": "roomproofs.direct_play_hidden_never_direct",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "Every hidden-info RoomModeConfig resolves to server transport and server-full durability."
+    },
+    {
+      "id": "ROOM-LEAN-53",
+      "name": "roomproofs.direct_play_timed_never_direct",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "Every timed RoomModeConfig resolves to server transport with direct play disallowed."
+    },
+    {
+      "id": "ROOM-LEAN-54",
+      "name": "roomproofs.direct_play_disabled_always_server",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "When the directPlayEnabled capability gate is false (the production default), direct play is disallowed and ICE policy resolves to none."
+    },
+    {
+      "id": "ROOM-LEAN-55",
+      "name": "roomproofs.direct_play_stranger_never_direct",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "Strangers or participants requesting relay-only privacy never resolve to direct transport or unrestricted ICE policy."
+    },
+    {
+      "id": "ROOM-LEAN-56",
+      "name": "roomproofs.direct_play_handoff_monotone_step",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "Every single direct-play phase transition is monotonically non-decreasing in rank along direct -> relayed -> server -> settled."
+    },
+    {
+      "id": "ROOM-LEAN-57",
+      "name": "roomproofs.direct_play_handoff_monotone_run",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "Every finite sequence of direct-play phase transition requests preserves phase-rank monotonicity."
+    },
+    {
+      "id": "ROOM-LEAN-58",
+      "name": "roomproofs.direct_play_server_never_returns_direct",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "Once a room enters server phase, no finite sequence of transition requests can return it to direct or relayed mode."
+    },
+    {
+      "id": "ROOM-LEAN-59",
+      "name": "roomproofs.direct_play_settled_absorbing",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "Once a room reaches settled phase, settled is strictly absorbing across any finite sequence of transition requests."
+    },
+    {
+      "id": "ROOM-LEAN-60",
+      "name": "roomproofs.direct_play_no_split_brain_across_handoff",
+      "file": "roomproofs/directplay.lean",
+      "class": "universal-room",
+      "claim": "Across any sequence of direct moves, relay fallbacks, one-way server handoffs, server moves, peer syncs, and settlement, every two synced peers agree at every shared sequence position."
+    },
+    {
+      "id": "ROOM-LEAN-61",
+      "name": "roomproofs.direct_play_unchecked_downgrade_breaks_monotonicity",
+      "file": "roomproofs/directplay.lean",
+      "class": "negative",
+      "claim": "Counterexample: without the monotone phase guard, transitioning server -> direct lowers the transport phase rank."
+    },
+    {
+      "id": "ROOM-LEAN-62",
+      "name": "roomproofs.direct_play_unchecked_rated_mode_allows_direct",
+      "file": "roomproofs/directplay.lean",
+      "class": "negative",
+      "claim": "Counterexample: without the fail-closed mode resolver, a rated timed stranger room can enter direct transport."
     }
   ],
   "notProved": [

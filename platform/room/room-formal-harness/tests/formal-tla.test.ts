@@ -34,6 +34,10 @@ test('every named safety invariant is checked by a passing configuration and vio
     'ConfirmedMoveStaysWithItsPlayer',
     'NothingToldIsLostWhenAllReturnInTime',
     'WaitingMovesAreKeptByEverybody',
+    'OneWayHandoffMonotone',
+    'RatedNeverDirect',
+    'StrangerNeverDirect',
+    'NoSplitBrainAcrossHandoff',
   ];
   const passing = new Set(
     manifest.checks

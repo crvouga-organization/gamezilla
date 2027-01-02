@@ -4,6 +4,7 @@
   "private": true,
   "exports": {
     "./client-storage": "./src/client-storage.ts",
+    "./webrtc-peer-link": "./src/webrtc-peer-link.ts",
     "./websocket-transport": "./src/websocket-transport.ts"
   },
   "scripts": {
@@ -30,6 +31,7 @@
   "category": "shared",
   "language": "typescript",
   "wallModules": {
+    "src/webrtc-peer-link.ts": "The browser WebRTC peer link for room-internal direct play.",
     "src/websocket-transport.ts": "The browser WebSocket transport for a room connection."
   }
 }
