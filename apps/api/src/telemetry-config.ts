@@ -74,18 +74,18 @@ export function observabilityOff(env: TelemetrySinkEnv): boolean {
 }
 
 const PRODUCTION_TRACE_SAMPLE_RATIO = 0.001;
-const PRODUCTION_METRIC_SAMPLE_RATIOS = {
-  worker: 0.01,
-  room: 0.001,
-  browser: 0.05,
+const PRODUCTION_METRIC_TARGETS_PER_MINUTE = {
+  worker: 0.5,
+  room: 0.5,
+  browser: 0.5,
 } as const;
-const FULL_METRIC_SAMPLE_RATIOS = {
-  worker: 1,
-  room: 1,
-  browser: 1,
+const UNLIMITED_METRIC_TARGETS_PER_MINUTE = {
+  worker: Number.POSITIVE_INFINITY,
+  room: Number.POSITIVE_INFINITY,
+  browser: Number.POSITIVE_INFINITY,
 } as const;
 
-export type MetricSampleRatios = {
+export type MetricTargetsPerMinute = {
   readonly worker: number;
   readonly room: number;
   readonly browser: number;
@@ -99,12 +99,12 @@ export function traceSampleRatioForEnv(env: ProtectionEnv): number {
     : 1;
 }
 
-export function metricSampleRatiosForEnv(
+export function metricTargetsPerMinuteForEnv(
   env: ProtectionEnv
-): MetricSampleRatios {
+): MetricTargetsPerMinute {
   return readDeploymentProtection(env) === 'production'
-    ? PRODUCTION_METRIC_SAMPLE_RATIOS
-    : FULL_METRIC_SAMPLE_RATIOS;
+    ? PRODUCTION_METRIC_TARGETS_PER_MINUTE
+    : UNLIMITED_METRIC_TARGETS_PER_MINUTE;
 }
 
 export function flushesTogether(env: ProtectionEnv): boolean {
