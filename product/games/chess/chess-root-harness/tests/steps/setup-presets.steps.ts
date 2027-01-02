@@ -9,6 +9,7 @@ import {
   readGameSessionScreen,
 } from '@product/game-session-harness/game-session-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
@@ -21,6 +22,8 @@ When(
   '{actor} starts a bot game with the 5+3 preset',
   async (w, actor: Actor) => {
     const ui = await w.s.read(actorUi, actor);
+    if (await ui.get(Handles.spaceModes).isVisible())
+      await w.s.apply(openSpaceMode, actor, 'vs-bot', 'chess');
     await ui.get('bot-preset-5+3').tap();
     await w.s.until((s) => readGameSessionScreen(s, actor), {
       pred: (probe) => probe?.current?.status === 'active',

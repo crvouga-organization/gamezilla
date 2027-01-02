@@ -1,6 +1,9 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
-import type { LightCyclesSeat } from '@product/light-cycles-shared/light-cycles-config';
+import {
+  type LightCyclesSeat,
+  movementTicksFor,
+} from '@product/light-cycles-shared/light-cycles-config';
 import type {
   LightCyclesCrash,
   LightCyclesRider,
@@ -165,8 +168,11 @@ export function arenaState(
   for (const cell of plan.anyTrails) mark(cell, owner);
   return {
     ...saved,
+    // The app's start takes longer than one step at full speed. A slower step
+    // keeps the stated cells on screen until somebody looks.
+    ...(oneStepBefore ? {} : { speed: 'chill' as const }),
     phase: 'running',
-    phaseTick: 3,
+    phaseTick: oneStepBefore ? 3 : movementTicksFor('chill'),
     riders,
     trails: cells.join(''),
     crashes,

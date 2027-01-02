@@ -23,6 +23,7 @@ import { configureUsageLimits } from '@product/test-world-harness/usage-policy';
 import {
   enterUnnamedPuzzle,
   focusPuzzle,
+  limitPuzzleStarts,
   puzzleGameId,
   SECOND_MS,
   SETTLE_MS,
@@ -40,6 +41,7 @@ Given(
         account: null,
       },
     });
+    limitPuzzleStarts(w);
   }
 );
 

@@ -19,6 +19,7 @@ import {
   readGameSessionScreen,
 } from '@product/game-session-harness/game-session-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
@@ -150,6 +151,9 @@ When(
   }
 );
 When('{actor} opens the first pawn lesson', async (w, actor: Actor) => {
+  const ui = await w.s.read(actorUi, actor);
+  if (!(await ui.get(Handles.spaceModes).isVisible()))
+    await w.s.apply(goBackInGame, actor);
   await w.s.apply(openSpaceMode, actor, 'classroom', 'chess');
   await w.s.apply(openPracticeLesson, actor, 'advance-a-pawn');
 });
