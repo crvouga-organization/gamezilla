@@ -39,6 +39,7 @@ import { chess, type Device, device, newSpace } from './journey-app';
 import { tap } from './journey-gestures';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';
+import { selectSpaceGameInMode } from './space-mode-gestures';
 
 const peer = 'guest';
 async function game(d: Device) {
@@ -61,7 +62,8 @@ function open(d: Device, mode = 'vs-human'): Transition {
     'Opens a Game Session',
     ['App: Game session'],
     async () => {
-      await d.hit(H.gameChoice(mode));
+      await d.hit(H.spaceMode(mode));
+      await selectSpaceGameInMode(d.ui, 'chess');
       await d.see('game-session-content');
     },
   ];

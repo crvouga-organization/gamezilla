@@ -116,7 +116,7 @@ export async function savedWrong(w: AppWorld): Promise<Path> {
         await d.see(H.spaceStart);
       }),
       hosted(d),
-      via('Opens chess choices', 'Games: Chess choices', async () => {
+      via('Opens modes in space', 'Spaces: Modes', async () => {
         await d.see(H.puzzleFeedPlayScreen);
       }),
       via('Opens chess puzzles', 'App: Puzzles', async () => {

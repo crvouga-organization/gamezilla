@@ -57,7 +57,7 @@ function back(
         await w.s.apply(leavePuzzleForGameChoices, d.id);
       else if (await d.ui.get('game-result-close').isVisible())
         await d.hit('game-result-close');
-      await pressBackUntilVisible(d.ui, H.gameMenu('chess'), JOURNEY_WAIT_MS);
+      await pressBackUntilVisible(d.ui, H.spaceModes, JOURNEY_WAIT_MS);
       await w.s.apply(backToTabs, d.id);
       await d.tab(H.tabSpaces);
       await d.see(H.spaceStart);

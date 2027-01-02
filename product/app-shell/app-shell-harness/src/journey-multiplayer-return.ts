@@ -257,8 +257,8 @@ async function waiting(w: AppWorld) {
         await d.see(H.spaceClose);
       }
     ),
-    via('Opens chess choices', 'Games: Chess choices', async () => {
-      await d.hit(H.gameMenu('chess'));
+    via('Opens modes in space', 'Spaces: Modes', async () => {
+      await d.hit(H.spaceMode('multiplayer'));
       await d.see('multiplayer-game');
     }),
     via('Opens multiplayer chess', 'App: Multiplayer', async () => {
