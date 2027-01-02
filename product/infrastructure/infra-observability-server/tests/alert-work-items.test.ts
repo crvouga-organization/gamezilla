@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
 import type { ObsOutcome } from '@product/infra-observability-server/alert-evidence';
 import {
@@ -454,11 +455,35 @@ describe('the job log carries the document', () => {
     const empty = { ...doc, items: [] };
     const log = [
       `health:objectives\tCollect\t2026-11-09T12:00:00.0Z ${encodeLogBlock(empty)}`,
-      'noise HEALTH_ALERTS_V1 not-base64-json',
+      'noise HEALTH_ALERTS_V2 1/1 not-base64-json',
       `health:objectives\tCollect\t2026-11-09T12:00:01.0Z ${encodeLogBlock(doc)}`,
     ].join('\n');
     expect(decodeLogBlock(log)).toEqual(doc);
     expect(decodeLogBlock('no marker here')).toBeNull();
+  });
+
+  test('a large document is written as short lines, and one cut off part way is not read', () => {
+    const { doc } = documentFor([missed]);
+    const noise = Array.from({ length: 20_000 }, (_, i) =>
+      ((i * 2_654_435_761) % 4_294_967_296).toString(36)
+    ).join(' ');
+    const item = present(doc.items[0], 'work item');
+    const large = { ...doc, items: [{ ...item, whatIsBroken: noise }] };
+    const lines = encodeLogBlock(large)
+      .split('\n')
+      .map(
+        (line) => `health:objectives\tCollect\t2026-11-09T12:00:01.0Z ${line}`
+      );
+    expect(lines.length).toBeGreaterThan(5);
+    for (const line of lines) expect(line.length).toBeLessThan(4_200);
+    expect(decodeLogBlock(lines.join('\n'))).toEqual(large);
+    const earlier = encodeLogBlock(doc);
+    expect(decodeLogBlock([earlier, ...lines.slice(0, -1)].join('\n'))).toEqual(
+      doc
+    );
+    expect(
+      decodeLogBlock([earlier, ...lines.toSpliced(2, 1)].join('\n'))
+    ).toEqual(doc);
   });
 
   test('a run with nothing open says so', () => {
