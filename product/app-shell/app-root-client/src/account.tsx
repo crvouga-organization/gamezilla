@@ -33,7 +33,9 @@ export default function AccountRoute(): JSX.Element {
       when={routes.some((route) => route.path === '/profile/privacy')}
       fallback={
         <AccountScreen
-          identity={<AccountMenuIdentity />}
+          identity={(holdsEmail) => (
+            <AccountMenuIdentity holdsEmail={holdsEmail} />
+          )}
           canExportData={false}
           canDeleteAccount={false}
         />
@@ -49,7 +51,7 @@ function AccountWithPrivacy(): JSX.Element {
   const offersDeletion = useOffered(PERMISSION.profileDeleteAccount);
   return (
     <AccountScreen
-      identity={<AccountMenuIdentity />}
+      identity={(holdsEmail) => <AccountMenuIdentity holdsEmail={holdsEmail} />}
       canExportData={offersExport()}
       canDeleteAccount={offersDeletion()}
     />

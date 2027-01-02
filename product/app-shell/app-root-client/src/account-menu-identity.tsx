@@ -4,18 +4,28 @@ import { useGlobalMenuIdentity } from '@product/app-env-client/global-menu-ident
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
-export function AccountMenuIdentity(): JSX.Element {
+/** Takes a line's height while its words are still arriving. */
+const BLANK_LINE = '\u00A0';
+
+/**
+ * Who this account is. The name and, once signed in, the email arrive after
+ * the screen opens, so their lines are held from the start and nothing below
+ * moves when they come.
+ */
+export function AccountMenuIdentity(props: {
+  readonly holdsEmail: boolean;
+}): JSX.Element {
   const identity = useGlobalMenuIdentity();
   return (
-    <Show when={identity().usernameLabel || identity().email}>
-      <CollectionContext>
-        <Show when={identity().usernameLabel}>
-          {(name) => <Narrative purpose="label">{name()}</Narrative>}
-        </Show>
-        <Show when={identity().email}>
-          {(address) => <Narrative purpose="metadata">{address()}</Narrative>}
-        </Show>
-      </CollectionContext>
-    </Show>
+    <CollectionContext>
+      <Narrative purpose="label">
+        {identity().usernameLabel || BLANK_LINE}
+      </Narrative>
+      <Show when={props.holdsEmail || identity().email}>
+        <Narrative purpose="metadata">
+          {identity().email || BLANK_LINE}
+        </Narrative>
+      </Show>
+    </CollectionContext>
   );
 }

@@ -8,8 +8,11 @@ import { useSignInMethods } from './use-sign-in-methods';
 import { useSignOutEverywhere } from './use-sign-out-everywhere';
 
 export type AccountScreenProps = {
-  /** Profile identity block (avatar + username + email). */
-  readonly identity?: JSX.Element | undefined;
+  /**
+   * Who this account is. `holdsEmail` while signed in, when an email may
+   * still be on its way and its line has to be kept.
+   */
+  readonly identity?: ((holdsEmail: boolean) => JSX.Element) | undefined;
   readonly canExportData: boolean;
   readonly canDeleteAccount: boolean;
 };
@@ -33,7 +36,7 @@ export function AccountScreen(props: AccountScreenProps): JSX.Element {
   return (
     <AccountScreenView
       signedIn={signedIn()}
-      identity={props.identity}
+      identity={props.identity?.(signedIn())}
       canExportData={props.canExportData}
       canDeleteAccount={props.canDeleteAccount}
       methods={methods.view()}
