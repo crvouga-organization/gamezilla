@@ -58,6 +58,19 @@ describe('a space saves the moves of a game in groups', () => {
     const { effects } = play();
     expect(effects.some((effect) => ScheduleEffect.is(effect))).toBe(true);
   });
+  test('and groups configuring lobby edits before the game starts', () => {
+    const room = fourSeatRoom();
+    const { mayWait } = room.groupedSaves;
+    const created = agreed(
+      room.send('alice', { operation: 'create', mode: 'vs-human' })
+    );
+    expect(created.events.map(mayWait)).toEqual([true]);
+    const clocked = agreed(
+      room.send('alice', { operation: 'clock', minutes: 1, increment: 0 })
+    );
+    expect(clocked.events.map(mayWait)).toEqual([true]);
+    expect(room.current().status).toBe('configuring');
+  });
 });
 
 describe('the moves of a game are kept', () => {
@@ -66,8 +79,8 @@ describe('the moves of a game are kept', () => {
     expect(room.groupedSaves.keepers(room.state())).toEqual([...PEOPLE]);
   });
 
-  test('by nobody before there is a game', () => {
+  test('by seated space members before a game starts', () => {
     const room = fourSeatRoom();
-    expect(room.groupedSaves.keepers(room.state())).toEqual([]);
+    expect(room.groupedSaves.keepers(room.state())).toEqual([...PEOPLE]);
   });
 });
