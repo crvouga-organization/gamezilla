@@ -143,9 +143,9 @@ test('SpacesScreenView renders only user spaces with no filter tabs and no sign-
           status="ready"
           hostedCount={1}
           spaces={[PREVIEW_CARD]}
-          renderGames={() => <div>Games catalog</div>}
+          renderGames={() => <Observation>Games catalog</Observation>}
           showDiscover
-          accountAction={<div>Sign in to save your progress</div>}
+          accountAction={<Observation>Sign in to save your progress</Observation>}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
         />
@@ -179,7 +179,7 @@ test('SpaceBar keeps Back with destination label on left, hides Stop from top ba
           onClose={() => {
             closed += 1;
           }}
-          people={<div>Roster</div>}
+          people={<Observation>Roster</Observation>}
           spaceName="Friday chess"
           canManage
           onStop={() => {

@@ -116,20 +116,19 @@ for (const game of TURN_GAMES) {
 
   const { hands } = rules;
   if (hands !== undefined) {
-    // Regression for #5870 (word-tiles-4; same sequence in #5869, #5871,
-    // #5188): after a server restart re-reads state through JSON, a
-    // rematch must still move every device to the new deal.
     test(`${id} deals the rematch hands to every device after a server restart`, async () => {
       await seated(game, (table) => {
-        const act = (name: string, ...args: number[]) => {
-          present(
-            TABLE_ACTIONS.find((action) => action.name === name),
-            name
-          ).act(table, ...(args as never[]));
-        };
-        act('agreeDraw');
-        act('restart', 0);
-        act('rematch', 0);
+        const restart = TABLE_ACTIONS[5];
+        const agreeDraw = TABLE_ACTIONS[8];
+        const rematch = TABLE_ACTIONS[11];
+        expect([agreeDraw.name, restart.name, rematch.name]).toEqual([
+          'agreeDraw',
+          'restart',
+          'rematch',
+        ]);
+        agreeDraw.act(table);
+        restart.act(table, 0);
+        rematch.act(table, 0);
         const gameState = currentGame(table.state);
         expect(gameState.status).toBe('active');
         const hidden = present(

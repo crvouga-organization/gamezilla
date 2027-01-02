@@ -1,3 +1,4 @@
+import { collator } from '@platform/intl-format-client/intl-format';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { SdkButton } from '@platform/ui-client/button-parts';
 import { OutlineHeading } from '@platform/ui-client/heading';
@@ -21,6 +22,8 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import type { SpaceViewerCan } from '../space-types';
 import styles from './space-launcher.module.css';
+
+const BASE_SENSITIVITY: Intl.CollatorOptions = { sensitivity: 'base' };
 
 type SpaceLauncherModeGroup = 'play' | 'puzzles' | 'support';
 
@@ -366,16 +369,17 @@ function toSelectOption(option: GamePickerOption): SelectOption {
   };
 }
 
-const GAME_PICKER_COLLATOR = new Intl.Collator(undefined, {
-  sensitivity: 'base',
-});
-
 function comparePickerOptions(
   a: GamePickerOption,
   b: GamePickerOption
 ): number {
-  const byLabel = GAME_PICKER_COLLATOR.compare(a.label, b.label);
-  return byLabel !== 0 ? byLabel : GAME_PICKER_COLLATOR.compare(a.id, b.id);
+  const byLabel = collator(undefined, BASE_SENSITIVITY).compare(
+    a.label,
+    b.label
+  );
+  return byLabel !== 0
+    ? byLabel
+    : collator(undefined, BASE_SENSITIVITY).compare(a.id, b.id);
 }
 
 function orderedPickerOptions(

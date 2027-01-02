@@ -14,7 +14,6 @@ import { createContext, createSignal, untrack, useContext } from 'solid-js';
 type Selection = {
   readonly gameId: string;
   readonly number: number;
-  /** Keep the oldest visible day in the list even if midnight passes. */
   readonly oldest: number;
 };
 
@@ -44,8 +43,6 @@ function createVisit() {
   const [currentPeriod, setPeriod] = period;
   const [selected, select] = createSignal<Selection>();
   let room: string | undefined;
-  // Opening a day replaces its public link with the room, then removes the
-  // launch parameters. Only that visit has a shortcut back to the archive.
   createSteadyEffect(
     () =>
       selected() || currentPeriod() === 'archive'

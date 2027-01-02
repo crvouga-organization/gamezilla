@@ -26,7 +26,6 @@ function includeMissing<T extends { readonly id: string }>(
   return [...rows, ...bundled.filter((row) => !known.has(row.id))];
 }
 
-/** Every published pack of the game's own that is stored is here in full. */
 export function packsComplete(
   publications: readonly Pick<
     ContentPublication,
@@ -99,7 +98,6 @@ export function usePuzzlePacksLibrary(
   return {
     library,
     isLoading,
-    /** The device had the game's packs when the screen opened. */
     packsStored: () => packsStored() === true,
   };
 }

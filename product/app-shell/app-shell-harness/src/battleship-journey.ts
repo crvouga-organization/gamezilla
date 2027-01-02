@@ -16,7 +16,6 @@ import {
 import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 
-// The turn can change while a phone still shows the incoming shot.
 export function fireBattleshipShot(ui: Driver, cell: string): Promise<void> {
   return BATTLESHIP_PLAYABLE.shared.automation.turns.perform(
     ui,
@@ -35,7 +34,6 @@ async function screenShown(ui: Driver, playing = true): Promise<ScreenShown> {
     .get(Handles.multiplayerBoard)
     .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
   if (playing) {
-    // Wide boards hide the switch. Only the owner’s legend includes “Ship”.
     const key = ui.get(`${Handles.multiplayerBoard}-own-key`);
     const options = { exact: false, timeoutMs: JOURNEY_WAIT_MS };
     if (await key.isVisible()) await key.expect.text('Ship', options);

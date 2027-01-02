@@ -4,7 +4,6 @@ import { useGlobalMenuIdentity } from '@product/app-env-client/global-menu-ident
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 
-/** Takes a line's height while its words are still arriving. */
 const BLANK_LINE = '\u00A0';
 
 /**

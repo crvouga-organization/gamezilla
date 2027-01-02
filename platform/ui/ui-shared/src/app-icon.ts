@@ -28,11 +28,6 @@ export function dinosaurFrame(shape: 'round' | 'rounded') {
   };
 }
 
-// Launch icon variants share the DINOSAUR shapes and differ only in
-// fills, so a native build can pre-bundle them and the app can switch
-// between them at runtime (iOS alternate icons, Android activity
-// aliases) without another store build. New shapes still need a native
-// build; choosing among these does not.
 export type LaunchIconVariant = 'violet' | 'ink' | 'paper';
 
 export const LAUNCH_ICON_VARIANTS: readonly LaunchIconVariant[] = [
@@ -41,7 +36,6 @@ export const LAUNCH_ICON_VARIANTS: readonly LaunchIconVariant[] = [
   'paper',
 ];
 
-// [tile, body, belly, eye]
 const VARIANT_FILLS: Record<
   LaunchIconVariant,
   readonly [string, string, string, string]

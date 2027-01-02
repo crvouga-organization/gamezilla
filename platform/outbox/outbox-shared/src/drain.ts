@@ -118,6 +118,58 @@ function reportClaims(deps: DrainOutboxDeps, claims: readonly ClaimRow[]) {
     );
 }
 
+type PassTally = { processed: number; exhausted: number; delivered: number };
+
+async function deliverGroups(args: {
+  readonly deps: DrainOutboxDeps;
+  readonly groups: readonly (readonly ClaimRow[])[];
+  readonly claims: readonly ClaimRow[];
+  readonly log: ReturnType<typeof createLogger>;
+  readonly observe: ObserveOutboxPhase;
+  readonly notifyUserIds: Set<string>;
+  readonly tally: PassTally;
+}): Promise<void> {
+  const { deps, tally } = args;
+  for (const together of args.groups) {
+    if (tally.delivered > 0 && deps.shouldYield?.()) {
+      await releaseLeases(deps.db, args.claims.slice(tally.delivered));
+      return;
+    }
+    const settled = await Promise.allSettled(
+      together.map((claim) =>
+        deliverClaim({
+          deps,
+          claim,
+          log: args.log,
+          observe: args.observe,
+          notifyUserIds: args.notifyUserIds,
+        })
+      )
+    );
+    for (const delivery of settled) {
+      const outcome = deliveryOutcome(delivery);
+      tally.processed += outcome.processed;
+      tally.exhausted += outcome.exhausted;
+    }
+    tally.delivered += together.length;
+  }
+}
+
+function drainedWholeBatch(
+  deps: DrainOutboxDeps,
+  batch: readonly ClaimRow[] | undefined,
+  claimed: number,
+  tally: PassTally
+): boolean {
+  return (
+    batch !== undefined &&
+    batch.length < (deps.limit ?? 50) &&
+    tally.delivered === claimed &&
+    tally.processed === claimed &&
+    tally.exhausted === 0
+  );
+}
+
 export async function drainOutboxPass(
   deps: DrainOutboxDeps
 ): Promise<DrainOutboxResult> {
@@ -128,51 +180,35 @@ export async function drainOutboxPass(
     now: deps.clock.now,
   });
   const notifyUserIds = new Set<string>();
-  let processed = 0;
-  let exhausted = 0;
-  let delivered = 0;
+  const tally: PassTally = { processed: 0, exhausted: 0, delivered: 0 };
   const batch = await claimDeliveries(deps, observe);
   const groups = sideBySide(deps.registry, batch ?? []);
   const claims = groups.flat();
   try {
     if (batch !== undefined) reportClaims(deps, batch);
-    for (const together of groups) {
-      if (delivered > 0 && deps.shouldYield?.()) {
-        await releaseLeases(deps.db, claims.slice(delivered));
-        break;
-      }
-      const settled = await Promise.allSettled(
-        together.map((claim) =>
-          deliverClaim({ deps, claim, log, observe, notifyUserIds })
-        )
-      );
-      for (const delivery of settled) {
-        const outcome = deliveryOutcome(delivery);
-        processed += outcome.processed;
-        exhausted += outcome.exhausted;
-      }
-      delivered += together.length;
-    }
+    await deliverGroups({
+      deps,
+      groups,
+      claims,
+      log,
+      observe,
+      notifyUserIds,
+      tally,
+    });
   } catch (error) {
-    const unreleased = claims.slice(delivered);
+    const unreleased = claims.slice(tally.delivered);
     await releaseLeases(deps.db, unreleased).catch(() => {
       if (unreleased.length > 0) deps.onLeaseReleaseFailed?.(unreleased);
     });
     throw error;
   }
-
-  const limit = deps.limit ?? 50;
-  const drainedWholeBatch =
-    batch !== undefined &&
-    batch.length < limit &&
-    delivered === claims.length &&
-    processed === claims.length &&
-    exhausted === 0;
   return {
-    processed,
-    exhausted,
+    processed: tally.processed,
+    exhausted: tally.exhausted,
     notifyUserIds: [...notifyUserIds].sort(),
-    ...(drainedWholeBatch ? { drainedWholeBatch: true } : {}),
+    ...(drainedWholeBatch(deps, batch, claims.length, tally)
+      ? { drainedWholeBatch: true }
+      : {}),
   };
 }
 

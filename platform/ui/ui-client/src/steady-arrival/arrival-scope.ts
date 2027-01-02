@@ -16,17 +16,14 @@ import {
   useContext,
 } from 'solid-js';
 
-/** Something the screen still waits for. `again` covers a screen already shown. */
 type Hold = (again?: boolean) => () => void;
 
 export const ArrivalScope = createContext<Hold | null>(null);
 
-/** Past this the screen is shown as it stands, with its own account of the wait. */
 const LONGEST_COVER_MS = 4000;
 
 type Ports = { readonly frame: FramePort; readonly timers: Timers };
 
-/** One step hands over to the next within a paint or two: not yet arrived. */
 function afterQuiet({ frame, timers }: Ports, run: () => void): () => void {
   let cancel = afterPaint(frame, timers, () => {
     cancel = afterPaint(frame, timers, run);
@@ -41,7 +38,6 @@ function usePorts(): Ports | undefined {
 }
 
 export function createArrival(): {
-  /** Waiting long enough to need the spinner: not true for the first instant. */
   readonly covered: Accessor<boolean>;
   readonly hold: Hold;
   readonly shown: Accessor<boolean>;
@@ -102,10 +98,6 @@ export function createArrival(): {
   };
 }
 
-/**
- * Keeps the arriving screen covered for as long as `waiting` is true. With
- * `again` it also covers a screen that had already been shown.
- */
 export function useArrivalHold(
   waiting: Accessor<boolean>,
   again = false
@@ -129,7 +121,6 @@ export function useArrivalHold(
   onCleanup(letGo);
 }
 
-/** For a wait that has already taken the whole screen's place. */
 export function useCoverAgain(): void {
   useArrivalHold(() => true, true);
 }

@@ -68,7 +68,6 @@ test('text that is not a position or a crash is left out', () => {
 });
 
 test('a position is found in the source, across lines and files', () => {
-  // Line 1: a.ts:1 from column 0. Line 2: b.ts:3 from column 0, a.ts:2 from 10.
   const map = { sources: ['a.ts', 'b.ts'], mappings: 'AAAA;ACEA,UDDA' };
   const at = (line: number, column: number) =>
     sourceOf(map, { file: 'x.js', line, column });
@@ -116,7 +115,6 @@ test('the report says where it broke and keeps what was there', () => {
   expect(body).not.toContain('@someone');
   expect(signatureIn(body)).toBe(signature);
   expect(readCrash(body)).toEqual(readCrash(BODY));
-  // A second run adds nothing.
   expect(
     readableReport(body, {
       crash,
@@ -146,7 +144,6 @@ test('a repeat joins the open issue or the one already fixed', () => {
   expect(match(known(11))).toBeUndefined();
   expect(match(known(7, { body: null }))).toBeUndefined();
   expect(match(fixed('2027-01-02T09:00:00Z'))).toBe(5);
-  // The fix was in the version that crashed, so this is news.
   expect(match(fixed('2027-01-02T07:00:00Z'))).toBeUndefined();
   expect(match(fixed('2027-01-02T09:00:00Z', 'not_planned'))).toBeUndefined();
 });

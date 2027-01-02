@@ -34,8 +34,6 @@ export async function readFinishedGamesLost({
     ),
     db.query(sql<{ readonly id: string }>`SELECT id FROM match_history`),
   ]);
-  // Known games are kept as one compact match_history row, not a legacy
-  // game_finished_sessions row, so both stores count as kept.
   const kept = new Set([...legacy, ...compact].map(({ id }) => id));
   const played = await Promise.all(
     stopped.map(async ({ id }) => {

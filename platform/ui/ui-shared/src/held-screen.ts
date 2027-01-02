@@ -4,7 +4,7 @@ import {
   contentOnScreen,
   HELD_SCREEN_MARK,
   HELD_SCREEN_OPT_IN,
-  type Transition,
+  transitionOf,
 } from './held-screen-page.ts';
 
 export type HeldRestartPage = {
@@ -24,10 +24,7 @@ export function canHoldScreen(window: object): boolean {
 }
 
 function ignoreSkippedTransition(event: Event): void {
-  const leaving: Transition | null | undefined = Reflect.get(
-    event,
-    'viewTransition'
-  );
+  const leaving = transitionOf(event);
   leaving?.ready.catch(() => undefined);
   leaving?.finished.catch(() => undefined);
 }

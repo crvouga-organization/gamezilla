@@ -16,7 +16,6 @@ import {
   untrack,
 } from 'solid-js';
 
-/** A check answers only for this visit and only while its result is current. */
 export function useStatusCheck<T extends { readonly state: string }>(args: {
   readonly current: Accessor<T>;
   readonly check: () => Promise<T>;
@@ -63,7 +62,6 @@ export function useStatusCheck<T extends { readonly state: string }>(args: {
       }
       flush();
       if (id !== attempt || !active()) return 'handled' as const;
-      // The live snapshot can advance while an older request is still returning.
       const live = current();
       const latest = started === live ? found : live;
       if (latest.state === 'connected' && found.state !== latest.state)

@@ -4955,6 +4955,7 @@
       "dependencies": {
         "@platform/async-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
+        "@platform/intl-format-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/sounds-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
@@ -10260,6 +10261,7 @@
       "name": "@product/quick-play-client",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/intl-format-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@product/collab-ui-client": "workspace:*",
@@ -11028,6 +11030,7 @@
       "dependencies": {
         "@platform/async-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
+        "@platform/intl-format-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",

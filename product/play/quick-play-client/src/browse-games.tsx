@@ -1,3 +1,4 @@
+import { collator } from '@platform/intl-format-client/intl-format';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
@@ -13,15 +14,15 @@ import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 import type { OnlineFormat, QuickPlayGame } from './quick-play-games';
 import type { QuickPlayKind } from './quick-play-kind';
 
+const BASE_SENSITIVITY: Intl.CollatorOptions = { sensitivity: 'base' };
+
 type GameFilter = 'all' | QuickPlayKind;
 
-const GAME_NAME_COLLATOR = new Intl.Collator(undefined, {
-  sensitivity: 'base',
-});
-
 function compareQuickPlayGames(a: QuickPlayGame, b: QuickPlayGame): number {
-  const byName = GAME_NAME_COLLATOR.compare(a.name, b.name);
-  return byName !== 0 ? byName : GAME_NAME_COLLATOR.compare(a.id, b.id);
+  const byName = collator(undefined, BASE_SENSITIVITY).compare(a.name, b.name);
+  return byName !== 0
+    ? byName
+    : collator(undefined, BASE_SENSITIVITY).compare(a.id, b.id);
 }
 
 function orderedQuickPlayGames(

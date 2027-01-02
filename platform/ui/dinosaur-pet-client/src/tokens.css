@@ -6,7 +6,9 @@
   --dino-color-text: CanvasText;
   --dino-color-text-muted: GrayText;
   --dino-crown: 0;
+  --dino-duration-late-drawing: 1500ms;
   --dino-duration-slow: 320ms;
+  --dino-duration-step: 1ms;
   --dino-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --dino-ember: #be123c;
   --dino-font-size-sm: 14px;

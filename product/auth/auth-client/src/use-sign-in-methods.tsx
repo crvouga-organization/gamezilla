@@ -178,7 +178,6 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   return {
     view,
     removing,
-    // linkProvider gets a single-use ticket for the current session on demand.
     connect: (provider) => port.linkProvider(provider),
     remove: setRemoving,
     ...passkeys,

@@ -55,14 +55,14 @@ export async function deleteEarlierSearches(
       DELETE FROM matchmaking_matched
        WHERE matchmaking_matched.match_id IN (
                SELECT m.match_id FROM matchmaking_matched AS m
-                WHERE m.id IN (${join(ids)}))
+                WHERE m.id IN (${join(ids.map((id) => id))}))
          AND NOT EXISTS (
                SELECT 1 FROM matchmaking_matched AS member
                  JOIN matchmaking_owners AS o
                    ON o.id = member.owner_id AND o.current_id = member.id
                 WHERE member.match_id = matchmaking_matched.match_id)`),
     tx.run(
-      sql<void>`DELETE FROM matchmaking_waiting WHERE matchmaking_waiting.id IN (${join(ids)})`
+      sql<void>`DELETE FROM matchmaking_waiting WHERE matchmaking_waiting.id IN (${join(ids.map((id) => id))})`
     ),
   ]);
 }

@@ -274,9 +274,9 @@ test('uploadRetryMs keeps 10s ceiling through 12 errors then escalates, capped a
   expect(uploadRetryMs(new Error('503'), 50, () => 1)).toBe(60_000);
   expect(uploadRetryMs(new Error('503'), 50, () => 0)).toBe(30_000);
   for (let attempts = 0; attempts <= 100; attempts += 1) {
-    expect(uploadRetryMs(new Error('503'), attempts, () => 1)).toBeLessThanOrEqual(
-      60_000
-    );
+    expect(
+      uploadRetryMs(new Error('503'), attempts, () => 1)
+    ).toBeLessThanOrEqual(60_000);
   }
 });
 

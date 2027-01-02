@@ -53,7 +53,6 @@ export function useConnectedSpaceRoster(): Accessor<readonly RoomActor[]> {
     );
   });
   const ids = idsThroughDrops(() => people().map((person) => person.id), live);
-  // The ownProfile session query already follows the viewer.
   useSyncedProfiles(() => ids().filter((id) => id !== myId()));
   return people;
 }

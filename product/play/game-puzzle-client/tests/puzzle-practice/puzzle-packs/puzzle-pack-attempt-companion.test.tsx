@@ -46,7 +46,6 @@ function mount(overrides: Partial<PuzzlePackStageScreenViewProps> = {}): void {
   ));
 }
 
-// regression: companion appears only after solving
 test('the companion is present before and after solving, whatever the cue', () => {
   mount();
   expect(screen.getByText('Companion')).toBeVisible();

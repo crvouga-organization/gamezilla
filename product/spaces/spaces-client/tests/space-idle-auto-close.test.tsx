@@ -1,10 +1,13 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
+import { assertRoomModuleName } from '@platform/room-shared/types';
 import { SpaceIdleAutoCloseManager } from '@product/spaces-client/space-idle-auto-close';
 import {
   SpaceModuleProvider,
   type SpaceRoomModule,
 } from '@product/spaces-client/space-module-context';
+import { SPACE_ROOM_NAME } from '@product/spaces-client/use-space-room-selector';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { HOST_ID, makeRoom, mountCloseEnv } from './space-close-env';
@@ -16,8 +19,13 @@ test('a game rules module that loads late keeps its held game open, and every re
     state: { ...SpaceMembersRoomAttr.hostMemberId(HOST_ID) },
     roster: [{ id: HOST_ID, clientId: 'host-device' }],
   });
-  const holding: Pick<SpaceRoomModule, 'heldGame'> = {
-    heldGame: () => ({ game: 'match-1' }) as never,
+  const holding: SpaceRoomModule = {
+    ...createSpaceModule(assertRoomModuleName(SPACE_ROOM_NAME), [], {
+      now: () => 0,
+      random: () => 0.5,
+      authority: false,
+    }),
+    heldGame: () => ({ game: 'match-1', screen: 'board' }),
   };
   const [module, setModule] = createSignal<SpaceRoomModule | undefined>(
     undefined
@@ -44,7 +52,7 @@ test('a game rules module that loads late keeps its held game open, and every re
     });
     for (let i = 0; i < 6; i += 1) await Promise.resolve();
     flush();
-    setModule(() => holding as SpaceRoomModule);
+    setModule(() => holding);
     flush();
     clock.advance(300_000);
     flush();

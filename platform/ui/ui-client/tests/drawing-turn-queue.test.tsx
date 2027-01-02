@@ -3,7 +3,7 @@ import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { KeepAlivePane } from '@platform/ui-client/screen-focus';
 import { cleanup, render } from '@solidjs/testing-library';
-import { createSignal, flush, Show } from 'solid-js';
+import { createSignal, For, flush, Show } from 'solid-js';
 import { useDrawingTurn, useStageReady } from '../src/screen-slot';
 
 afterEach(cleanup);
@@ -127,8 +127,6 @@ test('drawings asked for together are shown together, once the last is drawn', (
   expect(view.getByTestId('slot-2').textContent).toBe('ready');
   expect([shown('slot-1'), shown('slot-2')]).toEqual(['false', 'false']);
 
-  // One that leaves unseen does not hold the others back, and neither does
-  // one that was asked for after they began.
   setThird(false);
   flush();
   expect([shown('slot-1'), shown('slot-2')]).toEqual(['true', 'true']);
@@ -146,14 +144,16 @@ test('slow drawings are shown in groups instead of keeping every slot empty', ()
   const ids = ['one', 'two', 'three', 'four'];
   const view = render(() => (
     <ClockProvider clock={clock} timers={time.timers} frame={frame}>
-      {ids.map((id) => (
-        <DrawingSlot
-          id={id}
-          onReady={() => {
-            spentDrawing += 300;
-          }}
-        />
-      ))}
+      <For each={ids}>
+        {(id) => (
+          <DrawingSlot
+            id={id}
+            onReady={() => {
+              spentDrawing += 300;
+            }}
+          />
+        )}
+      </For>
     </ClockProvider>
   ));
   const shown = () => ids.map((id) => view.getByTestId(id).dataset['shown']);

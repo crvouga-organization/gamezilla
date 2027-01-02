@@ -141,7 +141,7 @@ describe('chessPuzzleInteractions bookmark', () => {
     await db.run(sql`
       INSERT INTO chess_puzzle_interactions (id, owner_id, puzzle_id, "at", activity_order)
       VALUES ${bulk(
-        Array.from({ length: PUZZLE_FEED_INTERACTION_LIMIT }, (_, i) => [
+        Array.from({ length: PUZZLE_FEED_INTERACTION_LIMIT }, (_, i) => i).map((i) => [
           `cap-${String(i)}`,
           OWNER,
           `pc-${String(i)}`,
@@ -209,12 +209,12 @@ describe('chessPuzzleRatingEvents bookmark', () => {
     ).toBeUndefined();
 
     await db.run(
-      sql`DELETE FROM chess_puzzle_rating_events WHERE id = 'null-at'`
+      sql`DELETE FROM chess_puzzle_rating_events WHERE chess_puzzle_rating_events.id = 'null-at'`
     );
     await db.run(sql`
       INSERT INTO chess_puzzle_rating_events (id, owner_id, puzzle_id, "at")
       VALUES ${bulk(
-        Array.from({ length: PUZZLE_FEED_RATING_EVENT_LIMIT }, (_, i) => [
+        Array.from({ length: PUZZLE_FEED_RATING_EVENT_LIMIT }, (_, i) => i).map((i) => [
           `cap-${String(i)}`,
           OWNER,
           `pc-${String(i)}`,

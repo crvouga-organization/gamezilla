@@ -185,7 +185,6 @@ function observeWorkspaceLayout(
   element: HTMLElement,
   onMeasure: (shape: WorkspaceShape) => void
 ): (() => void) | undefined {
-  // A closed page has no window, and nothing in it can be measured.
   const view = element.ownerDocument.defaultView;
   if (!view) return undefined;
   const region = element.closest<HTMLElement>('[data-game-board]');

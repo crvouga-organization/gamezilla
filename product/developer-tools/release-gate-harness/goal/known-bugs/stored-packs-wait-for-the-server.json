@@ -1,0 +1,4 @@
+{
+  "summary": "Puzzle packs already stored on the device waited for the server before they were shown.",
+  "regressionTest": "product/play/game-puzzle-client/tests/stored-packs-show-at-once.test.ts"
+}

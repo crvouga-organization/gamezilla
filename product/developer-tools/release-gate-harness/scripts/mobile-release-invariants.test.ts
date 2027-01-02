@@ -163,8 +163,6 @@ test('mobile release infrastructure is declared in OpenTofu with draft-app Play 
   );
   expect(playInternal).toContain("setInternalRelease('completed')");
   expect(playInternal).toContain("setInternalRelease('draft')");
-  // A missing Play app must say what only the account owner can do, not
-  // surface as a bare 404.
   expect(playInternal).toContain('Package not found');
   expect(playInternal).toContain('Create the app in Play Console');
 });
@@ -483,8 +481,6 @@ function verifyPlayCredentials(checkScript: string) {
   expect(
     run({ ...signing, PLAY_PUBLISHER_SERVICE_ACCOUNT: 'fixture' }).exitCode
   ).toBe(1);
-  // Signing alone must not pass: silently signing without uploading stranded
-  // Android testers while every run looked green.
   expect(run(signing).exitCode).toBe(1);
   const ready = run({ ...signing, ...publisher });
   expect(ready.exitCode).toBe(0);

@@ -45,9 +45,6 @@ function queueRecordPairs(
   b: object,
   pending: PendingPair[]
 ): boolean {
-  // A key explicitly set to undefined is the same as an absent key: JSON
-  // serialization (room state re-reads, event transport) drops it, so
-  // in-memory and re-read copies of the same plain data must compare equal.
   const definedKeys = (value: object) =>
     Object.keys(value).filter((key) => Reflect.get(value, key) !== undefined);
   const keys = definedKeys(a);

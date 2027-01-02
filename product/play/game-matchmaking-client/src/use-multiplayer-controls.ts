@@ -7,7 +7,7 @@ import {
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useCreateCompactId } from '@platform/uuid-client/solid';
-import { searchIntentId } from '@product/game-matchmaking-search-shared/search-config';
+import { searchIntentId } from '@product/game-matchmaking-search-shared/search-intent';
 import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {

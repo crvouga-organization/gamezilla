@@ -321,7 +321,6 @@ export async function resolvePgStatStatementsRelation(
 
 const PROVIDER_CONTROL_PLANE_ROLE = 'pscale_admin';
 
-/** One row per query: Postgres counts each role that runs it apart. */
 export function statementHygieneQuery(
   relation: string
 ): Sql<StatementHygieneRow> {

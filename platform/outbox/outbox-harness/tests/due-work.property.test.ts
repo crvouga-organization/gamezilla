@@ -31,54 +31,72 @@ const world = fc.record({
   limit: fc.integer({ min: 1, max: 4 }),
 });
 
+type World = typeof world extends fc.Arbitrary<infer Drawn> ? Drawn : never;
+type DueWork = Awaited<ReturnType<typeof openDueWork>>;
+
+async function seed(h: DueWork, input: World): Promise<void> {
+  h.register(input.consumers);
+  for (const [index, event] of input.events.entries()) {
+    const id = `event-${index}`;
+    await h.append({ ...event, id });
+    if (event.delivery !== undefined)
+      await h.delivery({ ...event.delivery, eventId: id });
+  }
+}
+
+function scopedDeps(h: DueWork, input: World) {
+  return {
+    ...h.deps,
+    limit: input.limit,
+    ...(input.eventIds === undefined ? {} : { eventIds: input.eventIds }),
+    ...(input.causationIds === undefined
+      ? {}
+      : { causationIds: input.causationIds }),
+  };
+}
+
+async function expectNothingTouched(
+  h: DueWork,
+  input: World,
+  result: Awaited<ReturnType<typeof drainOutbox>>,
+  before: Awaited<ReturnType<DueWork['deliveryState']>>
+): Promise<void> {
+  expect(h.attempts).toEqual([]);
+  expect(h.seen).toEqual([]);
+  const queried =
+    input.consumers.length > 0 &&
+    input.eventIds?.length !== 0 &&
+    input.causationIds?.length !== 0;
+  expect(result).toEqual({
+    processed: 0,
+    exhausted: 0,
+    notifyUserIds: [],
+    ...(queried ? { drainedWholeBatch: true } : {}),
+  });
+  const prior = new Map(before.map((row) => [row.id, row]));
+  for (const row of await h.deliveryState())
+    expect(row).toEqual(
+      prior.get(row.id) ?? {
+        id: row.id,
+        attempts: 0,
+        processed_at: null,
+        last_error: null,
+      }
+    );
+}
+
 test('a negative scoped witness leaves no delivery attempt, cleanup or retry for the next drain', async () => {
   await assertProperty(
     'due-work witness agrees with the real drain',
     fc.asyncProperty(world, async (input) => {
       const h = await openDueWork();
       try {
-        h.register(input.consumers);
-        for (const [index, event] of input.events.entries()) {
-          const id = `event-${index}`;
-          await h.append({ ...event, id });
-          if (event.delivery !== undefined)
-            await h.delivery({ ...event.delivery, eventId: id });
-        }
-        const deps = {
-          ...h.deps,
-          limit: input.limit,
-          ...(input.eventIds === undefined ? {} : { eventIds: input.eventIds }),
-          ...(input.causationIds === undefined
-            ? {}
-            : { causationIds: input.causationIds }),
-        };
+        await seed(h, input);
+        const deps = scopedDeps(h, input);
         const before = await h.deliveryState();
         const due = await hasDueOutboxWork(deps);
         const result = await drainOutbox(deps);
-        if (!due) {
-          expect(h.attempts).toEqual([]);
-          expect(h.seen).toEqual([]);
-          const queried =
-            input.consumers.length > 0 &&
-            input.eventIds?.length !== 0 &&
-            input.causationIds?.length !== 0;
-          expect(result).toEqual({
-            processed: 0,
-            exhausted: 0,
-            notifyUserIds: [],
-            ...(queried ? { drainedWholeBatch: true } : {}),
-          });
-          const prior = new Map(before.map((row) => [row.id, row]));
-          for (const row of await h.deliveryState())
-            expect(row).toEqual(
-              prior.get(row.id) ?? {
-                id: row.id,
-                attempts: 0,
-                processed_at: null,
-                last_error: null,
-              }
-            );
-        }
+        if (!due) await expectNothingTouched(h, input, result, before);
         expect(due).toBe(result.processed > 0);
       } finally {
         await h.db.disconnect();

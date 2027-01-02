@@ -252,7 +252,9 @@ const VS_HUMAN_MODE: SpaceModeDefinition = {
   preload: () => preloadPlayScreens(),
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       besidePlay
       render={(game) => (
         <PlayFriendScreen
@@ -281,7 +283,9 @@ const VS_BOT_MODE: SpaceModeDefinition = {
   preload: () => preloadPlayScreens(),
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       besidePlay
       render={(game) => (
         <PlayBotsModeScreen
@@ -298,7 +302,9 @@ const TOURNAMENTS_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.tournaments,
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       render={(game) => (
         <GameHistory
           tournaments
@@ -318,7 +324,9 @@ const PUZZLE_PACKS_MODE: SpaceModeDefinition = {
   preload: () => PuzzlePacksExperience.preload(),
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       render={(game) => {
         const packs = present(
           game.capabilities?.get(GAME_CAPABILITY.puzzlePacks),
@@ -347,7 +355,9 @@ const PUZZLE_FEED_MODE: SpaceModeDefinition = {
   preload: () => DeferredPuzzleFeedPlay.preload(),
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       render={(game) => {
         const feed = present(
           game.capabilities?.get(GAME_CAPABILITY.puzzleFeed),
@@ -372,7 +382,9 @@ const DAILY_PUZZLE_MODE: SpaceModeDefinition = {
     ]),
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       render={(game) => {
         const Daily = present(
           game.capabilities?.get(GAME_CAPABILITY.dailyPuzzle),
@@ -399,7 +411,9 @@ function puzzleChallengeMode(
     preload: () => DeferredPuzzleChallenge.preload(),
     Render: (props) => (
       <KeyedSpaceModeFrame
-        {...props}
+        game={props.game}
+        mode={props.mode}
+        navigation={props.navigation}
         render={(game) => {
           const feed = present(
             game.capabilities?.get(GAME_CAPABILITY.puzzleFeed),
@@ -434,7 +448,9 @@ const PUZZLE_BUILD_MODE: SpaceModeDefinition = {
   preload: () => PuzzlePacksExperience.preload(),
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       render={(game) => {
         const packs = present(
           game.capabilities?.get(GAME_CAPABILITY.puzzleBuild),
@@ -465,7 +481,9 @@ const CLASSROOM_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.classroom,
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       render={(game) => (
         <HowToPlayModeScreen
           game={game}
@@ -481,7 +499,9 @@ const STUDY_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.study,
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       render={(game) => (
         <StudyModeScreen
           game={game}
@@ -497,7 +517,9 @@ const HISTORY_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.history,
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       render={(game) => {
         const History = present(
           game.capabilities?.get(GAME_CAPABILITY.history),
@@ -520,7 +542,9 @@ const SETTINGS_MODE: SpaceModeDefinition = {
   preload: () => GameSettingsScreen.preload(),
   Render: (props) => (
     <KeyedSpaceModeFrame
-      {...props}
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
       render={(game) => {
         const settings = present(
           game.capabilities?.get(GAME_CAPABILITY.settings),

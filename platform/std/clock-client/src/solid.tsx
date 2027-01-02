@@ -10,12 +10,9 @@ import {
 import {
   beginPostPaintFrame,
   enterPostPaintTurn,
-  isInPostPaintTurn,
   tryClaimPostPaintTurn,
 } from './post-paint-turn';
 import { createSteadyEffect } from './steady';
-
-export { isInPostPaintTurn };
 
 export type FramePort = {
   readonly monotonicNow?: () => number;

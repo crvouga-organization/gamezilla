@@ -178,3 +178,48 @@ export async function lockPartitionAndOwnerRowForBegin(
     args.guard.refuse();
   return row;
 }
+
+export type LockedPartitionPass = {
+  readonly partition_found: number | string;
+  readonly waiting: unknown;
+  readonly restrictions: unknown;
+  readonly scanned: unknown;
+};
+
+export async function readLockedPartitionPass(
+  tx: SqlTx,
+  args: {
+    readonly partitionId: string;
+    readonly partitionSignature: string;
+    readonly groupSize: number;
+    readonly restrictionScanQuery: Sql<{
+      readonly owner_a: string;
+      readonly owner_b: string;
+    }>;
+  }
+): Promise<LockedPartitionPass | undefined> {
+  const [combined] = await tx.query(sql<LockedPartitionPass>`
+      WITH locked_partition AS MATERIALIZED (
+        SELECT id FROM matchmaking_active_partitions
+        WHERE id = ${args.partitionId} FOR UPDATE
+      ), waiting AS MATERIALIZED (
+        SELECT w.id, w.owner_id, w.joined_at, w.data, w.formulas, w.metadata
+        FROM matchmaking_waiting AS w JOIN matchmaking_owners AS o ON o.id = w.owner_id
+        WHERE w.partition_signature = ${args.partitionSignature} AND w.group_size = ${args.groupSize}
+          AND w.deleted_at IS NULL AND o.available = ${true} AND o.current_id = w.id
+        ORDER BY w.accepted_order ASC
+      ), restrictions AS MATERIALIZED (
+        SELECT r.owner_a, r.owner_b FROM matchmaking_restrictions AS r
+        JOIN matchmaking_waiting AS a ON a.owner_id = r.owner_a AND a.deleted_at IS NULL
+        JOIN matchmaking_waiting AS b ON b.owner_id = r.owner_b AND b.deleted_at IS NULL
+        WHERE r.restricted = ${true} AND r.deleted_at IS NULL
+          AND a.partition_signature = ${args.partitionSignature} AND a.group_size = ${args.groupSize}
+          AND b.partition_signature = ${args.partitionSignature} AND b.group_size = ${args.groupSize}
+      ), scanned AS MATERIALIZED (${args.restrictionScanQuery})
+      SELECT
+        (SELECT count(*) FROM locked_partition) AS partition_found,
+        (SELECT json_agg(_w) FROM waiting AS _w) AS waiting,
+        (SELECT json_agg(_r) FROM restrictions AS _r) AS restrictions,
+        (SELECT json_agg(_s) FROM scanned AS _s) AS scanned`);
+  return combined;
+}

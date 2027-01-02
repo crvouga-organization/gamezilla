@@ -100,7 +100,7 @@ test('formMatches folds partition lock, waiting rows, and restrictions into one 
       formulas: [{ numeric: [{ tag: RatingAttr, weight: 1 }] }],
     });
     const [firstWait] = await db.query(sql<{ partition_signature: string }>`
-      SELECT partition_signature FROM matchmaking_waiting LIMIT 1`);
+      SELECT partition_signature FROM matchmaking_waiting ORDER BY id LIMIT 1`);
     const partitionSignature = firstWait?.partition_signature ?? '';
     const formed: string[] = [];
     await db.transaction(async (raw) => {

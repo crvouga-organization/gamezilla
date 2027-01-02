@@ -1,11 +1,11 @@
 // @io-wall-ok timers
 
 import { foregroundInput } from '@platform/clock-client/display-refresh';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { normalizePath } from '@platform/ui-shared/href';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createSignal,
   type Setter,
   untrack,
@@ -87,10 +87,7 @@ export function useOptionalNavigationTransition():
 export function useRegisterTabPaths(paths: Accessor<readonly string[]>): void {
   const nav = useOptionalNavigationTransition();
   if (nav === undefined) return;
-  createEffect(
-    () => paths(),
-    (current) => nav.registerTabPaths(current)
-  );
+  createSteadyEffect(paths, (current) => nav.registerTabPaths(current));
 }
 
 export function useRegisterModalPrefixes(
@@ -98,9 +95,8 @@ export function useRegisterModalPrefixes(
 ): void {
   const nav = useOptionalNavigationTransition();
   if (nav === undefined) return;
-  createEffect(
-    () => prefixes(),
-    (current) => nav.registerModalPrefixes(current)
+  createSteadyEffect(prefixes, (current) =>
+    nav.registerModalPrefixes(current)
   );
 }
 

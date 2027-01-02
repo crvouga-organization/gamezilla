@@ -53,6 +53,5 @@ test('a pack draws the same segments before and after its puzzles arrive', () =>
   expect(settled?.slice(0, 3)).toEqual(['done', 'current', 'open']);
   expect(settled).toHaveLength(puzzleIds.length);
   expect(segmentsWith([])).toEqual(settled);
-  // The first puzzle to arrive is not taken for the one to play next.
   expect(segmentsWith(puzzleIds.slice(5, 9))).toEqual(settled);
 });

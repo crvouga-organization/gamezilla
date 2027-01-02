@@ -94,9 +94,6 @@ test('every reader finds the same in a Chess960 position of the standard layout 
   );
 }, 120_000);
 
-// Chess960 spells a castle as king-to-rook (e8h8) and standard chess as
-// king-to-destination (e8g8); both name the same move, so compare hints
-// with castles spelled by their king destination.
 function castleByDestination(
   hint: ReturnType<typeof suggestChessMove>
 ): ReturnType<typeof suggestChessMove> {

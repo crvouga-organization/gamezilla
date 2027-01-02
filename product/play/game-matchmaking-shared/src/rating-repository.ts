@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import { lockOwners } from '@platform/matchmaking-sql-shared/owner-repository';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
@@ -213,10 +214,74 @@ function ratingOf(row: RatingRow | undefined): MultiplayerRating {
   };
 }
 
-function parseRows<T>(raw: unknown): T[] {
+function parseRows(raw: unknown): readonly Record<string, unknown>[] {
   if (raw === null || raw === undefined) return [];
   const parsed: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  return Array.isArray(parsed) ? (parsed as T[]) : [];
+  if (!Array.isArray(parsed)) return [];
+  return parsed.map((row: unknown) => {
+    assert.record(row, 'a locked row must be an object');
+    return row;
+  });
+}
+
+function lockedOwnerId(row: Record<string, unknown>): string {
+  const id = row['id'];
+  assert.string(id, 'a locked owner must have an id');
+  return id;
+}
+
+function countOrNull(value: unknown, label: string): number | null {
+  if (value === null || value === undefined) return null;
+  assert.ok(
+    typeof value === 'number' || typeof value === 'string',
+    `${label} must be a number`
+  );
+  return Number(value);
+}
+
+function lockedRatingRow(
+  row: Record<string, unknown>
+): RatingRow & { readonly owner_id: string } {
+  const ownerId = row['owner_id'];
+  assert.string(ownerId, 'a locked rating must have an owner');
+  return {
+    owner_id: ownerId,
+    rating: countOrNull(row['rating'], 'rating'),
+    rating_deviation: countOrNull(row['rating_deviation'], 'rating_deviation'),
+    volatility_micros: countOrNull(
+      row['volatility_micros'],
+      'volatility_micros'
+    ),
+    games: countOrNull(row['games'], 'games'),
+  };
+}
+
+function readLockedOwnersAndRatings(
+  tx: SqlTx,
+  owners: readonly string[],
+  ratingIds: readonly string[]
+) {
+  return tx
+    .query(sql<{
+      readonly owners: unknown;
+      readonly ratings: unknown;
+    }>`
+    WITH locked_owners AS MATERIALIZED (
+      SELECT id FROM matchmaking_owners
+      WHERE id IN (${join(owners)})
+      ORDER BY id
+      FOR UPDATE
+    ), locked_ratings AS MATERIALIZED (
+      SELECT owner_id, rating, rating_deviation, volatility_micros, games
+      FROM chess_multiplayer_ratings
+      WHERE id IN (${join(ratingIds)}) AND deleted_at IS NULL
+      ORDER BY owner_id
+      FOR UPDATE
+    )
+    SELECT
+      (SELECT json_agg(_o) FROM locked_owners AS _o) AS owners,
+      (SELECT json_agg(_r) FROM locked_ratings AS _r) AS ratings`)
+    .then(([combined]) => combined);
 }
 
 export async function lockOwnersAndRatingsForUpdate(
@@ -243,35 +308,13 @@ export async function lockOwnersAndRatingsForUpdate(
     .map((ownerId) => ({ ownerId, id: multiplayerRatingId(ownerId, speed) }))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const ratingIds = sorted.map((entry) => entry.id);
-  const [combined] = await tx.query(sql<{
-    readonly owners: unknown;
-    readonly ratings: unknown;
-  }>`
-    WITH locked_owners AS MATERIALIZED (
-      SELECT id FROM matchmaking_owners
-      WHERE id IN (${join(owners)})
-      ORDER BY id
-      FOR UPDATE
-    ), locked_ratings AS MATERIALIZED (
-      SELECT owner_id, rating, rating_deviation, volatility_micros, games
-      FROM chess_multiplayer_ratings
-      WHERE id IN (${join(ratingIds)}) AND deleted_at IS NULL
-      ORDER BY owner_id
-      FOR UPDATE
-    )
-    SELECT
-      (SELECT json_agg(_o) FROM locked_owners AS _o) AS owners,
-      (SELECT json_agg(_r) FROM locked_ratings AS _r) AS ratings`);
-  const foundOwners = new Set(
-    parseRows<{ readonly id: string }>(combined?.owners).map((r) => r.id)
-  );
+  const combined = await readLockedOwnersAndRatings(tx, owners, ratingIds);
+  const foundOwners = new Set(parseRows(combined?.owners).map(lockedOwnerId));
   const insertedOwner =
     foundOwners.size < owners.length
       ? await lockOwners(tx, owners, iso)
       : false;
-  let rows = parseRows<RatingRow & { readonly owner_id: string }>(
-    combined?.ratings
-  );
+  let rows = parseRows(combined?.ratings).map(lockedRatingRow);
   if (rows.length < sorted.length) {
     const foundRatings = new Set(rows.map((r) => r.owner_id));
     const missing = sorted.filter((entry) => !foundRatings.has(entry.ownerId));

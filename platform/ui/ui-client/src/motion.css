@@ -319,12 +319,12 @@
 }
 
 [data-reduced-motion="true"] .loadingReveal {
-  animation-duration: 1ms;
+  animation-duration: var(--ui-duration-instant);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .loadingReveal {
-    animation-duration: 1ms;
+    animation-duration: var(--ui-duration-instant);
   }
 }
 

@@ -146,7 +146,6 @@ async function stalledGuest(
   return { time, store, open, opening, hardReload, serverDemand };
 }
 
-// regression: involuntary-sign-out-silent
 test('a blocked guest database cannot hide the warning or sign-in action', async () => {
   const { time, store, open, serverDemand } = await stalledGuest({
     email: true,

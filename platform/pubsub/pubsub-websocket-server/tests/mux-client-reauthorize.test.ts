@@ -20,7 +20,8 @@ function socketHarness(options?: { readonly mux?: boolean }) {
     url: 'wss://api.example.test/api/pubsub',
     credentials: async () => ({ token: 'tok-1', anonId: 'dev-1' }),
     openSocket: (_url, handlers) => {
-      const entry = { sent: [] as string[], handlers, closed: false };
+      const sent: string[] = [];
+      const entry = { sent, handlers, closed: false };
       sockets.push(entry);
       return {
         send: (raw) => void entry.sent.push(raw),

@@ -1,0 +1,4 @@
+{
+  "summary": "The Continue bar of a pack was drawn solid and switched to segments once the pack's puzzles arrived.",
+  "regressionTest": "product/play/game-puzzle-client/tests/pack-bar-keeps-its-segments.test.ts"
+}

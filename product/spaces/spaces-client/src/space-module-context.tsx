@@ -63,11 +63,6 @@ export function useHeldGameOf(): (state: RoomState) => HeldGame | null {
   return (state) => read?.()?.heldGame(state) ?? null;
 }
 
-/**
- * The held-game check as a tracked value. Read it where reads are tracked, such
- * as an effect's compute function, and call the result anywhere: it holds the
- * module it was read with, and a module that loads later gives a new one.
- */
 export function useHeldGameReader(): Accessor<
   (state: RoomState) => HeldGame | null
 > {

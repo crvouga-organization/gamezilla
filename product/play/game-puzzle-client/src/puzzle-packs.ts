@@ -147,7 +147,6 @@ export function recentPackPuzzle(
   return recent;
 }
 
-/** Drawn from the pack's own list, so it never waits for the puzzles in it. */
 export function packSegments(pack: {
   readonly steps: readonly PackStep[];
   readonly current: string | null;

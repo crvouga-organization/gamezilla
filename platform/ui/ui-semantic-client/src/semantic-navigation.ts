@@ -20,13 +20,28 @@ export {
   normalizePath,
 } from '@platform/ui-shared/href';
 
+type NavigationHandoff = {
+  readonly replacement: HTMLElement;
+  readonly restoreTo: HTMLElement | null;
+  readonly reveal?: boolean;
+};
+
+function revealFocused(handoff: NavigationHandoff): void {
+  const target = handoff.restoreTo;
+  if (handoff.reveal !== true || target === null) return;
+  if (target.ownerDocument.activeElement !== target) return;
+  if ('scrollIntoView' in target)
+    target.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+      behavior: 'instant',
+    });
+}
+
 export function commitNavigation(
   scope: 'destination' | 'within-page',
   commit: () => void,
-  handoff?: {
-    readonly replacement: HTMLElement;
-    readonly restoreTo: HTMLElement | null;
-  }
+  handoff?: NavigationHandoff
 ): void {
   if (scope === 'destination') {
     const active = document.activeElement;
@@ -38,11 +53,15 @@ export function commitNavigation(
       const active = focusedElement(page);
       return !active?.isConnected || active === page.body;
     };
-    if (!lostFocus()) return;
+    if (!lostFocus()) {
+      revealFocused(handoff);
+      return;
+    }
     commit();
     if (lostFocus() || focusedElement(page) === handoff.replacement) {
       moveFocus(handoff.restoreTo, { preventScroll: true });
     }
+    revealFocused(handoff);
     return;
   }
   commit();

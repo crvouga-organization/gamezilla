@@ -1,0 +1,4 @@
+{
+  "summary": "Word Tiles crashed when a board settled after its page had closed and tried to measure it.",
+  "regressionTest": "product/play/game-board-ui-client/tests/word-tile-closed-page.test.tsx"
+}

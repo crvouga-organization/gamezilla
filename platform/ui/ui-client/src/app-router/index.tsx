@@ -1,10 +1,10 @@
 import {
   afterPaint,
   type FramePort,
-  isInPostPaintTurn,
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { isInPostPaintTurn } from '@platform/clock-client/post-paint-turn';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Href, HrefObject } from '@platform/ui-shared/href';

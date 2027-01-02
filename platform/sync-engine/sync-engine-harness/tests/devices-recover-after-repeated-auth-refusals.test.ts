@@ -25,9 +25,6 @@ async function play(steps: ScenarioStep[]) {
   );
 }
 
-// regression: issue-4053 — repeated refusals while the sign-in is
-// unavailable must not push the upload backoff past the 90s recovery
-// window, so writes still send by themselves once the sign-in works.
 test('a device recovers by itself after repeated auth refusals and restarts', async () => {
   const result = await play([
     { action: 'auth', args: ['c0', 'refreshUnavailable'] },
@@ -66,7 +63,10 @@ test('wakes during auth refusals do not leave a write past the recovery window',
     { action: 'auth', args: ['c0', 'refreshUnavailable'] },
   ];
   for (let i = 0; i < 10; i += 1) {
-    steps.push({ action: 'write', args: [{ by: 'c0', note: 0, refused: false }] });
+    steps.push({
+      action: 'write',
+      args: [{ by: 'c0', note: 0, refused: false }],
+    });
     steps.push({ action: 'background', args: ['c0'] });
     steps.push({ action: 'foreground', args: ['c0'] });
   }

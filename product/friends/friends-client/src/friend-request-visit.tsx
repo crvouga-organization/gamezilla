@@ -72,10 +72,9 @@ function focusedRequest(id: string) {
 
 export function useRequestPanel() {
   const visit = useContext(Visit);
-  const dataSet = {
-    'panel-id': 'friend-requests',
-    ...(visit && { 'view-id': visit.id }),
-  };
+  const dataSet = visit
+    ? { 'panel-id': 'friend-requests', 'view-id': visit.id }
+    : { 'panel-id': 'friend-requests' };
   const resume = visit && focusedRequest(visit.id);
   if (resume)
     createSteadyEffect(

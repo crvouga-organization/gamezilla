@@ -27,7 +27,6 @@ export type Place = {
   readonly code: string;
 };
 
-/** Reads only the parts of a report that match a strict shape. */
 export function readCrash(body: string): Crash | undefined {
   const lines = (/```text\n([\s\S]*?)\n```/.exec(body)?.[1] ?? '').split('\n');
   const error = TITLE.exec(lines[0] ?? '')?.[1];
@@ -85,7 +84,6 @@ function* segmentsOf(mappings: string) {
   }
 }
 
-/** The source position of a frame. Stack lines and columns count from 1. */
 export function sourceOf(map: ChunkMap, frame: Frame) {
   let found: { path: string; line: number } | undefined;
   for (const { line, column, source, sourceLine } of segmentsOf(map.mappings)) {
@@ -105,10 +103,6 @@ export function shortCode(line: string | undefined): string {
   return (line ?? '').trim().replaceAll('`', "'").slice(0, MAX_CODE);
 }
 
-/**
- * The same crash keeps its signature when other lines of the file move, since
- * it is named by the failing code and not by line numbers.
- */
 export function signatureOf(
   crash: Crash,
   places: readonly Place[]
@@ -170,7 +164,6 @@ export function readableReport(
         ]
       : []),
   ].join('\n');
-  // The first line names the report and has to stay first.
   const end = body.indexOf('\n');
   const first = end < 0 ? body : body.slice(0, end);
   const file = top.path.split('/').at(-1) ?? top.path;
@@ -188,10 +181,6 @@ export type KnownCrash = {
   readonly body: string | null;
 };
 
-/**
- * An open issue for the same crash, or one that was fixed after the crashing
- * version was made. A crash in a later version is a new issue.
- */
 export function sameCrash(
   known: readonly KnownCrash[],
   {

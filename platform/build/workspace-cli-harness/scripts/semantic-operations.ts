@@ -5,7 +5,10 @@ import { moduleOwner, packageSpecifier, sourceOwner } from './workspace-model';
 const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ['@product/game-sensory-client', /^(?:feedback|live-position)$/],
   ['@product/space-ui-client', /^visit$/],
-  ['@platform/ui-shared', /^(?:document-build|held-screen(?:-page)?)$/],
+  [
+    '@platform/ui-shared',
+    /^(?:app-icon|document-build|held-screen(?:-page)?)$/,
+  ],
   ['@platform/ui-tools-server', /^(?:setup|documents)$/],
   ['@platform/ui-evidence-shared', /^(?:identity-sample|documents)$/],
   ['@platform/device-capacitor-client', /^wall-capacitor(?:-sqlite)?$/],
@@ -48,7 +51,7 @@ const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ],
   [
     '@platform/ui-semantic-client',
-    /^semantic-(?:action|navigation|page|content|collection|portrait|profile|section|session|identity|field|selection|state|status|surface)$/,
+    /^semantic-(?:action|arrival|scroll|navigation|page|content|collection|portrait|profile|section|session|identity|field|selection|state|status|surface)$/,
   ],
 ]);
 
@@ -62,7 +65,7 @@ const OPERATIONS = new Set(
     'createPathBackgroundRenderer renderAuthorizationReturn issueEvidence renderPublicDocuments identityArtwork captureScreen renderToolDocument compileOpening compileArtworkPaint compileTokenTables sampleBrandMark portraitArtwork recentTasks usePerspective useScreenReport usePreferenceTasks createFeedbackReader afterFirstRender useOpening useBrowserOpening useAfterOpeningReveal useParticipant useFeedback useCompanionBusy useEventTime useOpenExternalUrl bonusMark retrieval settingTopic usePaddleGuidance spaceCardOthers useSpaceCardsComplete roundInstruction useShotHistory participantMark quoridorPlayerName cardTablePlayfield squareDescription preloadMatchPosition useOperation useOutcome useLessonResult useResultReveal useDestinations useReturn changeDestination useActivityNavigation useContinuation',
     'useAvailableTasks useFindTask useDeviceBack usePathname useNavigationState useLocalSearchParams useOptionalRouter useRouter',
     'dinosaurPreset sameDinosaurLook',
-    'commitNavigation useConfirmNavigation usePendingOperation normalizePath',
+    'commitNavigation useConfirmNavigation usePendingOperation normalizePath useStepNavigation useArrivesAgain useStillArriving carriedScroll',
     'canHoldScreen restartBehindHeldScreen',
     'explained enableSubjectActions createFailureHandler createReportHost captureEvidence copyPicture savePicture renderReport openNotificationSession',
     'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState preloadInTurn preloadOpening registerUiAgentTools createNativeSqliteClient',
