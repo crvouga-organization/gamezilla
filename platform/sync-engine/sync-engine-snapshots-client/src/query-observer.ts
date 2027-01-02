@@ -171,6 +171,7 @@ class ObservedQuery<D extends AnyDef> {
   private stopStatus: (() => void) | null = null;
   private readonly timerActions = {
     deadline: (): void => this.onDeadline(),
+    recheck: (): void => this.onRecheck(),
   };
 
   readonly definition: D;
@@ -388,6 +389,30 @@ class ObservedQuery<D extends AnyDef> {
     assert.nonNegativeInteger(
       this.refs,
       'ObservedQuery subscriber count must be non-negative on deadline'
+    );
+    this.timer = null;
+    const attached = this.attached;
+    if (attached === null) return;
+    const nowMs = this.deps.now();
+    if (this.belongsToAnotherPeriod(attached, nowMs)) {
+      this.detach();
+      this.attach();
+      this.recompute();
+    } else {
+      this.recompute();
+      if (this.attached !== attached) return;
+      if (this.outOfDateAtMs(nowMs) <= nowMs) {
+        this.timer = this.deps.timers.setTimeout(this.timerActions.recheck, 0);
+        return;
+      }
+    }
+    this.schedule();
+  }
+
+  private onRecheck(): void {
+    assert.nonNegativeInteger(
+      this.refs,
+      'ObservedQuery subscriber count must be non-negative on recheck'
     );
     this.timer = null;
     const attached = this.attached;

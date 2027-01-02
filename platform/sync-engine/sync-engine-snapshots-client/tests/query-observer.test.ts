@@ -129,6 +129,14 @@ describe('a question that is open on a screen', () => {
       )
     );
   });
+
+  test('does not ask again at the instant an outside answer arrives', () => {
+    expectOnTimeAfter([5_001]);
+  });
+
+  test('does not ask again at the instant a later outside answer arrives', () => {
+    expectOnTimeAfter([2_945, 5_001]);
+  });
 });
 
 describe('an open question on a device whose clock is set', () => {
