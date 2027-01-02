@@ -34,14 +34,14 @@ export type NavigationSwipeState = {
   readonly presentation?: NavigationPresentation | undefined;
 };
 
-export const IDLE_NAVIGATION_SWIPE: NavigationSwipeState = {
+const IDLE_NAVIGATION_SWIPE: NavigationSwipeState = {
   active: false,
   progress: 0,
   settling: false,
   dismissing: false,
 };
 
-export type SwipeFrameListener = (progress: number) => void;
+type SwipeFrameListener = (progress: number) => void;
 
 export type NavigationTransitionController = {
   readonly direction: Accessor<NavigationDirection>;

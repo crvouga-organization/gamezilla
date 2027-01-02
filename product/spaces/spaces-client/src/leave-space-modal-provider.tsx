@@ -125,12 +125,6 @@ export function LeaveSpaceModalProvider(props: {
   );
 }
 
-export function useOptionalRequestLeaveSpace():
-  | LeaveSpaceModals['requestLeaveSpace']
-  | null {
-  return useContext(Ctx)?.requestLeaveSpace ?? null;
-}
-
 export function useRequestLeaveSpace(): LeaveSpaceModals['requestLeaveSpace'] {
   const v = useContext(Ctx);
   if (v === null) {

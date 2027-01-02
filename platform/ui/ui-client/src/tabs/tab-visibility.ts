@@ -133,9 +133,3 @@ export function createTabVisibilityController(
     },
   };
 }
-
-export function followSelectedTab(row: HTMLElement, index: number): () => void {
-  const controller = createTabVisibilityController(row);
-  controller.syncSelection(index);
-  return controller.dispose;
-}

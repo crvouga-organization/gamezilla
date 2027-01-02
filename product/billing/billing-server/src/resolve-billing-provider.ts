@@ -33,7 +33,7 @@ async function isStoredSyntheticAccount(
   }
 }
 
-export async function resolveBillingAccessIdentity(
+async function resolveBillingAccessIdentity(
   ctx: ExecuteCtx
 ): Promise<AccessIdentity> {
   if (ctx.env.synthetic !== undefined) return ctx.env;

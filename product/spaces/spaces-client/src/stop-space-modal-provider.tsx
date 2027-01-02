@@ -124,12 +124,6 @@ export function StopSpaceModalProvider(props: {
   );
 }
 
-export function useOptionalRequestStopSpace():
-  | StopSpaceModals['requestStopSpace']
-  | null {
-  return useContext(Ctx)?.requestStopSpace ?? null;
-}
-
 export function useRequestStopSpace(): StopSpaceModals['requestStopSpace'] {
   const v = useContext(Ctx);
   if (v === null) {

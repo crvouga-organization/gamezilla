@@ -1,6 +1,6 @@
 import type { Timers } from '@platform/clock-shared/types';
 
-export const CHECK_EVERY_MS = 10_000;
+const CHECK_EVERY_MS = 10_000;
 const SETTLE_EVERY_MS = 1_000;
 const RETRY_MS = 60_000;
 const AWAY_MS = 5_000;

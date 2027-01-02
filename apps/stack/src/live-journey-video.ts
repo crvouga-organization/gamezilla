@@ -15,7 +15,7 @@ import { ensureFfmpeg } from './ensure-ffmpeg';
 import type { Device } from './live-browser';
 import { EVIDENCE_DIR } from './live-browser';
 
-export const LIVE_JOURNEY_VIDEOS_SUBDIR = 'videos';
+const LIVE_JOURNEY_VIDEOS_SUBDIR = 'videos';
 
 const MIN_FRAME_DURATION_SEC = 0.05;
 const MAX_FRAME_DURATION_SEC = 2.0;
@@ -24,7 +24,7 @@ const MAX_GIF_DURATION_SEC = 18;
 const MAX_GIF_BYTES = 4 * 1024 * 1024;
 const ENCODE_TIMEOUT_MS = 45_000;
 
-export const JOURNEY_SCREENCAST_OPTIONS: ScreencastStartOptions = {
+const JOURNEY_SCREENCAST_OPTIONS: ScreencastStartOptions = {
   quality: 65,
   maxWidth: 960,
   maxHeight: 720,

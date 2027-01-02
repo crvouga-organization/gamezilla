@@ -174,14 +174,14 @@ export function endLooks(live: Live, isAnswered: boolean): void {
   live.looks.clear();
 }
 
-export function activeMuxSocket(
+function activeMuxSocket(
   live: Live | null,
   unavailable: boolean
 ): SocketConnection | null {
   return !unavailable && live?.admitted && live.muxEnabled ? live.socket : null;
 }
 
-export function muxUnavailableReason(
+function muxUnavailableReason(
   live: Live | null,
   flags: {
     readonly everAdmitted: boolean;

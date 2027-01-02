@@ -14,8 +14,6 @@ import sql from '@platform/sql-shared/sql';
 import { ApiSecretName } from '@product/app-root-shared/secret-names';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 
-export { EMBEDDED_STRIPE_PATH_PREFIX, EMBEDDED_STRIPE_PROVIDER_ID };
-
 const KV_STATE_KEY = 'billing/test-stripe-state';
 
 function extractSnapshot(raw: unknown): string | null {
@@ -78,7 +76,7 @@ async function writeSnapshot(
   `);
 }
 
-export function createKvEmbeddedStripeStore(args: {
+function createKvEmbeddedStripeStore(args: {
   readonly openSqlClient: () => Promise<SqlClient>;
   readonly now: () => number;
 }): EmbeddedStripeStateStore {

@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 
-export type SpaceCloseReason = 'other-users' | 'unsaved-progress';
+type SpaceCloseReason = 'other-users' | 'unsaved-progress';
 
 export type SpaceCloseRisk = {
   readonly safe: boolean;

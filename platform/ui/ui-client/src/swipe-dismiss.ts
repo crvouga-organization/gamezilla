@@ -10,7 +10,6 @@ import {
   type SwipeDismissAttrs,
   type SwipeDismissHandle,
   type SwipeDismissOptions,
-  type SwipeProgressMeta,
   swipeDomFrame,
 } from './swipe-dismiss-dom';
 import {
@@ -23,7 +22,7 @@ import {
 } from './swipe-dismiss-state';
 import { useOptionalReducedMotion } from './theme-context/index';
 
-export type { SwipeDismissHandle, SwipeDismissOptions, SwipeProgressMeta };
+export type { SwipeDismissHandle, SwipeDismissOptions };
 
 const SWIPE_ENGINE = deferredModule(() => import('./swipe-dismiss-engine'));
 

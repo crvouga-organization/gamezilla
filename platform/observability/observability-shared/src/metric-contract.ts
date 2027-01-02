@@ -10,9 +10,7 @@ import {
 
 export {
   SYNC_TRANSPORT_CAUSE_METRIC,
-  SYNC_TRANSPORT_CAUSES,
   SYNC_TRANSPORT_METRIC,
-  SYNC_TRANSPORT_SESSIONS,
   type SyncTransportCause,
   type SyncTransportSession,
 } from './sync-transport-cause';

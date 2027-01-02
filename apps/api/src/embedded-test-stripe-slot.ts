@@ -8,8 +8,7 @@ import type { ServerEnv } from '@product/app-root-shared/server-env';
 import type { ExecutionContext } from '@product/app-root-shared/worker-handler';
 import { toHonoExecutionContext } from './worker-execution-context';
 
-export const EMBEDDED_TEST_STRIPE_PROVIDER = 'stripe-test';
-export const EMBEDDED_TEST_STRIPE_PREFIX = '/api/billing/test-stripe/';
+const EMBEDDED_TEST_STRIPE_PROVIDER = 'stripe-test';
 
 export type EmbeddedStripeHandler = (
   request: Request,

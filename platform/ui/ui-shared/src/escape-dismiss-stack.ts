@@ -58,12 +58,9 @@ export function pushEscapeDismissHandler(
 }
 
 export type {
-  SwipeAxis,
   SwipeDismissConfig,
   SwipeDismissDirection,
   SwipeDismissState,
-  SwipeMoveContext,
-  SwipePoint,
 } from './swipe-gesture';
 
 function clampOpacity(progress: number): number {

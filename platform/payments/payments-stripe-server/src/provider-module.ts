@@ -15,7 +15,7 @@ import type { StripeSubscriptionTransport } from './stripe-subscription';
 
 const STRIPE_PROVIDER = 'stripe';
 
-export type StripeProviderKeyBindings = {
+type StripeProviderKeyBindings = {
   readonly secretKey: string;
   readonly webhookSecret: string;
   readonly apiOrigin?: string;
@@ -106,7 +106,7 @@ class LazyStripeSubscriptionBilling implements SubscriptionBilling {
   }
 }
 
-export function createLazyStripeSubscriptionBilling(
+function createLazyStripeSubscriptionBilling(
   provider: string,
   load: () => Promise<SubscriptionBilling>
 ): SubscriptionBilling {

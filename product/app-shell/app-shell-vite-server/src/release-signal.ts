@@ -2,7 +2,7 @@ import { artifactDigest } from '@product/app-shell-vite-server/artifact-protecti
 import type { Plugin } from 'vite';
 
 export const RELEASE_SIGNAL_FILE = 'release.json';
-export const CLIENT_BUILD_META = 'client-build';
+const CLIENT_BUILD_META = 'client-build';
 
 const HASHED_NAME = /-[A-Za-z0-9_-]{8}(?=\.(?:js|css)\b)/g;
 

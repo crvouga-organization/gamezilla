@@ -27,7 +27,7 @@ export type TransportBucketSummary = {
 
 type CauseCounts = { read: number; write: number };
 
-export function round4(value: number): number {
+function round4(value: number): number {
   return Math.round(value * 10_000) / 10_000;
 }
 
@@ -35,7 +35,7 @@ export function ratio(numerator: number, denominator: number): number | null {
   return denominator > 0 ? round4(numerator / denominator) : null;
 }
 
-export function emptyTransport(): TransportCounts {
+function emptyTransport(): TransportCounts {
   return { http: 0, fallback: 0, socketOk: 0, socketError: 0 };
 }
 
@@ -73,9 +73,7 @@ function mergeTransport(
   };
 }
 
-export function finalizeTransport(
-  counts: TransportCounts
-): TransportBucketSummary {
+function finalizeTransport(counts: TransportCounts): TransportBucketSummary {
   const total =
     counts.http + counts.fallback + counts.socketOk + counts.socketError;
   return {

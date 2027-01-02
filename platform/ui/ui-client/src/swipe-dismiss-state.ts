@@ -13,7 +13,7 @@ import {
   swipeDomFrame,
 } from './swipe-dismiss-dom';
 
-export type TimersApi = ClockContextValue['timers'] | undefined;
+type TimersApi = ClockContextValue['timers'] | undefined;
 
 export type SwipeSignals = {
   readonly host: Accessor<HTMLElement | undefined>;

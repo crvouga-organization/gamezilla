@@ -12,7 +12,7 @@ export type SwipeEdgeZone = {
   readonly sizePx: number;
 };
 
-export type SwipeProgressMeta = {
+type SwipeProgressMeta = {
   readonly dismissing?: boolean | undefined;
   readonly durationMs?: number | undefined;
 };

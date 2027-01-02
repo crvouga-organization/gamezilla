@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
-export type LaunchIconVariantName = 'violet' | 'ink' | 'paper';
+type LaunchIconVariantName = 'violet' | 'ink' | 'paper';
 
 export type LaunchIconPort = {
   setLaunchIcon: (variant: LaunchIconVariantName) => Promise<void>;
