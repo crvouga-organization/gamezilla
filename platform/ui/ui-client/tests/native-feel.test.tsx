@@ -3,6 +3,7 @@ import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { LIBRARY_COMPLAINTS } from '@platform/test-page-client/library-complaints';
 import {
   type AppRouter,
   AppRouterProvider,
@@ -503,5 +504,59 @@ describe('tabs sliding active indicator', () => {
     expect(indicator.getAttribute('data-animate')).toBe('true');
     expect(indicator.style.transform).toContain('translate3d(108px, 0, 0)');
     expect(indicator.style.transform).toContain('scaleX(');
+  });
+});
+
+describe('registering tab paths and modal prefixes', () => {
+  test('registers reactive accessors without an untracked-read complaint', () => {
+    const heard: string[] = [];
+    const stop = LIBRARY_COMPLAINTS.listen((error) =>
+      heard.push(String(error))
+    );
+    try {
+      const [paths, setPaths] = createSignal<readonly string[]>([
+        '/',
+        '/games',
+      ]);
+      let nav: ReturnType<typeof useOptionalNavigationTransition>;
+      function Probe(): JSX.Element {
+        nav = useOptionalNavigationTransition();
+        useRegisterTabPaths(paths);
+        useRegisterModalPrefixes(() => ['/more']);
+        return null;
+      }
+      const history = memoryHistory();
+      history.set({ value: '/' });
+      const Router = createRouter({
+        history,
+        routes: [
+          { path: '/', component: () => <div>Home</div> },
+          { path: '/games', component: () => <div>Games</div> },
+        ],
+      });
+      const { clock, timers } = createHarnessClock();
+      render(() => (
+        <ClockProvider clock={clock} timers={timers}>
+          <Router>
+            {(route) => (
+              <AppRouterProvider>
+                <Probe />
+                {route.children}
+              </AppRouterProvider>
+            )}
+          </Router>
+        </ClockProvider>
+      ));
+      flush();
+      expect(nav?.isTabPath('/games')).toBe(true);
+      expect(nav?.isModalPath('/more/account')).toBe(true);
+      setPaths(['/']);
+      flush();
+      expect(
+        heard.filter((entry) => entry.includes('STRICT_READ_UNTRACKED'))
+      ).toEqual([]);
+    } finally {
+      stop();
+    }
   });
 });
