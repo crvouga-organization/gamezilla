@@ -610,7 +610,8 @@ test('sweep ignores newly created workflows before grace and flags them once a p
  if(issues.length!==1||issues[0].state!=='open')throw Error('missed post-creation schedule not reported');
  await sweep();
  if(issues.length!==1||issues[0].state!=='open')throw Error('open overdue issue closed without a scheduled run');
- scheduledRuns=[{created_at:new Date(now-5*60000).toISOString()}];
+ const at=new Date(now-5*60000).toISOString();
+ scheduledRuns=[{id:1,run_attempt:1,path,event:'schedule',head_sha:'b'.repeat(40),html_url:'',created_at:at,updated_at:at,conclusion:'success'}];
  process.env.GITHUB_RUN_ID='152';
  await sweep();
  if(issues[0].state!=='closed')throw Error('scheduled run did not close overdue issue');

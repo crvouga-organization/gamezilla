@@ -129,8 +129,9 @@ Run `bun run spec:ownership` on a local branch to check the commits since
 
 [Resume Verification](../.github/workflows/ops-resume-verification.yml) checks
 main after ten minutes. It dispatches missing runs, retries a skipped, cancelled
-or timed-out first attempt once and starts up to two overdue scheduled checks
-(which must accept a dispatch without inputs). Each availability round restarts
+or timed-out first attempt once and starts every scheduled workflow that is 20
+minutes late and idle, once per missed time. Each must accept a dispatch without
+inputs that does the same work. Each availability round restarts
 reporting and verification sweeps idle for 15 minutes. Secret scanning and
 schema evolution cover commits since their own last success.
 
@@ -148,6 +149,8 @@ drops scheduled runs. Dispatch it once if the chain ever breaks.
 
 [Ops Failure Reconciliation](../.github/workflows/ops-failure-reconciliation.yml)
 scans from its last success and gives a missed schedule 45 minutes of grace.
+A resumed run meets the schedule even if its jobs fail, because they report their
+own issues. So an overdue issue means that recovery did not start the run.
 Dispatch it on main after an outage.
 
 [Ops Crash Reports](../.github/workflows/ops-crash-reports.yml) adds the failing

@@ -2,7 +2,8 @@ import { expect, test } from 'bun:test';
 import { reconcile } from './failure-reconciliation-report';
 import { currentIssueKey, resultKey } from './failure-workflow-history';
 import { skipDisplacedRun, superseded } from './verification-replacement';
-import { scheduleObserved } from './workflow-schedule';
+import { observedRun } from './workflow-evidence';
+import { coveredUntil, scheduleObserved } from './workflow-schedule';
 
 test('only equivalent verification triggers share active issues', () => {
   for (const [file, trigger, same] of [
@@ -20,6 +21,7 @@ test('only equivalent verification triggers share active issues', () => {
     ['verify-browser-journeys', 'schedule', false],
     ['verify-randomized-tests', 'schedule', false],
     ['deploy-web', 'push', false],
+    ['deploy-catalog', 'schedule', true],
   ] as const) {
     const path = '.github/workflows/' + file + '.yml';
     const manual = resultKey(path, 'workflow_dispatch', 'check');
@@ -70,7 +72,7 @@ test('a behavioral shard needs a passing task graph to retire its former unnamed
   ).toEqual([42]);
 });
 
-test('only successful equivalent checks cover a missed schedule', () => {
+test('a dispatch that repeats the scheduled work meets the schedule whatever its result', () => {
   const run = {
     id: 10,
     head_sha: 'a'.repeat(40),
@@ -82,40 +84,54 @@ test('only successful equivalent checks cover a missed schedule', () => {
     run_attempt: 1,
     path: '.github/workflows/verify-health.yml',
   };
-  expect(scheduleObserved(run)).toBeTrue();
-  expect(
+  const observed = (file: string, change = {}) =>
     scheduleObserved({
       ...run,
-      path: '.github/workflows/verify-live-journeys.yml',
-    })
-  ).toBeTrue();
-  const assignment = {
-    ...run,
-    path: '.github/workflows/ops-agent-assignment.yml',
+      path: '.github/workflows/' + file + '.yml',
+      ...change,
+    });
+  for (const file of [
+    'verify-health',
+    'verify-live-journeys',
+    'deploy-catalog',
+  ])
+    for (const conclusion of ['success', 'failure', 'cancelled', ''])
+      expect(observed(file, { conclusion })).toBeTrue();
+  expect(observed('verify-health', { conclusion: 'skipped' })).toBeFalse();
+  expect(observed('deploy-web')).toBeFalse();
+  expect(observed('verify-live-journey-diagnostics')).toBeFalse();
+  const narrowed = 'verify-randomized-tests';
+  const automatic = { actor: { login: 'github-actions[bot]' } };
+  expect(observed(narrowed)).toBeFalse();
+  expect(observed(narrowed, { actor: { login: 'someone' } })).toBeFalse();
+  expect(observed(narrowed, automatic)).toBeTrue();
+  const issue = (path: string, event: string) =>
+    reconcile(
+      observedRun({ ...run, ...automatic, path, event, conclusion: 'failure' }),
+      [{ name: 'check', conclusion: 'failure' }],
+      new Map()
+    )[0]?.key;
+  const path = '.github/workflows/' + narrowed + '.yml';
+  expect(issue(path, 'workflow_dispatch')).toBe(issue(path, 'schedule'));
+});
+
+test('a run covers the ticks that pass while it works', () => {
+  const run = {
+    id: 10,
+    head_sha: 'a'.repeat(40),
+    html_url: '',
+    event: 'schedule',
+    created_at: '2027-01-01T01:00:00Z',
+    updated_at: '2027-01-01T03:00:00Z',
+    conclusion: 'success',
+    run_attempt: 1,
+    path: '.github/workflows/verify-browser-journeys.yml',
   };
-  expect(scheduleObserved(assignment)).toBeFalse();
-  expect(
-    scheduleObserved({
-      ...assignment,
-      display_title: 'Ops Agent Assignment · targeted',
-    })
-  ).toBeFalse();
-  expect(
-    scheduleObserved({
-      ...assignment,
-      display_title: 'Ops Agent Assignment · queue',
-    })
-  ).toBeTrue();
-  expect(scheduleObserved({ ...run, conclusion: 'failure' })).toBeFalse();
-  expect(
-    scheduleObserved({
-      ...run,
-      path: '.github/workflows/verify-randomized-tests.yml',
-    })
-  ).toBeFalse();
-  expect(
-    scheduleObserved({ ...run, path: '.github/workflows/deploy-web.yml' })
-  ).toBeFalse();
+  const now = Date.parse('2027-01-01T05:00:00Z');
+  expect(coveredUntil([], now)).toBe(0);
+  expect(coveredUntil([run], now)).toBe(Date.parse(run.updated_at));
+  expect(coveredUntil([run, { ...run, conclusion: '' }], now)).toBe(now);
+  expect(coveredUntil([{ ...run, event: 'push' }], now)).toBe(0);
 });
 
 test.each([
