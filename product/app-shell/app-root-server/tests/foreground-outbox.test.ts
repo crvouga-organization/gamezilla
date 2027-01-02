@@ -71,8 +71,11 @@ test('a committed mutation publishes its root and chained child before acknowled
     expect(host.publications.map((publication) => publication.topic)).toEqual([
       'example:mutation',
       'user:alice',
-      'user:alice',
     ]);
+    expect(host.publications[1]?.payload).toMatchObject({
+      pushSeq: '2',
+      coversFromPushSeq: '1',
+    });
     const statements = host.statements.slice(start);
     expect(
       statements.filter((text) => text.includes('SELECT e.id AS event_id'))
@@ -114,8 +117,11 @@ test('a capped root-to-child upload does not probe after its final allowed pass'
     expect(host.publications.map((publication) => publication.topic)).toEqual([
       'example:mutation',
       'user:alice',
-      'user:alice',
     ]);
+    expect(host.publications[1]?.payload).toMatchObject({
+      pushSeq: '2',
+      coversFromPushSeq: '1',
+    });
     expect(
       host.statements
         .slice(start)

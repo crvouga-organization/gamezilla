@@ -8,6 +8,7 @@ import type { SqlTx } from '@platform/sql-client-shared/interface';
 import { allocateTopicPushSeqs } from '@platform/sync-engine-server/allocate-topic-push-seq';
 import { publishPushMessages } from '@platform/sync-engine-server/notify-channels';
 import type { RaisedNumbers } from '@platform/sync-engine-server/numbered-transaction';
+import type { TopicChanges } from '@platform/sync-engine-shared/owner-changes';
 import {
   type TopicMap,
   topicMapCtxFromEnv,
@@ -137,6 +138,7 @@ export function drainPubSub(args: Pick<NotifyArgs, 'pubsub'>): PubSub | null {
 export type RaisedChanges = {
   readonly numbers: RaisedNumbers;
   readonly tables: readonly string[];
+  readonly tablesByTopic?: TopicChanges;
   readonly rowsByTopic?: ReadonlyMap<
     Topic,
     Readonly<Record<string, readonly QueryRow[]>>
@@ -171,6 +173,7 @@ export async function raiseDeliveredChanges(
       args.clock.now
     ),
     tables: capture.tables,
+    tablesByTopic: plan.changes,
     ...(plan.rowsByTopic === undefined
       ? {}
       : { rowsByTopic: plan.rowsByTopic }),
@@ -199,6 +202,9 @@ export function publishRaisedChanges(
       pubsub,
       pushSeqs: raised.numbers,
       tables: raised.tables,
+      ...(raised.tablesByTopic === undefined
+        ? {}
+        : { tablesByTopic: raised.tablesByTopic }),
       ...fresh,
       label: 'outbox-drain',
     })

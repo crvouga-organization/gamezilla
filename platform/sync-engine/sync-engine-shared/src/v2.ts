@@ -123,6 +123,7 @@ export type AuthErrorBody = {
 
 export type PushMessage = {
   readonly pushSeq: string;
+  readonly coversFromPushSeq?: string;
   readonly optimistic?: true;
   readonly tables?: readonly string[];
   readonly rows?: Readonly<Record<string, readonly QueryRow[]>>;

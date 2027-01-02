@@ -14,8 +14,17 @@ import {
   numbersTold,
   type UntoldNumbers,
 } from './allocate-topic-push-seq';
+import {
+  bufferCoalescedPushes,
+  type QueuedPushMessage,
+  runWithCoalescedPushes,
+} from './coalesce-pushes';
 import type { RaisedNumbers } from './numbered-transaction';
-import { topicsOfRepeatedSaves } from './prepare-mutation-push';
+import {
+  type PreparedMutationPush,
+  settledPushSeqs,
+  topicsOfRepeatedSaves,
+} from './prepare-mutation-push';
 import { readRaisedNumbers, readTopicPositions } from './topic-positions';
 
 export type NotifyChannelsOptions = {
@@ -98,10 +107,66 @@ function namedTables(
   changed: ReadonlySet<string> | undefined
 ): readonly string[] | undefined {
   const sent = Object.keys(topicRows ?? {});
-  if (sent.length === 0) return undefined;
+  if (sent.length === 0 && (changed === undefined || changed.size === 0)) {
+    return undefined;
+  }
   const named = new Set([...sent, ...(changed ?? [])]);
   named.delete(BEHIND_BOOKMARKS);
-  return [...named].sort();
+  return named.size === 0 ? undefined : [...named].sort();
+}
+
+async function deliverPushMessages(
+  pubsub: PubSub,
+  messages: readonly QueuedPushMessage[],
+  label: string
+): Promise<void> {
+  if (messages.length === 0) return;
+  if (messages.length > 1 && pubsub.publishBatch !== undefined) {
+    const isSent = await sendOrTryAgain(
+      async () => pubsub.publishBatch?.(messages),
+      `publishBatch failed label=${label}`
+    );
+    if (isSent) {
+      numbersTold(
+        new Map(messages.map(({ topic, data }) => [topic, data.pushSeq]))
+      );
+    }
+    return;
+  }
+  await Promise.all(
+    messages.map(async ({ topic, data }) => {
+      const isSent = await sendOrTryAgain(
+        async () => pubsub.publish(topic, data),
+        `publish failed topic=${topic} label=${label}`
+      );
+      if (isSent) numbersTold(new Map([[topic, data.pushSeq]]));
+    })
+  );
+}
+
+export function withCoalescedPushes(
+  pubsub: PubSub | undefined,
+  work: () => Promise<void>
+): Promise<void> {
+  return runWithCoalescedPushes(pubsub, deliverPushMessages, work);
+}
+
+export async function publishPreparedMutationPush(args: {
+  readonly db: SqlClient;
+  readonly pubsub: PubSub | undefined;
+  readonly push: PreparedMutationPush | undefined;
+  readonly now: () => number;
+  readonly nextCheckpoint: () => string;
+  readonly label: string;
+}): Promise<void> {
+  if (args.pubsub === undefined || args.push === undefined) return;
+  await publishPushMessages({
+    ...args.push,
+    pushSeqs: await settledPushSeqs(args.db, args.push, args.now),
+    pubsub: args.pubsub,
+    checkpoint: args.nextCheckpoint(),
+    label: args.label,
+  });
 }
 
 export async function publishPushMessages(options: {
@@ -135,24 +200,8 @@ export async function publishPushMessages(options: {
     return { topic, data: payload };
   });
   if (messages.length === 0) return;
-  const { pubsub } = options;
-  if (messages.length > 1 && pubsub.publishBatch !== undefined) {
-    const isSent = await sendOrTryAgain(
-      async () => pubsub.publishBatch?.(messages),
-      `publishBatch failed label=${label}`
-    );
-    if (isSent) numbersTold(options.pushSeqs);
-    return;
-  }
-  await Promise.all(
-    messages.map(async ({ topic, data }) => {
-      const isSent = await sendOrTryAgain(
-        async () => pubsub.publish(topic, data),
-        `publish failed topic=${topic} label=${label}`
-      );
-      if (isSent) numbersTold(new Map([[topic, data.pushSeq]]));
-    })
-  );
+  if (bufferCoalescedPushes(messages, label)) return;
+  await deliverPushMessages(options.pubsub, messages, label);
 }
 
 async function sendOrTryAgain(

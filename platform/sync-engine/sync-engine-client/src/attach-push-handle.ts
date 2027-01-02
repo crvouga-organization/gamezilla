@@ -119,9 +119,12 @@ async function tryApplyInOrder(
   const clock: PushAppliedClock = { now: bag.options.now };
   const last = await readLastPushSeq(bag.options.db, topic, clock);
   const { positions } = bag.options.runtime.checks;
+  const covers = payload.coversFromPushSeq;
   const isNext =
     isContiguousNext(last, payload.pushSeq) ||
-    positions.isNext(topic, payload.pushSeq, reach.fed);
+    (covers !== undefined && isContiguousNext(last, covers)) ||
+    positions.isNext(topic, payload.pushSeq, reach.fed) ||
+    (covers !== undefined && positions.isNext(topic, covers, reach.fed));
   if (!isNext) return false;
   if (!(await tryApplyRows(bag, topic, payload, reach))) return false;
   try {
@@ -202,16 +205,23 @@ async function advanceUnsubscribedPushSeq(
   bag: PushSubscriptions,
   topic: Topic,
   lastPushSeq: string | null,
-  pushSeq: string
+  payload: Pick<PushMessage, 'pushSeq' | 'coversFromPushSeq'>
 ): Promise<void> {
+  const { pushSeq, coversFromPushSeq: covers } = payload;
   const fetching = bag.pendingTopicPushSeqs.get(topic);
   if (fetching !== undefined) {
-    if (isContiguousNext(fetching, pushSeq)) {
+    if (
+      isContiguousNext(fetching, pushSeq) ||
+      (covers !== undefined && isContiguousNext(fetching, covers))
+    ) {
       bag.pendingTopicPushSeqs.set(topic, pushSeq);
     }
     return;
   }
-  if (isContiguousNext(lastPushSeq, pushSeq)) {
+  if (
+    isContiguousNext(lastPushSeq, pushSeq) ||
+    (covers !== undefined && isContiguousNext(lastPushSeq, covers))
+  ) {
     await recordPendingPushSeq(bag, topic, pushSeq);
   }
 }
@@ -267,7 +277,7 @@ export async function handlePush(
   const { fed, lacking } = listsReached(bag, topicScopes, payload, topic);
   if (scopes.size === 0) {
     const { lastPushSeq } = read;
-    await advanceUnsubscribedPushSeq(bag, topic, lastPushSeq, payload.pushSeq);
+    await advanceUnsubscribedPushSeq(bag, topic, lastPushSeq, payload);
     wakeLists(bag, topic, lacking);
     return;
   }
