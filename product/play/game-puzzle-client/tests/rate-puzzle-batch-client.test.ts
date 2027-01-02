@@ -16,9 +16,7 @@ import {
 const EXPECTED_NAMES = [
   'consumeQuota',
   'appendPuzzleInteraction',
-  'appendPuzzleInteraction',
   'consumeQuota',
-  'appendPuzzleInteraction',
   'appendPuzzleInteraction',
   'ratePuzzleAttempt',
 ];
@@ -40,8 +38,19 @@ test('solo puzzle ratings fold across intervening starts, moves, and charges at 
       JSON.parse(rateRow?.args ?? '{}')
     );
     expect(parsed.puzzleId).toBe('chess/p2');
+    expect(parsed.startedAt).toBeTruthy();
     expect(parsed.earlier?.map((entry) => entry.puzzleId)).toEqual([
       'chess/p1',
+    ]);
+    expect(parsed.earlier?.[0]?.startedAt).toBeTruthy();
+    const localStarts = await ctx.db.query(sql<{ puzzle_id: string }>`
+      SELECT puzzle_id FROM chess_puzzle_interactions
+      WHERE kind = 'started' AND deleted_at IS NULL
+      ORDER BY "at" ASC
+    `);
+    expect(localStarts.map((row) => row.puzzle_id)).toEqual([
+      'chess/p1',
+      'chess/p2',
     ]);
     const claims = await ctx.db.query(sql<{ mutation_id: string }>`
       SELECT DISTINCT mutation_id FROM sync_engine_optimistic_peer_rows

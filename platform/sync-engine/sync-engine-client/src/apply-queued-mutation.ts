@@ -30,7 +30,7 @@ import {
   type ChangeTiming,
   type JoinedChange,
   joinedChangeSql,
-  type OpenChange,
+  type OpenQueue,
   readOpenChange,
   takeIn,
 } from '@platform/sync-engine-snapshots-client/take-in-change';
@@ -158,7 +158,7 @@ type Attempt<A> = {
   readonly createdAt: string;
   readonly nowMs: number;
   readonly loadAst: () => Promise<AstMutationFallback>;
-  readonly open: Promise<OpenChange<A> | null>;
+  readonly open: Promise<OpenQueue<A>>;
 };
 
 function mintMutationId(createId: CreateId, nowMs: number): string {
@@ -219,17 +219,18 @@ function ownChangeSql<A>(
 
 type Queued<A> = {
   readonly wrapped: WrappedMutationDb;
+  readonly value: A;
   readonly joined: JoinedChange<A> | null;
   readonly isUrgent: boolean;
 };
 
 function choiceSql<A>(
   attempt: Attempt<A>,
-  { wrapped, joined, isUrgent }: Queued<A>
+  { wrapped, value: nextValue, joined, isUrgent }: Queued<A>
 ): readonly Sql<unknown>[] {
   const capture = wrapped.getCapture();
   const { args, createdAt, nowMs } = attempt;
-  const value = joined?.args ?? args.value;
+  const value = joined?.args ?? nextValue;
   const timing = {
     waitsUntil: isUrgent ? null : waitsUntil(args.mutation, value, nowMs),
     writes: capture.tables.length > 0 || joined?.optimisticWrites === true,
@@ -272,12 +273,12 @@ async function runOnto<A>(
   const wrapped = wrapMutationDbWithFallback(db, env, attempt.loadAst);
   if (mutation.execution !== 'server')
     await mutation.run({ tx: wrapped.tx, env }, value);
-  const joined = await takeIn({ tx: db, env }, mutation, await attempt.open, {
+  const shared = await takeIn({ tx: db, env }, mutation, await attempt.open, {
     args: value,
     mutationId: attempt.mutationId,
   });
-  if (joined === null) await linkMutationBlobs(db, blobLink(attempt));
-  return { wrapped, joined, isUrgent };
+  if (shared.joined === null) await linkMutationBlobs(db, blobLink(attempt));
+  return { wrapped, value: shared.args, joined: shared.joined, isUrgent };
 }
 
 function outcome<A>(

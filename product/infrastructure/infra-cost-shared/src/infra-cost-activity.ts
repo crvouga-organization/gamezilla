@@ -64,7 +64,7 @@ export function receiptCount(counts: ActionCounts, side: MeasuredSide): number {
     (counts.joinFriend ?? 0) +
     (counts.friendGame ?? 0) +
     (counts.puzzleFeed ?? 0) +
-    1.2 * (counts.puzzle ?? 0)
+    0.2 * (counts.puzzle ?? 0)
   );
 }
 

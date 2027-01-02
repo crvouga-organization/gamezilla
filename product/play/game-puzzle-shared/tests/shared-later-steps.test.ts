@@ -58,6 +58,13 @@ test('solo puzzle ratings batch across a visit and skip only unrelated puzzle st
     ...second,
     earlier: [earlier],
   });
+  expect(
+    RATE_PUZZLE_SHARED_LATER.takesIn?.join(
+      first,
+      { ...first, attemptKey: 'a1-repeat' },
+      5_000
+    )
+  ).toBeNull();
   const maySkip = RATE_PUZZLE_SHARED_LATER.takesIn?.maySkip;
   const check = (name: string, args: Record<string, unknown>) =>
     maySkip?.({ name, args: JSON.stringify(args) }, first, second);
@@ -86,6 +93,53 @@ test('solo puzzle ratings batch across a visit and skip only unrelated puzzle st
       )
     ).toEqual({});
   });
+});
+
+test('solo puzzle ratings absorb only matching waiting puzzle starts', () => {
+  const first = {
+    ownerId: 'alice',
+    puzzleId: 'chess/p1',
+    attemptKey: 'a1',
+    solveIdx: 0,
+    puzzleRating: 1500,
+    puzzleRatingDeviation: 80,
+    outcome: 'solved' as const,
+    scorePermille: 1000,
+  };
+  const absorb = RATE_PUZZLE_SHARED_LATER.absorbs;
+  const startAt = '2027-01-01T00:00:00.000Z';
+  const waiting = (id: string, args: Record<string, unknown>) => ({
+    id,
+    name: 'appendPuzzleInteraction',
+    args: JSON.stringify(args),
+    createdAt: startAt,
+  });
+  expect(
+    absorb?.(
+      waiting('s1', {
+        ownerId: 'alice',
+        puzzleId: 'chess/p1',
+        kind: 'started',
+      }),
+      first
+    )
+  ).toEqual({ ...first, startedAt: startAt });
+  expect(
+    absorb?.(
+      waiting('m1', { ownerId: 'alice', puzzleId: 'chess/p1', kind: 'moved' }),
+      first
+    )
+  ).toBeNull();
+  expect(
+    absorb?.(
+      waiting('s2', {
+        ownerId: 'alice',
+        puzzleId: 'chess/p2',
+        kind: 'started',
+      }),
+      first
+    )
+  ).toBeNull();
 });
 
 test('a step that was passed before it was sent leaves no position behind', async () => {
