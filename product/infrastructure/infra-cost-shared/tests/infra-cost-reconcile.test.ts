@@ -128,11 +128,11 @@ test('reconcileForecast scales 7-day readings and action counts to 30 days and f
     cloudflare: {
       ...weekReadings.cloudflare,
       workerRequests: weekReadings.cloudflare.workerRequests * 4,
-      objectRowsWritten: weekReadings.cloudflare.objectRowsWritten * 10,
+      objectRowsWritten: weekReadings.cloudflare.objectRowsWritten * 15,
     },
     planetscale: {
       ...weekReadings.planetscale,
-      sentBytes: weekReadings.planetscale.sentBytes * 5,
+      sentBytes: weekReadings.planetscale.sentBytes * 8,
     },
   };
   const result = reconcileForecast({

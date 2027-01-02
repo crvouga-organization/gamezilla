@@ -112,7 +112,7 @@ export const MEASURED_ACTIONS = {
   onlineMatch: {
     name: 'An online match, per person',
     before: [11, 68, 0, 312_284, 1, 6.5, 6, 6, 0, 2157.5, 0, 4499.5, 0],
-    now: [2, 30.5, 1, 10_520.5, 1, 1.5, 6, 3, 1.5, 197.5, 947, 428, 0],
+    now: [2, 29, 1, 10_520.5, 1, 1.5, 6, 3, 1.5, 197.5, 947, 428, 0],
   },
   joinFriend: {
     name: 'Joining a friend',
@@ -122,7 +122,7 @@ export const MEASURED_ACTIONS = {
   friendGame: {
     name: 'A game with a friend, per person',
     before: [22.5, 103, 0, 362_890.5, 2, 5, 15.5, 6.5, 0, 2849, 0, 759, 0],
-    now: [6, 26, 10.5, 10_987, 2, 3, 14.5, 2, 10, 470, 200, 214, 0],
+    now: [6, 25, 10.5, 10_987, 2, 3, 14.5, 2, 2, 470, 200, 214, 0],
   },
 } as const satisfies Readonly<Record<string, MeasuredAction>>;
 
