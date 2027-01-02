@@ -1,17 +1,20 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { usePreviewLabel } from '@platform/ui-client/preview-thumbnail';
-import { useParticipant } from '@product/game-ui-client/participants';
-import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
-import { BattleshipShipDock } from './battleship-ship-dock';
-import type { BattleshipShipClass } from './battleship-ships';
-import { BattleshipWholeBoard } from './battleship-target-layout';
+import { BattleshipShipDock } from '@product/game-board-ui-client/battleship-ship-dock';
+import type { BattleshipShipClass } from '@product/game-board-ui-client/battleship-ships';
+import { BattleshipWholeBoard } from '@product/game-board-ui-client/battleship-target-layout';
 import {
   CardTable,
   type CardTableCard,
   type CardTableSeat,
-} from './card-table';
-import { CellGridBoard, type CellGridCell } from './cell-grid-board';
+} from '@product/game-board-ui-client/card-table';
+import {
+  CellGridBoard,
+  type CellGridCell,
+} from '@product/game-board-ui-client/cell-grid-board';
+import { useParticipant } from '@product/game-ui-client/participants';
+import type { JSX } from '@solidjs/web';
+import { createMemo, For, Show } from 'solid-js';
 import styles from './counting-track.module.css';
 
 type PuzzleBoardMarks = {
@@ -114,7 +117,6 @@ type ChessDiagramProps = {
   readonly marks?: PuzzleBoardMarks | undefined;
 };
 
-/** Explain a chess position using the given pieces and annotations. */
 export function ChessDiagram(props: ChessDiagramProps): JSX.Element {
   return (
     <CellGridBoard
@@ -130,7 +132,6 @@ export function ChessDiagram(props: ChessDiagramProps): JSX.Element {
 
 const MAX_COUNTING_STEPS = 256;
 
-/** Represent the count required to reach a positive target. */
 export function CountingTrack(props: {
   target: number;
   current?: number;
@@ -208,7 +209,6 @@ function hull({ ship, cells }: FleetVessel) {
   } as const;
 }
 
-/** Show only the supplied vessels. With no active placement the chart is read-only. */
 export function FleetDiagram(props: {
   readonly testId: string;
   readonly label: string;
@@ -282,7 +282,6 @@ type PlayedCard = {
   readonly won?: string | undefined;
 };
 
-/** Show the cards already played to a trick without offering a private hand. */
 export function TrickDiagram(props: {
   readonly testId: string;
   readonly label: string;

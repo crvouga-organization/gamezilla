@@ -6,7 +6,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { CountingTrack } from '@product/game-board-ui-client/diagrams';
+import { CountingTrack } from '@product/game-board-ui-client/fixtures/diagrams';
 import type { ContentBody } from '@product/game-puzzle-shared/content-types';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For } from 'solid-js';

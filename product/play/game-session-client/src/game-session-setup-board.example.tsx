@@ -2,7 +2,7 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   FleetDiagram,
   type FleetVessel,
-} from '@product/game-board-ui-client/diagrams';
+} from '@product/game-board-ui-client/fixtures/diagrams';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';

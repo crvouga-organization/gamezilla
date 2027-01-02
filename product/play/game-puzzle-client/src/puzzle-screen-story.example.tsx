@@ -1,5 +1,5 @@
 import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
-import { ChessDiagram } from '@product/game-board-ui-client/diagrams';
+import { ChessDiagram } from '@product/game-board-ui-client/fixtures/diagrams';
 import { StudyPosition } from '@product/game-companion-client/review';
 import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
 import type { PuzzleHistoryPly } from '@product/game-puzzle-shared/move-history';

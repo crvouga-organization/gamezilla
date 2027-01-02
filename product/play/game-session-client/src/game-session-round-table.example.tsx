@@ -1,5 +1,5 @@
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
-import { TrickDiagram } from '@product/game-board-ui-client/diagrams';
+import { TrickDiagram } from '@product/game-board-ui-client/fixtures/diagrams';
 import type { JSX } from '@solidjs/web';
 
 const LAST_TRICK = [

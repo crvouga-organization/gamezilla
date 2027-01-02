@@ -3,7 +3,7 @@ import { labelInName } from '@platform/a11y-shared/name-rules';
 import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
-import { CountingTrack } from '@product/game-board-ui-client/diagrams';
+import { CountingTrack } from '@product/game-board-ui-client/fixtures/diagrams';
 import { PuzzlePackEditorView } from '@product/puzzle-pack-builder-client/puzzle-pack-editor-view';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

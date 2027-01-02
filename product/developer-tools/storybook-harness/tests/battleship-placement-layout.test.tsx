@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BattleshipPlacementLayout } from '@product/game-board-ui-client/battleship-placement-layout';
+import { BattleshipPlacementLayout } from '@product/battleship-board-client/placement-layout';
 import { screen } from '@solidjs/testing-library';
 import { renderUi } from './render';
 
@@ -44,7 +44,7 @@ test('on a phone the commands get a full row, never the strip beside the map', (
   const sheet = readFileSync(
     join(
       import.meta.dirname,
-      '../../../play/game-board-ui-client/src/battleship-placement-layout/battleship-placement-layout.module.css'
+      '../../../games/battleship/battleship-board-client/src/placement-layout/battleship-placement-layout.module.css'
     ),
     'utf8'
   );

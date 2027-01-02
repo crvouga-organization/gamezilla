@@ -5,6 +5,7 @@
   "exports": {
     "./deployment": "./src/deployment.tsx",
     "./encounter": "./src/encounter.tsx",
+    "./placement-layout": "./src/placement-layout/index.tsx",
     "./waters": "./src/waters.tsx"
   },
   "scripts": {
