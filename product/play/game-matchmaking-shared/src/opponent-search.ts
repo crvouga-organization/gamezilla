@@ -248,6 +248,7 @@ async function queueSearch(
     readonly prefetchedRating?: Promise<number> | undefined;
     readonly prefetchedGames?: PrefetchedSearchGames | undefined;
     readonly device?: PreparedSearchDevice | undefined;
+    readonly deferWrites?: (writes: readonly Promise<unknown>[]) => void;
   }
 ): Promise<string | null> {
   const { input, control, now, prefetchedRating, prefetchedGames } = args;
@@ -262,19 +263,24 @@ async function queueSearch(
     schema: OPPONENT_SEARCH_SCHEMA,
     beginGuard: args.device?.guard,
     authorizeBegin: () => requireSearchLimits(ctx, games, prefetchedGames),
-  }).begin({
-    ownerId: ctx.env.actorId,
-    requestId: input.requestId,
-    data: searchData(control, rules, {
-      monitor:
-        ctx.env.synthetic === true &&
-        (await isMonitorAccount(ctx.tx, ctx.env.actorId)),
-      rating: searchedRating,
-      stakes: stakesOf(input),
-    }),
-    formulas: OPPONENT_SEARCH_FORMULAS,
-    groupSize: gameSides(rules.forControl(control.id)).length,
-  });
+  }).begin(
+    {
+      ownerId: ctx.env.actorId,
+      requestId: input.requestId,
+      data: searchData(control, rules, {
+        monitor:
+          ctx.env.synthetic === true &&
+          (await isMonitorAccount(ctx.tx, ctx.env.actorId)),
+        rating: searchedRating,
+        stakes: stakesOf(input),
+      }),
+      formulas: OPPONENT_SEARCH_FORMULAS,
+      groupSize: gameSides(rules.forControl(control.id)).length,
+    },
+    args.deferWrites === undefined
+      ? undefined
+      : { deferWrites: args.deferWrites }
+  );
   if (result.outcome === 'unavailable')
     throw new MutationError(
       'CHESS_UNAVAILABLE',
@@ -394,11 +400,13 @@ async function publishStartedSearch(
     readonly participantId: string | null;
     readonly startedAtMs: number;
     readonly device?: PreparedSearchDevice | undefined;
+    readonly queuedWrites?: readonly Promise<unknown>[];
   }
 ): Promise<void> {
   const { input, control, participantId, startedAtMs } = args;
   const iso = new Date(startedAtMs).toISOString();
   const writes = [
+    ...(args.queuedWrites ?? []),
     args.device?.claim?.(iso),
     endRematchOffer(ctx, iso),
     participantId === null
@@ -486,6 +494,7 @@ export async function beginOpponentSearch(
   const serverNow = ctx.env.serverNow;
   if (serverNow === undefined) return;
   const now = () => serverNow().getTime();
+  let queuedWrites: readonly Promise<unknown>[] = [];
   const participantId = await queueSearch(ctx, {
     input,
     control,
@@ -493,6 +502,9 @@ export async function beginOpponentSearch(
     prefetchedRating: reconciled ? undefined : gates.rating,
     prefetchedGames: reconciled ? undefined : prefetchedGames,
     device,
+    deferWrites: (writes) => {
+      queuedWrites = writes;
+    },
   });
   await publishStartedSearch(ctx, {
     input,
@@ -500,5 +512,6 @@ export async function beginOpponentSearch(
     participantId,
     startedAtMs: now(),
     device,
+    queuedWrites,
   });
 }

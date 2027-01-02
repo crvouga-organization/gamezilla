@@ -30,7 +30,7 @@ test('a changed current ID with an invisible wait is rechecked before joining an
       const tx = propagateRequestMeta<SqlTx>(raw, {
         async query(statement) {
           const rows = await raw.query(statement);
-          if (statement.sql.includes('WITH locked_owner')) {
+          if (statement.sql.includes('locked_owner AS')) {
             await raw.run(sql`INSERT INTO matchmaking_waiting (id, owner_id)
               VALUES ('earlier', 'alice')`);
             published = true;

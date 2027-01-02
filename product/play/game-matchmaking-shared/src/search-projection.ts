@@ -23,12 +23,38 @@ export async function projectFormedOpponentSearches(
   tx: SqlTx,
   args: {
     readonly participantIds: readonly string[];
+    readonly participants?: readonly {
+      readonly id: string;
+      readonly ownerId: string;
+      readonly joinedAtMs: number;
+      readonly formulas?: unknown;
+    }[];
     readonly matchId: string;
     readonly timeControl: string;
     readonly nowMs: number;
   }
 ): Promise<void> {
   const iso = new Date(args.nowMs).toISOString();
+  if (
+    args.participants !== undefined &&
+    args.participants.length > 0 &&
+    args.participants.every((p) => p.formulas !== undefined)
+  ) {
+    await tx.run(sql`INSERT INTO chess_opponent_searches
+      (id, owner_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, created_at, updated_at, deleted_at)
+      VALUES ${join(
+        args.participants.map(
+          (p) =>
+            sql`(${p.ownerId}, ${p.ownerId}, ${p.id}, ${'matched'}, ${args.matchId}, ${p.joinedAtMs},
+              ${args.nowMs}, ${JSON.stringify(p.formulas)}, ${args.timeControl}, ${iso}, ${iso}, ${null})`
+        )
+      )}
+      ON CONFLICT (id) DO UPDATE SET search_id = excluded.search_id, standing = excluded.standing,
+        match_id = excluded.match_id, joined_at_ms = excluded.joined_at_ms,
+        observed_at_ms = excluded.observed_at_ms, formulas = excluded.formulas,
+        time_control = excluded.time_control, updated_at = excluded.updated_at, deleted_at = excluded.deleted_at`);
+    return;
+  }
   const participantIds: readonly string[] = args.participantIds;
   await tx.run(sql`INSERT INTO chess_opponent_searches
     (id, owner_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, created_at, updated_at, deleted_at)

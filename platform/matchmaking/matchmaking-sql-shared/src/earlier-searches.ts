@@ -16,12 +16,11 @@ export const EARLIER_SEARCH_TABLES = [
   matchmakingMatched,
 ].map(({ name }) => name);
 
-export async function forgetEarlierSearches(
+export async function readEarlierSearchIds(
   tx: SqlTx,
-  { ownerId, nowMs }: { readonly ownerId: string; readonly nowMs: number }
-): Promise<void> {
+  ownerId: string
+): Promise<readonly string[]> {
   assert.nonEmptyString(ownerId, 'only an owner has earlier searches');
-  const keptSince = new Date(nowMs - REQUESTS_KEPT_MS).toISOString();
   const earlier = await tx.query(sql<{ id: string }>`
     SELECT w.id FROM matchmaking_waiting AS w
      WHERE w.owner_id = ${ownerId} AND w.deleted_at IS NOT NULL
@@ -29,8 +28,24 @@ export async function forgetEarlierSearches(
              SELECT 1 FROM matchmaking_owners AS o
               WHERE o.id = w.owner_id AND o.current_id = w.id)
      ORDER BY w.id LIMIT ${FORGOTTEN_AT_ONCE}`);
-  if (earlier.length === 0) return;
-  const ids: readonly string[] = earlier.map(({ id }) => id);
+  return earlier.map(({ id }) => id);
+}
+
+export async function deleteEarlierSearches(
+  tx: SqlTx,
+  {
+    ownerId,
+    nowMs,
+    ids,
+  }: {
+    readonly ownerId: string;
+    readonly nowMs: number;
+    readonly ids: readonly string[];
+  }
+): Promise<void> {
+  assert.nonEmptyString(ownerId, 'only an owner has earlier searches');
+  if (ids.length === 0) return;
+  const keptSince = new Date(nowMs - REQUESTS_KEPT_MS).toISOString();
   await Promise.all([
     tx.run(sql<void>`
       DELETE FROM matchmaking_requests
@@ -50,4 +65,12 @@ export async function forgetEarlierSearches(
       sql<void>`DELETE FROM matchmaking_waiting WHERE matchmaking_waiting.id IN (${join(ids)})`
     ),
   ]);
+}
+
+export async function forgetEarlierSearches(
+  tx: SqlTx,
+  { ownerId, nowMs }: { readonly ownerId: string; readonly nowMs: number }
+): Promise<void> {
+  const ids = await readEarlierSearchIds(tx, ownerId);
+  await deleteEarlierSearches(tx, { ownerId, nowMs, ids });
 }

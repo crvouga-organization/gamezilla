@@ -18,7 +18,10 @@ import { matchChoiceOf, stakesOf } from './match-choice';
 import { standInSides } from './match-turn-limit';
 import { matchWinners } from './match-winners';
 import { decodeTurnTimes } from './multiplayer-clock';
-import { rateMultiplayerRound } from './multiplayer-rating';
+import {
+  type MultiplayerRating,
+  rateMultiplayerRound,
+} from './multiplayer-rating';
 import { multiplayerOwner, multiplayerSides } from './multiplayer-roster';
 import { MultiplayerRatingRepository } from './rating-repository';
 import {
@@ -161,6 +164,7 @@ export async function rateFinishedGame(
   options?: {
     readonly waitingOwners?: readonly string[];
     readonly deferPersist?: (persist: () => Promise<void>) => void;
+    readonly prelockedRatings?: ReadonlyMap<string, MultiplayerRating>;
   }
 ): Promise<MultiplayerGame> {
   const control = matchChoiceOf(game.time_control);
@@ -176,7 +180,11 @@ export async function rateFinishedGame(
     return game;
   }
   const pool = control.ratingPool;
-  const priorByOwner = await ratings.readManyForUpdate(owners, pool, nowMs);
+  const priorByOwner =
+    options?.prelockedRatings !== undefined &&
+    owners.every((id) => options.prelockedRatings?.has(id))
+      ? options.prelockedRatings
+      : await ratings.readManyForUpdate(owners, pool, nowMs);
   const prior = owners.map((id) => present(priorByOwner.get(id), 'prior'));
   const deltas: Partial<MultiplayerGame> = {};
   const updates: RatingUpdate[] = [];
