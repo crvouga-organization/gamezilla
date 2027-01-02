@@ -9,7 +9,6 @@ on:
 permissions:
   contents: read
 
-# The newest release waits for the check that runs, and replaces older waiters.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false

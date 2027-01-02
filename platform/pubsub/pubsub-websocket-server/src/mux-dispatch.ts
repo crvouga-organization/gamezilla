@@ -42,7 +42,7 @@ export function muxByteLimitOf(frame: MuxClientFrame): number {
     : MAX_MUX_TELEMETRY_BYTES;
 }
 
-export type MuxDispatchResult =
+type MuxDispatchResult =
   | { readonly kind: 'none' }
   | {
       readonly kind: 'revoked';
@@ -106,7 +106,7 @@ async function runObsMux(
     : { kind: 'none' };
 }
 
-export async function runMuxHandler(
+async function runMuxHandler(
   handler: HubMuxHandler,
   identity: HubMuxIdentity,
   frame: MuxClientFrame,

@@ -282,6 +282,7 @@ test('a line points at the control and cells it names while it plays, then lets 
 });
 
 // regression: companion-must-be-visible-while-speaking
+// regression: puzzle-commentary-outlives-the-puzzle
 test('leaving the screen silences active speech in every scope, including bot games', async () => {
   const lines: { text: string; enabled: boolean }[] = [];
   const [onScreen, setOnScreen] = createSignal(true);

@@ -208,7 +208,6 @@ jobs:
   exploratory-testing-handoff:
     name: exploratory-testing:handoff
     needs: exploratory-testing-report
-    # A run that the repository token dispatched completes without starting Ops Exploratory Findings.
     if: "always() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'"
     runs-on: ubuntu-24.04
     timeout-minutes: 5

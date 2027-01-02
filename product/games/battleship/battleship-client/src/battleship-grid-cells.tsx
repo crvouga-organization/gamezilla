@@ -246,7 +246,7 @@ function createMulberry(seed: number): () => number {
   };
 }
 
-export function createBotAimPreview(options: {
+function createBotAimPreview(options: {
   readonly active: Accessor<boolean>;
   readonly position: Accessor<string>;
   readonly difficulty: Accessor<BotDifficulty | undefined>;
