@@ -27,7 +27,7 @@ export type ContentJourneySection = 'play' | 'build' | 'history';
 
 const SECTIONS: Record<
   ContentJourneySection,
-  { readonly choice: string; readonly mark: string }
+  { readonly choice: string; readonly mark: string; readonly through?: string }
 > = {
   play: {
     choice: Handles.spaceMode('puzzle-library'),
@@ -39,6 +39,7 @@ const SECTIONS: Record<
   },
   history: {
     choice: Handles.spaceMode('history'),
+    through: Handles.gameChoice('puzzle-history'),
     mark: 'content-library-history',
   },
 };
@@ -314,16 +315,23 @@ async function stepBackTowardSection(
 
 export async function openContentSection(
   device: ContentJourneyDevice,
-  section: ContentJourneySection
+  section: ContentJourneySection,
+  chooseGame?: () => Promise<void>
 ): Promise<void> {
   const ui = device.ui;
-  const { choice, mark } = SECTIONS[section];
+  const { choice, mark, through } = SECTIONS[section];
   for (let steps = 0; steps < SECTION_STEPS; steps += 1) {
     await ui
       .get(mark)
       .wait('visible', { ...device, visibleOr: [choice, ...SETTLED] });
     if (await ui.get(mark).isVisible()) return;
     if (await confirmExit(device)) continue;
+    if (through !== undefined && (await ui.get(choice).isVisible())) {
+      await ui.get(choice).tap(device);
+      await chooseGame?.();
+      await tapSectionChoice(device, through, mark);
+      continue;
+    }
     if (await ui.get(choice).isVisible()) {
       await tapSectionChoice(device, choice, mark);
       continue;

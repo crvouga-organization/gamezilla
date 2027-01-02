@@ -1,18 +1,19 @@
 import { expect, test } from 'bun:test';
 import { discoverJourneyContent } from '@product/game-puzzle-harness/content-journey-discovery';
+import { Handles } from '@product/test-ids-shared/handles';
 import { journeyScreensDriver } from './journey-screens-driver';
 
 const EDITION = 'content-published-cc620be7-d4cb-44c0-9da7-7afebdc5395a';
 
 const LIBRARY = ['content-library', 'content-play-packs'];
 const MORE = 'content-more-published';
-const PLAY = 'game-choice-puzzle-library';
+const PLAY = Handles.spaceMode('puzzle-library');
 
 test('discovery opens Puzzle Packs, then scrolls through later pages before opening the requested edition (regression: live-content-discovery-first-page)', async () => {
   const device = journeyScreensDriver({
     start: 'choices',
     screens: {
-      choices: ['game-choices', PLAY],
+      choices: [Handles.spaceModes, PLAY],
       'page-1': [...LIBRARY, MORE],
       'page-2': [...LIBRARY, MORE],
       'page-3': [...LIBRARY, EDITION],

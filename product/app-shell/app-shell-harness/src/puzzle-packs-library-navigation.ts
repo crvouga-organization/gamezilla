@@ -80,7 +80,9 @@ export async function openPuzzlePacksLibrary(
     });
   }
   await dismissGameResult(ui, JOURNEY_WAIT_MS);
-  await openContentSection({ ui, timeoutMs: JOURNEY_WAIT_MS }, section);
+  await openContentSection({ ui, timeoutMs: JOURNEY_WAIT_MS }, section, () =>
+    selectSpaceGameInMode(ui, gameId)
+  );
   if (await ui.get(Handles.spaceGameSelect).isVisible()) {
     await selectSpaceGameInMode(ui, gameId);
   }

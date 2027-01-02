@@ -4,16 +4,18 @@ import {
   contentSectionOf,
   contentTap,
   leaveContentStage,
+  openContentSection,
 } from '@product/game-puzzle-harness/content-journey-device';
+import { Handles } from '@product/test-ids-shared/handles';
 import { journeyScreensDriver } from './journey-screens-driver';
 
 const DRAFT = 'content-draft-ffcf8f02-68a8-421c-a9b8-f92873bbaa61';
 
-const PLAY = 'game-choice-puzzle-library';
-const BUILD = 'game-choice-puzzle-build';
+const PLAY = Handles.spaceMode('puzzle-library');
+const BUILD = Handles.spaceMode('puzzle-build');
 
 const SCREENS = {
-  choices: ['game-choices', PLAY, BUILD],
+  choices: [Handles.spaceModes, PLAY, BUILD],
   packs: ['content-library', 'content-play-packs', 'content-bundled-b1'],
   creations: [
     'content-library',
@@ -58,6 +60,33 @@ test('opens Build puzzles from the game choices before the draft listed there', 
   await contentTap({ ui: device.ui, timeoutMs: 100 }, DRAFT);
   expect(device.taps).toEqual([BUILD, DRAFT]);
   expect(device.screen()).toBe('board');
+});
+
+test('past puzzles are reached through the history of the chosen game', async () => {
+  const history = Handles.spaceMode('history');
+  const puzzles = Handles.gameChoice('puzzle-history');
+  const device = journeyScreensDriver({
+    start: 'modes',
+    screens: {
+      modes: [Handles.spaceModes, history],
+      games: ['game-history-home', puzzles],
+      puzzles: ['content-library', 'content-library-history'],
+    },
+    leads: {
+      [`modes:${history}`]: 'games',
+      [`games:${puzzles}`]: 'puzzles',
+    },
+  });
+  const chosen: string[] = [];
+  await openContentSection(
+    { ui: device.ui, timeoutMs: 100 },
+    'history',
+    async () => {
+      chosen.push(device.screen());
+    }
+  );
+  expect(chosen).toEqual(['games']);
+  expect(device.taps).toEqual([history, puzzles]);
 });
 
 test('from Puzzle Packs, the journey goes Back to the choices before opening Build', async () => {

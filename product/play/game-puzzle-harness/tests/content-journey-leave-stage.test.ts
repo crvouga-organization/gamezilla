@@ -4,7 +4,10 @@ import {
   openContentPlace,
   openContentSection,
 } from '@product/game-puzzle-harness/content-journey-device';
+import { Handles } from '@product/test-ids-shared/handles';
 import { journeyScreensDriver } from './journey-screens-driver';
+
+const BUILD = Handles.spaceMode('puzzle-build');
 
 const SCREENS = {
   attempt: ['content-attempt', 'content-open-progress'],
@@ -82,7 +85,7 @@ const DEFERRED_BUILDER_SCREENS = {
   library: ['content-library', 'content-library-mine'],
   play: ['content-library', 'content-play-packs'],
   playTapped: ['content-library', 'content-play-packs'],
-  choices: ['game-choices', 'game-choice-puzzle-build'],
+  choices: [Handles.spaceModes, BUILD],
   board: [
     'content-author',
     'content-author-stage',
@@ -170,13 +173,13 @@ test('switching library sections waits for a deferred Back to leave the current 
     leads: {
       'play:nav-back': 'playTapped',
       'playTapped:nav-back': 'playTapped',
-      'choices:game-choice-puzzle-build': 'library',
+      [`choices:${BUILD}`]: 'library',
     },
     arrives: { playTapped: 'choices' },
   });
 
   await openContentSection({ ui: device.ui, timeoutMs: 100 }, 'build');
 
-  expect(device.taps).toEqual(['nav-back', 'game-choice-puzzle-build']);
+  expect(device.taps).toEqual(['nav-back', BUILD]);
   expect(device.screen()).toBe('library');
 });

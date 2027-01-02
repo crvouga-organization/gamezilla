@@ -1,3 +1,4 @@
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import {
   defaultMatchChoice,
   matchChoiceOf,
@@ -259,6 +260,18 @@ type FindingLookContext = {
   readonly log: LookLog;
 };
 
+/** An open match of this game hides the picker behind a way back to it. */
+async function goesBackToMatch(c: FindingLookContext): Promise<boolean> {
+  const go = c.ui.get('return-to-game-go');
+  if (!(await go.isVisible())) return false;
+  const { game } = await multiplayerView(c.s, c.actor);
+  const rules =
+    game && findPositionRules(c.s.harness.composition.app.turnGames, game.fen);
+  if (rules?.id !== c.gameId) return false;
+  await go.tap();
+  return true;
+}
+
 async function towardsFindingStep(
   c: FindingLookContext
 ): Promise<boolean | null> {
@@ -269,6 +282,7 @@ async function towardsFindingStep(
     `[${[...look.visible].join(', ')}] stage=${String(look.stage)} step=${String(step)}`
   );
   if (step === 'arrived') {
+    if (await goesBackToMatch(c)) return null;
     if (await chooseSpaceGameAndMode(c.s, c.ui, c.gameId)) return null;
     return true;
   }
