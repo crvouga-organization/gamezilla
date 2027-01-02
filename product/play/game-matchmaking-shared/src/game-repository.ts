@@ -4,7 +4,6 @@ import {
   changeAvailabilities,
   lockOwners,
 } from '@platform/matchmaking-sql-shared/owner-repository';
-import { emitTamperRefusal } from '@platform/room-shared/types';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { idents, join } from '@platform/sql-shared/sql';
 import {
@@ -13,7 +12,6 @@ import {
 } from '@platform/sync-engine-shared/captured-image';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
 import {
   hydrateSettledGamePgn,
   loadedTurnTimesFor,
@@ -25,6 +23,13 @@ import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { commandReceiptId } from './durable-names';
 import { coloursQuery } from './game-colours';
+import {
+  assertMutableOrSettledAgreement,
+  pinGameFacts,
+  type UpdateRowOptions,
+  updateGameRow,
+  updateSettledGameAgreements,
+} from './game-row-updates';
 import {
   ownedGameWhere,
   readOwnedTimeControl,
@@ -41,9 +46,8 @@ import { decodeTurnTimes, stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
 import { multiplayerOwner, multiplayerPeople } from './multiplayer-roster';
-import { publishMatchGame } from './publish-match-game';
+import { publishMatchGame, settledCapturedPatch } from './publish-match-game';
 import { rateFinishedGame, recordThinkingTimes } from './rate-finished-game';
-import { RATING_DIFF_KEYS, SETTLED_IMMUTABLE_KEYS } from './settled-fields';
 import { recordGameTransition } from './telemetry';
 import { isDailyTimeControl } from './time-control';
 
@@ -103,77 +107,6 @@ function publishedStates(
   return ended ? [announce, game] : [announce];
 }
 
-const SETTLED_CORE_FIELDS = [...SETTLED_IMMUTABLE_KEYS, ...RATING_DIFF_KEYS];
-function settledCoreDiffers(
-  before: MultiplayerGame,
-  after: MultiplayerGame
-): boolean {
-  return (
-    stakesOf(before) !== stakesOf(after) ||
-    SETTLED_CORE_FIELDS.some(
-      (field) => (before[field] ?? null) !== (after[field] ?? null)
-    )
-  );
-}
-
-function assertMutableOrSettledAgreement(
-  before: MultiplayerGame,
-  after: MultiplayerGame
-): void {
-  if (before.outcome === 'ongoing' || !settledCoreDiffers(before, after))
-    return;
-  emitTamperRefusal({
-    code: 'settled_match_mutation_blocked',
-    layer: 'matchmaking',
-    reason: 'blocked mutation of settled multiplayer game state',
-  });
-  throw new MutationError(
-    'CHESS_GAME_OVER',
-    'A settled multiplayer game cannot be altered.'
-  );
-}
-
-const orNull = <T>(v: T | null | undefined): T | null => v ?? null;
-
-type UpdateRowOptions = {
-  readonly turnTime?: string;
-  readonly archived?: boolean;
-  readonly clearPgn?: boolean;
-};
-
-function updateGameRow(
-  game: MultiplayerGame,
-  before: MultiplayerGame,
-  nowMs: number,
-  options?: UpdateRowOptions
-) {
-  const archived = options?.archived === true;
-  const pgn = options?.clearPgn ? '' : game.pgn;
-  return sql`UPDATE chess_multiplayer_games SET fen = ${game.fen}, pgn = ${pgn},
-      turn_times = CASE WHEN ${archived} THEN NULL WHEN ${options?.turnTime !== undefined} THEN COALESCE(turn_times, '') || ${options?.turnTime ?? null} ELSE turn_times END,
-      revision = ${game.revision}, turn = ${game.turn}, outcome = ${game.outcome}, winners = ${orNull(game.winners)}, reason = ${game.reason},
-      white_ms = ${game.white_ms}, black_ms = ${game.black_ms}, clock_at_ms = ${game.clock_at_ms}, paused_at_ms = ${game.paused_at_ms},
-      draw_offer_by = ${game.draw_offer_by}, rematch_offer_by = ${game.rematch_offer_by},
-      white_rating_diff = ${game.white_rating_diff}, black_rating_diff = ${game.black_rating_diff},
-      red_ms = ${orNull(game.red_ms)}, blue_ms = ${orNull(game.blue_ms)}, red_rating_diff = ${orNull(game.red_rating_diff)}, blue_rating_diff = ${orNull(game.blue_rating_diff)},
-      draw_votes = ${orNull(game.draw_votes)}, rematch_votes = ${orNull(game.rematch_votes)},
-      turn_due_ms = ${orNull(game.turn_due_ms)}, turn_due_revision = ${orNull(game.turn_due_revision)}, stand_ins = ${orNull(game.stand_ins)}, seat_changes = ${orNull(game.seat_changes)},
-      setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()}
-      WHERE id = ${game.id} AND outcome = 'ongoing' AND revision = ${before.revision} AND fen = ${before.fen} AND pgn = ${before.pgn} AND deleted_at IS NULL`;
-}
-
-function updateSettledGameAgreements(
-  game: MultiplayerGame,
-  expectedRevision: number,
-  nowMs: number
-) {
-  return sql`UPDATE chess_multiplayer_games SET revision = ${game.revision},
-      draw_offer_by = ${game.draw_offer_by}, rematch_offer_by = ${game.rematch_offer_by},
-      draw_votes = ${game.draw_votes ?? null}, rematch_votes = ${game.rematch_votes ?? null},
-      updated_at = ${new Date(nowMs).toISOString()}
-      WHERE id = ${game.id} AND outcome <> 'ongoing' AND revision = ${expectedRevision} AND deleted_at IS NULL`;
-}
-
 type SaveGameWrite = {
   readonly server: boolean;
   readonly decidedInRoom?: boolean;
@@ -185,26 +118,6 @@ type SaveGameWrite = {
     readonly synthetic?: boolean;
   };
 };
-
-function pinGameFacts(
-  before: MultiplayerGame,
-  after: MultiplayerGame
-): MultiplayerGame {
-  if (
-    before.id !== after.id ||
-    before.revision > after.revision ||
-    positionEdition(before.fen) !== positionEdition(after.fen)
-  )
-    throw new MutationError(
-      'CHESS_GAME_CONFLICT',
-      'The match identity changed.'
-    );
-  return {
-    ...after,
-    stakes: before.stakes ?? null,
-    time_control: before.time_control,
-  };
-}
 
 export class MultiplayerGameRepository {
   constructor(private readonly tx: SqlTx) {}
@@ -385,10 +298,11 @@ export class MultiplayerGameRepository {
         ? await this.prepareFinishedSave(before, stopped, nowMs, turnTime)
         : { game: stopped, persistRating: undefined, end: null };
     const ratingWrite = persistRating?.();
-    const opts = {
+    const opts: UpdateRowOptions = {
       ...(turnTime === undefined ? {} : { turnTime }),
       archived: end !== null,
       clearPgn: end?.writesArchive === true,
+      ...(end === null ? {} : { compaction: end.compaction }),
     };
     const written = this.persistUpdate(before, game, nowMs, opts);
     if (!server) {
@@ -396,35 +310,56 @@ export class MultiplayerGameRepository {
       await this.patchSavedPgn(game, ended, false);
       return game;
     }
-    const followed = Promise.all([
-      end?.archive(),
-      ...(ratingWrite === undefined ? [] : [ratingWrite]),
-      ...(end === null
-        ? []
-        : [
-            recordThinkingTimes(
-              this.tx,
-              { ...game, turn_times: end.fullTurnTimes },
-              nowMs
-            ),
-          ]),
-      ...(ended
-        ? [prefetchMultiplayerTopics(this.tx, multiplayerPeople(game))]
-        : []),
-      ...publishedStates(game, ended, write.announce).map((s) =>
-        this.publishSaved(s, nowMs, publish, !ended)
-      ),
-      this.afterServerWrite(before, game, nowMs, {
-        ended,
-        synthetic: publish?.synthetic,
-        serverNow: publish?.serverNow,
-      }),
-    ]);
+    const followed = this.runServerFollowUps(before, game, nowMs, {
+      ended,
+      end,
+      ratingWrite,
+      announce: write.announce,
+      publish,
+    });
     await Promise.allSettled([written, followed]);
     await written;
     const [archivedPgn] = await followed;
     await this.patchSavedPgn(game, ended, true, archivedPgn);
     return game;
+  }
+
+  private runServerFollowUps(
+    before: MultiplayerGame,
+    game: MultiplayerGame,
+    nowMs: number,
+    ctx: {
+      readonly ended: boolean;
+      readonly end: Awaited<ReturnType<typeof readAndPrepareEnd>> | null;
+      readonly ratingWrite: Promise<void> | undefined;
+      readonly announce: MultiplayerGame | undefined;
+      readonly publish: SaveGameWrite['publish'];
+    }
+  ) {
+    return Promise.all([
+      ctx.end?.archive(),
+      ...(ctx.ratingWrite === undefined ? [] : [ctx.ratingWrite]),
+      ...(ctx.end === null
+        ? []
+        : [
+            recordThinkingTimes(
+              this.tx,
+              { ...game, turn_times: ctx.end.fullTurnTimes },
+              nowMs
+            ),
+          ]),
+      ...(ctx.ended
+        ? [prefetchMultiplayerTopics(this.tx, multiplayerPeople(game))]
+        : []),
+      ...publishedStates(game, ctx.ended, ctx.announce).map((s) =>
+        this.publishSaved(s, nowMs, ctx.publish, !ctx.ended)
+      ),
+      this.afterServerWrite(before, game, nowMs, {
+        ended: ctx.ended,
+        synthetic: ctx.publish?.synthetic,
+        serverNow: ctx.publish?.serverNow,
+      }),
+    ]);
   }
 
   private async patchSavedPgn(
@@ -439,13 +374,15 @@ export class MultiplayerGameRepository {
       !hasCapturedImage(this.tx, 'chess_multiplayer_games', game.id)
     )
       return;
-    const pgn =
-      archivedPgn?.() ??
-      (server && game.pgn === ''
-        ? (await hydrateSettledGamePgn(this.tx, game)).pgn
-        : game.pgn);
-    if (pgn.length > 0)
-      patchCapturedImage(this.tx, 'chess_multiplayer_games', game.id, { pgn });
+    const hydrated =
+      archivedPgn !== undefined
+        ? { ...game, pgn: archivedPgn() }
+        : server && (game.pgn === '' || game.fen === '')
+          ? await hydrateSettledGamePgn(this.tx, game)
+          : game;
+    const patch = settledCapturedPatch(hydrated);
+    if (Object.keys(patch).length > 0)
+      patchCapturedImage(this.tx, 'chess_multiplayer_games', game.id, patch);
   }
 
   private publishSaved(

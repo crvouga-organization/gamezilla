@@ -28,6 +28,28 @@ function sessionColumnsOf(
   return columns;
 }
 
+function mergeArchivedBegunRow(
+  row: Record<string, unknown>,
+  archived: Record<string, unknown>
+): Record<string, unknown> {
+  return {
+    ...sessionColumnsOf(row),
+    white_id: archived['white_id'],
+    black_id: archived['black_id'],
+    red_id: archived['red_id'],
+    blue_id: archived['blue_id'],
+    fen: row['fen'] || archived['fen'],
+    pgn: row['pgn'] || archived['pgn'],
+    reason: row['reason'] || archived['reason'],
+    white_rating: row['white_rating'] ?? archived['white_rating'],
+    black_rating: row['black_rating'] ?? archived['black_rating'],
+    white_rating_diff:
+      row['white_rating_diff'] ?? archived['white_rating_diff'],
+    black_rating_diff:
+      row['black_rating_diff'] ?? archived['black_rating_diff'],
+  };
+}
+
 export function decodeUnionSessionGameRow(
   row: Record<string, unknown>,
   chessCodec?: ChessHistoryCodecPort
@@ -53,15 +75,9 @@ export function decodeUnionSessionGameRow(
     },
     chessCodec
   );
-  if (Number(row['mh_begun']) !== 1) return archived;
-  return {
-    ...sessionColumnsOf(row),
-    white_id: archived['white_id'],
-    black_id: archived['black_id'],
-    red_id: archived['red_id'],
-    blue_id: archived['blue_id'],
-    pgn: row['pgn'] || archived['pgn'],
-  };
+  return Number(row['mh_begun']) !== 1
+    ? archived
+    : mergeArchivedBegunRow(row, archived);
 }
 
 function hydrateReplayFields(

@@ -60,13 +60,14 @@ function stripArchiveColumns(
 ): Record<string, unknown> {
   if (
     !('mh_m' in row) &&
+    !('mh_r' in row) &&
     !('mh_p' in row) &&
     !('mh_w' in row) &&
     !('mh_b' in row)
   ) {
     return row;
   }
-  const { mh_m: _m, mh_p: _p, mh_w: _w, mh_b: _b, ...clean } = row;
+  const { mh_m: _m, mh_r: _r, mh_p: _p, mh_w: _w, mh_b: _b, ...clean } = row;
   return clean;
 }
 
@@ -134,7 +135,7 @@ export const multiplayerSpaceQuery = defineQuery({
     const needsArchive = kept.some(
       (game) =>
         game['outcome'] !== 'ongoing' &&
-        game['pgn'] === '' &&
+        (game['pgn'] === '' || game['fen'] === '') &&
         game['mh_p'] != null
     );
     const hydratedGames = needsArchive

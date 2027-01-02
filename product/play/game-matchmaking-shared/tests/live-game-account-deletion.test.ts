@@ -10,14 +10,11 @@ import {
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
-import sql from '@platform/sql-shared/sql';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { withdrawMultiplayer } from '@product/game-matchmaking-shared/account-privacy';
-import {
-  bothHaveMoved,
-  type MultiplayerGame,
-} from '@product/game-matchmaking-shared/game-state';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import { bothHaveMoved } from '@product/game-matchmaking-shared/game-state';
 import {
   DecideMultiplayerGame,
   decideMatchIntent,
@@ -137,12 +134,18 @@ async function deleteAccountDuring({ moves, answers, ...live }: Live) {
         async () => GAMES
       )
     );
-    const rows = await db.query(
-      sql<
-        Pick<MultiplayerGame, 'outcome' | 'reason' | 'revision'>
-      >`SELECT outcome, reason, revision FROM chess_multiplayer_games WHERE id = ${GAME_ID}`
+    const game = present(
+      await new MultiplayerGameRepository(db).byId(GAME_ID),
+      'saved game'
     );
-    return { saved: present(rows[0], 'saved game'), room: room.ended() };
+    return {
+      saved: {
+        outcome: game.outcome,
+        reason: game.reason,
+        revision: game.revision,
+      },
+      room: room.ended(),
+    };
   } finally {
     await db.disconnect();
   }
