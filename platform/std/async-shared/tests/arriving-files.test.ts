@@ -24,6 +24,7 @@ function network(
   const prepared: string[] = [];
   const arrives = createFileArrivals({
     timers,
+    monotonicNow: clock.now,
     isHere: (url) => downloaded.includes(url),
     prepare: (url) => prepared.push(url),
     request: (url, { signal }) => {

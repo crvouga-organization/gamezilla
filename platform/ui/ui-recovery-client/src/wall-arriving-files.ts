@@ -24,6 +24,7 @@ export const fileArrives = createFileArrivals({
   isHere: (url) => shippedWithTheApp() || isLinked(url),
   request: (url, init) => fetch(url, init),
   prepare: compileEarly,
+  monotonicNow: () => performance.now(),
   timers: {
     setTimeout: (run, ms) => setTimeout(run, ms),
     clearTimeout: (handle) => {
