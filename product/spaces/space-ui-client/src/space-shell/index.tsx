@@ -58,7 +58,8 @@ function useOnlyWatching(session: SpaceSessionStatus | null) {
   return () => session?.readOnly === true && !view?.reviewing();
 }
 
-function useStageBlocked(session: SpaceSessionStatus | null) {
+/** Whether the stage is blocked for a read-only viewer: its controls are suspended while the board stays visible. */
+export function useStageBlocked(session: SpaceSessionStatus | null) {
   const live = useContext(LiveBoards);
   const replays = useContext(ReplayHost);
   const watching = useOnlyWatching(session);
@@ -114,6 +115,13 @@ export type SpaceShellProps = SpaceShellChrome & {
    * scrolls.
    */
   stage?: 'scroll' | 'fixed' | undefined;
+  /**
+   * `true` (default): the shell wraps the stage in a `fieldset` that is
+   * disabled while the stage is blocked. `false`: the template blocks its
+   * own controls instead, so a scrollable stage element (the game board)
+   * can stay outside a disabled fieldset and remain keyboard-focusable.
+   */
+  blockStage?: boolean | undefined;
   dataSet?: ComponentDataSet | undefined;
 };
 
@@ -139,9 +147,13 @@ function SpaceStage(props: {
         ? { tabindex: 0 }
         : {})}
     >
-      <fieldset disabled={props.blocked} class={styles['controls']}>
-        {props.shell.children}
-      </fieldset>
+      {props.shell.blockStage === false ? (
+        props.shell.children
+      ) : (
+        <fieldset disabled={props.blocked} class={styles['controls']}>
+          {props.shell.children}
+        </fieldset>
+      )}
     </div>
   );
 }

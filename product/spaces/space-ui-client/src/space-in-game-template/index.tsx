@@ -7,7 +7,11 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import { SpacePeople } from '../space-person-menu/space-people';
-import { type SpaceScreenChrome, SpaceShell } from '../space-shell/index';
+import {
+  type SpaceScreenChrome,
+  SpaceShell,
+  useStageBlocked,
+} from '../space-shell/index';
 import type {
   SpaceGame,
   SpaceGamePlay,
@@ -96,6 +100,7 @@ function StatusLine(props: {
 function InGameStage(props: SpaceInGameTemplateProps): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
+  const blocked = useStageBlocked(session);
   const scroll = createScrollStop();
   const play = () => props.game.play;
   const watching = () => session?.readOnly === true || session?.paused === true;
@@ -114,24 +119,34 @@ function InGameStage(props: SpaceInGameTemplateProps): JSX.Element {
     return props.result === undefined ? play().waiting : t`The game is over`;
   };
   return (
-    <div class={styles['stage']}>
-      <div class={styles['players']}>
-        <SpacePeople
-          people={props.people}
-          can={props.can}
-          phase="inGame"
-          seat={play().seat}
-          gameActions={play().personActions}
-          onPersonAction={props.onPersonAction}
-          capabilities={props.personCapabilities}
+    // The board stays outside the disabled fieldsets: a disabled fieldset
+    // makes axe treat every descendant as unfocusable, so the scrollable
+    // board (tabindex from createScrollStop) would fail
+    // scrollable-region-focusable for read-only viewers. The people row,
+    // status line and action bar are blocked instead, as before.
+    <div
+      class={styles['stage']}
+      data-stage-blocked={blocked() ? 'true' : undefined}
+    >
+      <fieldset disabled={blocked()} class={styles['controls']}>
+        <div class={styles['players']}>
+          <SpacePeople
+            people={props.people}
+            can={props.can}
+            phase="inGame"
+            seat={play().seat}
+            gameActions={play().personActions}
+            onPersonAction={props.onPersonAction}
+            capabilities={props.personCapabilities}
+          />
+        </div>
+        <StatusLine
+          status={status()}
+          detail={play().detail}
+          result={props.result}
+          aside={props.aside}
         />
-      </div>
-      <StatusLine
-        status={status()}
-        detail={play().detail}
-        result={props.result}
-        aside={props.aside}
-      />
+      </fieldset>
       <div
         class={styles['board']}
         data-space-board="true"
@@ -142,11 +157,13 @@ function InGameStage(props: SpaceInGameTemplateProps): JSX.Element {
       >
         {play().board}
       </div>
-      <SpaceActionBar
-        actions={watching() ? [] : (props.result?.actions ?? play().actions)}
-        waiting={waiting()}
-        moreTestId={props.moreTestId}
-      />
+      <fieldset disabled={blocked()} class={styles['controls']}>
+        <SpaceActionBar
+          actions={watching() ? [] : (props.result?.actions ?? play().actions)}
+          waiting={waiting()}
+          moreTestId={props.moreTestId}
+        />
+      </fieldset>
     </div>
   );
 }
@@ -170,6 +187,7 @@ export function SpaceInGameTemplate(
 ): JSX.Element {
   return (
     <SpaceShell
+      blockStage={false}
       spaceName={props.spaceName}
       title={props.title ?? props.game.name}
       onBack={props.onBack}
