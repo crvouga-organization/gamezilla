@@ -24,6 +24,7 @@ test('statement stats snapshots round-trip query counters', () => {
   const statements = [
     {
       query_id: '329',
+      role_id: '16498',
       query: 'DELETE FROM outbox_events WHERE id = $1',
       calls: 2923,
       total_exec_ms: 30984,
