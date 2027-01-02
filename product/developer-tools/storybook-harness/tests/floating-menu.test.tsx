@@ -1,4 +1,4 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { beforeAll, describe, expect, mock, test } from 'bun:test';
 import {
   requiredContext,
   requiredOwned,
@@ -11,6 +11,7 @@ import {
   FloatingMenu,
 } from '@platform/ui-client/floating-menu';
 import type { FloatingMenuContent } from '@platform/ui-client/floating-menu-content';
+import { preloadFloatingMenu } from '@platform/ui-client/floating-menu-deferred';
 import { LogOutIcon, SettingsIcon, ShareIcon } from '@platform/ui-client/icons';
 import { OverflowMenuButton } from '@platform/ui-client/overflow-menu-button';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
@@ -19,6 +20,9 @@ import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';
 import { createSignal } from 'solid-js';
 import { cssOf, mustQuery, renderUi } from './render';
+
+// Menus open in the same turn as the press; load their panel first.
+beforeAll(preloadFloatingMenu);
 
 const ANCHOR = { x: 500, y: 20, width: 40, height: 40 };
 

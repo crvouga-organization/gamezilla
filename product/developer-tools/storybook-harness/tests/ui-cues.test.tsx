@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test';
+import { beforeAll, describe, expect, test } from 'bun:test';
 import { BackIconButton } from '@platform/ui-client/back-icon-button';
 import { BottomTabBar } from '@platform/ui-client/bottom-tab-bar';
 import { Button } from '@platform/ui-client/button';
@@ -10,6 +10,7 @@ import { Collapsible } from '@platform/ui-client/collapsible';
 import { ConfirmationModal } from '@platform/ui-client/confirmation-modal';
 import { DisclosureCard } from '@platform/ui-client/disclosure-card';
 import { FloatingActionButton } from '@platform/ui-client/floating-action-button';
+import { preloadFloatingMenu } from '@platform/ui-client/floating-menu-deferred';
 import { IconButton } from '@platform/ui-client/icon-button';
 import { HouseIcon, PlusIcon, SearchIcon } from '@platform/ui-client/icons';
 import { MainMenuItemRow } from '@platform/ui-client/main-menu-item-row';
@@ -33,6 +34,9 @@ import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { flush, onSettled } from 'solid-js';
 import { renderUi } from './render';
+
+// Menus open in the same turn as the press; load their panel first.
+beforeAll(preloadFloatingMenu);
 
 type Scenario = {
   readonly name: string;

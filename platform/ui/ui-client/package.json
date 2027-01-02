@@ -90,6 +90,7 @@
     "./floating-action-button": "./src/floating-action-button/index.tsx",
     "./floating-action-clearance": "./src/floating-action-clearance/index.tsx",
     "./floating-menu": "./src/floating-menu/index.tsx",
+    "./floating-menu-deferred": "./src/floating-menu/deferred.tsx",
     "./floating-menu-content": "./src/floating-menu-content.ts",
     "./floating-menu-estimate-height": "./src/floating-menu-position.ts",
     "./floating-menu-position": "./src/floating-menu-position.ts",

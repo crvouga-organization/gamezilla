@@ -1,5 +1,4 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
@@ -31,9 +30,10 @@ import { DesignSystemProvider } from '../src/design-system-provider';
 import { useHapticsControlState } from '../src/haptics-preference';
 import { HapticsPreferenceRow } from '../src/preference-switches';
 import { SoundPreferenceRows } from '../src/sound-controls';
+import { preloadFloatingMenu } from '../src/testing';
 
 // Menus open in the same turn as the press; load their panel first.
-beforeAll(prefetchDeferred);
+beforeAll(preloadFloatingMenu);
 
 function Controls(): JSX.Element {
   const cue = useUiCue();

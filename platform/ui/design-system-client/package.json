@@ -35,7 +35,6 @@
     "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@platform/async-shared": "workspace:*",
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@solidjs/testing-library": "catalog:",

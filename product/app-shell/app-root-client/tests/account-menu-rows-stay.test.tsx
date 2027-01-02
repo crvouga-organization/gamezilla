@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
-import { prefetchDeferred } from '@platform/async-shared/deferred';
+import { preloadFloatingMenu } from '@platform/design-system-client/testing';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import { AppHeaderGlobalMenuView } from '@product/app-root-client/app-header-global-menu-view';
 import { OFFER_NAME } from '@product/product-identity-shared/product-identity';
@@ -8,7 +8,7 @@ import { createSignal, flush } from 'solid-js';
 import { renderChrome } from './render-chrome';
 
 // Menus open in the same turn as the press; load their panel first.
-beforeAll(prefetchDeferred);
+beforeAll(preloadFloatingMenu);
 
 afterEach(cleanup);
 
