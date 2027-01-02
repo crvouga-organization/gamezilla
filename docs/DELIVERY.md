@@ -111,6 +111,8 @@ installed mobile bundle. Redeploy a fix and let verification close the issue.
 
 [Verify Source](../.github/workflows/verify-source.yml) runs independent
 Turbo tasks on main. Run a scope with `mise run verify-source -- Contracts` (`--list` shows its tasks).
+Each scope saves what passed and [drops results its revision no longer asks for](../platform/build/workspace-cli-harness/scripts/prune-turbo-cache.ts),
+so scopes do not push each other out of GitHub's 10 GB.
 Slower scopes have their own workflows:
 [Typecheck](../.github/workflows/verify-typecheck.yml),
 [Lint](../.github/workflows/verify-lint.yml),

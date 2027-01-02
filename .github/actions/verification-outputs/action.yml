@@ -1,5 +1,5 @@
 name: Verification outputs
-description: Save the task artifacts Turbo recorded, also when some tasks failed, so the next run reuses every task that passed
+description: Save the task artifacts Turbo recorded, also when some tasks failed, so the next run reuses every task that passed and nothing older piles up
 inputs:
   scope:
     description: Independent suite or partition, as given to verification-inputs
@@ -7,6 +7,11 @@ inputs:
 runs:
   using: composite
   steps:
+    # The restored archive holds earlier revisions too. Kept, every save grows until the suites push each
+    # other out of the repository's 10 GB, and the slowest suite starts from nothing.
+    - name: Drop the results this revision no longer asks for
+      shell: bash
+      run: bun platform/build/workspace-cli-harness/scripts/prune-turbo-cache.ts .turbo/runs .turbo/cache
     - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .turbo/cache

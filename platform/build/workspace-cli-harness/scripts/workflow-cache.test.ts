@@ -313,10 +313,13 @@ test('a suite keeps the tasks it passed even when another of its tasks failed', 
       'utf8'
     )
   );
-  expect(outputs.map((step) => text(step, 'uses').split('@')[0])).toEqual([
-    'actions/cache/save',
-  ]);
-  expect(text(withOf(outputs[0]), 'key')).toBe(text(withOf(inputs[0]), 'key'));
+  const [prune, save] = outputs;
+  expect(outputs).toHaveLength(2);
+  expect(text(prune, 'run')).toEndWith(
+    `prune-turbo-cache.ts .turbo/runs ${text(withOf(save), 'path')}`
+  );
+  expect(text(save, 'uses').split('@')[0]).toBe('actions/cache/save');
+  expect(text(withOf(save), 'key')).toBe(text(withOf(inputs[0]), 'key'));
   const workflows = readdirSync(join(root, '.github/workflows'));
   let suites = 0;
   for (const file of workflows) {

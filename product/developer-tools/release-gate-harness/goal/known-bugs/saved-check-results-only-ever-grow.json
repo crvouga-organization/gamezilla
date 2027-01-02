@@ -1,0 +1,4 @@
+{
+  "summary": "Each check on main saved its task results on top of every earlier revision's results. Typecheck grew from 27 MB to 155 MB in 50 minutes and the behaviour shards to hundreds of megabytes each, so the suites pushed each other out of the repository's 10 GB. Lint and the other unit tests found nothing saved and ran everything again, for up to 58 minutes.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/prune-turbo-cache.test.ts"
+}

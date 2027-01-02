@@ -43,7 +43,12 @@ if [[ ${2:-} == --list ]]; then
   printf '%s\n' "${tasks[@]}"
   exit 0
 fi
-graph=(bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only "${tasks[@]}")
+record=()
+if [[ -n "${GITHUB_RUN_ID:-}" ]]; then
+  rm -rf .turbo/runs
+  record=(--summarize=true)
+fi
+graph=(bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only ${record[@]+"${record[@]}"} "${tasks[@]}")
 if [[ $SCOPE == Swift ]]; then
   export VERIFY_SWIFT_COVERAGE=1
   report=platform/build/workspace-cli-harness/scripts/swift-coverage.ts
