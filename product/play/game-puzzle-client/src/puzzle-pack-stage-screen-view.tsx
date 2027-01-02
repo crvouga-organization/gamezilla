@@ -498,6 +498,9 @@ function AttemptStageSession(props: StageSessionProps): JSX.Element {
           description={props.attempt.attempt.description}
           prompt={board()}
           spectating={props.attempt.spectating}
+          blocked={
+            readOnly() || props.attempt.rulesChanged || props.attempt.unopenable
+          }
         />
       }
       history={<Show when={!readOnly()}>{props.attempt.support}</Show>}
