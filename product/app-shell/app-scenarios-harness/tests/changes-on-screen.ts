@@ -19,6 +19,8 @@ const placeOf = (looker: string): number =>
 
 const OPEN_FOR_MS = 35 * 60_000;
 const FAR_AWAY = 4;
+/** One draw may find nothing that changes a name, and then shows nothing. */
+const DRAWS_ABOUT_TRUSTED_NAMES = 4;
 const KNOWN = /("#known [a-z_]+":)(\d+)/g;
 
 const farAway = (recipe: JsonValue): JsonValue =>
@@ -36,10 +38,11 @@ type Sight = {
   readonly question: Question;
   readonly isAboutStrangers: boolean;
   readonly isHubAway: boolean;
+  readonly draw: number;
 };
 
 function screenOf(
-  { looker, question, isAboutStrangers }: Omit<Sight, 'isHubAway'>,
+  { looker, question, isAboutStrangers }: Omit<Sight, 'isHubAway' | 'draw'>,
   luck: number
 ): ListedScenario['steps'] {
   const { name, takesArguments, isComputed } = question;
@@ -50,8 +53,9 @@ function screenOf(
 }
 
 function changeOn(sight: Sight): ListedScenario {
-  const { looker, question, isAboutStrangers, isHubAway } = sight;
-  const luck = 2 * placeOf(looker) + (isAboutStrangers ? 1 : 0);
+  const { looker, question, isAboutStrangers, isHubAway, draw } = sight;
+  const luck =
+    2 * (placeOf(looker) + LOOKERS.length * draw) + (isAboutStrangers ? 1 : 0);
   return {
     input: null,
     steps: [
@@ -69,11 +73,11 @@ function changeOn(sight: Sight): ListedScenario {
 export function changesOnScreen(looker: string): readonly ListedScenario[] {
   const place = placeOf(looker);
   const questions = [...QUESTIONS.values()];
+  const isTrusted = ({ name }: Question): boolean =>
+    trustedForMs({ question: name, params: {} }) !== null;
   const showStrangers = questions.filter(
-    ({ name, hearsOfNewRows, isComputed }) =>
-      !hearsOfNewRows ||
-      isComputed ||
-      trustedForMs({ question: name, params: {} }) !== null
+    (question) =>
+      !question.hearsOfNewRows || question.isComputed || isTrusted(question)
   );
   return [
     ...questions.map((question, at) =>
@@ -82,15 +86,21 @@ export function changesOnScreen(looker: string): readonly ListedScenario[] {
         question,
         isAboutStrangers: false,
         isHubAway: (at + place) % 2 === 0,
+        draw: 0,
       })
     ),
-    ...showStrangers.map((question) =>
-      changeOn({
-        looker,
-        question,
-        isAboutStrangers: true,
-        isHubAway: false,
-      })
+    ...showStrangers.flatMap((question) =>
+      Array.from(
+        { length: isTrusted(question) ? DRAWS_ABOUT_TRUSTED_NAMES : 1 },
+        (_, draw) =>
+          changeOn({
+            looker,
+            question,
+            isAboutStrangers: true,
+            isHubAway: false,
+            draw,
+          })
+      )
     ),
   ];
 }
