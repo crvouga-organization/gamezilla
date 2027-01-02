@@ -39,7 +39,6 @@ function currentEvent(path: string, event: string) {
   return on['schedule'] ? 'schedule' : event;
 }
 
-/** Whether a dispatch without inputs does the work of the schedule. */
 export function recoverable(workflow: unknown) {
   const on = jsonRecordField(workflow, 'on');
   if (
@@ -54,7 +53,6 @@ export function recoverable(workflow: unknown) {
   );
 }
 
-/** People may narrow a run with inputs. Automation dispatches without them. */
 export function repeatsSchedule(run: Run) {
   const workflow = definition(run.path);
   if (run.event !== 'workflow_dispatch' || !recoverable(workflow)) return false;

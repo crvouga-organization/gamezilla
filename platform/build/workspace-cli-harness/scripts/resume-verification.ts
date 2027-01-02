@@ -100,7 +100,6 @@ const scheduled = objectOf({
   on: objectOf({ schedule: arrayOf(objectOf({ cron: isString })) }),
 });
 
-/** When the schedule last started, if its next run is now missing. */
 export function missedSince(
   source: string,
   runs: readonly Run[],

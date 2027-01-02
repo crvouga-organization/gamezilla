@@ -45,7 +45,6 @@ export function observedRun(run: Run): Run {
 }
 
 export const grace = 45 * 60000;
-/** Recovery must start and be seen before `grace` runs out. */
 export const recoveryDelay = 20 * 60000;
 
 function jobMinutes(job: unknown): number {

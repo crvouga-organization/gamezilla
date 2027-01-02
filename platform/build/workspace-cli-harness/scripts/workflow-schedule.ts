@@ -40,7 +40,6 @@ export function scheduleDue(
   return crons.some((s) => due(s.cron, baseline, now - allowance));
 }
 
-/** A failed run still met its schedule: its jobs report their own issues. */
 export function scheduleObserved(run: Run) {
   return (
     run.event === 'schedule' ||
@@ -48,7 +47,6 @@ export function scheduleObserved(run: Run) {
   );
 }
 
-/** A run also covers the ticks that pass while it works. */
 export function coveredUntil(runs: readonly Run[], now: number) {
   return Math.max(
     0,
