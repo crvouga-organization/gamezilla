@@ -284,6 +284,19 @@ export class AuthBridgeRefresh {
     this.deps.pendingTokenRef.current = null;
     this.deps.signingInTokenRef.current = null;
     this.deps.askAgain.forget();
+    if (args?.rotateAccount === true) {
+      const [guestId] = await Promise.all([
+        this.guest.becomeNew(),
+        this.forgetSession(),
+      ]);
+      await this.guest.introduce(guestId);
+      return;
+    }
+    await this.forgetSession();
+    await this.bindLocalAccountThenEnsure();
+  }
+
+  private async forgetSession(): Promise<void> {
     try {
       await Promise.all([
         this.session().clear(),
@@ -294,11 +307,6 @@ export class AuthBridgeRefresh {
         error: errorMessage(e),
       });
     }
-    if (args?.rotateAccount === true) {
-      await this.guest.replace();
-      return;
-    }
-    await this.bindLocalAccountThenEnsure();
   }
 
   async countUnshared(): Promise<number> {

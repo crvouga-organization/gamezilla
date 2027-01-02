@@ -1,0 +1,4 @@
+{
+  "summary": "When a session ended, the session was removed before the new guest id was saved. A page closed in between, or a full device that refused the new id, kept the account id without its session and started as that account on the next visit. The new id is now saved first, and a refused one removes the old id.",
+  "regressionTest": "product/auth/auth-client/tests/ended-session-leaves-no-account.test.ts"
+}
