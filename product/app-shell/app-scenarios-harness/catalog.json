@@ -405,6 +405,18 @@
       "replays": "809fafa12440bf3d",
       "minimumSteps": 12
     },
+    "billing-return-keeps-finished-match-id": {
+      "target": "apps/everybody",
+      "invariant": "apps.show-what-is-true",
+      "replays": "fea82a48bdca66e4",
+      "minimumSteps": 2
+    },
+    "billing-return-keeps-finished-moves": {
+      "target": "apps/everybody",
+      "invariant": "apps.show-what-is-true",
+      "replays": "c1ec4f52a374f2dd",
+      "minimumSteps": 2
+    },
     "new-space-game-brings-the-visitor-profile": {
       "target": "apps/everybody",
       "invariant": "apps.show-what-is-true",

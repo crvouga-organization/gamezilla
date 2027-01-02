@@ -1,0 +1,37 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "profile-and-session-agree-when-a-match-began",
+  "summary": "The profile took the start of an archived match from its archive row, so an open profile and a fresh one disagreed on when it began.",
+  "invariant": "questions.answers-are-current",
+  "issue": 5186,
+  "failedAt": "6af99133498eff832c1e74186555aaccbb918231",
+  "minimumSteps": 0,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "9f42d655b86ba77f",
+    "scenario": {
+      "target": "questions/everybody",
+      "fidelity": "in-process",
+      "seed": 1105933445,
+      "input": {
+        "leaver": null,
+        "open": ["moderator"]
+      },
+      "network": null,
+      "steps": [],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

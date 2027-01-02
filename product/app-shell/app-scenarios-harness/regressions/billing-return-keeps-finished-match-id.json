@@ -1,0 +1,49 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "billing-return-keeps-finished-match-id",
+  "summary": "A pushed chess_multiplayer_games row replaced the decoded row, so a finished game lost its match id on devices that were open.",
+  "invariant": "apps.show-what-is-true",
+  "issue": 5867,
+  "failedAt": "ceb0060893169d939b01d41639a2cceb061c737b",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "bcecbff825bd08ad",
+    "scenario": {
+      "target": "apps/everybody",
+      "fidelity": "in-process",
+      "seed": 25,
+      "input": null,
+      "startsAt": 1704067200000,
+      "network": null,
+      "steps": [
+        {
+          "action": "openBillingPortal",
+          "args": [
+            "visitor",
+            {
+              "returnUrl": "https://app.example.test/"
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [466]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

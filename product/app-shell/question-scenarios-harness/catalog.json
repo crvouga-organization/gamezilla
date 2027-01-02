@@ -295,6 +295,12 @@
       "invariant": "questions.changes-are-announced",
       "replays": "2c3a395591cfd16b",
       "minimumSteps": 5
+    },
+    "profile-and-session-agree-when-a-match-began": {
+      "target": "questions/everybody",
+      "invariant": "questions.answers-are-current",
+      "replays": "1fbcb3816f2c22db",
+      "minimumSteps": 0
     }
   }
 }

@@ -1,0 +1,42 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "archived-quoridor-four-timeout-keeps-its-moves",
+  "summary": "The check read the compacted row of an archived game without its history, so a kept game looked as if it had lost its moves.",
+  "invariant": "matched-game.accepted-moves-count-once-and-stay",
+  "issue": 5185,
+  "failedAt": "6af99133498eff832c1e74186555aaccbb918231",
+  "minimumSteps": 0,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "866d9b76479e43a3",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 1875220544,
+      "input": {
+        "begins": "under way",
+        "choices": ["quoridor-four/1d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

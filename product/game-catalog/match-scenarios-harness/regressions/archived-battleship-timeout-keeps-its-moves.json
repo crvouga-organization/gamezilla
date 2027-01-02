@@ -1,0 +1,42 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "archived-battleship-timeout-keeps-its-moves",
+  "summary": "The check read the compacted row of an archived game without its history, so a kept game looked as if it had lost its moves.",
+  "invariant": "matched-game.accepted-moves-count-once-and-stay",
+  "issue": 5184,
+  "failedAt": "6af99133498eff832c1e74186555aaccbb918231",
+  "minimumSteps": 0,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "d919a694b5f5307e",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 1304896812,
+      "input": {
+        "begins": "under way",
+        "choices": ["battleship/15+10"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

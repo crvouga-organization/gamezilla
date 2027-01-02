@@ -1,0 +1,53 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "word-tiles-4-rematch-after-restart-deals-new-hands",
+  "summary": "A game read again after a restart lacked its undefined keys, so devices refused the rematch and kept the finished game with the old hand.",
+  "invariant": "game.players-see-their-current-hand",
+  "issue": 5870,
+  "failedAt": "6af99133498eff832c1e74186555aaccbb918231",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "7b1adbb421f0c67f",
+    "scenario": {
+      "target": "games/word-tiles-4/table",
+      "fidelity": "in-process",
+      "seed": 1131123025,
+      "input": {
+        "ahead": 0,
+        "deal": 0,
+        "line": "open",
+        "options": [],
+        "rotate": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "agreeDraw",
+          "args": []
+        },
+        {
+          "action": "restart",
+          "args": [0]
+        },
+        {
+          "action": "rematch",
+          "args": [0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

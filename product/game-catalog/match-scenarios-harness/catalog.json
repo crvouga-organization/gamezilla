@@ -915,6 +915,18 @@
       "replays": "a474d65f155cebdf",
       "minimumSteps": 5
     },
+    "archived-battleship-timeout-keeps-its-moves": {
+      "target": "matches/pairs",
+      "invariant": "matched-game.accepted-moves-count-once-and-stay",
+      "replays": "7e43df03bd7aff03",
+      "minimumSteps": 0
+    },
+    "archived-quoridor-four-timeout-keeps-its-moves": {
+      "target": "matches/groups",
+      "invariant": "matched-game.accepted-moves-count-once-and-stay",
+      "replays": "8db915c6e23ae7df",
+      "minimumSteps": 0
+    },
     "break-after-answer-in-four-seat-game": {
       "target": "matches/groups",
       "invariant": "matched-command.is-always-answered",
