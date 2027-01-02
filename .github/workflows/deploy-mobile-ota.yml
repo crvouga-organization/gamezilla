@@ -50,13 +50,17 @@ jobs:
           STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
           PADDLE_CHECKOUT_URL: ${{ vars.PADDLE_CHECKOUT_URL }}
         run: |
-          git fetch --quiet --no-tags --filter=tree:0 --unshallow origin main &
+          # A partial fetch into the shallow checkout crashes git 2.56 in
+          # pack-objects whenever main has moved on, so history is cloned apart.
+          git clone --quiet --bare --no-tags --filter=tree:0 --single-branch --branch main \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$RUNNER_TEMP/main-history.git" &
           history=$!
           bun run apps/stack/scripts/publish-mobile-update.ts build
           wait "$history"
       - name: Publish archive and update native version
         id: publish
         env:
+          MAIN_HISTORY_DIR: ${{ runner.temp }}/main-history.git
           S3_BUCKET: ${{ vars.S3_BUCKET }}
           S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
           S3_REGION: ${{ vars.S3_REGION }}

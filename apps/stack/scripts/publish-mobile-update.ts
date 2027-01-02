@@ -40,8 +40,14 @@ type PublicationStore = Pick<ObjectStore, 'put' | 'get'>;
 
 type SharedCommit = (first: string, second: string) => string;
 
-const sharedCommit: SharedCommit = (first, second) =>
-  runCapture('git', ['merge-base', first, second]).trim();
+/** Reads main's history from `history`, a repository of its own beside the checkout. */
+export function sharedCommitIn(history: string | undefined): SharedCommit {
+  const where = history ? ['--git-dir', history] : [];
+  return (first, second) =>
+    runCapture('git', [...where, 'merge-base', first, second]).trim();
+}
+
+const sharedCommit = sharedCommitIn(process.env['MAIN_HISTORY_DIR']);
 
 function archivePath(update: PreparedMobileUpdate) {
   return 'assets/mobile-' + update.checksum + '.zip';
