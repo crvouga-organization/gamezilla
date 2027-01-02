@@ -204,6 +204,7 @@ export const BLOCKING_WORKFLOWS = [
   'deploy-web.yml',
   'repair-rollback.yml',
   'verify-source.yml',
+  'verify-typecheck.yml',
   'deploy-infrastructure.yml',
 ] as const;
 const EVASIONS = [

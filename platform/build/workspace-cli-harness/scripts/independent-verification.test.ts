@@ -193,6 +193,7 @@ test('interval checks run independently and keep only the latest pending schedul
 test('push verification has independent budgets, manual recovery and no upstream release', () => {
   for (const name of [
     'source',
+    'typecheck',
     'behavioral-tests',
     'schema-evolution',
     'secret-scanning',
@@ -227,6 +228,19 @@ test('push verification has independent budgets, manual recovery and no upstream
   const script = readFileSync(join(ROOT, 'mise-tasks/verify-source'), 'utf8');
   expect(script).toContain('QUINT_REPLAY_TRACES=all PBT_NUM_RUNS=200');
   expect(script).toContain('--concurrency=2');
+});
+
+test('type errors report without waiting for the longer source suites', () => {
+  const { concurrency, jobs } = workflow('verify-typecheck.yml');
+  expect(concurrency.group).toContain('github.workflow');
+  const [job, ...others] = Object.values(jobs);
+  expect(others).toEqual([]);
+  expect(job?.steps?.at(-1)?.run).toBe('./mise-tasks/verify-source Typecheck');
+  const tasks = selection('Typecheck');
+  expect(tasks).toContain('tc');
+  const scopes =
+    workflow('verify-source.yml').jobs['source']?.strategy?.matrix?.include;
+  expect(scopes?.map(({ scope }) => scope)).not.toContain('Typecheck');
 });
 
 test('source scopes cover all unit and contract parts, repository policy and isolated test runners', () => {

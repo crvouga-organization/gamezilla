@@ -54,6 +54,8 @@ export function resultScope(path: string, event: string) {
 }
 
 export function resultKey(path: string, event: string, job: string) {
+  if (path === dir + 'verify-source.yml' && /^Typecheck(?: \/ |$)/.test(job))
+    path = dir + 'verify-typecheck.yml';
   if (
     path === dir + 'verify-randomized-tests.yml' &&
     event === 'schedule' &&
