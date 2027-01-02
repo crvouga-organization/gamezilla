@@ -163,12 +163,23 @@ export async function enterPuzzles(
   return trackPuzzle(w, actor);
 }
 
+const LIMITED_STARTS = 'puzzle:limited-starts';
+
+export function limitPuzzleStarts(w: HarnessWorld): void {
+  w.memo.set(LIMITED_STARTS, true);
+}
+
 export async function enterUnnamedPuzzle(
   w: HarnessWorld,
   actor: string
 ): Promise<string> {
   await intoSpace(w, actor);
-  await w.s.apply(startUnnamedPuzzle, actor, puzzleGameId(w));
+  await w.s.apply(
+    startUnnamedPuzzle,
+    actor,
+    puzzleGameId(w),
+    w.memo.has(LIMITED_STARTS) ? 'limited' : 'unlimited'
+  );
   return trackPuzzle(w, actor);
 }
 

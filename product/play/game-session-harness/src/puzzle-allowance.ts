@@ -84,7 +84,12 @@ function unnamedKnownPuzzleId(game: TurnHarnessGame): string | null {
 
 export const startUnnamedPuzzle = scenarioAction({
   name: 'startUnnamedPuzzle',
-  act: async (s, actorId: string, gameId: string) => {
+  act: async (
+    s,
+    actorId: string,
+    gameId: string,
+    allowance: 'limited' | 'unlimited' = 'limited'
+  ) => {
     const puzzleId = unnamedKnownPuzzleId(turnHarnessGameOf(s, gameId));
     if (puzzleId === null) {
       await Promise.resolve(openPuzzleFeed.act(s, actorId, gameId));
@@ -98,13 +103,17 @@ export const startUnnamedPuzzle = scenarioAction({
       async () =>
         (await readPuzzleOnBoard(s, actorId)) === puzzleId &&
         (await readPuzzleProbe(s, actorId))?.interactive === true &&
-        (await readLocalPuzzleStartLedger(s, actorId)).length > 0
+        (allowance === 'unlimited' ||
+          (await readLocalPuzzleStartLedger(s, actorId)).length > 0)
           ? true
           : null,
       {
         maxMs: WAIT_MS,
         stepMs: POLL_MS,
-        description: `${puzzleId} on the board, its start charged`,
+        description:
+          allowance === 'limited'
+            ? `${puzzleId} on the board, its start charged`
+            : `${puzzleId} on the board`,
       }
     );
   },
