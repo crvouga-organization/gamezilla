@@ -27,6 +27,10 @@ import {
   ApplySpaceRestrictions,
   ObserveSpacePresence,
 } from '@product/spaces-shared/space-service-command';
+import {
+  handleMatchGrantUpgrade,
+  type MatchGrantWorkerEnv,
+} from './match-grant-upgrade';
 import { withReactionStorage } from './match-reaction-storage';
 import {
   type RoomAuthorityHubNamespace,
@@ -59,7 +63,7 @@ export function needsTurnGameRulesForService(
 }
 
 export function createRoomServerDurableObject<
-  WorkerEnv extends {
+  WorkerEnv extends MatchGrantWorkerEnv & {
     readonly ROOM?: Parameters<typeof createRoomService>[0];
     readonly PUBSUB_HUB?: RoomAuthorityHubNamespace;
   },
@@ -79,6 +83,7 @@ export function createRoomServerDurableObject<
       createRoomService(workerEnv.ROOM).read(topic),
     ready: () => prepareTurnGames(TURN_GAMES),
     readyForService: needsTurnGameRulesForService,
+    onBeforeUpgrade: handleMatchGrantUpgrade,
     clock: env.clock,
     timers: env.timers,
     createId: env.createId,

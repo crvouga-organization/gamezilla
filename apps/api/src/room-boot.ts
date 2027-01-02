@@ -13,6 +13,7 @@ import { ensureRoomTelemetry } from './worker-telemetry';
 export type RoomWorkerEnv = {
   readonly ROOM?: RoomNamespace;
   readonly PUBSUB_HUB?: RoomNamespace;
+  readonly AUTH_SECRET?: string;
   readonly BUILD_SHA?: string;
   readonly OBSERVABILITY_ENABLED?: string;
   readonly OTEL_EXPORTER_OTLP_ENDPOINT?: string;

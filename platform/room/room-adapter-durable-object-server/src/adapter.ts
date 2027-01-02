@@ -3,6 +3,7 @@ import type { Clock, Timers } from '@platform/clock-shared/types';
 import type {
   ResolvedAdapterConfig,
   RoomServiceReadyContext,
+  RoomUpgradeContext,
 } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
 import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
 import type {
@@ -59,6 +60,9 @@ export type CreateDurableObjectAdapterOptions<
   readRoom?: (env: Env, topic: string) => Promise<RoomState>;
   ready?: () => Promise<void>;
   readyForService?: (context: RoomServiceReadyContext) => boolean;
+  onBeforeUpgrade?: (
+    context: RoomUpgradeContext<Env>
+  ) => Promise<Response | null>;
   createStorage?: (
     state: DurableObjectInstanceState,
     env: Env,
@@ -127,6 +131,7 @@ function resolveOptions<S extends RoomState, Env>(
     readRoom: options.readRoom,
     ready: options.ready ?? (() => Promise.resolve()),
     readyForService: options.readyForService ?? (() => true),
+    onBeforeUpgrade: options.onBeforeUpgrade,
     effectHandlers: options.effectHandlers ?? [],
     telemetry: options.telemetry,
     serviceIdentity: options.serviceIdentity ?? null,

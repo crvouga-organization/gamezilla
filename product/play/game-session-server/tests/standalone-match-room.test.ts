@@ -121,31 +121,7 @@ function seatControlRecorder() {
   return { sent, registry, createId };
 }
 
-function expectInitialControl(sent: readonly SentRecord[], tokenHash: string) {
-  const seeded = sent.filter((call) => call.type === SeedMatchRoom.type);
-  expect(seeded).toHaveLength(1);
-  expect(seeded[0]).toMatchObject({
-    topic: matchRoomTopic('standalone-game'),
-    type: SeedMatchRoom.type,
-    payload: {
-      game: { id: 'standalone-game', revision: 0, outcome: 'ongoing' },
-      controls: [
-        {
-          ownerId: 'alice',
-          clientId: 'alice-tab',
-          tokenHash,
-          epoch: 2,
-        },
-      ],
-    },
-    options: { isLast: false, mayBegin: true },
-  });
-  expect(sent.filter((call) => call.type === SeatControlChanged.type)).toEqual(
-    []
-  );
-}
-
-test('tellMatchRoom seeds seat controls on opening and pass-on fans out SeatControlChanged', async () => {
+test('tellMatchRoom skips Worker-to-DO opening RPC on initial creation while SeatControlChanged pass-on still fans out', async () => {
   const db = await openRoomDb();
   try {
     const tokenHash = await hashControlToken('tok-alice');
@@ -157,9 +133,7 @@ test('tellMatchRoom seeds seat controls on opening and pass-on fans out SeatCont
       createId,
       registry,
     });
-    expect(sent).toHaveLength(1);
-    expectInitialControl(sent, tokenHash);
-    sent.length = 0;
+    expect(sent).toEqual([]);
     const nextHash = await hashControlToken('tok-alice-2');
     await db.transaction((tx) =>
       insertOutboxEvent(tx, {
@@ -355,67 +329,66 @@ async function openAtomicRoomPassOn(topic: string) {
   return { recorded, server, sent, passOn };
 }
 
-test.each([true, false])(
-  'opening commits both controls once even after replay with initialPublication %s',
-  async (initial) => {
-    const db = await openRoomDb();
-    try {
-      const aliceHash = await hashControlToken('tok-alice');
-      const bobHash = await hashControlToken('tok-bob');
-      await seedStandaloneOpening(db, aliceHash);
-      await db.run(sql`INSERT INTO chess_multiplayer_device_control
+test('non-initial opening commits both controls once even after replay, while initialPublication skips Worker-to-DO seeding', async () => {
+  const db = await openRoomDb();
+  try {
+    const aliceHash = await hashControlToken('tok-alice');
+    const bobHash = await hashControlToken('tok-bob');
+    await seedStandaloneOpening(db, aliceHash);
+    await db.run(sql`INSERT INTO chess_multiplayer_device_control
       (id, owner_id, client_id, token_hash, epoch)
       VALUES ('bob', 'bob', 'bob-phone', ${bobHash}, 4)`);
-      const { recorded, server, sent, passOn } = await openAtomicRoomPassOn(
-        matchRoomTopic('standalone-game')
-      );
-      const opening = {
-        ...(initial ? { initialPublication: true } : {}),
-        id: 'standalone-game',
-        white_id: 'alice',
-        black_id: 'bob',
-        fen: 'stub:0',
-        pgn: '',
-        revision: 0,
-        turn: 'alice',
-        outcome: 'ongoing' as const,
-        reason: null,
-        paused_at_ms: null,
-      };
-      const { reads, trackedDb } = recordOpeningReads(db);
-      const ctx = {
-        db: trackedDb,
-        clock: { now: () => NOW_MS },
-        createId: () => 'gen-seed',
-        eventId: 'opening-evt-1',
-      };
-      await passOn(ctx, opening);
-      expect(reads).toHaveLength(2);
-      expect(reads[0]).toContain('chess_multiplayer_device_control');
-      expect(reads[0]).toContain('chess_multiplayer_games');
-      expect(reads[1]).toContain('revision, outcome');
-      expect(sent.map((call) => [call.type, call.options])).toEqual([
-        ...(initial
-          ? []
-          : [['chess-match/game-changed', { isLast: false, mayBegin: false }]]),
-        [SeedMatchRoom.type, { isLast: false, mayBegin: true }],
-      ]);
-      expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
-      expect(recorded.entries).toHaveLength(3);
-      const state = await server.readCommittedState();
-      expect(matchRoomGame(state)?.id).toBe('standalone-game');
-      expect(readMatchSeatControls(state)).toEqual({
-        alice: { clientId: 'alice-tab', tokenHash: aliceHash, epoch: 2 },
-        bob: { clientId: 'bob-phone', tokenHash: bobHash, epoch: 4 },
-      });
-      await passOn(ctx, opening);
-      expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
-      expect(recorded.entries).toHaveLength(3);
-    } finally {
-      await db.disconnect();
-    }
+    const { recorded, server, sent, passOn } = await openAtomicRoomPassOn(
+      matchRoomTopic('standalone-game')
+    );
+    const opening = {
+      id: 'standalone-game',
+      white_id: 'alice',
+      black_id: 'bob',
+      fen: 'stub:0',
+      pgn: '',
+      revision: 0,
+      turn: 'alice',
+      outcome: 'ongoing' as const,
+      reason: null,
+      paused_at_ms: null,
+    };
+    const { reads, trackedDb } = recordOpeningReads(db);
+    const ctx = {
+      db: trackedDb,
+      clock: { now: () => NOW_MS },
+      createId: () => 'gen-seed',
+      eventId: 'opening-evt-1',
+    };
+    await passOn(ctx, { ...opening, initialPublication: true });
+    expect(reads).toEqual([]);
+    expect(sent).toEqual([]);
+    expect(recorded.commitIds).toEqual([]);
+
+    await passOn(ctx, opening);
+    expect(reads).toHaveLength(2);
+    expect(reads[0]).toContain('chess_multiplayer_device_control');
+    expect(reads[0]).toContain('chess_multiplayer_games');
+    expect(reads[1]).toContain('revision, outcome');
+    expect(sent.map((call) => [call.type, call.options])).toEqual([
+      ['chess-match/game-changed', { isLast: false, mayBegin: false }],
+      [SeedMatchRoom.type, { isLast: false, mayBegin: true }],
+    ]);
+    expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
+    expect(recorded.entries).toHaveLength(3);
+    const state = await server.readCommittedState();
+    expect(matchRoomGame(state)?.id).toBe('standalone-game');
+    expect(readMatchSeatControls(state)).toEqual({
+      alice: { clientId: 'alice-tab', tokenHash: aliceHash, epoch: 2 },
+      bob: { clientId: 'bob-phone', tokenHash: bobHash, epoch: 4 },
+    });
+    await passOn(ctx, opening);
+    expect(recorded.commitIds).toEqual(['match-publication:opening-evt-1']);
+    expect(recorded.entries).toHaveLength(3);
+  } finally {
+    await db.disconnect();
   }
-);
+});
 
 test('an opening without active controls differs from a missing, advanced, ended or deleted match', async () => {
   const db = await openRoomDb();

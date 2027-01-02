@@ -8,11 +8,13 @@ import type { MutationAuthorize } from '@platform/sync-engine-shared/mutations-t
 
 import { flattenSubs } from './flatten';
 import type {
+  ApplyRoomSeedGrantCtx,
   ExternalEventHandlerDeclaration,
   PubSubSessionRead,
   PubSubTopicCtx,
   RoomAdmittedCtx,
   RoomGrantsCtx,
+  RoomSeedGrantCtx,
   SessionAdmissionCtx,
   SubRouter,
   SubServer,
@@ -32,6 +34,8 @@ export type ComposedSubServers = {
   readonly roomGrants: (ctx: RoomGrantsCtx) => Promise<readonly string[]>;
   readonly roomAdmitted: (ctx: RoomAdmittedCtx) => Promise<void>;
   readonly roomEnded: (ctx: RoomGrantsCtx) => Promise<boolean>;
+  readonly roomSeedGrant: (ctx: RoomSeedGrantCtx) => Promise<string | null>;
+  readonly applyRoomSeedGrant: (ctx: ApplyRoomSeedGrantCtx) => Promise<boolean>;
   readonly authorizeMutation: MutationAuthorize;
   readonly queryRunners: ResultRunnerRegistry;
   readonly mutationExecutors: MutationExecutorRegistry;
@@ -67,6 +71,33 @@ function composeRoomEnded(
   return async (ctx) => {
     const ended = await Promise.all(subs.map((s) => s.roomEnded?.(ctx)));
     return ended.includes(true);
+  };
+}
+
+export function composeRoomSeedGrant(
+  servers: readonly SubServer[]
+): (ctx: RoomSeedGrantCtx) => Promise<string | null> {
+  const subs = flattenSubs(servers, 'composeRoomSeedGrant');
+  return async (ctx) => {
+    for (const sub of subs) {
+      if (sub.roomSeedGrant === undefined) continue;
+      const grant = await sub.roomSeedGrant(ctx);
+      if (grant !== null) return grant;
+    }
+    return null;
+  };
+}
+
+export function composeApplyRoomSeedGrant(
+  servers: readonly SubServer[]
+): (ctx: ApplyRoomSeedGrantCtx) => Promise<boolean> {
+  const subs = flattenSubs(servers, 'composeApplyRoomSeedGrant');
+  return async (ctx) => {
+    for (const sub of subs) {
+      if (sub.applyRoomSeedGrant === undefined) continue;
+      return await sub.applyRoomSeedGrant(ctx);
+    }
+    return true;
   };
 }
 
@@ -106,6 +137,8 @@ export function composeSubServers(
     roomGrants: composeRoomGrants(servers),
     roomAdmitted: composeRoomAdmitted(servers),
     roomEnded: composeRoomEnded(servers),
+    roomSeedGrant: composeRoomSeedGrant(servers),
+    applyRoomSeedGrant: composeApplyRoomSeedGrant(servers),
     queryRunners: resultRunnerRegistry(
       subs.flatMap((server) => server.queryRunners ?? [])
     ),

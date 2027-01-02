@@ -12,6 +12,7 @@ import {
   SPACE_ROOM_SCHEMA_VERSION,
 } from '@product/app-module-shared/room-schema';
 import { requireRequestStore } from '@product/app-root-shared/request-scope';
+import { ApiSecretName } from '@product/app-root-shared/secret-names';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import {
   ANON_ID_HEADER,
@@ -45,6 +46,10 @@ export const ROOM_ACTOR_GRANTS_HEADER = 'x-actor-grants';
 
 export const ROOM_EMPTY_HEADER = 'x-room-empty';
 
+export const ROOM_MATCH_GRANT_HEADER = 'x-match-grant';
+
+export const ROOM_MATCH_GRANT_QUERY_PARAM = 'matchGrant';
+
 const SPACE_ROOM_PREFIX = 'space:';
 
 const MATCH_ROOM_PREFIX = 'chess-match:';
@@ -67,13 +72,16 @@ type RoomAdmitted = ComposedSubServers['roomAdmitted'];
 
 type RoomEnded = ComposedSubServers['roomEnded'];
 
+type RoomSeedGrant = ComposedSubServers['roomSeedGrant'];
+
 export function createRoomApp(
   roomGrants: ComposedSubServers['roomGrants'],
   roomAdmitted?: RoomAdmitted,
-  roomEnded?: RoomEnded
+  roomEnded?: RoomEnded,
+  roomSeedGrant?: RoomSeedGrant
 ) {
   return new Hono<ApiHonoEnv>()
-    .post('/room/ticket', issueRoomTicket)
+    .post('/room/ticket', (c) => issueRoomTicket(c, roomSeedGrant))
     .get('/room', async (c) => {
       const request = c.req.raw;
       const params = new URL(request.url).searchParams;
@@ -170,12 +178,18 @@ function buildUpgradeRequest(
   headers.delete(ROOM_ACTOR_ID_HEADER);
   headers.delete(ROOM_ACTOR_GRANTS_HEADER);
   headers.delete(ROOM_ACTOR_CLIENT_ID_HEADER);
+  headers.delete(ROOM_MATCH_GRANT_HEADER);
   headers.set(ROOM_ACTOR_ID_HEADER, actor.memberId);
   headers.set(ROOM_ACTOR_GRANTS_HEADER, grants.join(','));
   if (clientId !== null) headers.set(ROOM_ACTOR_CLIENT_ID_HEADER, clientId);
   const url = new URL(raw.url);
+  const rawMatchGrant = url.searchParams.get(ROOM_MATCH_GRANT_QUERY_PARAM);
   url.searchParams.delete('ticket');
   url.searchParams.delete('token');
+  url.searchParams.delete(ROOM_MATCH_GRANT_QUERY_PARAM);
+  if (rawMatchGrant !== null) {
+    headers.set(ROOM_MATCH_GRANT_HEADER, rawMatchGrant);
+  }
   return new Request(url, { headers });
 }
 
@@ -248,7 +262,33 @@ async function readTicketTopic(request: Request): Promise<string | null> {
   return typeof body.topic === 'string' ? body.topic.trim() : null;
 }
 
-async function issueRoomTicket(c: Context<ApiHonoEnv>): Promise<Response> {
+async function mintMatchGrant(
+  roomSeedGrant: RoomSeedGrant | undefined,
+  args: { readonly topic: string; readonly actor: RoomActor }
+): Promise<string | null> {
+  if (roomSeedGrant === undefined || !args.topic.startsWith(MATCH_ROOM_PREFIX))
+    return null;
+  try {
+    const { clock, secretStore } = requireRequestStore();
+    const secret = (
+      await secretStore.getRequired(ApiSecretName.authSecret)
+    ).readSecretValue();
+    return await roomSeedGrant({
+      db: freshRights(),
+      topic: args.topic,
+      actor: args.actor,
+      nowMs: clock.now(),
+      secret,
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function issueRoomTicket(
+  c: Context<ApiHonoEnv>,
+  roomSeedGrant: RoomSeedGrant | undefined
+): Promise<Response> {
   const request = c.req.raw;
   const bearer = parseBearer(request);
   const deviceId = parseAnonId(request);
@@ -266,12 +306,18 @@ async function issueRoomTicket(c: Context<ApiHonoEnv>): Promise<Response> {
   if (accountId === null) {
     return c.json({ error: 'session not recognised' }, 401);
   }
-  const ticket = await mintRoomTicket({
-    accountId,
-    deviceId,
-    topic,
-  });
-  return c.json({ ticket }, 200, { 'Cache-Control': 'no-store' });
+  const [ticket, matchGrant] = await Promise.all([
+    mintRoomTicket({ accountId, deviceId, topic }),
+    mintMatchGrant(roomSeedGrant, {
+      topic,
+      actor: { memberId: accountId, deviceId, accountId },
+    }),
+  ]);
+  return c.json(
+    { ticket, ...(matchGrant === null ? {} : { matchGrant }) },
+    200,
+    { 'Cache-Control': 'no-store' }
+  );
 }
 
 async function answerAdmission(

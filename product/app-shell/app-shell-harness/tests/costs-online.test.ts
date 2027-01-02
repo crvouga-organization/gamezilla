@@ -84,7 +84,7 @@ async function measureRoomCalls(app: MeteredApp) {
     }
     await playAMatch(app);
     expect(mutations).toBe(PEOPLE.length + 1);
-    expect(calls.map((call) => call.mock.calls.length)).toEqual([0, 3, 0, 0]);
+    expect(calls.map((call) => call.mock.calls.length)).toEqual([0, 2, 0, 0]);
     expect(calls.reduce((sum, call) => sum + call.mock.calls.length, 0)).toBe(
       actionUsage('onlineMatch', 'now').roomCalls * PEOPLE.length
     );

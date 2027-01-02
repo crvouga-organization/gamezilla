@@ -22,6 +22,7 @@ import type { SubClient } from '@product/app-module-client/client';
 import type { ComposedSubs } from '@product/app-module-shared/compose';
 import type {
   RoomGrantsCtx,
+  RoomSeedTarget,
   SubServer,
 } from '@product/app-module-shared/server';
 import type { EnvTime } from '@product/app-module-shared/sync';
@@ -61,6 +62,16 @@ export type HarnessRoomGateway = {
     readonly actor: RoomGrantsCtx['actor'];
     readonly grants: readonly string[];
   }) => Promise<void>;
+  readonly roomSeedGrant?: (args: {
+    readonly topic: string;
+    readonly actor: RoomGrantsCtx['actor'];
+  }) => Promise<string | null>;
+  readonly applyRoomSeedGrant?: (args: {
+    readonly topic: string;
+    readonly actor: RoomGrantsCtx['actor'];
+    readonly grant: string;
+    readonly server: RoomSeedTarget;
+  }) => Promise<boolean>;
 };
 
 export type HarnessRoomNode = {

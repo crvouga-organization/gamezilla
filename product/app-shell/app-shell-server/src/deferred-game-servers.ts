@@ -41,7 +41,12 @@ import {
   type LazyMatchRulesSource,
 } from '@product/game-session-server/match-control-catalog';
 import { lazyMatchmakingStatsRunner } from '@product/game-session-server/matchmaking-stats-runner';
-import { registerMatchRoomConsumers } from '@product/game-session-server/multiplayer-room-server';
+import {
+  applyMatchSeedGrant,
+  issueMatchSeedGrant,
+  registerMatchRoomConsumers,
+  reseedEmptyMatchRoom,
+} from '@product/game-session-server/multiplayer-room-server';
 import { lazyProfileMatchRunners } from '@product/game-session-server/profile-match-runners';
 import { matchWatchServer } from '@product/game-session-server/watch-match';
 import { CatalogueLoadRequested } from '@product/puzzle-import-shared/catalogue-load';
@@ -254,6 +259,9 @@ function deferredResultServer(
       ...lazyProfileMatchRunners(matchRules),
       composedRunner(catalogueSource, loadRunner),
     ],
+    roomAdmitted: reseedEmptyMatchRoom(state.deps.rooms),
+    roomSeedGrant: issueMatchSeedGrant,
+    applyRoomSeedGrant: applyMatchSeedGrant,
     mutationExecutors: [uploadExecutor(loadExecutor)],
     registerOutbox(registry) {
       const before = new Set(registry.all().map((consumer) => consumer.id));
