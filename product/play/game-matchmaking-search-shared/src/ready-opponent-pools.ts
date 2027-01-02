@@ -69,7 +69,7 @@ export async function readyOpponentPools(
       }>`UPDATE chess_opponent_searches
         SET standing = 'ended', observed_at_ms = ${nowMs}, updated_at = ${nowIso}
         WHERE search_id IN (${join(ended.map((row) => row.id))})
-          AND standing = 'waiting' AND deleted_at IS NULL RETURNING owner_id`);
+          AND standing = 'waiting' AND deleted_at IS NULL RETURNING *`);
       endedOwners.push(...owners.map((row) => row.owner_id));
     }
   }

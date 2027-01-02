@@ -20,6 +20,7 @@ import {
   readAndPrepareEnd,
   takeLoadedTurnTimes,
 } from '@product/match-history-shared/match-history-archive';
+import { prefetchMultiplayerTopics } from '@product/match-projection-shared/multiplayer-topics';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { commandReceiptId } from './durable-names';
@@ -407,6 +408,9 @@ export class MultiplayerGameRepository {
               nowMs
             ),
           ]),
+      ...(ended
+        ? [prefetchMultiplayerTopics(this.tx, multiplayerPeople(game))]
+        : []),
       ...publishedStates(game, ended, write.announce).map((s) =>
         this.publishSaved(s, nowMs, publish, !ended)
       ),

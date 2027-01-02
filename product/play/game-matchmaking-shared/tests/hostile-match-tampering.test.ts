@@ -331,11 +331,23 @@ test('RT-09: readManyForUpdate and lockOwners emit sorted SELECT ... FOR UPDATE 
     'counting:blitz',
     NOW_MS
   );
-  expect(queries[0]?.sql).toContain('ON CONFLICT (id) DO NOTHING');
-  expect(queries[1]?.sql).toContain('ORDER BY owner_id');
-  expect(queries[1]?.sql).toContain('FOR UPDATE');
-  expect(queries[1]?.values[0]).toContain('amy');
-  expect(queries[1]?.values[1]).toContain('zoe');
+  expect(queries[0]?.sql).toContain('ORDER BY owner_id');
+  expect(queries[0]?.sql).toContain('FOR UPDATE');
+  expect(queries[0]?.values[0]).toContain('amy');
+  expect(queries[0]?.values[1]).toContain('zoe');
+  expect(queries[1]?.sql).toContain('ON CONFLICT (id) DO NOTHING');
+  const amyIdx = queries[1]?.values.findIndex(
+    (v) => typeof v === 'string' && v.includes('amy')
+  );
+  const zoeIdx = queries[1]?.values.findIndex(
+    (v) => typeof v === 'string' && v.includes('zoe')
+  );
+  expect(amyIdx).toBeGreaterThanOrEqual(0);
+  expect(zoeIdx).toBeGreaterThan(amyIdx ?? -1);
+  expect(queries[2]?.sql).toContain('ORDER BY owner_id');
+  expect(queries[2]?.sql).toContain('FOR UPDATE');
+  expect(queries[2]?.values[0]).toContain('amy');
+  expect(queries[2]?.values[1]).toContain('zoe');
 
   queries.length = 0;
   await lockOwners(tx, ['zoe', 'amy'], new Date(NOW_MS).toISOString());

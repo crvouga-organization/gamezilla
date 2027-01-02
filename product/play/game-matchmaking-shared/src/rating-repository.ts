@@ -61,26 +61,25 @@ export class MultiplayerRatingRepository {
     const owners: readonly string[] = [...new Set(ownerIds)].sort();
     if (owners.length === 0) return new Map();
     if (!hasPostgresRatingLocking(this.tx)) return this.readMany(owners, speed);
-    const iso = new Date(nowMs).toISOString();
-    const start = NEW_MULTIPLAYER_RATING;
     const sorted = owners
       .map((ownerId) => ({ ownerId, id: multiplayerRatingId(ownerId, speed) }))
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-    await this.tx.run(sql`INSERT INTO chess_multiplayer_ratings
-      (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, created_at, updated_at, deleted_at)
-      VALUES ${join(
-        sorted.map(
-          (e) =>
-            sql`(${e.id}, ${e.ownerId}, ${speed}, ${start.rating}, ${start.ratingDeviation}, ${start.volatilityMicros}, ${start.games}, ${iso}, ${iso}, ${null})`
-        )
-      )}
-      ON CONFLICT (id) DO NOTHING`);
-    const rows = await lockRatingRowsForUpdate<
-      RatingRow & { owner_id: string }
-    >(
+    const ids = sorted.map((entry) => entry.id);
+    let rows = await lockRatingRowsForUpdate<RatingRow & { owner_id: string }>(
       this.tx,
-      sorted.map((e) => e.id)
+      ids
     );
+    if (rows.length < sorted.length) {
+      const found = new Set(rows.map((row) => row.owner_id));
+      const missing = sorted.filter((entry) => !found.has(entry.ownerId));
+      if (missing.length > 0) {
+        await insertMissingRatings(this.tx, missing, speed, nowMs);
+        rows = await lockRatingRowsForUpdate<RatingRow & { owner_id: string }>(
+          this.tx,
+          ids
+        );
+      }
+    }
     const byOwner = new Map(rows.map((row) => [row.owner_id, row]));
     return new Map(
       owners.map((ownerId) => [ownerId, ratingOf(byOwner.get(ownerId))])
@@ -166,6 +165,25 @@ export class MultiplayerRatingRepository {
 
 function hasPostgresRatingLocking(tx: SqlTx): boolean {
   return 'dbScope' in tx && tx.dbScope !== undefined;
+}
+
+function insertMissingRatings(
+  tx: SqlTx,
+  missing: readonly { readonly ownerId: string; readonly id: string }[],
+  speed: MultiplayerRatingPool,
+  nowMs: number
+) {
+  const iso = new Date(nowMs).toISOString();
+  const start = NEW_MULTIPLAYER_RATING;
+  return tx.run(sql`INSERT INTO chess_multiplayer_ratings
+    (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, created_at, updated_at, deleted_at)
+    VALUES ${join(
+      missing.map(
+        (e) =>
+          sql`(${e.id}, ${e.ownerId}, ${speed}, ${start.rating}, ${start.ratingDeviation}, ${start.volatilityMicros}, ${start.games}, ${iso}, ${iso}, ${null})`
+      )
+    )}
+    ON CONFLICT (id) DO NOTHING`);
 }
 
 function lockRatingRowsForUpdate<T extends Record<string, unknown>>(
