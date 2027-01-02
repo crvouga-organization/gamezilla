@@ -4,7 +4,7 @@
   min-width: 0;
   height: 100%;
   border-radius: var(--ui-radius-card);
-  border: var(--ui-space-hairline) solid var(--ui-color-border);
+  border: var(--ui-space-hairline) solid transparent;
   background: var(--ui-color-surface);
   box-shadow: var(--ui-elev-card);
   overflow: hidden;

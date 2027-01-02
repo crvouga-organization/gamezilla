@@ -172,11 +172,14 @@ test('background puzzle writes wake the shared catalog and the manager status', 
     rows: { chess_puzzles: [{ id: 'pile/one', rating: 1275 }] },
   });
   expect(catalog).not.toHaveProperty('rows.chess_puzzle_load');
-  for (const manager of ['manager', 'other-manager'])
+  for (const [manager, tables] of [
+    ['manager', ['chess_puzzle_load', 'chess_puzzles']],
+    ['other-manager', ['chess_puzzle_load']],
+  ] as const)
     expect(
       host.published.find((item) => item.topic === `user:${manager}`)?.data
     ).toMatchObject({
-      tables: ['chess_puzzle_load'],
+      tables: [...tables],
       rows: { chess_puzzle_load: [{ status: 'finished', inserted_rows: 1 }] },
     });
 }, 30_000);

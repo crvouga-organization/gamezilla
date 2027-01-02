@@ -1060,7 +1060,7 @@
       "partial": "*",
       "gap": "Private reports for player profiles, recommended spaces and peer-published puzzles and packs. Verify delayed sync, offline refusals and block coverage. No promise of removal or global matchmaking exclusion.",
       "accept": "Report a specific player or item, optionally block, cancel without submission, reject unavailable targets and keep report details off other devices.",
-      "evidence": "friends-harness-ts/tests/report-player.test.ts, spaces-harness-ts/tests/report-space.test.ts, runtime-harness-ts/tests/report-pack.test.ts, friends-server-ts/tests/{player-safety,report-review}.test.ts"
+      "evidence": "friends-harness-ts/tests/report-player.test.ts, friends-harness-ts/tests/report-space.test.ts, runtime-harness-ts/tests/report-pack.test.ts, friends-server-ts/tests/{player-safety,report-review}.test.ts"
     },
     {
       "features": ["replay profile shortcuts"],

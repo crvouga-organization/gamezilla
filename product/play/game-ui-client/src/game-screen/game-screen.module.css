@@ -290,7 +290,7 @@
     > [data-game-heading] {
     --game-heading-room: var(--ui-control-size-md);
     row-gap: 0;
-    & .tools:not(:has(> :nth-child(2))) {
+    & .tools:not(:has(> :not(:only-child))) {
       display: flex;
     }
   }
