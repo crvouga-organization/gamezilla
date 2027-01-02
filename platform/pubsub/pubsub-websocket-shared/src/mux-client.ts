@@ -122,6 +122,7 @@ export class MuxClientController {
       readonly logger: Logger;
       readonly isClosed: () => boolean;
       readonly activeLive: () => MuxSocketTarget | null;
+      readonly settledLive?: () => MuxSocketTarget | null;
     }
   ) {
     assert.ok(
@@ -146,7 +147,7 @@ export class MuxClientController {
   }
 
   get liveRequest(): LiveRequest | undefined {
-    const live = this.deps.activeLive();
+    const live = (this.deps.settledLive ?? this.deps.activeLive)();
     return live === null ? undefined : this.bindings.get(live)?.port;
   }
 

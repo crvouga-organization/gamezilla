@@ -16,11 +16,15 @@ import type { DecodedHubFrame } from './hub-decode.actor';
 import { MuxClientController } from './mux-client';
 import { fullJitterDelayMs } from './reconnect-backoff';
 import {
+  activeMuxSocket,
   dispatchMuxFrame,
+  endLooks,
   type LinkEvents,
   type Live,
   linkTiming,
   openLink,
+  placeTopicPosition,
+  receiveLiveFrame,
   type WebSocketPubSubOptions,
 } from './socket-link';
 import { TopicGrants } from './topic-grants';
@@ -29,7 +33,6 @@ import {
   type ClientFrame,
   encodeFrame,
   KEEPALIVE_PING,
-  KEEPALIVE_PONG,
   WS_CLOSE_AUTH_REVOKED,
 } from './wire';
 
@@ -75,7 +78,7 @@ class WebSocketPubSub implements PubSub {
     this.keepaliveMs = timing.keepaliveMs;
     this.linkEvents = {
       open: (live) => this.startKeepalive(live),
-      message: (live, raw) => this.receive(live, raw),
+      message: (live, raw) => receiveLiveFrame(live, raw, this.handlers.moment),
       close: (live, code) => this.connectionLost(live, code),
       reconnectDue: () => void this.openConnection(),
     };
@@ -83,7 +86,18 @@ class WebSocketPubSub implements PubSub {
       timers: options.timers,
       logger: options.logger,
       isClosed: () => this.closed,
-      activeLive: () => this.activeMuxLive()?.socket ?? null,
+      activeLive: () =>
+        activeMuxSocket(
+          this.live,
+          this.closed ||
+            this.currentStatus === 'down' ||
+            this.reconnectTimer !== null
+        ),
+      settledLive: () =>
+        activeMuxSocket(
+          this.live,
+          this.closed || this.currentStatus !== 'connected'
+        ),
     });
     this.mux = this.muxController.client;
     void this.openConnection();
@@ -164,7 +178,7 @@ class WebSocketPubSub implements PubSub {
     const live = this.live;
     this.live = null;
     this.muxController.clear(live?.socket);
-    if (live !== null) this.endLooks(live, false);
+    if (live !== null) endLooks(live, false);
     live?.decoder.stop();
     live?.socket.close();
     this.flushConnectWaiters();
@@ -207,12 +221,6 @@ class WebSocketPubSub implements PubSub {
     }
   }
 
-  private receive(live: Live, raw: string): void {
-    live.awaitingPong = false;
-    if (raw === KEEPALIVE_PONG) return;
-    live.decoder.receive(raw, this.handlers.moment);
-  }
-
   private onFrame(live: Live, frame: DecodedHubFrame, epoch: number): void {
     if (frame === null) {
       this.options.logger.warn('malformed hub frame dropped');
@@ -233,7 +241,12 @@ class WebSocketPubSub implements PubSub {
       const index = live.unanswered.indexOf(frame.topic);
       if (index < 0) return;
       live.unanswered.splice(index, 1);
-      this.placeTopic(live, frame.topic, frame.position);
+      placeTopicPosition(
+        live,
+        frame.topic,
+        frame.position,
+        this.handlers.has(frame.topic)
+      );
       this.markReadyIfSettled();
       return;
     }
@@ -241,8 +254,8 @@ class WebSocketPubSub implements PubSub {
       const seen = Object.entries(frame.positions);
       this.noteCrowd(live, frame.returnWithinMs);
       for (const [topic, position] of seen)
-        this.placeTopic(live, topic, position);
-      this.endLooks(live, seen.length > 0);
+        placeTopicPosition(live, topic, position, this.handlers.has(topic));
+      endLooks(live, seen.length > 0);
       return;
     }
     if (frame.op === 'refused') {
@@ -289,16 +302,6 @@ class WebSocketPubSub implements PubSub {
     assert.nonNegative(returnWithinMs, 'WebSocketPubSub: returnWithinMs');
     live.returnWithinMs = returnWithinMs;
     this.returnWithinMs = returnWithinMs;
-  }
-
-  private placeTopic(
-    live: Live,
-    topic: Topic,
-    position: string | undefined
-  ): void {
-    if (position !== undefined && this.handlers.has(topic))
-      live.positions.set(topic, position);
-    else live.positions.delete(topic);
   }
 
   private subscribeGranted(): void {
@@ -378,11 +381,6 @@ class WebSocketPubSub implements PubSub {
     }, this.keepaliveMs);
   }
 
-  private endLooks(live: Live, isAnswered: boolean): void {
-    for (const answered of live.looks) answered(isAnswered);
-    live.looks.clear();
-  }
-
   private abandon(live: Live): void {
     live.socket.close();
     this.connectionLost(live);
@@ -392,7 +390,7 @@ class WebSocketPubSub implements PubSub {
     if (this.closed) return;
     live?.decoder.stop();
     if (live !== null) {
-      this.endLooks(live, false);
+      endLooks(live, false);
       if (code === WS_CLOSE_AUTH_REVOKED) {
         this.markRevoked(live, { reason: 'session_revoked', epoch: 0 });
       } else {
@@ -444,7 +442,7 @@ class WebSocketPubSub implements PubSub {
     const old = this.live;
     this.live = null;
     if (old !== null) {
-      this.endLooks(old, false);
+      endLooks(old, false);
       this.muxController.failFor(old.socket, {
         kind: 'http',
         reason: 'closed',
@@ -508,11 +506,6 @@ class WebSocketPubSub implements PubSub {
     if (this.closed) throw new PubSubClosedError();
   }
 
-  private activeMuxLive(): Live | null {
-    if (this.closed || this.currentStatus !== 'connected') return null;
-    return this.live?.admitted && this.live.muxEnabled ? this.live : null;
-  }
-
   private markRevoked(live: Live, event: PubSubMuxAuthRevoked): void {
     assert.nonEmptyString(
       event.reason,
@@ -533,7 +526,7 @@ class WebSocketPubSub implements PubSub {
     this.markRevoked(live, event);
     if (this.closed || this.live !== live) return;
     live.decoder.stop();
-    this.endLooks(live, false);
+    endLooks(live, false);
     this.clearTimer('keepaliveTimer');
     this.setStatus('down');
     live.socket.close();
