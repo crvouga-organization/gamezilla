@@ -13,6 +13,20 @@ import {
 
 const MAX_GAME_MASK_BITS = 30;
 
+function foldAscii(code: number): number {
+  return code >= 65 && code <= 90 ? code + 32 : code;
+}
+
+function compareAlphabetical(a: string, b: string): number {
+  const minLen = a.length < b.length ? a.length : b.length;
+  for (let i = 0; i < minLen; i++) {
+    const diff = foldAscii(a.charCodeAt(i)) - foldAscii(b.charCodeAt(i));
+    if (diff !== 0) return diff;
+  }
+  if (a.length !== b.length) return a.length - b.length;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 type SpaceModeGameFamily<G extends SpaceModeGameSummary> = {
   readonly family: string;
   readonly primary: G;
@@ -147,9 +161,57 @@ type CompiledLinkRule<M extends SpaceModeOutline> = {
   readonly match: SpaceModeLinkedMatch<M>;
 };
 
-function prepareGames<G extends SpaceModeGameSummary>(
+function familyDisplayLabels<G extends SpaceModeGameSummary>(
   games: readonly G[]
+): ReadonlyMap<string, string> {
+  const labels = new Map<string, string>();
+  for (let i = 0; i < games.length; i++) {
+    const game = games[i];
+    if (game === undefined) continue;
+    const familyKey = game.family ?? game.id;
+    if (game.id === familyKey || !labels.has(familyKey))
+      labels.set(familyKey, game.mode?.game ?? game.title);
+  }
+  return labels;
+}
+
+function compareFamilyOrder<G extends SpaceModeGameSummary>(
+  labels: ReadonlyMap<string, string>,
+  a: G,
+  b: G
+): number {
+  const familyA = a.family ?? a.id;
+  const familyB = b.family ?? b.id;
+  if (familyA === familyB) return 0;
+  const labelA = labels.get(familyA) ?? a.title;
+  const labelB = labels.get(familyB) ?? b.title;
+  const byLabel = compareAlphabetical(labelA, labelB);
+  return byLabel !== 0 ? byLabel : compareAlphabetical(familyA, familyB);
+}
+
+function sortGamesAlphabetically<G extends SpaceModeGameSummary>(
+  games: readonly G[]
+): readonly G[] {
+  if (games.length <= 1) return games;
+  const labels = familyDisplayLabels(games);
+  for (let i = 1; i < games.length; i++) {
+    const prev = games[i - 1];
+    const curr = games[i];
+    if (
+      prev !== undefined &&
+      curr !== undefined &&
+      compareFamilyOrder(labels, prev, curr) > 0
+    ) {
+      return games.toSorted((a, b) => compareFamilyOrder(labels, a, b));
+    }
+  }
+  return games;
+}
+
+function prepareGames<G extends SpaceModeGameSummary>(
+  inputGames: readonly G[]
 ): PreparedGames<G> {
+  const games = sortGamesAlphabetically(inputGames);
   const masks: number[] = [];
   const familyKeys: string[] = [];
   const gameFamilyIdx: number[] = [];

@@ -321,7 +321,7 @@ function SpaceModeStage(props: { readonly host: SpaceModeHost }): JSX.Element {
   });
   const renderKey = () => {
     const current = active();
-    return current ? `${current.entry.mode.id}:${current.game.id}` : null;
+    return current ? current.entry.mode.id : null;
   };
   const onSelectMode = (modeId: string) =>
     shownChoice.openAfterShowing(modeId, () =>

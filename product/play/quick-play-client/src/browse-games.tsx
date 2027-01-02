@@ -15,8 +15,35 @@ import type { QuickPlayKind } from './quick-play-kind';
 
 type GameFilter = 'all' | QuickPlayKind;
 
+const GAME_NAME_COLLATOR = new Intl.Collator(undefined, {
+  sensitivity: 'base',
+});
+
+function compareQuickPlayGames(a: QuickPlayGame, b: QuickPlayGame): number {
+  const byName = GAME_NAME_COLLATOR.compare(a.name, b.name);
+  return byName !== 0 ? byName : GAME_NAME_COLLATOR.compare(a.id, b.id);
+}
+
+function orderedQuickPlayGames(
+  games: readonly QuickPlayGame[]
+): readonly QuickPlayGame[] {
+  if (games.length <= 1) return games;
+  for (let i = 1; i < games.length; i++) {
+    const prev = games[i - 1];
+    const curr = games[i];
+    if (
+      prev !== undefined &&
+      curr !== undefined &&
+      compareQuickPlayGames(prev, curr) > 0
+    ) {
+      return games.toSorted(compareQuickPlayGames);
+    }
+  }
+  return games;
+}
+
 function visibleGames(games: readonly QuickPlayGame[], mode: GameFilter) {
-  return games.flatMap((game) => {
+  return orderedQuickPlayGames(games).flatMap((game) => {
     const kind =
       mode === 'all' ? game.kinds[0] : game.kinds.find((each) => each === mode);
     return kind === undefined ? [] : [{ game, kind }];

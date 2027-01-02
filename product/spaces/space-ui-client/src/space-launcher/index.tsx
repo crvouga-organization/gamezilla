@@ -366,10 +366,42 @@ function toSelectOption(option: GamePickerOption): SelectOption {
   };
 }
 
+const GAME_PICKER_COLLATOR = new Intl.Collator(undefined, {
+  sensitivity: 'base',
+});
+
+function comparePickerOptions(
+  a: GamePickerOption,
+  b: GamePickerOption
+): number {
+  const byLabel = GAME_PICKER_COLLATOR.compare(a.label, b.label);
+  return byLabel !== 0 ? byLabel : GAME_PICKER_COLLATOR.compare(a.id, b.id);
+}
+
+function orderedPickerOptions(
+  options: readonly GamePickerOption[]
+): readonly GamePickerOption[] {
+  if (options.length <= 1) return options;
+  for (let i = 1; i < options.length; i++) {
+    const prev = options[i - 1];
+    const curr = options[i];
+    if (
+      prev !== undefined &&
+      curr !== undefined &&
+      comparePickerOptions(prev, curr) > 0
+    ) {
+      return options.toSorted(comparePickerOptions);
+    }
+  }
+  return options;
+}
+
 /** Illustrated game selector showing each eligible game's emblem, name, and tagline. */
 export function GamePicker(props: GamePickerProps): JSX.Element {
   const layout = useLayoutMode();
-  const options = createMemo(() => props.options.map(toSelectOption));
+  const options = createMemo(() =>
+    orderedPickerOptions(props.options).map(toSelectOption)
+  );
   return (
     <div class={styles['picker']}>
       <Select

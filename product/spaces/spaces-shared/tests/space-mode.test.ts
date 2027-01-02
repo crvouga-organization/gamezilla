@@ -254,6 +254,28 @@ describe('SpaceModeCatalog', () => {
       'history',
     ]);
   });
+
+  test('orders game families A-Z by display label while keeping variant order', () => {
+    const registry = createSpaceModeRegistry(SAMPLE_MODES);
+    const catalog = buildSpaceModeCatalog(registry, [
+      GAMMA,
+      BETA,
+      BETA_4,
+      ALPHA,
+    ]);
+    const history = present(catalog.entry('history'), 'history entry');
+    expect(history.families.map((f) => f.label)).toEqual([
+      'Alpha',
+      'Beta',
+      'Gamma',
+    ]);
+    expect(history.family('beta')?.variants.map((v) => v.id)).toEqual([
+      'beta',
+      'beta-4',
+    ]);
+    expect(catalog.defaultGame('vs-bot')?.id).toBe('alpha');
+    expect(catalog.defaultGame('puzzle-library')?.id).toBe('beta');
+  });
 });
 
 function createAtomicSelectHarness() {

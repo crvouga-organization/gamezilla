@@ -261,7 +261,8 @@ export function ActiveSpaceModeContent(props: ActiveModeProps): JSX.Element {
   const chrome = useSpaceScreenChrome();
   const { current, backToModes, quickStart, navigation } =
     useActiveModeBindings(props);
-  const snapshot = untrack(current);
+  const mode = untrack(current)?.entry.mode;
+  const ModeRender = mode?.Render;
   const canSwitch = () =>
     props.canSelect() || current()?.entry.mode.roomScope === 'local';
 
@@ -281,7 +282,7 @@ export function ActiveSpaceModeContent(props: ActiveModeProps): JSX.Element {
                 throw thrown;
               return (
                 <OfflineModeDownloadFallback
-                  modeLabel={snapshot?.entry.mode.label() ?? ''}
+                  modeLabel={current()?.entry.mode.label() ?? ''}
                   canReturn={props.canSelect()}
                   onRetry={reset}
                   onBackToModes={backToModes}
@@ -289,14 +290,16 @@ export function ActiveSpaceModeContent(props: ActiveModeProps): JSX.Element {
               );
             }}
           >
-            <Show when={snapshot} keyed>
-              {(shown) => (
-                <shown.entry.mode.Render
-                  game={shown.game}
-                  mode={shown.entry.mode}
-                  navigation={navigation}
-                />
-              )}
+            <Show when={ModeRender !== undefined ? current() : null}>
+              {(shown) =>
+                ModeRender === undefined ? null : (
+                  <ModeRender
+                    game={shown().game}
+                    mode={shown().entry.mode}
+                    navigation={navigation}
+                  />
+                )
+              }
             </Show>
           </Errored>
         </SpaceModeContextProviders>

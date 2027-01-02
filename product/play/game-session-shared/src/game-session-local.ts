@@ -38,7 +38,15 @@ export function localGameSessionChoiceAllowed(
   choice: GameSessionChoice,
   rules: TurnGames
 ): boolean {
-  return soloGameSession(game, rules) && choice.operation !== 'invite';
+  if (choice.operation === 'invite') return false;
+  if (
+    choice.operation === 'create' &&
+    choice.game !== undefined &&
+    rules.games.find((each) => each.rules.id === choice.game)?.rules.setup !==
+      undefined
+  )
+    return false;
+  return soloGameSession(game, rules);
 }
 
 function dealtPosition(
