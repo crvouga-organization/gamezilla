@@ -9,6 +9,7 @@ import {
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
 import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
 import sql, { join, raw, Sql } from '@platform/sql-shared/sql';
+import { parseRowsCell } from './postgres-write-parse';
 import { chunkReadWave } from './read-wave-chunking';
 
 const DEFAULT_READ_LANES = 5;
@@ -20,8 +21,6 @@ const MAX_SETTLE_TICKS = 24;
 const READ_HEAD = /^\s*(?:select|with)\b/i;
 const UNSAFE_READ_CLAUSES =
   /\b(?:insert|update|delete|merge|for\s+(?:no\s+key\s+)?update|for\s+(?:key\s+)?share|nextval|setval|set_config|pg_(?:try_)?advisory\w*)\b/i;
-const PG_TIMESTAMPTZ_JSON_RE =
-  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?[+-]\d{2}:\d{2}$/;
 
 const DEFAULT_TIMESTAMP_COLUMNS: ReadonlySet<string> = new Set([
   'created_at',
@@ -69,55 +68,6 @@ export function isCoalescableRead(query: Sql<unknown>): boolean {
   );
 }
 
-function isTimestampColumn(
-  column: string,
-  timestampColumns: ReadonlySet<string>
-): boolean {
-  return timestampColumns.has(column) || column.endsWith('_at');
-}
-
-function isRowRecord<T extends Record<string, unknown>>(
-  value: unknown
-): value is T {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function hydrateRow<T extends Record<string, unknown>>(
-  row: unknown,
-  timestampColumns: ReadonlySet<string>
-): T {
-  if (!isRowRecord<T>(row)) {
-    throw new Error('coalesced read returned a non-object row');
-  }
-  let overrides: Record<string, unknown> | null = null;
-  for (const [key, value] of Object.entries(row)) {
-    if (
-      typeof value === 'string' &&
-      isTimestampColumn(key, timestampColumns) &&
-      PG_TIMESTAMPTZ_JSON_RE.test(value)
-    ) {
-      const parsed = new Date(value);
-      if (!Number.isNaN(parsed.getTime())) {
-        overrides ??= {};
-        overrides[key] = parsed.toISOString();
-      }
-    }
-  }
-  return overrides === null ? row : { ...row, ...overrides };
-}
-
-function parseRowsCell<T extends Record<string, unknown>>(
-  cell: unknown,
-  timestampColumns: ReadonlySet<string>
-): T[] {
-  if (cell === null || cell === undefined) return [];
-  const parsed: unknown = typeof cell === 'string' ? JSON.parse(cell) : cell;
-  if (!Array.isArray(parsed)) {
-    throw new Error('coalesced read cell is not an array');
-  }
-  return parsed.map((row) => hydrateRow<T>(row, timestampColumns));
-}
-
 function collectChunkCompanions(chunk: readonly QueuedRead[]): {
   readonly companions: readonly QueuedCompanion[];
   readonly indexByKey: ReadonlyMap<string, number>;
@@ -131,6 +81,10 @@ function collectChunkCompanions(chunk: readonly QueuedRead[]): {
     companions.push(companion);
   }
   return { companions, indexByKey };
+}
+
+function columnarReadExpr(cte: string, alias: string): string {
+  return `CASE WHEN (SELECT count(*) FROM ${cte}) <= 1 THEN (SELECT json_agg(_r) FROM ${cte} AS _r) ELSE json_build_object('k', (SELECT json_agg(key) FROM json_object_keys((SELECT row_to_json(_t) FROM ${cte} AS _t LIMIT 1)) AS key), 'r', (SELECT json_agg((SELECT json_agg(value) FROM json_each(row_to_json(_r)))) FROM ${cte} AS _r)) END AS ${alias}`;
 }
 
 function buildCombinedReadSql(
@@ -150,15 +104,11 @@ function buildCombinedReadSql(
     );
   const projectionParts = chunk
     .map((_, index) =>
-      raw(
-        `(SELECT json_agg(_r) FROM _b${String(index)} AS _r) AS _r${String(index)}`
-      )
+      raw(columnarReadExpr(`_b${String(index)}`, `_r${String(index)}`))
     )
     .concat(
       companions.map((_, index) =>
-        raw(
-          `(SELECT json_agg(_r) FROM _c${String(index)} AS _r) AS _c${String(index)}`
-        )
+        raw(columnarReadExpr(`_c${String(index)}`, `_c${String(index)}`))
       )
     );
   const ctes = join(cteParts, ', ');

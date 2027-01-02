@@ -3,7 +3,10 @@ import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-cons
 import type { DrainOutboxDeps } from '@platform/outbox-shared/drain';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
-import { withPostgresTransactionBatching } from '@platform/sql-client-postgres-server/batch-postgres-tx';
+import {
+  getPostgresTableColumns,
+  withPostgresTransactionBatching,
+} from '@platform/sql-client-postgres-server/batch-postgres-tx';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import { allocateTopicPushSeqs } from '@platform/sync-engine-server/allocate-topic-push-seq';
 import { publishPushMessages } from '@platform/sync-engine-server/notify-channels';
@@ -65,15 +68,19 @@ export type CapturedTransaction = Pick<
 
 export function wrapConsumerTxWith(
   args: {
+    readonly db?: object;
     readonly clock: Clock;
     readonly createId: CreateId;
     readonly topicMap?: TopicMap | undefined;
   },
   onWrap: (captured: CapturedTransaction) => void
 ): NonNullable<DrainOutboxDeps['wrapConsumerTx']> {
+  const tableColumns =
+    args.db === undefined ? undefined : getPostgresTableColumns(args.db);
   return (tx, consumer) => {
     const batched = withPostgresTransactionBatching(tx, {
       inTransaction: true,
+      ...(tableColumns === undefined ? {} : { tableColumns }),
     });
     const topicMap = args.topicMap;
     const wrapped = wrapMutationDb(batched, accountMutationEnv('', args), {

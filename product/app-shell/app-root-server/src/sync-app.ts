@@ -175,13 +175,15 @@ function composeAuthorize(deps: SyncAppDeps): MutationAuthorize {
 function committedMutationsDrain(
   deps: SyncAppDeps,
   nextCheckpoint: () => string,
-  timestampColumns: ReadonlySet<string>
+  timestampColumns: ReadonlySet<string>,
+  tableColumns: ReadonlyMap<string, readonly string[]>
 ): NonNullable<CreateSyncAppDeps['onCommittedMutations']> {
   return async (batch) => {
     const store = apiRequestAsyncLocalStorage.getStore();
     assert.defined(store, 'sync outbox: request store missing');
     const drainDb = withPostgresTransactionBatching(batch.db, {
       timestampColumns,
+      tableColumns,
     });
     if (batch.captures !== undefined) {
       const due = capturedOutboxScope(batch.captures, store.clock.now());
@@ -217,6 +219,7 @@ function committedMutationsDrain(
                   ...batch,
                   db: withPostgresTransactionBatching(freshDb, {
                     timestampColumns,
+                    tableColumns,
                   }),
                 },
           consumerRegistry,
@@ -247,6 +250,23 @@ function collectTimestampColumns(
   return columns;
 }
 
+function collectTableColumns(
+  tables: ComposedSubs['tables']
+): ReadonlyMap<string, readonly string[]> {
+  const byTable = new Map<string, readonly string[]>();
+  for (const table of tables) {
+    const cols = new Set<string>([
+      'id',
+      'created_at',
+      'updated_at',
+      'deleted_at',
+      ...Object.keys(table._slice.columns),
+    ]);
+    byTable.set(table.name, [...cols]);
+  }
+  return byTable;
+}
+
 type SyncEngineRequestSettings = Omit<
   CreateSyncAppDeps,
   'executors' | 'composed' | 'onOperationsAccepted' | 'onCommittedMutations'
@@ -254,10 +274,12 @@ type SyncEngineRequestSettings = Omit<
 
 function wrapMutationBatchClient(
   db: SqlClient,
-  timestampColumns: ReadonlySet<string>
+  timestampColumns: ReadonlySet<string>,
+  tableColumns: ReadonlyMap<string, readonly string[]>
 ): SqlClient {
   const batched = withPostgresTransactionBatching(db, {
     timestampColumns,
+    tableColumns,
     inTransaction: true,
   });
   return propagateRequestMeta(batched, {
@@ -279,8 +301,16 @@ function syncEngineRequestSettings(args: {
   readonly authorize: MutationAuthorize;
   readonly nextCheckpoint: () => string;
   readonly timestampColumns: ReadonlySet<string>;
+  readonly tableColumns: ReadonlyMap<string, readonly string[]>;
 }): SyncEngineRequestSettings {
-  const { deps, mutations, authorize, nextCheckpoint, timestampColumns } = args;
+  const {
+    deps,
+    mutations,
+    authorize,
+    nextCheckpoint,
+    timestampColumns,
+    tableColumns,
+  } = args;
   const prefetchAccountPrivacy = deps.app.tableNames.includes(
     'profile_account_privacy'
   );
@@ -316,7 +346,8 @@ function syncEngineRequestSettings(args: {
         timestampColumns,
         lanes: options?.lanes ?? queryBatchConnectionCount(options?.batchSize),
       }),
-    wrapMutationBatchDb: (db) => wrapMutationBatchClient(db, timestampColumns),
+    wrapMutationBatchDb: (db) =>
+      wrapMutationBatchClient(db, timestampColumns, tableColumns),
     ...(deps.strictQueryLimits === true ? { strictQueryLimits: true } : {}),
     onQueryTruncated: countTruncatedQuery(
       createLogger({ name: 'sync:query', now: deps.now })
@@ -351,12 +382,14 @@ export async function createSyncApp(deps: SyncAppDeps) {
   const external = createExternalReads({ now: deps.now, timers: deps.timers });
   deps.hosts.externalReads.install(external);
   const timestampColumns = collectTimestampColumns(deps.app.tables);
+  const tableColumns = collectTableColumns(deps.app.tables);
   const settings = syncEngineRequestSettings({
     deps,
     mutations,
     authorize,
     nextCheckpoint,
     timestampColumns,
+    tableColumns,
   });
   const engine = createSyncEngineApp({
     ...settings,
@@ -383,7 +416,8 @@ export async function createSyncApp(deps: SyncAppDeps) {
     onCommittedMutations: committedMutationsDrain(
       deps,
       nextCheckpoint,
-      timestampColumns
+      timestampColumns,
+      tableColumns
     ),
     settleCommitted: settleAfterResponse,
   });
