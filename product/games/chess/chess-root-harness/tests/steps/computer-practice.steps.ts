@@ -1,8 +1,5 @@
 import { expect } from 'bun:test';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -19,8 +16,7 @@ const chooseOpponent = scenarioAction({
 
 Given('{actor} is choosing a Chess Study opponent', async (w, actor: Actor) => {
   await w.s.apply(startSpace, actor);
-  await w.s.apply(pickGame, actor, 'chess');
-  await w.s.apply(openGameChoice, actor, 'study');
+  await w.s.apply(openSpaceMode, actor, 'study', 'chess');
   const ui = await w.s.read(actorUi, actor);
   await ui.get('chess-study-board').wait('visible');
   const play = ui.get('study-computer');

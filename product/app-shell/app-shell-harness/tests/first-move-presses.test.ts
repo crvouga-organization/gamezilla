@@ -8,6 +8,7 @@ import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import { CONNECT_FOUR_HARNESS_GAME } from '@product/connect-four-harness/connect-four-harness-game';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import { readGameSessionProbe } from '@product/game-session-harness/game-session-probe';
 import { registerHarnessGames } from '@product/game-session-harness/harness-game-of';
@@ -146,7 +147,8 @@ test.each([false, true])(
 test('a returning player gets a new board of their last game without a press, in the same space', async () => {
   await using s = await openHarness();
   await s.apply(startSpace, 'alice');
-  await s.apply(tap, 'space-quick-action-connect-four-vs-bot');
+  await s.apply(openSpaceMode, 'alice', 'vs-bot', 'connect-four');
+  await s.apply(tap, 'game-session-start');
   await boardReady(s, CONNECT_FOUR);
   const played = await s.read((w) => readGameSessionProbe(w, 'alice'));
   const first = present(played?.current, 'the first Connect Four game');

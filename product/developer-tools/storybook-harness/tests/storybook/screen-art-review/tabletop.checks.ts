@@ -16,7 +16,6 @@ const screens = [
   'components-data-display-menurow--states',
   'screens-spaces-home--empty',
   'screens-space-home--host-choosing',
-  'screens-game-home--with-puzzles-and-settings',
   'screens-matchmaking-searching--searching',
   'screens-game-sessions-stage--against-bot',
   'screens-game-sessions-result--you-win',

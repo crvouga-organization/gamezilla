@@ -53,7 +53,7 @@ describe('reaching the game sessions of a space', () => {
   test('a menu that moves on before the tap lands is looked at again', async () => {
     await expect(
       showGameSessions(
-        menuThatMovesOn(Handles.gameMenu('some-game'), 0),
+        menuThatMovesOn(Handles.spaceMode('vs-human'), 0),
         'bob',
         'some-game'
       )
@@ -62,20 +62,22 @@ describe('reaching the game sessions of a space', () => {
 
   // regression: connect-four-game-session-arrival-at-deadline
   test('Bob reaches game sessions when the screen opens during the final menu tap', async () => {
-    const game = menuThatMovesOn(Handles.gameChoice('vs-human'), 15_000);
+    const game = menuThatMovesOn(Handles.spaceMode('vs-human'), 15_000);
     await expect(
       showGameSessions(game, 'bob', 'some-game')
     ).resolves.toBeUndefined();
   });
 });
 
-test('a pending tile or game choice finishes without a second tap', async () => {
-  for (const handle of [
-    Handles.gameMenu('some-game'),
-    Handles.gameChoice('vs-human'),
-  ]) {
+test('a pending mode tile finishes without a second tap', async () => {
+  for (const mode of ['vs-human', 'vs-bot'] as const) {
     await expect(
-      showGameSessions(menuThatMovesOn(handle, 0, true), 'bob', 'some-game')
+      showGameSessions(
+        menuThatMovesOn(Handles.spaceMode(mode), 0, true),
+        'bob',
+        'some-game',
+        mode
+      )
     ).resolves.toBeUndefined();
   }
 });

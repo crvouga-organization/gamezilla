@@ -17,6 +17,7 @@ import { PreparationStep } from '@product/game-ui-client/game-menu-screen';
 import { PlayConditions } from '@product/game-ui-client/game-subject';
 import {
   GameSetupMode,
+  SpaceGameSelect,
   useSetupGameName,
 } from '@product/spaces-client/game-setup-mode';
 import type { JSX } from '@solidjs/web';
@@ -359,9 +360,10 @@ function MatchSettings(input: { readonly match: FindProps }): JSX.Element {
         stakes={stakesOf(props.find)}
         timed={props.find.timed}
         target={turnLimitText(props.find.turnSeconds)}
-        name={gameName ?? props.title}
+        name={gameName() ?? props.title}
         help={<MatchGuide match={props} />}
       />
+      <SpaceGameSelect onOpen={props.onOpenSettings} />
       <GameSetupMode activity="matchmaking" onOpen={props.onOpenSettings} />
       <ClockChoice match={props} />
       <StakesChoice match={props} />

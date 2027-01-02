@@ -39,6 +39,20 @@ export const GamesRoomAttr = {
 
 function validateSelectGamePayload(
   payload: unknown
+): payload is { game: SelectedGameId; screen?: string | undefined } {
+  if (!isPlainRecord(payload)) return false;
+  if (!('game' in payload)) return false;
+  const game = payload['game'];
+  if (game !== null && (typeof game !== 'string' || game.trim().length === 0))
+    return false;
+  if ('screen' in payload && payload['screen'] !== undefined) {
+    return isGameScreenKey(payload['screen']);
+  }
+  return true;
+}
+
+function validateGameSelectedPayload(
+  payload: unknown
 ): payload is { game: SelectedGameId } {
   if (!isPlainRecord(payload)) return false;
   if (!('game' in payload)) return false;
@@ -60,7 +74,7 @@ export const ShowGameScreen = gamesCmdNs(
 );
 
 export const gamesEvtNs = createMessageNamespace('games-evt');
-export const GameSelected = gamesEvtNs('selected', validateSelectGamePayload);
+export const GameSelected = gamesEvtNs('selected', validateGameSelectedPayload);
 export const GameScreenShown = gamesEvtNs(
   'screen-shown',
   validateShowGameScreenPayload
@@ -108,20 +122,43 @@ function staysOnFamilyScreen(
   );
 }
 
+type GameSelection = {
+  readonly game: SelectedGameId;
+  readonly screen?: string | undefined;
+};
+
+function handleHeldSelection(
+  held: HeldGame,
+  state: RoomState,
+  selection: GameSelection
+): HandleResult | null {
+  const { game, screen } = selection;
+  if (screen !== undefined && screen !== held.screen) return refuseHeld();
+  if (game !== GamesRoomAttr.selected.from(state)) {
+    return game !== null && game === held.game
+      ? showHeld(game, held.screen)
+      : refuseHeld();
+  }
+  return null;
+}
+
 function selectRegisteredGame(
   families: ReadonlyMap<string, string>,
   modules: readonly GameDefinition[],
   state: RoomState,
-  game: SelectedGameId
+  selection: GameSelection
 ): HandleResult {
+  const { game, screen } = selection;
   const held = heldGame(modules, state);
-  if (held !== null && game !== GamesRoomAttr.selected.from(state))
-    return game !== null && game === held.game
-      ? showHeld(game, held.screen)
-      : refuseHeld();
+  const blocked =
+    held === null ? null : handleHeldSelection(held, state, selection);
+  if (blocked !== null) return blocked;
   if (game !== null && !families.has(game))
     return { ok: true, events: [GameSelected({ game: null })] };
   const selected = GameSelected({ game });
+  if (screen !== undefined) {
+    return { ok: true, events: [selected, GameScreenShown({ screen })] };
+  }
   const events = staysOnFamilyScreen(families, state, game)
     ? [selected, GameScreenShown({ screen: GamesRoomAttr.screen.from(state) })]
     : [selected];
@@ -149,7 +186,7 @@ export function createGamesCommandRouter(
     gamesCmdNs
   )
     .on(SelectGame, (state, _identity, cmd) =>
-      selectRegisteredGame(families, modules, state, cmd.payload.game)
+      selectRegisteredGame(families, modules, state, cmd.payload)
     )
     .on(ShowGameScreen, (state, _ctx, cmd) =>
       leadGameScreen(modules, state, cmd.payload.screen)

@@ -19,6 +19,7 @@ export type ExampleSpace = {
   readonly stopped?: boolean | undefined;
   readonly controlledFrom?: string | undefined;
   readonly playing?: string | undefined;
+  readonly screen?: string | undefined;
 };
 
 export const GAME_NIGHT: ExampleSpace = {

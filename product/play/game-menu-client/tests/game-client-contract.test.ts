@@ -2,9 +2,10 @@ import { expect, expectTypeOf, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import type { GameClient } from '@product/game-menu-client/game-client';
 import { defineGameClient } from '@product/game-menu-client/game-client';
-import { gameChoices } from '@product/game-menu-client/game-menu-choices';
 import { SHARED_GAME_SCREEN } from '@product/game-menu-client/shared-game-screens';
+import { SPACE_MODE_REGISTRY } from '@product/game-menu-client/space-modes';
 import { defineGame } from '@product/game-session-shared/game-definition';
+import { buildSpaceModeCatalog } from '@product/spaces-shared/space-mode';
 import {
   client,
   content,
@@ -19,6 +20,13 @@ import {
   withPuzzles,
 } from './game-client-contract-fixtures';
 
+function modeIdsOf(game: GameClient): readonly string[] {
+  const defined = defineGameClient(game);
+  return buildSpaceModeCatalog(SPACE_MODE_REGISTRY, [
+    defined,
+  ]).availableModes.map((mode) => mode.id);
+}
+
 test('a puzzle-only client needs its player and no turn-game presentation', () => {
   const shared = defineGame({ id: 'race-puzzle', puzzlePacks: content });
   const Player = () => null;
@@ -32,11 +40,15 @@ test('a puzzle-only client needs its player and no turn-game presentation', () =
   expect(defined.presentation).toBeUndefined();
   expect(defined.puzzleFeed).toBeUndefined();
   expect(defined.puzzlePacks?.Player).toBe(Player);
-  expect(typeof defined.MainMenu).toBe('function');
+  expect(defined.modes.map((mode) => mode.id)).toEqual([
+    SHARED_GAME_SCREEN.puzzlePacksHome,
+    SHARED_GAME_SCREEN.puzzleBuildHome,
+    SHARED_GAME_SCREEN.historyHome,
+  ]);
 });
 
 // regression: puzzle-only-menu-reads-turn-rules
-test("a puzzle-only game's menu offers playing, building and history apart, without reading turn rules", () => {
+test('a puzzle-only game registers playing, building and history modes without reading turn rules', () => {
   const game: GameClient = {
     shared: defineGame({ id: 'race-puzzle', puzzlePacks: content }),
     title: 'Race puzzle',
@@ -44,13 +56,11 @@ test("a puzzle-only game's menu offers playing, building and history apart, with
     subtitle: () => 'Count on.',
     puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
   };
-  expect(gameChoices(game, () => false).map((choice) => choice.screen)).toEqual(
-    [
-      SHARED_GAME_SCREEN.puzzlePacksHome,
-      SHARED_GAME_SCREEN.puzzleBuildHome,
-      SHARED_GAME_SCREEN.puzzleHistoryHome,
-    ]
-  );
+  expect(modeIdsOf(game)).toEqual([
+    SHARED_GAME_SCREEN.puzzlePacksHome,
+    SHARED_GAME_SCREEN.puzzleBuildHome,
+    SHARED_GAME_SCREEN.historyHome,
+  ]);
 });
 
 const settings = {
@@ -64,7 +74,7 @@ const settings = {
   ],
 } as const;
 
-test("a game's settings are rows it declares; the menu offers them last", () => {
+test("a game's settings are rows it declares; settings mode registers last", () => {
   const game: GameClient = {
     ...parts,
     shared: withPuzzles,
@@ -72,12 +82,7 @@ test("a game's settings are rows it declares; the menu offers them last", () => 
     settings,
   };
   expect(() => defineGameClient(game)).not.toThrow();
-  const choices = gameChoices(game, () => true);
-  expect(choices.map((choice) => choice.screen)).toEqual([
-    SHARED_GAME_SCREEN.matchmakingHome,
-    SHARED_GAME_SCREEN.vsHuman,
-    SHARED_GAME_SCREEN.vsBot,
-    SHARED_GAME_SCREEN.tournaments,
+  expect(modeIdsOf(game)).toEqual([
     SHARED_GAME_SCREEN.puzzleFeedHome,
     SHARED_GAME_SCREEN.puzzleSprint,
     SHARED_GAME_SCREEN.puzzleSurvival,
@@ -86,24 +91,22 @@ test("a game's settings are rows it declares; the menu offers them last", () => 
   ]);
 });
 
-test('only games with a puzzle feed offer Feed, Sprint and Survival as peer choices', () => {
+test('only games with a puzzle feed offer Feed, Sprint and Survival as peer modes', () => {
   const game: GameClient = {
     ...parts,
     shared: withPuzzles,
     puzzleFeed: puzzleFeedPart,
   };
-  const screens = (game: GameClient) =>
-    gameChoices(game, () => false).map((choice) => choice.screen);
-  expect(screens(game)).toEqual([
-    'puzzle',
-    'puzzle-sprint',
-    'puzzle-survival',
-    'stats',
+  expect(modeIdsOf(game)).toEqual([
+    SHARED_GAME_SCREEN.puzzleFeedHome,
+    SHARED_GAME_SCREEN.puzzleSprint,
+    SHARED_GAME_SCREEN.puzzleSurvival,
+    SHARED_GAME_SCREEN.historyHome,
   ]);
-  expect(screens(client)).toEqual([]);
+  expect(modeIdsOf(client)).toEqual([SHARED_GAME_SCREEN.historyHome]);
 });
 
-test('only a game with a daily schedule offers Daily Puzzle, once beside its puzzle modes', () => {
+test('only a game with a daily schedule offers Daily Puzzle beside its puzzle modes', () => {
   const daily = [{ firstNumber: 1, puzzleIds: ['race/one', 'race/two'] }];
   const feed: GameClient = {
     ...parts,
@@ -130,33 +133,29 @@ test('only a game with a daily schedule offers Daily Puzzle, once beside its puz
     }),
     puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
   };
-  const screens = (game: GameClient) =>
-    gameChoices(game, () => false).map((choice) => choice.screen);
-  expect(screens(feed)).toEqual([
-    'puzzle',
-    'puzzle-daily',
-    'puzzle-sprint',
-    'puzzle-survival',
-    'stats',
+  expect(modeIdsOf(feed)).toEqual([
+    SHARED_GAME_SCREEN.puzzleFeedHome,
+    SHARED_GAME_SCREEN.puzzleDaily,
+    SHARED_GAME_SCREEN.puzzleSprint,
+    SHARED_GAME_SCREEN.puzzleSurvival,
+    SHARED_GAME_SCREEN.historyHome,
   ]);
-  expect(screens(packs)).toEqual([
-    'puzzle-library',
-    'puzzle-build',
-    'puzzle-daily',
-    'puzzle-history',
+  expect(modeIdsOf(packs)).toEqual([
+    SHARED_GAME_SCREEN.puzzlePacksHome,
+    SHARED_GAME_SCREEN.puzzleDaily,
+    SHARED_GAME_SCREEN.puzzleBuildHome,
+    SHARED_GAME_SCREEN.historyHome,
   ]);
 });
 
-test('a game that declares no settings offers no Settings of its own', () => {
-  expect(
-    gameChoices(client, () => true).map((choice) => choice.screen)
-  ).not.toContain(SHARED_GAME_SCREEN.settings);
+test('a game that declares no settings offers no Settings capability', () => {
+  expect(modeIdsOf(client)).not.toContain(SHARED_GAME_SCREEN.settings);
 });
 
-test('every choice of a game is a template screen of the platform', () => {
+test('every mode of a game is a template screen of the platform', () => {
   const platform = new Set<string>(Object.values(SHARED_GAME_SCREEN));
-  for (const choice of gameChoices({ ...client, settings }, () => true))
-    expect(platform.has(choice.screen)).toBe(true);
+  for (const modeId of modeIdsOf({ ...client, settings }))
+    expect(platform.has(modeId)).toBe(true);
 });
 
 test('a game cannot hand the platform a screen, at type checking and when defined', () => {

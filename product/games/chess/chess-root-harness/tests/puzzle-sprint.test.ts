@@ -4,7 +4,7 @@ import { playUntilSolved } from '@product/chess-puzzle-harness/chess-actions';
 import { readLocalPuzzleRow } from '@product/chess-puzzle-harness/chess-puzzle-data';
 import { squaresOfUci } from '@product/chess-puzzle-harness/uci-squares';
 import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
-import { openGameChoice } from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import {
   isPuzzleAttemptRated,
   readPuzzleOnBoard,
@@ -57,7 +57,7 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
   });
   await s.apply(leavePuzzleForGameChoices, actor);
   const ui = await s.read(actorUi, actor);
-  await s.apply(openGameChoice, actor, 'puzzle-sprint');
+  await s.apply(openSpaceMode, actor, 'puzzle-sprint', CHESS_GAME_ID);
   await s.apply(press, 'Start 60-second sprint');
   const board = new ChessBoardFlows(ui, 'puzzle-challenge-board');
   await ui.get('puzzle-challenge-board').layout();
@@ -76,7 +76,7 @@ test('a synced rated Chess solve can be played in a sprint without spending anot
     { maxMs: 3000 }
   );
   await s.apply(press, 'Game menu');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   expect(await s.read(puzzleStarts, actor)).toEqual([id]);
   expect(await s.read(readRecordedPuzzleResult, actor, id)).toBe('CleanSolve');
 }, 120_000);

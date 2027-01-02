@@ -78,6 +78,7 @@ type FrameProps = {
   model: GameSessionScreenModel;
   gameId: () => string;
   title: JSX.Element;
+  presets?: JSX.Element | undefined;
   onBackFromBoard: (personal: boolean) => void;
   mode: PlayMode;
 };
@@ -309,6 +310,7 @@ type FrameState = ReturnType<typeof useFrameState>;
 type FrameScreenViewProps = {
   readonly frame: FrameState;
   readonly title: JSX.Element;
+  readonly presets?: JSX.Element | undefined;
 };
 
 function shuffleSetup(model: GameSessionScreenModel): Promise<void> {
@@ -332,29 +334,29 @@ function framePhase({ model, opening }: FrameState): FramePhase {
 }
 
 function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
-  const frame = props.frame;
-  const model = frame.model;
+  const { frame } = props;
   return (
     <frame.Screen
       title={frameTitle(frame, props.title)}
       goal={frame.shown.goal()}
       ruleReminder={frame.shown.ruleReminder()}
       otherGame={frame.other.notice()}
+      presets={props.presets}
       phase={framePhase(frame)}
       onLearn={frame.firstGameLesson()}
       confirm={frame.confirm}
-      viewerSide={model.mySide()}
+      viewerSide={frame.model.mySide()}
       watchers={frame.heard.watchers()}
       connection={frame.connection()}
-      error={frame.refusal(model.error(), model.current()?.fen)}
-      stopped={model.simulation.error()}
-      onReopen={() => model.simulation.restart()}
+      error={frame.refusal(frame.model.error(), frame.model.current()?.fen)}
+      stopped={frame.model.simulation.error()}
+      onReopen={() => frame.model.simulation.restart()}
       status={frame.status()}
-      canCreate={model.canCreate()}
-      quickStart={model.quickStart()}
+      canCreate={frame.model.canCreate()}
+      quickStart={frame.model.quickStart()}
       onShare={frame.chrome.onShare}
-      entry={model.entry()}
-      sides={model.sides()}
+      entry={frame.model.entry()}
+      sides={frame.model.sides()}
       opponents={frame.opponents()}
       waiting={frame.waiting()}
       setup={frame.setup()}
@@ -367,27 +369,27 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       companion={frame.live.companion()}
       boardTip={frame.boardTip()}
       companionFacts={frame.companionFacts()}
-      gameKey={model.current()?.id}
+      gameKey={frame.model.current()?.id}
       companionReview={frame.reviewed.review()}
       board={<FrameBoardMount board={frame.board} />}
-      setupBoard={<GameSessionSetupBoard model={model} />}
+      setupBoard={<GameSessionSetupBoard model={frame.model} />}
       boardState={frame.boardState()}
       playfield={frame.shown.playfield()}
       canFlip={frame.shown.canFlip()}
       people={LIVE_PEOPLE}
       onChoose={frame.draft.choose}
-      onReady={model.ready}
-      onStartTable={model.startTable()}
+      onReady={frame.model.ready}
+      onStartTable={frame.model.startTable()}
       onStartBots={frame.draft.start}
       onChallenge={frame.draft.challenge}
-      onRandomSetup={() => shuffleSetup(model)}
-      onChooseSetup={model.chooseSetup}
+      onRandomSetup={() => shuffleSetup(frame.model)}
+      onChooseSetup={frame.model.chooseSetup}
       onBack={frame.leave.back}
       onSeek={frame.reviewed.seek}
       onReturnLive={frame.review.returnLive}
       onReviewing={frame.review.setReviewing}
       onSelectRecord={frame.review.select}
-      onOpenHistory={() => model.openHistory?.()}
+      onOpenHistory={() => frame.model.openHistory?.()}
     />
   );
 }
@@ -401,7 +403,13 @@ function GameSessionFrame(props: FrameProps): JSX.Element {
       ? presentation(game.fen).sideLabel(game.turn)
       : undefined;
   };
-  const screen = () => <FrameScreenView frame={frame} title={props.title} />;
+  const screen = () => (
+    <FrameScreenView
+      frame={frame}
+      title={props.title}
+      presets={props.presets}
+    />
+  );
   return (
     <>
       {frame.other.title()}
@@ -425,6 +433,7 @@ export type PlayScreenProps = {
   gameId: string;
   onBack: () => void;
   title?: string | undefined;
+  presets?: JSX.Element | undefined;
   onHistory?: (() => void) | undefined;
   onStandings?: (() => void) | undefined;
   onBackFromBoard: (personal: boolean) => void;
@@ -446,6 +455,7 @@ export function WiredPlayScreen(
           gameId={props.gameId}
           onBack={props.onBack}
           title={props.title}
+          presets={props.presets}
           onHistory={props.onHistory}
           onStandings={props.onStandings}
           onBackFromBoard={props.onBackFromBoard}
@@ -482,6 +492,7 @@ function RoomPlayScreen(props: PlayScreenProps & WiredPlay): JSX.Element {
           model={model}
           gameId={() => props.gameId}
           title={title()}
+          presets={props.presets}
           onBackFromBoard={props.onBackFromBoard}
           mode={props.mode}
         />

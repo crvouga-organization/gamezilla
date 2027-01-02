@@ -23,10 +23,9 @@ import {
 } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import {
-  chooseGameMode,
+  chooseSpaceGameAndMode,
   gameFamilyOf,
-  gameTile,
-  setUpGameMode,
+  setUpSpaceGame,
 } from '@product/test-world-harness/game-tiles';
 import type {
   HarnessActor,
@@ -55,13 +54,9 @@ function opponentSearch(name: string, space: 'local' | 'hosted') {
       const prepareSpace = space === 'hosted' ? givenGameSpace : startSpace;
       await Promise.resolve(prepareSpace.act(s, actor));
       const ui = await actorUi(s, actor);
-      await ui.get(gameTile(s, gameId)).tap();
-      await ui.get(Handles.gameChoices).expect.visible();
-      await ui.get(Handles.gameChoice('multiplayer')).tap();
-      if (gameFamilyOf(s, gameId) !== gameId) {
-        await ui.get(Handles.gameModes).expect.visible();
-        await setUpGameMode(s, ui, gameId);
-      }
+      await ui.get(Handles.spaceMode('multiplayer')).tap();
+      await ui.get(MULTIPLAYER_SCREEN).expect.visible();
+      await setUpSpaceGame(s, ui, gameId);
       const matched = s.harness.composition.app.turnGames.capability(
         gameId,
         'matchmaking'
@@ -122,10 +117,9 @@ export const GAME_SESSION_CONTENT = 'game-session-content';
 
 const NOWHERE_TO_FIND = [Handles.spaceStopped, Handles.spaceNotFound] as const;
 
-export function findingAnOpponentHandles(gameId: string): readonly string[] {
+export function findingAnOpponentHandles(): readonly string[] {
   return [
-    Handles.gameChoice('multiplayer'),
-    Handles.gameMenu(gameId),
+    Handles.spaceMode('multiplayer'),
     Handles.navBack,
     Handles.spaceJoin,
     Handles.spaceLoading,
@@ -141,16 +135,11 @@ function joinStepOf(visible: ReadonlySet<string>): string | null {
   return visible.has(Handles.spaceJoin) ? Handles.spaceJoin : null;
 }
 
-function wayBackIn(
-  visible: ReadonlySet<string>,
-  gameId: string
-): string | null {
+function wayBackIn(visible: ReadonlySet<string>): string | null {
   return (
-    [
-      Handles.gameChoice('multiplayer'),
-      Handles.gameMenu(gameId),
-      Handles.navBack,
-    ].find((way) => visible.has(way)) ?? null
+    [Handles.spaceMode('multiplayer'), Handles.navBack].find((way) =>
+      visible.has(way)
+    ) ?? null
   );
 }
 
@@ -158,7 +147,6 @@ type SearchRequirement = 'required' | 'optional';
 
 export function findingAnOpponentStep(
   visible: ReadonlySet<string>,
-  gameId: string,
   requirement: SearchRequirement
 ): 'arrived' | 'nowhere' | string | null {
   if (visible.has(Handles.spaceLoading)) return null;
@@ -170,7 +158,7 @@ export function findingAnOpponentStep(
   if (visible.has(Handles.spaceJoinPrompt)) return joinStepOf(visible);
   if (visible.has(GAME_SESSION_CONTENT) && !visible.has(Handles.navBack))
     return 'arrived';
-  return wayBackIn(visible, gameId);
+  return wayBackIn(visible);
 }
 
 type WayInNode = {
@@ -205,11 +193,10 @@ type LookNode = {
 
 export async function lookTowardsFindingAnOpponent(
   ui: { get(testId: string): LookNode },
-  gameId: string,
   requirement: SearchRequirement
 ): Promise<FindingAnOpponentLook> {
   const visible = new Set<string>();
-  for (const handle of findingAnOpponentHandles(gameId))
+  for (const handle of findingAnOpponentHandles())
     if (await ui.get(handle).isVisible()) visible.add(handle);
   const stage = visible.has(MULTIPLAYER_SCREEN)
     ? await ui.get(MULTIPLAYER_SCREEN).attribute('data-stage')
@@ -218,7 +205,7 @@ export async function lookTowardsFindingAnOpponent(
   return {
     visible,
     stage,
-    step: findingAnOpponentStep(visible, gameId, requirement),
+    step: findingAnOpponentStep(visible, requirement),
   };
 }
 
@@ -276,17 +263,13 @@ async function towardsFindingStep(
   c: FindingLookContext
 ): Promise<boolean | null> {
   await bringToFront(c.s, c.actor);
-  const look = await lookTowardsFindingAnOpponent(
-    c.ui,
-    c.family,
-    c.requirement
-  );
+  const look = await lookTowardsFindingAnOpponent(c.ui, c.requirement);
   const { step } = look;
   c.log.saw(
     `[${[...look.visible].join(', ')}] stage=${String(look.stage)} step=${String(step)}`
   );
   if (step === 'arrived') {
-    if (await chooseGameMode(c.ui, c.gameId)) return null;
+    if (await chooseSpaceGameAndMode(c.s, c.ui, c.gameId)) return null;
     return true;
   }
   if (step === 'nowhere')
@@ -297,8 +280,7 @@ async function towardsFindingStep(
   );
   c.log.saw(`tapped ${step} until ${c.log.elapsed()}`);
   if (
-    (step === Handles.gameMenu(c.family) ||
-      step === Handles.gameChoice('multiplayer')) &&
+    step === Handles.spaceMode('multiplayer') &&
     (await c.ui.get(step).isVisible())
   )
     await c.ui.get(step).expect.hidden({ timeoutMs: 5_000 });

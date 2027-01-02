@@ -1,13 +1,16 @@
 import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
 import type { GameLesson } from '@product/how-to-play-client/lesson';
+import { GameHowToPlayView } from '@product/how-to-play-client/tour';
 import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
 import { fn } from 'storybook/test';
 import type { GameClientRegistration } from './game-client';
-import { GameHomeScreenView } from './game-home-screen-view';
-import type { GameMenuPlace } from './game-menu-places';
 import { PracticeBesidePlay } from './practice-beside-play';
+
+export type GameHowToPlayPlace =
+  | { readonly screen: 'how-to-play' }
+  | { readonly screen: 'lesson'; readonly id: string };
 
 export class StoryGameCatalog {
   constructor(readonly games: readonly GameClientRegistration[]) {}
@@ -29,22 +32,24 @@ export type StoryGame = ReturnType<typeof storyGame>;
 
 export function GameHowToPlay(props: {
   readonly game: StoryGame;
-  readonly place: GameMenuPlace;
+  readonly place: GameHowToPlayPlace;
   readonly progress?: ClassroomProgress | undefined;
 }): JSX.Element {
-  const [place, setPlace] = createSignal<GameMenuPlace>(() => props.place);
+  const [activeId, setActiveId] = createSignal<string | undefined>(() =>
+    props.place.screen === 'lesson' ? props.place.id : undefined
+  );
   return (
-    <GameHomeScreenView
+    <GameHowToPlayView
       gameId={props.game.id}
       title={props.game.title}
-      subtitle={props.game.caption}
-      lesson={props.game.lesson}
+      summary={props.game.caption}
+      lesson={storyLesson(props.game)}
       cues={props.game.puzzlePacks?.cues ?? props.game.presentation?.cues}
       progress={props.progress}
-      choices={[]}
-      place={place()}
-      onOpen={setPlace}
-      onChoose={() => undefined}
+      activeId={activeId()}
+      onOpen={setActiveId}
+      onSyllabus={() => setActiveId(undefined)}
+      onDone={() => setActiveId(undefined)}
     />
   );
 }

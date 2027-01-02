@@ -2,6 +2,8 @@ import { expect, type Locator } from '@playwright/test';
 import { searchPeople } from '@product/app-shell-harness/account-gestures';
 import { expectGameSessionReady } from '@product/app-shell-harness/game-session-journey';
 import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
+import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
+import { selectSpaceGameInMode } from '@product/app-shell-harness/space-mode-gestures';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
@@ -182,11 +184,11 @@ async function chessPreset(d: Director) {
   const preset = 'bot-preset-5+3';
   await d.step(
     ['practice', 'Chess', 'A'],
-    'Start a space and open Chess',
+    'Start a space and open Play a bot for Chess',
     'The clock choices include five minutes with a three second increment',
     async () => {
       await host(a);
-      await a.hit(H.gameMenu('chess'));
+      await openGameSetupInSpace(a.ui, 'chess', 'vs-bot');
       await a.see(preset, '5 + 3');
     }
   );
@@ -206,7 +208,6 @@ async function chessPreset(d: Director) {
     async () => {
       await a.hit(H.navBack, 'game-back-confirm');
       await a.see('game-session-start');
-      await a.hit(H.navBack);
       await a.see(preset, 'Last played');
     }
   );
@@ -215,7 +216,6 @@ async function chessPreset(d: Director) {
     'Open Custom',
     'Settings and Start game are available before play',
     async () => {
-      await a.hit(H.gameChoice('vs-bot'));
       await a.see('play-bots-settings');
       await a.see('game-session-start');
     }
@@ -241,10 +241,13 @@ async function keyboardChess(d: Director) {
   const message = player.loc('game-session-board').getByRole('status');
   await d.step(
     ['start', 'Keyboard chess', 'A'],
-    'Tab to Chess vs bots and press Enter',
+    'Tab to Play a bot, start Chess and reach the move field',
     'The board opens and Tab reaches the move field',
     async () => {
-      await tabTo(player, player.loc('space-quick-action-chess-vs-bot'));
+      await tabTo(player, player.loc(H.spaceMode('vs-bot')));
+      await keys.press('Enter');
+      await selectSpaceGameInMode(player.ui, 'chess');
+      await tabTo(player, player.loc('game-session-start'));
       await keys.press('Enter');
       await readyBoard(player);
       await tabTo(player, field);

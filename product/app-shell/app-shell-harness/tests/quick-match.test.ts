@@ -247,7 +247,7 @@ test.each(['back', 'settings', 'paste', 'reload', 'reconnect'] as const)(
         present(w.actors.get('alice'), 'alice').currentPath()
       );
       await s.apply(tap, Handles.navBack);
-      await ui.get(Handles.gameChoices).expect.visible();
+      await ui.get(Handles.spaceModes).expect.visible();
       if (action === 'settings') {
         await online(s);
         await s.apply(tap, 'match-settings-connect-four');
@@ -260,7 +260,7 @@ test.each(['back', 'settings', 'paste', 'reload', 'reconnect'] as const)(
     await noSearch(s);
     const ui = await s.read(actorUi, 'alice');
     await ui
-      .get(action === 'back' ? Handles.gameChoices : 'multiplayer-find')
+      .get(action === 'back' ? Handles.spaceModes : 'multiplayer-find')
       .expect.visible();
   },
   120_000
@@ -290,5 +290,5 @@ test('Back before Find reaches the server still cancels across a disconnect', as
   await s.apply(restoreActorConnection, 'alice');
   await s.never(waitingSearchCount, { forMs: VISIT_MS, stepMs: 500 });
   const ui = await s.read(actorUi, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);

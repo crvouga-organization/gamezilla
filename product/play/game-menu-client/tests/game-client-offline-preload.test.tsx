@@ -1,15 +1,11 @@
 import { expect, test } from 'bun:test';
-import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import type {
   CompanionRemark,
   GameCompanion,
 } from '@platform/turn-game-shared/game-companion';
-import { Observation } from '@platform/ui-evidence-client/testing';
 import { defineGameClient } from '@product/game-menu-client/game-client';
 import { MultiplayerScreen } from '@product/game-menu-client/shared-game-screens';
 import { defineGame } from '@product/game-session-shared/game-definition';
-import type { JSX } from '@solidjs/web';
-import { Errored, Loading } from 'solid-js';
 import {
   content,
   contentFrame,
@@ -41,34 +37,7 @@ const QUIET_COMPANION: GameCompanion = {
 const CSS_PRELOAD_ERROR =
   'Unable to preload CSS for https://app.example/assets/direction-pad-ZtL8uR6k.css';
 
-function isPreloadError(error: unknown): boolean {
-  return error instanceof Error && error.message === CSS_PRELOAD_ERROR;
-}
-
-async function mountMainMenu(
-  MainMenu: (props: { onBackToGames: () => void }) => JSX.Element
-): Promise<{
-  readonly caught: readonly unknown[];
-  readonly unmount: () => void;
-}> {
-  const caught: unknown[] = [];
-  const view = renderWithI18n(() => (
-    <Errored
-      fallback={(error) => {
-        caught.push(error());
-        return <Observation testId="boundary" />;
-      }}
-    >
-      <Loading fallback={<Observation testId="loading" />}>
-        {MainMenu({ onBackToGames: () => undefined })}
-      </Loading>
-    </Errored>
-  ));
-  await view.findByTestId('boundary', undefined, { timeout: 15_000 });
-  return { caught, unmount: view.unmount };
-}
-
-test('a failed offline board-asset preload does not reject MainMenu and warms once back online', async () => {
+test('a failed offline board-asset preload does not reject preloadMenu and retries once back online', async () => {
   let failPreload = true;
   let attempts = 0;
   const game = defineGameClient({
@@ -83,31 +52,18 @@ test('a failed offline board-asset preload does not reject MainMenu and warms on
     puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
   });
 
-  const first = await mountMainMenu((props) => (
-    <game.MainMenu onBackToGames={props.onBackToGames} />
-  ));
+  await expect(game.preloadMenu()).resolves.toBeUndefined();
   expect(attempts).toBe(1);
-  expect(first.caught.some(isPreloadError)).toBe(false);
-  first.unmount();
 
   failPreload = false;
-  const second = await mountMainMenu((props) => (
-    <game.MainMenu onBackToGames={props.onBackToGames} />
-  ));
-  await Promise.resolve();
+  await expect(game.preloadMenu()).resolves.toBeUndefined();
   expect(attempts).toBe(2);
-  expect(second.caught.some(isPreloadError)).toBe(false);
-  second.unmount();
 
-  const third = await mountMainMenu((props) => (
-    <game.MainMenu onBackToGames={props.onBackToGames} />
-  ));
-  await Promise.resolve();
+  await expect(game.preloadMenu()).resolves.toBeUndefined();
   expect(attempts).toBe(2);
-  third.unmount();
 }, 30_000);
 
-test("preparing a game's menu also prepares its match screen", async () => {
+test('preparing a game also prepares its match screen', async () => {
   const game = defineGameClient({
     ...parts,
     shared: defineGame({
@@ -126,7 +82,7 @@ test("preparing a game's menu also prepares its match screen", async () => {
   expect(MultiplayerScreen.isLoaded?.()).toBe(true);
 }, 30_000);
 
-test('a slow board download leaves the game menu available', async () => {
+test('a slow board download deduplicates concurrent preloads', async () => {
   const assets = Promise.withResolvers<void>();
   let attempts = 0;
   const game = defineGameClient({
@@ -141,14 +97,13 @@ test('a slow board download leaves the game menu available', async () => {
     puzzlePacks: { cues: () => [], Player: () => null, frame: contentFrame },
   });
 
-  const prepared = game.preloadMenu();
+  const first = game.preloadMenu();
+  const second = game.preloadMenu();
   try {
-    const view = await mountMainMenu(game.MainMenu);
     expect(attempts).toBe(1);
-    view.unmount();
   } finally {
     assets.resolve();
-    await prepared;
+    await Promise.all([first, second]);
   }
 }, 30_000);
 

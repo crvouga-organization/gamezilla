@@ -4,6 +4,7 @@ import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Preparation } from '@product/game-ui-client/game-menu-screen';
+import { SpaceGameSelect } from '@product/spaces-client/game-setup-mode';
 import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
@@ -111,6 +112,7 @@ export function PuzzleChallengeSetup(props: {
             when={reviewing() && misses()}
             fallback={
               <>
+                <SpaceGameSelect />
                 {props.report}
                 <Show when={misses()?.length}>
                   <Action

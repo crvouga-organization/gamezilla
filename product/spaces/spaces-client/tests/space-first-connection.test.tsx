@@ -46,7 +46,7 @@ test('a guest who has just opened a space is told that it connects, and only lat
   expect(space.says()).toBe('Connecting to the space…');
   expect(screen.queryByText(/reconnect/)).toBeNull();
   space.becomes({});
-  expect(space.says()).toBe(`${AVERY.name} is choosing a game`);
+  expect(space.says()).toBe(`${AVERY.name} is choosing a mode`);
   space.becomes({ checking: true });
   expect(space.says()).toBe('Waiting to reconnect');
 });

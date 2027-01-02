@@ -7,10 +7,7 @@ import { APP_COMPOSITION } from '@product/app-shell-harness/app-composition';
 import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import { CONNECT_FOUR_HARNESS_GAME } from '@product/connect-four-harness/connect-four-harness-game';
 import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import {
   gameSessionView,
@@ -116,12 +113,15 @@ test('a newcomer meets an easy bot, and everyone else their own last settings', 
 test('Play now opens an Easy board directly in the current space', async () => {
   await using s = await openHarness();
   await s.apply(startSpace, 'alice');
-  await s.apply(tap, 'space-quick-action-connect-four-vs-bot');
+  await s.apply(openSpacesTab, 'alice');
+  await s.apply(tap, Handles.spacesGamesTab);
+  await s.apply(tap, 'browse-game-connect-four');
   const game = await underWay(s);
   expect(game.difficulty.black).toBe('easy');
   await (await ui(s)).get('game-session-board-column-4').expect.visible(OPENS);
   await (await ui(s)).get('game-session-start').expect.hidden();
   await s.apply(openSpacesTab, 'alice');
+  await s.apply(tap, Handles.spacesActiveTab);
   expect(await s.read(hostedSpaceCount, 'alice')).toBe(1);
 }, 120_000);
 
@@ -132,6 +132,7 @@ test('a game found by name is played in the space already hosted', async () => {
   await underWay(s);
   await (await ui(s)).get('game-session-board-column-4').expect.visible(OPENS);
   await s.apply(openSpacesTab, 'alice');
+  await s.apply(tap, Handles.spacesActiveTab);
   expect(await s.read(hostedSpaceCount, 'alice')).toBe(1);
 }, 120_000);
 
@@ -158,8 +159,7 @@ test('how to play is offered beside the first game of a kind and not again', asy
 test('the ordinary way to Play Bots still waits for its own start', async () => {
   await using s = await openHarness();
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', 'chess');
-  await s.apply(openGameChoice, 'alice', 'vs-bot');
+  await s.apply(openSpaceMode, 'alice', 'vs-bot', 'chess');
   await (await ui(s)).get('game-session-start').expect.visible(OPENS);
   expect((await s.read(gameSessionView, 'alice')).current).toBeNull();
 }, 120_000);

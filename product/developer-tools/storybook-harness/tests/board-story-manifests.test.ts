@@ -31,7 +31,6 @@ test('board interaction stories expose usable generated contracts', () => {
   for (const [family, names] of [
     // regression: catalog-lesson-story-manifest
     ['screens-game-home-how-to-play', ['first-move', 'place-a-wall']],
-    ['screens-game-home', ['open-how-to-play']],
     [
       'screens-games-battleship-board',
       ['fire-a-shot', 'hit-a-ship', 'sink-a-ship', 'sink-the-fleet'],

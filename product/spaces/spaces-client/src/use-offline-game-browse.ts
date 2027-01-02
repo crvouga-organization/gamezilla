@@ -9,8 +9,12 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
-import type { SelectedGameId } from '@product/spaces-shared/games';
-import { SelectGame } from '@product/spaces-shared/games';
+import {
+  GAME_HOME_SCREEN,
+  type SelectedGameId,
+  SelectGame,
+  ShowGameScreen,
+} from '@product/spaces-shared/games';
 import { createMemo, createSignal, untrack } from 'solid-js';
 import { useGameOutlines } from './game-registry-source';
 import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
@@ -22,13 +26,25 @@ import {
 
 type LocalBrowse =
   | { readonly kind: 'room' }
-  | { readonly kind: 'list' }
-  | { readonly kind: 'game'; readonly game: string };
+  | { readonly kind: 'home' }
+  | { readonly kind: 'mode'; readonly screen: string; readonly game: string };
 
 function readBrowse(value: string | null): LocalBrowse {
   if (value === null) return { kind: 'room' };
-  if (value === '') return { kind: 'list' };
-  return { kind: 'game', game: value };
+  if (value === '') return { kind: 'home' };
+  const split = value.indexOf(':');
+  if (split <= 0 || split >= value.length - 1) return { kind: 'home' };
+  return {
+    kind: 'mode',
+    screen: value.slice(0, split),
+    game: value.slice(split + 1),
+  };
+}
+
+function serializeBrowse(choice: LocalBrowse): string | null {
+  if (choice.kind === 'room') return null;
+  if (choice.kind === 'home') return '';
+  return `${choice.screen}:${choice.game}`;
 }
 
 export type StoredBrowse = {
@@ -55,25 +71,35 @@ export function useStoredBrowse(): StoredBrowse {
     const unsubscribe = store.subscribe(current, refresh);
     refresh();
     void store.hydrate(current).catch((error: unknown) => {
-      log.error('Offline game choice could not be read', { error });
+      log.error('Offline mode choice could not be read', { error });
       if (key() === current) setReady(true);
     });
     return unsubscribe;
   });
   const choose = (choice: LocalBrowse): void => {
     setLocal(choice);
-    const value =
-      choice.kind === 'game' ? choice.game : choice.kind === 'list' ? '' : null;
-    void store.write(untrack(key), value).catch((error: unknown) => {
-      log.error('Offline game choice could not be saved', { error });
+    void store.write(untrack(key), serializeBrowse(choice)).catch((error) => {
+      log.error('Offline mode choice could not be saved', { error });
     });
   };
   return { local, ready, choose };
 }
 
+function matchesRoom(
+  choice: LocalBrowse,
+  roomScreen: string,
+  roomGame: SelectedGameId
+): boolean {
+  if (choice.kind === 'home') return roomScreen === GAME_HOME_SCREEN;
+  if (choice.kind === 'mode')
+    return roomScreen === choice.screen && roomGame === choice.game;
+  return true;
+}
+
 function usePromoteStoredBrowse(
   stored: StoredBrowse,
-  selectedGame: () => SelectedGameId | null
+  selectedScreen: () => string,
+  selectedGame: () => SelectedGameId
 ): void {
   const dispatch = useSpaceRoomDispatch();
   const engine = useSyncEngine();
@@ -87,7 +113,8 @@ function usePromoteStoredBrowse(
         reachesServer(engine.status()) &&
         !session?.readOnly &&
         !session?.checking,
-      selected: selectedGame(),
+      screen: selectedScreen(),
+      game: selectedGame(),
       ready: stored.ready(),
       following: session?.following ?? false,
       synced: synced(),
@@ -107,14 +134,19 @@ function usePromoteStoredBrowse(
         promotion.active = false;
         return;
       }
-      const game = now.choice.kind === 'list' ? null : now.choice.game;
-      if (now.selected === game) {
+      if (matchesRoom(now.choice, now.screen, now.game)) {
         stored.choose({ kind: 'room' });
         return;
       }
       if (promotion.active) return;
       promotion.active = true;
-      dispatch(SelectGame({ game }));
+      if (now.choice.kind === 'home') {
+        dispatch(ShowGameScreen({ screen: GAME_HOME_SCREEN }));
+      } else {
+        dispatch(
+          SelectGame({ game: now.choice.game, screen: now.choice.screen })
+        );
+      }
     }
   );
 }
@@ -130,39 +162,73 @@ function browseOnline(
   );
 }
 
-export function useOfflineGameBrowse(
-  selectedGame: () => SelectedGameId | null,
-  stored: StoredBrowse
-) {
-  const dispatch = useSpaceRoomDispatch();
+function useBrowseCommit(stored: StoredBrowse) {
   const engine = useSyncEngine();
   const localSoloSpaces = useOptionalLocalSoloSpaces();
   const spaceId = useSpaceRoomSessionId();
-  const { local, choose } = stored;
   const session = useSpaceSessionStatus();
   const synced = useSpaceRoomStatusField('isSynced');
-  const chooseGame = (game: SelectedGameId): void => {
-    if (session?.readOnly) return;
-    const online = browseOnline(engine, localSoloSpaces, spaceId());
-    if (online && synced()) {
-      if (!stored.ready() || local().kind !== 'room') choose({ kind: 'room' });
-    } else {
-      choose(game === null ? { kind: 'list' } : { kind: 'game', game });
-      if (online) return;
-    }
-    dispatch(SelectGame({ game }));
+  const commit = (draft: LocalBrowse, send: () => void): void => {
+    untrack(() => {
+      if (session?.readOnly) return;
+      const online = browseOnline(engine, localSoloSpaces, spaceId());
+      if (online && synced()) {
+        if (!stored.ready() || stored.local().kind !== 'room')
+          stored.choose({ kind: 'room' });
+      } else {
+        stored.choose(draft);
+        if (online) return;
+      }
+      send();
+    });
   };
-  usePromoteStoredBrowse(stored, selectedGame);
+  return { session, commit };
+}
+
+export function useOfflineGameBrowse(
+  selectedScreen: () => string,
+  selectedGame: () => SelectedGameId,
+  stored: StoredBrowse
+) {
+  const dispatch = useSpaceRoomDispatch();
+  const { session, commit } = useBrowseCommit(stored);
+  usePromoteStoredBrowse(stored, selectedScreen, selectedGame);
+
   return {
-    shownGame: () => {
-      if (session?.following) return selectedGame();
-      const choice = local();
-      if (choice.kind === 'list') return null;
-      if (choice.kind === 'game') return choice.game;
-      return selectedGame();
+    shownScreen: (): string => {
+      if (session?.following) return selectedScreen();
+      const choice = stored.local();
+      if (choice.kind === 'home') return GAME_HOME_SCREEN;
+      if (choice.kind === 'mode') return choice.screen;
+      return selectedScreen();
     },
-    chooseGame,
-    showList: () => chooseGame(null),
+    shownGame: (): SelectedGameId => {
+      if (session?.following) return selectedGame();
+      const choice = stored.local();
+      return choice.kind === 'mode' ? choice.game : selectedGame();
+    },
+    chooseMode: (screen: string, game: string) =>
+      commit({ kind: 'mode', screen, game }, () =>
+        dispatch(SelectGame({ game, screen }))
+      ),
+    showScreen: (screen: string) => {
+      if (screen === GAME_HOME_SCREEN) {
+        commit({ kind: 'home' }, () =>
+          dispatch(ShowGameScreen({ screen: GAME_HOME_SCREEN }))
+        );
+        return;
+      }
+      const current = untrack(stored.local);
+      const game =
+        current.kind === 'mode' ? current.game : untrack(selectedGame);
+      const draft: LocalBrowse =
+        game === null ? { kind: 'home' } : { kind: 'mode', screen, game };
+      commit(draft, () => dispatch(ShowGameScreen({ screen })));
+    },
+    showHome: () =>
+      commit({ kind: 'home' }, () =>
+        dispatch(ShowGameScreen({ screen: GAME_HOME_SCREEN }))
+      ),
   };
 }
 

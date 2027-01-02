@@ -21,7 +21,6 @@ Being built, or next to be built.
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | One slow game blocks all other matched play, and friends cannot play over days at all. Several daily games will be allowed, and a challenge to a friend can use days per move. |  |  |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | Games follow the account but looks and preferences do not, so every device has to be set up again. |  |  |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | A nearby clock is offered only when someone else is waiting. Give a player with no alternative queue a way to practise while waiting. |  |  |
-| One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | One press on a game starts it with the last settings, so nobody rebuilds a setup to play again. |  |  |
 | Play without an account | behind | [present 4/5](OURS.md#oursguest-play) | Guests can already do nearly everything. What holds them back is having to open a space first, which the play section removes. |  |  |
 | Guests can accept an invitation | behind | [present 3/5](OURS.md#oursinvite-without-account) | A guest joins the room and accepts the game, then waits for the host. Combine these steps when the host has already chosen a game. |  |  |
 | Phone layout | behind | [present 3/5](OURS.md#oursphone-layout) | The board starts about two fifths of the way down a phone. Title, players and turn need less height. |  |  |
@@ -46,6 +45,7 @@ Being built, or next to be built.
 | Hints and solutions (chess) | behind | [present 4/5](OURS.md#ourspuzzle-hintschess) | Help lacks a first step that names the idea, and nothing says beforehand what revealing the move costs. |  |  |
 | Rule variants (chess) | incomplete | [partial 3/5](OURS.md#oursrule-variantschess) | Chess960 is now a full game with friends and the computer. Three-Check and King of the Hill can still only be tried alone and belong in the same choice. |  |  |
 | Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | Players can report suspected cheating from safety controls or report unfair play after a matched game. Fair play decisions and appeals need a place to be recorded, and reactions need a mute that lasts. |  |  |
+| One-press presets | behind | [present 4/5](OURS.md#ourssetup-presets) | One press on a game starts it with the last settings, so nobody rebuilds a setup to play again. |  |  |
 | Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link. |  |  |
 | Waiting for an opponent | behind | [present 3/5](OURS.md#ourswaiting-experience) | The wait is explained honestly but offers nothing to do. A practice game during the search fills that. |  |  |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | Runs of short boards suit this game less than path puzzles, but the same mode serves both once it exists. |  |  |

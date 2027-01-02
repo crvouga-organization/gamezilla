@@ -2,10 +2,16 @@ import { afterEach, expect, test } from 'bun:test';
 import { installForegroundWork } from '@platform/clock-shared/foreground-work';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { GameOutline } from '@product/spaces-client/game-registry-source';
+import { capabilityIdsMap } from '@product/spaces-shared/capability';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
-import { GAME_ID, mountSpaceGames, readyGame } from './space-games-menu';
+import {
+  GAME_ID,
+  MODE_ID,
+  mountSpaceGames,
+  readyGame,
+} from './space-games-menu';
 
 afterEach(cleanup);
 
@@ -16,6 +22,7 @@ function outlineRecordingDownloads() {
     title: 'Crate Puzzle',
     players: 1,
     bots: false,
+    capabilities: capabilityIdsMap(['puzzle-packs']),
     preloadMenu: () => {
       downloads.push(GAME_ID);
       return Promise.resolve();
@@ -24,9 +31,9 @@ function outlineRecordingDownloads() {
   return { downloads, outlines: [outline] };
 }
 
-const tile = (): HTMLElement => screen.getByTestId(Handles.gameMenu(GAME_ID));
+const tile = (): HTMLElement => screen.getByTestId(Handles.spaceMode(MODE_ID));
 
-test('a pick made before its game is downloaded starts the menu download, not the game', async () => {
+test('a mode pick made before plugins download starts the preload, not the game', async () => {
   const { downloads, outlines } = outlineRecordingDownloads();
   const mounted = await mountSpaceGames({
     online: true,
@@ -40,13 +47,13 @@ test('a pick made before its game is downloaded starts the menu download, not th
   expect(mounted.room.selections).toEqual([]);
 });
 
-test('a link to a game starts the menu download while the game is still coming', async () => {
+test('a deep link to a mode starts the preload while plugins are still coming', async () => {
   const { downloads, outlines } = outlineRecordingDownloads();
   const mounted = await mountSpaceGames({
     online: true,
     game: readyGame(),
     outlines,
-    search: `?game=${GAME_ID}`,
+    search: `?mode=${MODE_ID}&game=${GAME_ID}`,
   });
   await waitFor(() =>
     expect(screen.getByTestId(Handles.spaceLoading)).toBeTruthy()
@@ -55,7 +62,7 @@ test('a link to a game starts the menu download while the game is still coming',
   expect(mounted.room.selections).toEqual([]);
 });
 
-test('opening the list and leaving without a pick downloads no menu, even after a long quiet look', async () => {
+test('opening the mode list and leaving without a pick downloads nothing', async () => {
   const { downloads, outlines } = outlineRecordingDownloads();
   const { clock, timers } = createHarnessClock();
   const work = installForegroundWork(clock, timers, () => undefined);
@@ -76,7 +83,7 @@ test('opening the list and leaving without a pick downloads no menu, even after 
   }
 });
 
-test('nothing downloads without a connection, however a game is opened', async () => {
+test('nothing downloads without a connection, however a mode is opened', async () => {
   const { downloads, outlines } = outlineRecordingDownloads();
   const mounted = await mountSpaceGames({
     online: true,

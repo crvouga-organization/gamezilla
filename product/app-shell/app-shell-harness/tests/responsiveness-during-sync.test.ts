@@ -5,10 +5,7 @@ import { present } from '@platform/assert-shared/present';
 import sql, { bulk } from '@platform/sql-shared/sql';
 import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { PONG_BOARD, pongScoreboard } from '@product/pong-harness/pong-view';
 import {
   openSpacesTab,
@@ -122,8 +119,7 @@ test('a Pong rally keeps its pace and answers reversals on the next frame during
   await using s = await openHarness({ mode: 'fast', seed: 1 });
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
-  await s.apply(pickGame, actor, 'pong');
-  await s.apply(openGameChoice, actor, 'vs-bot');
+  await s.apply(openSpaceMode, actor, 'vs-bot', 'pong');
   const ui = await s.read(actorUi, actor);
   await ui.get('game-session-start').tap();
   await s.until(pongScoreboard, {

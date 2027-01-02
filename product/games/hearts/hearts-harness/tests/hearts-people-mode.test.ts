@@ -1,8 +1,7 @@
 import { expect, test } from 'bun:test';
 import {
   offeredGameChoices,
-  openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
@@ -14,11 +13,10 @@ test('Hearts is played with people through the vs-human choice', async () => {
   await using s = await openHarness();
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', 'hearts');
   const offered: readonly string[] = await s.read(offeredGameChoices, 'alice');
   expect(offered).toContain('vs-human');
   expect(offered).not.toContain('game-session');
-  await s.apply(openGameChoice, 'alice', 'vs-human');
+  await s.apply(openSpaceMode, 'alice', 'vs-human', 'hearts');
   const screen = await s.until(
     (world) => readGameSessionScreen(world, 'alice'),
     { maxMs: 5000, pred: (shown) => shown !== null }

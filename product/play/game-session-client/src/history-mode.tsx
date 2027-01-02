@@ -6,6 +6,7 @@ import {
 import {
   GameSetupModeContext,
   modeArtwork,
+  SpaceGameSelect,
 } from '@product/spaces-client/game-setup-mode';
 import { createMemo, createSignal, Show, useContext } from 'solid-js';
 
@@ -31,26 +32,29 @@ export function useHistoryMode(initial: () => string, tournaments = false) {
     }));
   const change = (id: string) => select({ from: initial(), id });
   const control = () => (
-    <Show when={modes().length > 1}>
-      {tournaments ? (
-        <SetupChoice
-          label={t`Tournament game mode`}
-          options={options()}
-          value={gameId()}
-          change={change}
-          dataSet={{ testid: prefix }}
-        />
-      ) : (
-        <Choice
-          purpose="mode"
-          label={t`Game history by mode`}
-          options={options()}
-          value={gameId()}
-          change={change}
-          dataSet={{ testid: prefix }}
-        />
-      )}
-    </Show>
+    <>
+      <SpaceGameSelect />
+      <Show when={modes().length > 1}>
+        {tournaments ? (
+          <SetupChoice
+            label={t`Tournament game mode`}
+            options={options()}
+            value={gameId()}
+            change={change}
+            dataSet={{ testid: prefix }}
+          />
+        ) : (
+          <Choice
+            purpose="mode"
+            label={t`Game history by mode`}
+            options={options()}
+            value={gameId()}
+            change={change}
+            dataSet={{ testid: prefix }}
+          />
+        )}
+      </Show>
+    </>
   );
   return { gameId, control };
 }

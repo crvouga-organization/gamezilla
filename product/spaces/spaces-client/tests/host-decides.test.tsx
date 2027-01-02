@@ -18,14 +18,9 @@ function puzzleGame(): GameClientDefinition {
 
 const DECIDED_BY_THE_HOST = [
   {
-    control: 'dummy-open-puzzles',
+    control: 'dummy-back-to-games',
     answer: Handles.spaceHostLeads,
     words: 'The host leads this space. You follow along.',
-  },
-  {
-    control: 'dummy-back-to-games',
-    answer: Handles.spaceHostChoosesGame,
-    words: 'The host picks the game for this space.',
   },
 ] as const;
 
@@ -37,6 +32,7 @@ test.each(DECIDED_BY_THE_HOST)(
       online: true,
       game: puzzleGame(),
       openedBy: HOST_ID,
+      initialScreen: 'puzzle-library',
     });
     const before = new Set<Element | null>([null]);
     for (const _tap of ['first', 'second', 'third']) {
@@ -47,6 +43,8 @@ test.each(DECIDED_BY_THE_HOST)(
       before.add(told);
     }
     expect(room.selections).toEqual([]);
-    expect(screen.getByTestId('opened-example-puzzle-choices')).toBeTruthy();
+    expect(
+      screen.getByTestId('opened-example-puzzle-puzzle-library')
+    ).toBeTruthy();
   }
 );

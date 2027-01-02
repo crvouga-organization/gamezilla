@@ -403,7 +403,7 @@ matches.push({
       'Basil can still be matched',
       async () => {
         await a.hit(H.navBack);
-        await a.see(H.gameChoices);
+        await a.see(H.spaceModes);
         await b.see('multiplayer-waiting');
       }
     );
@@ -418,7 +418,7 @@ matches.push({
         if (!id) throw Error('No shared game ID');
         await c.attribute(gameBoard, 'data-game-id', id);
         await a.absent(gameBoard);
-        await a.see(H.gameChoices);
+        await a.see(H.spaceModes);
       }
     );
   },

@@ -1,9 +1,9 @@
-import { describe, expect, mock, test } from 'bun:test';
+import { expect, mock, test } from 'bun:test';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   SpaceLauncher,
-  type SpaceLauncherAction,
+  type SpaceLauncherMode,
 } from '@product/space-ui-client/space-launcher';
 import { SpaceSessionStatusProvider } from '@product/space-ui-client/space-shell';
 import { fireEvent, screen } from '@solidjs/testing-library';
@@ -11,67 +11,38 @@ import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
 import { GUEST, HOST_CAN } from './space-test-fixtures';
 
-function checkShortcutPaint(roleKnown: boolean) {
-  const { clock, timers } = createHarnessClock();
-  const [can, setCan] = createSignal(roleKnown ? HOST_CAN : GUEST);
-  let next: ((time: number) => void) | undefined;
-  const frame: FramePort = {
-    synchronizedWithPaint: true,
-    request: (callback) => {
-      next = callback;
-      return 1;
-    },
-    cancel: () => {
-      next = undefined;
-    },
-  };
-  const onAction = mock();
-  const { container } = renderUi(() => (
-    <ClockProvider clock={clock} timers={timers} frame={frame}>
-      <SpaceLauncher
-        can={can()}
-        hostName="bob"
-        present={1}
-        games={[
-          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
-        ]}
-        quickActions={[
-          {
-            key: 'chess:puzzle',
-            gameKey: 'chess',
-            screen: 'puzzle',
-            title: 'Solve a puzzle',
-          },
-        ]}
-        onAction={onAction}
-      />
-    </ClockProvider>
-  ));
-  expect(screen.queryByText('Chess')).toBeNull();
-  setCan(HOST_CAN);
-  flush();
-  const shortcut = screen.getByRole('button', { name: 'Solve a puzzle' });
-  fireEvent.click(shortcut);
-  expect(onAction).toHaveBeenCalledTimes(1);
-  expect(screen.queryByText('Chess')).toBeNull();
-  const icon = shortcut.querySelector('svg[data-art="chess"]');
-  expect(icon).not.toBeNull();
-  next?.(clock.now());
-  clock.advance(0);
-  flush();
-  expect(screen.getByText('Chess')).toBeDefined();
-  expect(screen.getByRole('button', { name: 'Solve a puzzle' })).toBe(shortcut);
-  expect(shortcut.querySelector('svg[data-art]')).toBe(icon);
-  expect(container.querySelectorAll('svg[data-art="chess"]')).toHaveLength(2);
-}
+const MODES: readonly SpaceLauncherMode[] = [
+  {
+    key: 'multiplayer',
+    group: 'play',
+    subject: 'matchmaking',
+    title: 'Find a match',
+    testId: 'space-mode-multiplayer',
+  },
+  {
+    key: 'vs-bot',
+    group: 'play',
+    subject: 'automation',
+    title: 'Play a bot',
+    testId: 'space-mode-vs-bot',
+  },
+  {
+    key: 'puzzle',
+    group: 'puzzles',
+    subject: 'puzzle',
+    title: 'Puzzle Feed',
+    testId: 'space-mode-puzzle',
+  },
+  {
+    key: 'history',
+    group: 'support',
+    subject: 'history',
+    title: 'History and stats',
+    testId: 'space-mode-history',
+  },
+];
 
-test('a shortcut includes its emblem before the game grid paints', () =>
-  checkShortcutPaint(true));
-
-test('a late host role cannot pull the entire game grid into the first paint', () =>
-  checkShortcutPaint(false));
-
-test('after room navigation paints, each game works with its emblem on the first frame', () => {
+test('after room navigation paints, each mode works immediately on the first frame', () => {
   const { clock, timers } = createHarnessClock();
   const waiting = new Set<(time: number) => void>();
   const frame: FramePort = {
@@ -86,316 +57,93 @@ test('after room navigation paints, each game works with its emblem on the first
         controlsPainted
         can={HOST_CAN}
         hostName="bob"
-        present={1}
-        games={[
-          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
-        ]}
+        modes={MODES}
         onChoose={choose}
       />
     </ClockProvider>
   ));
-  const game = screen.getByRole('button', { name: /Chess/ });
-  const icon = game.querySelector('svg[data-art="chess"]');
-  expect(icon).not.toBeNull();
-  fireEvent.click(game);
-  expect(choose).toHaveBeenCalledWith('chess');
+  const mode = screen.getByTestId('space-mode-vs-bot');
+  fireEvent.click(mode);
+  expect(choose).toHaveBeenCalledWith('vs-bot');
   for (const paint of waiting) paint(clock.now());
   clock.advance(0);
   flush();
-  expect(screen.getByRole('button', { name: /Chess/ })).toBe(game);
-  expect(game.querySelector('svg[data-art]')).toBe(icon);
+  expect(screen.getByTestId('space-mode-vs-bot')).toBe(mode);
 });
 
-function hoistedAWatchingGuestSeesOnePlayerIn() {
-  renderUi(() => (
-    <SpaceLauncher
-      can={GUEST}
-      hostName="bob"
-      present={1}
-      games={[
-        {
-          key: 'chess',
-          name: 'Chess',
-          players: { counts: [2], bots: true },
-        },
-        {
-          key: 'hearts',
-          name: 'Hearts',
-          players: { counts: [4], bots: true },
-        },
-      ]}
-    />
-  ));
-  expect(screen.getByText('1 player + 1 bot')).toBeDefined();
-  expect(screen.getByText('1 player + 3 bots')).toBeDefined();
+function modesWithCaption(
+  caption: string | undefined
+): readonly SpaceLauncherMode[] {
+  return MODES.map((mode) =>
+    mode.key === 'multiplayer' ? { ...mode, caption } : mode
+  );
 }
 
-function hoistedAGuestSuggestsAGameThatFits() {
-  const onSuggest = mock();
-  renderUi(() => (
-    <SpaceLauncher
-      can={GUEST}
-      hostName="bob"
-      present={2}
-      lookingAt="b"
-      games={[
-        {
-          key: 'a',
-          name: 'Alpha',
-          players: { counts: [4], bots: true },
-        },
-        {
-          key: 'b',
-          name: 'Beta',
-          players: { counts: [2], bots: false },
-        },
-      ]}
-      onSuggest={onSuggest}
-    />
-  ));
-  expect(screen.getByText('bob is choosing a game')).toBeDefined();
-  expect(screen.getByText('bob is looking')).toBeDefined();
-  fireEvent.click(screen.getByRole('button', { name: /Alpha/ }));
-  expect(onSuggest).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: /Beta/ }));
-  expect(onSuggest).toHaveBeenCalledWith('b');
-}
-
-function hoistedTheHostPicksAnyGameMorePeople() {
+test('the host sees grouped Play, Puzzles, and More sections and can choose any mode', () => {
   const onChoose = mock();
   renderUi(() => (
     <SpaceLauncher
+      controlsPainted
       can={HOST_CAN}
       hostName="bob"
-      present={3}
-      games={[
-        {
-          key: 'duel',
-          name: 'Duel',
-          players: { counts: [2], bots: false },
-          testId: 'tile-duel',
-        },
-        {
-          key: 'solo',
-          name: 'Alone',
-          players: { counts: [1], bots: false },
-        },
-        {
-          key: 'four',
-          name: 'Four',
-          players: { counts: [4], bots: false },
-        },
-      ]}
+      modes={MODES}
       onChoose={onChoose}
     />
   ));
-  const duel = screen.getByTestId('tile-duel');
-  expect(duel.getAttribute('data-dimmed')).toBe('false');
-  expect(duel.textContent).toBe('Duel2 players · 1 watching');
-  const four = screen.getByRole('button', { name: /Four/ });
-  expect(four.getAttribute('data-dimmed')).toBe('true');
-  expect(four.textContent).toBe('FourNeeds 4');
-  for (const name of [/Duel/, /Alone/, /Four/]) {
-    const tile = screen.getByRole('button', { name });
+  expect(screen.getByRole('heading', { name: 'Play' })).toBeDefined();
+  expect(screen.getByRole('heading', { name: 'Puzzles' })).toBeDefined();
+  expect(screen.getByRole('heading', { name: 'More' })).toBeDefined();
+  for (const mode of MODES) {
+    const tile = screen.getByTestId(mode.testId ?? '');
     expect(tile.getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(tile);
   }
-  expect(onChoose.mock.calls).toEqual([['duel'], ['solo'], ['four']]);
-}
+  expect(onChoose.mock.calls).toEqual([
+    ['multiplayer'],
+    ['vs-bot'],
+    ['puzzle'],
+    ['history'],
+  ]);
+});
 
-function hoistedAHostWhoOnlyChoosesSeesBotsFillSeats() {
-  renderUi(() => (
-    <SpaceLauncher
-      can={{ chooseGame: true, setUpGame: false, managePeople: true }}
-      hostName="bob"
-      present={1}
-      onChoose={mock()}
-      games={[
-        {
-          key: 'duel',
-          name: 'Duel',
-          players: { counts: [2], bots: true },
-        },
-        {
-          key: 'four',
-          name: 'Four',
-          players: { counts: [4], bots: false },
-        },
-      ]}
-    />
-  ));
-  const duel = screen.getByRole('button', { name: /Duel/ });
-  expect(duel.getAttribute('data-dimmed')).toBe('false');
-  expect(duel.textContent).toBe('Duel1 player + 1 bot');
-  const four = screen.getByRole('button', { name: /Four/ });
-  expect(four.getAttribute('data-dimmed')).toBe('true');
-  expect(four.textContent).toBe('FourNeeds 4');
-}
-
-function hoistedWhereGuestsCannotSuggestTheirTilesOnly() {
+test('a guest sees read-only mode tiles and is told the host is choosing a mode', () => {
   const view = renderUi(() => (
     <SpaceLauncher
+      controlsPainted
       can={GUEST}
       hostName=""
-      present={2}
       testIds={{ status: 'status' }}
-      games={[
-        {
-          key: 'b',
-          name: 'Beta',
-          players: { counts: [2], bots: false },
-        },
-      ]}
+      modes={MODES}
     />
   ));
   expect(screen.getByTestId('status').textContent).toBe(
-    'The host is choosing a game'
+    'The host is choosing a mode'
   );
   expect(view.container.textContent).not.toMatch(/suggest/i);
   expect(
-    screen.getByRole('button', { name: /Beta/ }).getAttribute('aria-disabled')
+    screen.getByTestId('space-mode-vs-bot').getAttribute('aria-disabled')
   ).toBe('true');
-}
+});
 
-function hoistedHostSeesQuickActionsAndLaunchesThem() {
-  const onAction = mock<(action: SpaceLauncherAction) => void>();
+test('mode tiles keep their DOM nodes when mode descriptions update', () => {
+  const [caption, setCaption] = createSignal<string | undefined>(undefined);
   renderUi(() => (
     <SpaceLauncher
+      controlsPainted
       can={HOST_CAN}
       hostName="bob"
-      present={1}
-      games={[
-        {
-          key: 'chess',
-          name: 'Chess',
-          players: { counts: [2], bots: true },
-        },
-      ]}
-      quickActions={[
-        {
-          key: 'chess:puzzle',
-          gameKey: 'chess',
-          screen: 'puzzle',
-          title: 'Chess',
-          caption: 'Rated puzzles',
-          testId: 'quick-chess-puzzle',
-        },
-      ]}
-      onAction={onAction}
+      modes={modesWithCaption(caption())}
     />
   ));
-  expect(screen.getByText('Play now')).toBeDefined();
-  const shortcut = screen.getByRole('button', { name: 'Chess Rated puzzles' });
-  expect(shortcut).toBe(screen.getByTestId('quick-chess-puzzle'));
-  fireEvent.click(shortcut);
-  expect(onAction.mock.calls.map(([call]) => call.key)).toEqual([
-    'chess:puzzle',
-  ]);
-}
-
-function hoistedGuestDoesNotSeeQuickActions() {
-  renderUi(() => (
-    <SpaceLauncher
-      can={GUEST}
-      hostName="bob"
-      present={2}
-      games={[
-        {
-          key: 'chess',
-          name: 'Chess',
-          players: { counts: [2], bots: true },
-        },
-      ]}
-      quickActions={[
-        {
-          key: 'chess:puzzle',
-          gameKey: 'chess',
-          screen: 'puzzle',
-          title: 'Chess',
-          caption: 'Rated puzzles',
-        },
-      ]}
-    />
-  ));
-  expect(screen.queryByText('Play now')).toBeNull();
-}
-
-describe('SpaceLauncher', () => {
-  // regression: space-launcher-singular-human
-  test(
-    'a watching guest sees one player in the host’s bot-filled games',
-    hoistedAWatchingGuestSeesOnePlayerIn
-  );
-
-  test(
-    'a guest suggests a game that fits; one too few are here for cannot be suggested',
-    hoistedAGuestSuggestsAGameThatFits
-  );
-
-  test(
-    'the host picks any game; more people than seats watch, too few is dimmed',
-    hoistedTheHostPicksAnyGameMorePeople
-  );
-
-  // regression: space-launcher-host-dims-bot-games
-  test(
-    'a host is not shown a game dimmed when bots can fill its seats',
-    hoistedAHostWhoOnlyChoosesSeesBotsFillSeats
-  );
-
-  test(
-    'where guests cannot suggest, their tiles only show and nothing offers it',
-    hoistedWhereGuestsCannotSuggestTheirTilesOnly
-  );
-
-  test(
-    'the host sees quick actions and clicking one triggers onAction',
-    hoistedHostSeesQuickActionsAndLaunchesThem
-  );
-
-  test(
-    'guests do not see host quick actions',
-    hoistedGuestDoesNotSeeQuickActions
-  );
-});
-
-// regression: space-quick-actions-push-games-on-connect
-test('quick actions hold their place while the room connects', () => {
-  const [connecting, setConnecting] = createSignal(true);
-  renderUi(() => (
-    <SpaceSessionStatusProvider
-      content={null}
-      readOnly={connecting()}
-      paused={connecting()}
-    >
-      <SpaceLauncher
-        can={HOST_CAN}
-        hostName="bob"
-        present={1}
-        games={[
-          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
-        ]}
-        quickActions={[
-          {
-            key: 'chess:puzzle',
-            gameKey: 'chess',
-            screen: 'puzzle',
-            title: 'Chess',
-            caption: connecting() ? 'Puzzles' : 'Rated puzzles',
-          },
-        ]}
-      />
-    </SpaceSessionStatusProvider>
-  ));
-  const shortcut = screen.getByRole('button', { name: 'Chess Puzzles' });
-  setConnecting(false);
+  const before = screen.getByTestId('space-mode-multiplayer');
+  setCaption('3 searching');
   flush();
-  expect(screen.getByRole('button', { name: 'Chess Rated puzzles' })).toBe(
-    shortcut
-  );
+  const after = screen.getByTestId('space-mode-multiplayer');
+  expect(after).toBe(before);
+  expect(after.textContent).toContain('3 searching');
 });
 
-test('host launcher does not mount a hint paragraph while connecting that disappears on connect', () => {
+test('host launcher does not mount a hint paragraph while paused that disappears on connect', () => {
   const [paused, setPaused] = createSignal(true);
   const { container } = renderUi(() => (
     <SpaceSessionStatusProvider
@@ -404,12 +152,10 @@ test('host launcher does not mount a hint paragraph while connecting that disapp
       paused={paused()}
     >
       <SpaceLauncher
+        controlsPainted
         can={HOST_CAN}
         hostName="bob"
-        present={1}
-        games={[
-          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
-        ]}
+        modes={MODES}
       />
     </SpaceSessionStatusProvider>
   ));
@@ -422,7 +168,7 @@ test('host launcher does not mount a hint paragraph while connecting that disapp
   expect(statusSection?.querySelector('p')).toBeNull();
 });
 
-test('guest launcher remounts the hint paragraph and spinner when hint text changes', () => {
+test('guest launcher updates hint paragraph when reconnecting', () => {
   const [paused, setPaused] = createSignal(true);
   const { container } = renderUi(() => (
     <SpaceSessionStatusProvider
@@ -430,15 +176,7 @@ test('guest launcher remounts the hint paragraph and spinner when hint text chan
       readOnly={paused()}
       paused={paused()}
     >
-      <SpaceLauncher
-        can={GUEST}
-        hostName="bob"
-        present={2}
-        games={[
-          { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
-        ]}
-        onSuggest={mock()}
-      />
+      <SpaceLauncher controlsPainted can={GUEST} hostName="bob" modes={MODES} />
     </SpaceSessionStatusProvider>
   ));
   const initialHint = container.querySelector(
@@ -448,7 +186,7 @@ test('guest launcher remounts the hint paragraph and spinner when hint text chan
     '[data-component="Spinner"]'
   );
   expect(initialHint?.textContent).toContain(
-    'Game choices will update when the space reconnects.'
+    'Mode choices will update when the space reconnects.'
   );
   expect(initialSpinner).not.toBeNull();
 
@@ -459,61 +197,8 @@ test('guest launcher remounts the hint paragraph and spinner when hint text chan
     '[data-component="SpaceLauncher"] > section p'
   );
   const nextSpinner = nextHint?.querySelector('[data-component="Spinner"]');
-  expect(nextHint?.textContent).toContain(
-    "You'll join as soon as it starts. Tap a game to suggest it."
-  );
+  expect(nextHint?.textContent).toContain("You'll join as soon as it starts.");
   expect(nextHint).not.toBe(initialHint);
   expect(nextSpinner).not.toBeNull();
   expect(nextSpinner).not.toBe(initialSpinner);
-});
-
-test('a quick action keeps its place when someone arrives', () => {
-  const action = (gameKey: string, screenName: string) => ({
-    key: `${gameKey}:${screenName}`,
-    gameKey,
-    screen: screenName,
-    title: gameKey,
-    caption: screenName,
-    testId: `quick-${gameKey}-${screenName}`,
-  });
-  const alone = [
-    action('numberlink', 'puzzles'),
-    action('sokoban', 'puzzles'),
-    action('chess', 'bots'),
-    action('connect-four', 'bots'),
-  ];
-  const together = [
-    action('chess', 'friends'),
-    action('connect-four', 'friends'),
-    action('numberlink', 'puzzles'),
-    action('sokoban', 'puzzles'),
-  ];
-  const [quickActions, setQuickActions] = createSignal(alone);
-  const { container } = renderUi(() => (
-    <SpaceLauncher
-      can={HOST_CAN}
-      hostName="bob"
-      present={1}
-      games={[
-        { key: 'chess', name: 'Chess', players: { counts: [2], bots: true } },
-      ]}
-      quickActions={quickActions()}
-    />
-  ));
-  const shown = () =>
-    [...container.querySelectorAll('[data-testid^="quick-"]')].map((card) =>
-      card.getAttribute('data-testid')
-    );
-  const expected = [
-    'quick-numberlink-puzzles',
-    'quick-sokoban-puzzles',
-    'quick-chess-friends',
-    'quick-connect-four-friends',
-  ];
-  setQuickActions(together);
-  flush();
-  expect(shown()).toEqual(expected);
-  setQuickActions(alone);
-  flush();
-  expect(shown()).toEqual(alone.map((each) => each.testId));
 });

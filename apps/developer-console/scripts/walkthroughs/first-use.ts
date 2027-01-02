@@ -10,6 +10,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { openMode } from './actions/mode';
 import { open } from './actions/people';
 import { hosting } from './actions/variants';
 import { checkout, expectEntitlement } from './subscription';
@@ -116,7 +117,7 @@ async function lesson(d: Director) {
     'Choose How to play',
     'The syllabus offers a beginner lesson and later skill checks',
     async () => {
-      await a.hit(H.gameMenu('quoridor'), H.gameChoice('how-to-play'));
+      await openMode(a, 'classroom', 'quoridor');
       await a.see('practice-lesson-1', 'Advance your pawn');
       await a.see('practice-lesson-9', 'Beat the runners');
     }
@@ -313,11 +314,8 @@ async function draft(d: Director) {
     'Create a private Sokoban puzzle',
     'The starter draft has a solvable board with a worker on B3',
     async () => {
-      await a.hit(
-        H.gameMenu('sokoban'),
-        H.gameChoice('puzzle-build'),
-        'content-create-puzzle'
-      );
+      await openMode(a, 'puzzle-build', 'sokoban');
+      await a.hit('content-create-puzzle');
       await a.see('content-author');
       await a.see('sokoban-ready', 'Solvable');
       await a.attribute('sokoban-square-B3', 'aria-label', 'B3: floor, worker');

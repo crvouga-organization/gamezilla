@@ -10,6 +10,7 @@ import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { grantAccess, selectAccount } from './actions/account-actions';
 import { ideaHint, pieceHint } from './actions/annotations';
+import { openMode } from './actions/mode';
 import { open } from './actions/people';
 import { hosting } from './actions/variants';
 
@@ -136,7 +137,7 @@ export const usageLimitsPlans: Plan[] = [
         'Ask for a chess puzzle with no starts remaining',
         'The alert offers a link to Usage',
         async () => {
-          await a.hit(H.gameMenu('chess'), H.gameChoice('puzzle'));
+          await openMode(a, 'puzzle', 'chess');
           await a.see(H.puzzleFeedSetup);
           await a.hit(H.puzzleFeedStart);
           await a.see(H.puzzleFeedLimit);

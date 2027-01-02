@@ -7,7 +7,7 @@ import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-ga
 import {
   goBackInGame,
   openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import {
   solveKnownPuzzle,
@@ -79,9 +79,8 @@ test('Chess Daily Puzzle plays the scheduled board and Done returns to the daily
   await s.apply(writeKnownPuzzlePool, 'chess', [{ id }, { id: 'TwoRk' }]);
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
-  await s.apply(pickGame, actor, 'chess');
   const ui = await s.read(actorUi, actor);
-  await s.apply(openGameChoice, actor, 'puzzle-daily');
+  await s.apply(openSpaceMode, actor, 'puzzle-daily', 'chess');
   const play = ui.get('puzzle-feed-daily');
   await play.wait('enabled');
   await ui.get(Handles.puzzleFeedSetup).expect.hidden();
@@ -105,8 +104,7 @@ test('Chess Daily Puzzle plays the scheduled board and Done returns to the daily
   await done.tap();
   await play.expect.text('Replay daily puzzle');
   await s.apply(goBackInGame, actor);
-  await s.apply(openGameChoice, actor, 'puzzle-modes');
-  await ui.get(Handles.gameChoice('puzzle-daily')).expect.visible();
+  await ui.get(Handles.spaceMode('puzzle-daily')).expect.visible();
   expect(await s.read(puzzleStarts, actor)).toEqual([id]);
 }, 120_000);
 

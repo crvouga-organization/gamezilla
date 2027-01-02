@@ -7,6 +7,7 @@ import {
   pieceHint,
   solutionArrow,
 } from './actions/annotations';
+import { openMode } from './actions/mode';
 import { accounts, open } from './actions/people';
 import { reach, setup, solve, start, training } from './puzzles';
 
@@ -222,12 +223,10 @@ async function results(d: Director, a: Player) {
     async () => {
       await a.hit(H.navBack);
       const setup = a.loc(H.puzzleFeedSetup);
-      await setup
-        .or(a.loc(H.gameChoice('history')))
-        .first()
-        .waitFor();
+      await setup.or(a.loc(H.spaceModes)).first().waitFor();
       if (await setup.isVisible()) await a.hit(H.navBack);
-      await a.hit(H.gameChoice('history'), H.gameChoice('stats'));
+      await openMode(a, 'history', 'chess');
+      await a.hit(H.gameChoice('stats'));
       await a.see(H.chessStatsElo, '?');
       await a.see(H.chessStatsPlayed, '1');
       await a.see(H.chessStatsSolved, '1');

@@ -4,7 +4,8 @@ import { writtenText } from '@product/moderation-shared/user-written';
 import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import { SPACE_EXAMPLE_LAUNCHER_GAMES } from '@product/space-ui-client/testing/examples/launcher-games';
 import type { RecommendedSpace } from '@product/spaces-shared/recommended-spaces-query';
-import type { SpaceHomeGame } from './space-home-screen-view';
+import type { GameOutline } from './game-registry-source';
+import type { SpaceHomeMode } from './space-home-screen-view';
 import type { SpaceMemberRow } from './space-member-roster-view';
 import type { SpacePerson } from './space-person-view';
 import type { SpacePresenceFace } from './space-presence-strip-view';
@@ -180,7 +181,70 @@ export const MEMBERS: readonly SpaceMemberRow[] = faces([
   isHost: index === 0,
 }));
 
-export const GAMES: readonly SpaceHomeGame[] = [
+export const LAUNCHER_MODES: readonly SpaceHomeMode[] = [
+  {
+    id: 'multiplayer',
+    group: 'play',
+    subject: 'matchmaking',
+    label: 'Find a match',
+  },
+  {
+    id: 'vs-human',
+    group: 'play',
+    subject: 'friends',
+    label: 'Play with friends',
+  },
+  {
+    id: 'vs-bot',
+    group: 'play',
+    subject: 'automation',
+    label: 'Play a bot',
+  },
+  {
+    id: 'tournaments',
+    group: 'play',
+    subject: 'tournaments',
+    label: 'Tournaments',
+  },
+  {
+    id: 'puzzle-library',
+    group: 'puzzles',
+    subject: 'archive',
+    label: 'Puzzle Packs',
+  },
+  {
+    id: 'puzzle',
+    group: 'puzzles',
+    subject: 'puzzle',
+    label: 'Puzzle Feed',
+  },
+  {
+    id: 'daily',
+    group: 'puzzles',
+    subject: 'calendar',
+    label: 'Daily Puzzle',
+  },
+  {
+    id: 'classroom',
+    group: 'support',
+    subject: 'rules',
+    label: 'How to play',
+  },
+  {
+    id: 'history',
+    group: 'support',
+    subject: 'history',
+    label: 'History and stats',
+  },
+  {
+    id: 'settings',
+    group: 'support',
+    subject: 'settings',
+    label: 'Settings',
+  },
+];
+
+const GAMES: readonly GameOutline[] = [
   {
     id: 'example-board',
     title: 'Chess',
@@ -188,7 +252,7 @@ export const GAMES: readonly SpaceHomeGame[] = [
     bots: true,
     actions: [
       { kind: 'puzzle-feed', screen: 'puzzle', featured: true },
-      { kind: 'matchmaking', screen: 'matchmaking', featured: true },
+      { kind: 'matchmaking', screen: 'multiplayer', featured: true },
       { kind: 'vs-bot', screen: 'vs-bot' },
     ],
   },
@@ -207,7 +271,7 @@ export const GAMES: readonly SpaceHomeGame[] = [
     title: 'Light Cycles',
     players: 4,
     bots: true,
-    actions: [{ kind: 'matchmaking', screen: 'matchmaking', featured: true }],
+    actions: [{ kind: 'matchmaking', screen: 'multiplayer', featured: true }],
   },
   {
     id: 'example-puzzle',
@@ -220,7 +284,7 @@ export const GAMES: readonly SpaceHomeGame[] = [
   },
 ];
 
-export const LAUNCHER_GAMES: readonly SpaceHomeGame[] =
+export const LAUNCHER_GAMES: readonly GameOutline[] =
   SPACE_EXAMPLE_LAUNCHER_GAMES.flatMap(({ key, name, players }) =>
     players.counts.map((count, index) => ({
       id: index === 0 ? key : `${key}-${count}`,
@@ -242,9 +306,3 @@ export const LAUNCHER_GAMES: readonly SpaceHomeGame[] =
           : [{ kind: 'puzzle-packs', screen: 'puzzle-library' }]),
     }))
   );
-
-export function launcherKey(title: string): string {
-  const game = LAUNCHER_GAMES.find((item) => item.title === title);
-  if (!game) throw new Error(`Missing launcher game: ${title}`);
-  return game.id;
-}

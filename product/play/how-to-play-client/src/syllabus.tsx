@@ -405,6 +405,7 @@ export function Syllabus(props: {
   title: string;
   summary?: JSX.Element | undefined;
   lesson: GameLesson;
+  gameControl?: JSX.Element | undefined;
   room: Classroom;
 }) {
   const { t } = useLingui();
@@ -435,6 +436,7 @@ export function Syllabus(props: {
         }
         dataSet={{ testid: 'game-how-to-play' }}
       >
+        {props.gameControl}
         <Show
           when={ready()}
           fallback={

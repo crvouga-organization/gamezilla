@@ -1,7 +1,4 @@
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -27,8 +24,7 @@ export const chooseChessRules = scenarioAction({
 export const startChess960AgainstBot = scenarioAction({
   name: 'startChess960AgainstBot',
   act: async (s, actor: string) => {
-    await pickGame.act(s, actor, CHESS_GAME_ID);
-    await openGameChoice.act(s, actor, 'vs-bot');
+    await Promise.resolve(openSpaceMode.act(s, actor, 'vs-bot', CHESS_GAME_ID));
     const ui = await actorUi(s, actor);
     await ui.get('play-bots-settings').tap();
     await tapRules(s, actor, 'chess960');

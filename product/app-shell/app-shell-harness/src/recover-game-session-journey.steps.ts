@@ -29,7 +29,7 @@ Given(
 When('they choose Pong and reopen their space', async (w) => {
   const link = await w.journey.spaceLink();
   await w.journey.act('openPongSetup', async (ui) => {
-    await pressBackUntilVisible(ui, Handles.gameMenu('pong'), JOURNEY_WAIT_MS);
+    await pressBackUntilVisible(ui, Handles.spaceModes, JOURNEY_WAIT_MS);
     await openGameSetupInSpace(ui, 'pong', 'vs-human');
     await expectVisible(ui, 'play-friend-mode');
   });
@@ -38,7 +38,7 @@ When('they choose Pong and reopen their space', async (w) => {
 });
 
 export async function offerPong(ui: JourneyDriver): Promise<void> {
-  const choice = Handles.gameChoice('vs-bot');
+  const choice = Handles.spaceMode('vs-bot');
   await ui.get('play-friend-mode').wait('visible', {
     timeoutMs: JOURNEY_WAIT_MS,
     visibleOr: [choice],

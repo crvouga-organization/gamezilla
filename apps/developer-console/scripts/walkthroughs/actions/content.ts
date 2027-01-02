@@ -34,12 +34,7 @@ export async function openPackSection(
 ) {
   if (section !== 'play') {
     await p.hit(H.navBack);
-    await p
-      .loc(H.gameMenu(game))
-      .or(p.loc(H.gameChoice('puzzle-build')))
-      .filter({ visible: true })
-      .first()
-      .waitFor();
+    await p.see(H.spaceModes);
   }
   await openPuzzlePacksLibrary(p.ui, game, section);
 }

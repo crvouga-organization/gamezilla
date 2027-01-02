@@ -7,10 +7,9 @@ import { seedBuiltInPacks } from '@product/app-shell-server/seed-built-in-packs'
 import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
 import {
   goBackInGame,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import { startSpace } from '@product/spaces-harness/space-actions';
-import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
@@ -64,13 +63,12 @@ for (const { gameId, packs } of GAME_PUZZLE_PACKS) {
     await s.apply(deployPuzzlePacks);
     await s.apply(signInWithGoogle, actor);
     await s.apply(startSpace, actor);
-    await s.apply(pickGame, actor, gameId);
+    await s.apply(openSpaceMode, actor, 'puzzle-library', gameId);
     const ui = await s.read(actorUi, actor);
-    await ui.get(Handles.gameChoice('puzzle-library')).tap();
     await ui.get('content-library-browse').expect.visible();
     await ui.get('puzzle-pack-daily').expect.hidden();
     await s.apply(goBackInGame, actor);
-    await ui.get(Handles.gameChoice('puzzle-daily')).tap();
+    await s.apply(openSpaceMode, actor, 'puzzle-daily', gameId);
     const daily = ui.get('puzzle-pack-daily-play');
     await daily.expect.text('Play daily puzzle');
     await ui.get('content-library-browse').expect.hidden();

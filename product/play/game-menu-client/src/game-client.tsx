@@ -23,21 +23,38 @@ import type {
 import { assertGameDefinitions } from '@product/game-session-shared/game-definition';
 import { MoveReview } from '@product/game-ui-client/game-subject';
 import type { GameLesson } from '@product/how-to-play-client/lesson';
+import {
+  type CapabilityMap,
+  createCapabilityMap,
+} from '@product/spaces-shared/capability';
 import type {
   GameClientAction,
   GameClientDefinition,
   GameClientMode,
   GameQuickActionKind,
 } from '@product/spaces-shared/game';
+import {
+  gameSupportsMode,
+  type SpaceModeDefinition,
+} from '@product/spaces-shared/space-mode';
 import type { Confirmation } from '@product/turn-game-client/move-confirmation';
 import { reviewBoardMoves } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
+import { GAME_CAPABILITY } from './game-capabilities';
 import {
   assertQuickActions,
   buildGameClientActions,
 } from './game-client-actions';
-import { assertContentFrame, assertFrame } from './game-frame-contract';
+import {
+  assertContentFrame,
+  assertFrame,
+  presetChanges,
+} from './game-frame-contract';
+import {
+  createDailyFacet,
+  createHistoryFacet,
+} from './game-history-home-screen-view';
 import { warmInTurn } from './game-menu-downloads';
 import { assertGameSettings, type GameSettings } from './game-settings';
 import {
@@ -48,14 +65,15 @@ import {
   MultiplayerScreen,
   PuzzlePacksExperience,
   preloadPlayScreens,
+  SHARED_GAME_SCREEN,
 } from './shared-game-screens';
+import { SPACE_MODE_DEFINITIONS } from './space-modes';
 
 export {
   type ConfirmedSimulationFrame,
   useConfirmedSimulation,
 } from '@product/game-session-client/confirmed-simulation';
 
-const GameMenu = deferredComponent(() => import('./game-menu'), 'GameMenu');
 const PuzzleSessionEffects = deferredComponent(
   () => import('@product/game-puzzle-client/puzzle-frame'),
   'PuzzleSessionEffects'
@@ -143,6 +161,75 @@ function createScreenWarmer(game: GameClient): () => Promise<void> {
   ]);
 }
 
+function registerPlayCapabilities(
+  builder: ReturnType<typeof createCapabilityMap>,
+  game: GameClient
+): void {
+  const id = game.shared.id;
+  const caps = game.shared.registration?.capabilities;
+  if (caps?.matchmaking !== undefined)
+    builder.set(GAME_CAPABILITY.matchmaking, { gameId: id });
+  if (caps?.['vs-human'] !== undefined)
+    builder.set(GAME_CAPABILITY.vsHuman, { gameId: id });
+  if (caps?.['vs-bot'] !== undefined) {
+    const registration = game.shared.registration;
+    const frame = game.presentation?.frame;
+    builder.set(GAME_CAPABILITY.vsBot, {
+      gameId: id,
+      requiresConnection: registration?.rules.setup !== undefined,
+      presets: frame?.presets,
+      presetChanges:
+        registration !== undefined && frame?.presets !== undefined
+          ? (preset) => presetChanges(registration, frame, preset)
+          : undefined,
+    });
+  }
+  if (caps?.history !== undefined && caps['vs-human'] !== undefined)
+    builder.set(GAME_CAPABILITY.tournaments, { gameId: id });
+}
+
+function registerSupportCapabilities(
+  builder: ReturnType<typeof createCapabilityMap>,
+  game: GameClient
+): void {
+  const daily = createDailyFacet(game);
+  if (daily !== undefined) builder.set(GAME_CAPABILITY.dailyPuzzle, daily);
+  const history = createHistoryFacet(game);
+  if (history !== undefined) builder.set(GAME_CAPABILITY.history, history);
+  if (game.presentation?.Study !== undefined)
+    builder.set(GAME_CAPABILITY.study, { Component: game.presentation.Study });
+  if (game.lesson !== undefined) {
+    const bots = game.shared.registration?.capabilities['vs-bot']?.bots;
+    builder.set(GAME_CAPABILITY.lesson, {
+      lesson: game.lesson,
+      summary: game.subtitle,
+      cues: game.puzzlePacks?.cues ?? game.presentation?.cues,
+      easyBot:
+        Boolean(bots?.difficulties.includes('easy')) &&
+        game.lesson.some((step) => step.suggest),
+    });
+  }
+  if (game.settings !== undefined)
+    builder.set(GAME_CAPABILITY.settings, { settings: game.settings });
+}
+
+function buildGameCapabilities(game: GameClient): CapabilityMap {
+  const builder = createCapabilityMap();
+  registerPlayCapabilities(builder, game);
+  if (game.shared.puzzlePacks !== undefined && game.puzzlePacks !== undefined) {
+    const facet = {
+      content: game.shared.puzzlePacks,
+      client: game.puzzlePacks,
+    };
+    builder.set(GAME_CAPABILITY.puzzlePacks, facet);
+    builder.set(GAME_CAPABILITY.puzzleBuild, facet);
+  }
+  if (game.puzzleFeed !== undefined)
+    builder.set(GAME_CAPABILITY.puzzleFeed, { client: game.puzzleFeed });
+  registerSupportCapabilities(builder, game);
+  return builder.seal();
+}
+
 class DefinedGameClient implements GameClientDefinition {
   readonly #defined = true;
   readonly id: string;
@@ -151,13 +238,15 @@ class DefinedGameClient implements GameClientDefinition {
   readonly players: number;
   readonly bots: boolean;
   readonly actions: readonly GameClientAction[];
+  readonly capabilities: CapabilityMap;
+  readonly modes: readonly SpaceModeDefinition[];
+  declare readonly offlineDisabledModes?: ReadonlySet<string>;
   declare readonly family?: string;
   declare readonly mode?: GameClientMode;
   declare readonly presentation?: GamePresentation<JSX.Element>;
   declare readonly puzzlePacks?: PuzzlePacksClient;
   readonly lesson: GameLesson | undefined;
   readonly preloadMenu: () => Promise<unknown>;
-  readonly MainMenu: GameClientDefinition['MainMenu'];
   declare readonly puzzleFeed?: PuzzleFeedClient;
   declare readonly SessionEffects?: () => JSX.Element;
 
@@ -176,6 +265,8 @@ class DefinedGameClient implements GameClientDefinition {
     this.players = rules === undefined ? 1 : gameSides(rules).length;
     if (rules !== undefined) this.family = gameFamily(rules);
     if (game.mode !== undefined) this.mode = game.mode;
+    if (rules?.setup !== undefined)
+      this.offlineDisabledModes = new Set([SHARED_GAME_SCREEN.vsBot]);
     if (game.presentation !== undefined)
       this.presentation = {
         ...game.presentation,
@@ -183,12 +274,11 @@ class DefinedGameClient implements GameClientDefinition {
         id,
       };
     if (game.puzzlePacks !== undefined) this.puzzlePacks = game.puzzlePacks;
-    const warmScreens = createScreenWarmer(game);
-    this.preloadMenu = () => GameMenu.preload().then(warmScreens);
-    this.MainMenu = (props) => {
-      void this.preloadMenu().catch(() => undefined);
-      return <GameMenu game={game} onBackToGames={props.onBackToGames} />;
-    };
+    this.capabilities = buildGameCapabilities(game);
+    this.modes = SPACE_MODE_DEFINITIONS.filter((mode) =>
+      gameSupportsMode(mode, this)
+    );
+    this.preloadMenu = createScreenWarmer(game);
     const puzzleFeed = game.puzzleFeed;
     if (puzzleFeed !== undefined) {
       this.puzzleFeed = puzzleFeed;

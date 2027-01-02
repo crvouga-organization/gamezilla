@@ -1,6 +1,7 @@
 // @io-wall-ok timers clock
 import { assert } from '@platform/assert-shared/singleton';
 import { type Browser, chromium, type Page } from '@playwright/test';
+import { Handles } from '@product/test-ids-shared/handles';
 import { budgetFailures, downloads, median, profiles } from './player-speed';
 import { serveBuild } from './player-speed-site';
 
@@ -8,7 +9,7 @@ type Profile = (typeof profiles)[number];
 const board = '[data-testid="game-session-board"]';
 const pawn = (square: string) =>
   board + ' [data-piece="wp"][data-piece-square="' + square + '"]';
-const bot = 'space-quick-action-chess-vs-bot';
+const bot = Handles.spaceMode('vs-bot');
 
 async function prepare(page: Page, profile: Profile) {
   const cdp = await page.context().newCDPSession(page);

@@ -23,6 +23,7 @@
         "@platform/os-shared#src",
         "@platform/polyfill-shared#src",
         "@platform/ui-recovery-client#src",
+        "@platform/ui-shared#src",
         "@platform/vite-exports-server#src",
         "@product/app-actors-client#src",
         "@product/app-config-shared#src",

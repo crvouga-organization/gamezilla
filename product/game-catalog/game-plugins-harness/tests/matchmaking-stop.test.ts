@@ -130,7 +130,7 @@ test('a replacement search survives the earlier Stop reply and accepts its own S
   expect(replacement?.standing).toBe('waiting');
   expect(replacement?.search_id).not.toBe(first);
   await stop.tap();
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   expect(await waitForSearch(s, '3+0', 'ended')).toBe(replacement?.search_id);
 }, 60_000);
 
@@ -139,8 +139,8 @@ test('Stop after a clock change ends the new search when its Find reply is delay
   const ui = await startSearch(s);
   await waitForSearch(s, '5+0', 'waiting');
   await ui.get(Handles.navBack).tap();
-  await ui.get(Handles.gameChoices).expect.visible();
-  await ui.get(Handles.gameChoice('multiplayer')).tap();
+  await ui.get(Handles.spaceModes).expect.visible();
+  await ui.get(Handles.spaceMode('multiplayer')).tap();
   await ui.get('multiplayer-clock-select').tap();
   await ui.get('multiplayer-time-control-3-0').tap();
   await waitForSearch(s, '5+0', 'ended');
@@ -155,7 +155,7 @@ test('Stop after a clock change ends the new search when its Find reply is delay
     net.releaseHttp(actor, mutations);
   }
   await s.apply(restoreNetwork);
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   await waitForSearch(s, '3+0', 'ended');
 }, 60_000);
 
@@ -223,6 +223,6 @@ test('Back clears the wait and returns to the menu with start and stop sounds', 
   } finally {
     net.releaseHttp(actor, mutations);
   }
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   await waitForSearch(s, '5+0', 'ended');
 }, 60_000);

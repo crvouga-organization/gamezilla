@@ -52,21 +52,17 @@ export function createSpace(d: Device): Transition[] {
     }),
     via('SpaceOpened', 'Spaces: Hosting a space', async () => {
       await d.see(H.spaceStop);
-      await d.see(H.gameMenu('chess'));
+      await d.see(H.spaceModes);
     }),
   ];
 }
 
 export function chess(d: Device): Transition {
   return [
-    'Opens chess choices',
-    ['Games: Chess choices'],
+    'Opens modes in space',
+    ['Spaces: Modes'],
     async () => {
-      await d.ui
-        .get(H.gameMenu('chess'))
-        .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-      await d.hit(H.gameMenu('chess'));
-      await d.see(H.gameChoices);
+      await d.see(H.spaceModes);
     },
   ];
 }

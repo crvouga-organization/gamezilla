@@ -12,6 +12,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { openMode } from './actions/mode';
 import { accounts } from './actions/people';
 import { hosting } from './actions/variants';
 
@@ -51,11 +52,8 @@ async function register(d: Director) {
     'Open a Connect Four round robin',
     'Alice has the first seat and needs another player to start',
     async () => {
-      await a.hit(
-        H.gameMenu('connect-four'),
-        H.gameChoice('tournaments'),
-        'tournament-create'
-      );
+      await openMode(a, 'tournaments', 'connect-four');
+      await a.hit('tournament-create');
       await a.see('tournament-registration', '1/6 players');
       await expect(a.loc('tournament-leave')).toBeEnabled();
       await expect(a.loc('tournament-start')).toBeDisabled();

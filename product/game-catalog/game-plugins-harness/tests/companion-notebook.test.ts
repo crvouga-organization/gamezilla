@@ -1,10 +1,12 @@
 import { expect, test } from 'bun:test';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { returnToOwnSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { restartApp } from '@product/test-world-harness/actions';
 import { actorUi } from '@product/test-world-harness/actor-ui';
-import { gameTile } from '@product/test-world-harness/game-tiles';
+import { gameFamilyOf } from '@product/test-world-harness/game-tiles';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {
   openConformanceHarness,
@@ -71,8 +73,11 @@ async function restartAndOpen(s: OpenHarness, id: string) {
   await s.apply(restartApp, 'alice');
   await s.apply(returnToOwnSpace, 'alice');
   const ui = await s.read(actorUi, 'alice');
-  const tile = ui.get(await s.read(gameTile, id));
-  if (await tile.isVisible()) await tile.tap();
+  if (await ui.get(Handles.spaceModes).isVisible()) {
+    const family = await s.read(gameFamilyOf, id);
+    await s.apply(openSpaceMode, 'alice', 'history', family);
+    if (family !== id) await ui.get('history-mode-' + id).tap();
+  }
   return openReplay(s, 'alice');
 }
 

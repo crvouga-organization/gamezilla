@@ -6,7 +6,7 @@ import { openContentSection } from '@product/game-puzzle-harness/content-journey
 import { Handles } from '@product/test-ids-shared/handles';
 
 const SCREENS: Record<string, readonly string[]> = {
-  choices: [Handles.gameChoices, Handles.gameChoice('puzzle-library')],
+  choices: [Handles.spaceModes, Handles.spaceMode('puzzle-library')],
   history: ['content-library', 'content-library-history', Handles.navBack],
   play: ['content-library', 'content-play-packs', Handles.navBack],
 };
@@ -78,9 +78,9 @@ test('a choice replaced by another restored section still opens the section aske
   const fixture = restoringSection('history');
   await openPuzzlePacksLibrary(fixture.ui, 'numberlink', 'play');
   expect(fixture.taps).toEqual([
-    Handles.gameChoice('puzzle-library'),
+    Handles.spaceMode('puzzle-library'),
     Handles.navBack,
-    Handles.gameChoice('puzzle-library'),
+    Handles.spaceMode('puzzle-library'),
   ]);
   expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
 });
@@ -88,14 +88,14 @@ test('a choice replaced by another restored section still opens the section aske
 test('a choice disappearing into the requested section still opens the library', async () => {
   const fixture = restoringSection('play');
   await openContentSection({ ui: fixture.ui, timeoutMs: 100 }, 'play');
-  expect(fixture.taps).toEqual([Handles.gameChoice('puzzle-library')]);
+  expect(fixture.taps).toEqual([Handles.spaceMode('puzzle-library')]);
   expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
 });
 
 test('choosing Play once opens the packs even while the old choices remain visible', async () => {
   const fixture = restoringSection('play', 'delayed');
   await openContentSection({ ui: fixture.ui, timeoutMs: 100 }, 'play');
-  expect(fixture.taps).toEqual([Handles.gameChoice('puzzle-library')]);
+  expect(fixture.taps).toEqual([Handles.spaceMode('puzzle-library')]);
   expect(await fixture.ui.get('content-play-packs').isVisible()).toBe(true);
 });
 

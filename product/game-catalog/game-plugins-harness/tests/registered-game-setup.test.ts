@@ -4,8 +4,7 @@ import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import {
   goBackInGame,
-  openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import {
   gameSystem,
@@ -56,9 +55,8 @@ for (const client of GAME_CLIENT_DEFINITIONS) {
       await using s = await openGameHarness(system);
       await s.apply(signInWithGoogle, 'alice');
       await s.apply(startSpace, 'alice');
-      await s.apply(pickGame, 'alice', client.id);
+      await s.apply(openSpaceMode, 'alice', screen, client.id);
       const ui = await s.read((world) => actorUi(world, 'alice'));
-      await s.apply(openGameChoice, 'alice', screen);
       await ui.get(setup[kind]).expect.visible();
       const variants = GAME_CLIENT_DEFINITIONS.filter(
         (other) =>
@@ -72,7 +70,7 @@ for (const client of GAME_CLIENT_DEFINITIONS) {
         expect(await ui.get(Handles.gameModes).isVisible()).toBe(false);
       }
       await s.apply(goBackInGame, 'alice');
-      await ui.get(Handles.gameChoices).expect.visible();
+      await ui.get(Handles.spaceModes).expect.visible();
     }, 120_000);
   }
 }
@@ -82,18 +80,17 @@ const families = new Set(
 );
 
 test.each([...families])(
-  '%s ends its menu with Settings and returns there on Back',
+  '%s opens Settings from the end of the space menu and returns there on Back',
   async (game) => {
     await using s = await openGameHarness(system);
     await s.apply(signInWithGoogle, 'alice');
     await s.apply(startSpace, 'alice');
-    await s.apply(pickGame, 'alice', game);
     const ui = await s.read(actorUi, 'alice');
-    const menu = ui.get(Handles.gameChoices);
-    const settings = ui.get(Handles.gameChoice('settings'));
+    const menu = ui.get(Handles.spaceModes);
+    const settings = ui.get(Handles.spaceMode('settings'));
     const label = present(await settings.text(), 'settings label');
     expect((await menu.text())?.trim().endsWith(label)).toBe(true);
-    await s.apply(openGameChoice, 'alice', 'settings');
+    await s.apply(openSpaceMode, 'alice', 'settings', game);
     await ui.get('game-settings').expect.visible();
     await s.apply(goBackInGame, 'alice');
     await menu.expect.visible();

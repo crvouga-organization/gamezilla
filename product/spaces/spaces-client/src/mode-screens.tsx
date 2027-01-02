@@ -34,18 +34,12 @@ export function ModeScreens(props: ModeScreensProps): JSX.Element {
 
 export function usePuzzleModeLabel(): (mode: PuzzleMode) => string {
   const { t } = useLingui();
-  return (mode) => {
-    switch (mode) {
-      case 'puzzle-packs':
-        return t`Puzzle Packs`;
-      case 'puzzle-feed':
-        return t`Puzzle Feed`;
-      case 'daily-puzzles':
-        return t`Daily Puzzles`;
-      case 'sprint':
-        return t`Puzzle Sprint`;
-      case 'survival':
-        return t`Puzzle Survival`;
-    }
+  const labels: Readonly<Record<PuzzleMode, () => string>> = {
+    'puzzle-packs': () => t`Puzzle Packs`,
+    'puzzle-feed': () => t`Puzzle Feed`,
+    'daily-puzzles': () => t`Daily Puzzles`,
+    sprint: () => t`Puzzle Sprint`,
+    survival: () => t`Puzzle Survival`,
   };
+  return (mode) => labels[mode]();
 }

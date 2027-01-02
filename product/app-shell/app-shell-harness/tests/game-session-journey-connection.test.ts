@@ -11,6 +11,61 @@ const JOURNEYS: ReadonlyArray<
   readonly [(ui: Driver) => Promise<void>, string]
 > = [[prepareGameSession, 'game-session-start']];
 
+const UNUSED = (): never => {
+  throw new Error('unused gesture');
+};
+
+function makeConnectingNode(
+  id: string,
+  state: {
+    readonly first: string;
+    readonly available: boolean;
+    readonly isConnected: () => boolean;
+    readonly connect: () => void;
+    readonly taps: string[];
+    readonly enabled: string[];
+  }
+): DriverNode {
+  return {
+    get: UNUSED,
+    attribute: async (name) =>
+      id === Handles.spaceGameSelect && name === 'data-target' ? 'chess' : null,
+    tapAt: UNUSED,
+    drag: UNUSED,
+    layout: UNUSED,
+    selectFile: async () => {},
+    input: UNUSED,
+    clear: UNUSED,
+    key: UNUSED,
+    scroll: UNUSED,
+    wait: async (s) => {
+      if (id !== state.first || s !== 'enabled')
+        throw new Error('unexpected wait');
+      if (!state.isConnected()) throw new Error('connection needed');
+      state.enabled.push(id);
+    },
+    isVisible: UNUSED,
+    text: UNUSED,
+    tap: async () => {
+      state.taps.push(id);
+      if (!state.isConnected() && id === state.first)
+        throw new Error('connection needed');
+    },
+    expect: {
+      visible: async () => {
+        if (id === state.first) throw new Error('expected an enabled button');
+      },
+      hidden: async () => {
+        if (id !== 'game-session-connection-needed')
+          throw new Error(`unexpected wait: ${id}`);
+        if (!state.available) throw new Error('room did not connect');
+        state.connect();
+      },
+      text: async () => {},
+    },
+  };
+}
+
 function connectingDevice(
   available = true,
   first = ''
@@ -22,51 +77,23 @@ function connectingDevice(
   let connected = false;
   const taps: string[] = [];
   const enabled: string[] = [];
-  const unused = (): never => {
-    throw new Error('unused gesture');
-  };
   const ui: Driver = {
     kind: 'script',
-    launch: unused,
-    close: unused,
-    key: unused,
-    snapshotHtml: unused,
-    get: (id: string): DriverNode => ({
-      get: unused,
-      attribute: unused,
-      tapAt: unused,
-      drag: unused,
-      layout: unused,
-      selectFile: async () => {},
-      input: unused,
-      clear: unused,
-      key: unused,
-      scroll: unused,
-      wait: async (state) => {
-        if (id !== first || state !== 'enabled')
-          throw new Error('unexpected wait');
-        if (!connected) throw new Error('connection needed');
-        enabled.push(id);
-      },
-      isVisible: unused,
-      text: unused,
-      tap: async () => {
-        taps.push(id);
-        if (!connected && id === first) throw new Error('connection needed');
-      },
-      expect: {
-        visible: async () => {
-          if (id === first) throw new Error('expected an enabled button');
-        },
-        hidden: async () => {
-          if (id !== 'game-session-connection-needed')
-            throw new Error(`unexpected wait: ${id}`);
-          if (!available) throw new Error('room did not connect');
+    launch: UNUSED,
+    close: UNUSED,
+    key: UNUSED,
+    snapshotHtml: UNUSED,
+    get: (id: string) =>
+      makeConnectingNode(id, {
+        first,
+        available,
+        isConnected: () => connected,
+        connect: () => {
           connected = true;
         },
-        text: async () => {},
-      },
-    }),
+        taps,
+        enabled,
+      }),
   };
   return { ui, taps, enabled };
 }
@@ -74,11 +101,7 @@ function connectingDevice(
 test('bot play can start locally without waiting for the room', async () => {
   const { ui, taps } = connectingDevice(false);
   await startGameSessionAgainstBot(ui);
-  expect(taps).toEqual([
-    Handles.gameMenu('chess'),
-    Handles.gameChoice('vs-bot'),
-    'game-session-start',
-  ]);
+  expect(taps).toEqual([Handles.spaceMode('vs-bot'), 'game-session-start']);
 });
 
 test.each(JOURNEYS)(

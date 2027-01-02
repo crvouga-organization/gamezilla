@@ -2,10 +2,7 @@ import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
@@ -30,8 +27,7 @@ import { seedAYearOfPlay } from './year-of-play';
 const MINUTE = 60_000;
 
 async function playTheComputer({ s, pass }: MeteredApp): Promise<void> {
-  await s.apply(pickGame, 'bob', 'chess');
-  await s.apply(openGameChoice, 'bob', 'vs-bot');
+  await s.apply(openSpaceMode, 'bob', 'vs-bot', 'chess');
   await s.apply(press, 'bob', 'game-session-start');
   await s.until((world) => gameSessionView(world, 'bob'), {
     pred: ({ current }) => current?.status === 'active',

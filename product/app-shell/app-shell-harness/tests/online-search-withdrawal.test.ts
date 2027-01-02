@@ -128,7 +128,7 @@ test.each([0, 1, 2])(
     await s.apply(tap, Handles.navBack);
     await expectWithdrawn(s, activation.requestId);
     const ui = await s.read(actorUi, 'alice');
-    await ui.get(Handles.gameChoices).expect.visible();
+    await ui.get(Handles.spaceModes).expect.visible();
     expect(withdrawal.attempts).toHaveLength(losses + 1);
     expect(new Set(withdrawal.attempts).size).toBe(1);
     expect(
@@ -156,7 +156,7 @@ test('Cancel gets ahead of a held HTTP activation and restores the saved rated s
     await s.apply(tap, STOP);
     await expectWithdrawn(s, pending.requestId);
     const ui = await s.read(actorUi, 'alice');
-    await ui.get(Handles.gameChoices).expect.visible();
+    await ui.get(Handles.spaceModes).expect.visible();
     await online(s);
     await s.apply(tap, 'match-settings-connect-four');
     await ui.get('multiplayer-find').expect.visible();
@@ -248,7 +248,7 @@ test.each([1, 2])(
       net.releaseHttp('alice', PATH);
     }
     const ui = await s.read(actorUi, 'alice');
-    await ui.get(Handles.gameChoices).expect.visible();
+    await ui.get(Handles.spaceModes).expect.visible();
     await anotherPlayer(s, 'bob');
     socket.release();
     await socket.verdict('activate', 'CHESS_UNAVAILABLE');

@@ -13,6 +13,10 @@ import {
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
 import { spaceBarShown } from '@product/test-world-harness/driver-gestures';
+import {
+  selectedSpaceGame,
+  selectSpaceGame,
+} from '@product/test-world-harness/game-tiles';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { SHARED_SCREEN_MARK } from './game-navigation';
 import { PUZZLE_RATING_SCALE } from './puzzle-fixtures';
@@ -106,8 +110,17 @@ const STATS_ROUTE_STEPS: readonly StatsRouteStep[] = [
       await waitActiveSpace(s, actorId);
     },
   },
+  {
+    applies: async ({ ui, gameId }) =>
+      (await ui.get(Handles.spaceGameSelect).isVisible()) &&
+      !(await selectedSpaceGame(ui, gameId)) &&
+      (await ui.get(HISTORY_HUB_MARK).isVisible()),
+    act: async ({ ui, gameId }) => {
+      await selectSpaceGame(ui, gameId);
+    },
+  },
   tapWhenVisible(() => Handles.gameChoice('stats')),
-  tapWhenVisible(() => Handles.gameChoice('history')),
+  tapWhenVisible(() => Handles.spaceMode('history')),
   {
     applies: async ({ ui, s, actorId }) =>
       (await ui.get(Handles.puzzleFeedPlayScreen).isVisible()) ||
@@ -119,7 +132,6 @@ const STATS_ROUTE_STEPS: readonly StatsRouteStep[] = [
     applies: ({ s, actorId }) => sharedScreenShown(s, actorId),
     act: tapNavBack,
   },
-  tapWhenVisible(({ gameId }) => Handles.gameMenu(gameId)),
   {
     applies: ({ ui }) => spaceBarShown(ui),
     act: () => Promise.resolve(),
@@ -215,12 +227,13 @@ export const leaveGamePuzzleStats = scenarioAction({
     await pollUntil(
       s,
       async () => {
-        if (await ui.get(Handles.gameChoice('puzzle')).isVisible()) return true;
+        if (await ui.get(Handles.spaceModes).isVisible()) return true;
+        if (await ui.get(Handles.spaceMode('puzzle')).isVisible()) return true;
         if (await ui.get(HISTORY_HUB_MARK).isVisible())
           await tapSpaceBarControl(ui, Handles.navBack, WAIT_MS);
         return null;
       },
-      { maxMs: WAIT_MS, stepMs: POLL_MS, description: "the game's choices" }
+      { maxMs: WAIT_MS, stepMs: POLL_MS, description: "the space's modes" }
     );
   },
 });

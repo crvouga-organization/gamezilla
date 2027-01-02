@@ -13,10 +13,7 @@ import {
   completeExport,
   privacyTimePasses,
 } from '@product/account-privacy-harness/retention-jobs';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
@@ -53,8 +50,7 @@ async function spaceStoppedAfterOneGame() {
       null,
     { pred: (name) => name !== null }
   );
-  await s.apply(pickGame, 'bob', 'chess');
-  await s.apply(openGameChoice, 'bob', 'vs-bot');
+  await s.apply(openSpaceMode, 'bob', 'vs-bot', 'chess');
   await s.apply(startAgainstBot);
   await s.until((world) => gameSessionView(world, 'bob'), {
     pred: (view) => view.current?.status === 'active',
@@ -117,8 +113,7 @@ type ConformanceWorld = Awaited<ReturnType<typeof openConformanceHarness>>;
 
 async function startBotChessInSpace(world: ConformanceWorld): Promise<void> {
   await world.apply(startSpace, 'bob');
-  await world.apply(pickGame, 'bob', 'chess');
-  await world.apply(openGameChoice, 'bob', 'vs-bot');
+  await world.apply(openSpaceMode, 'bob', 'vs-bot', 'chess');
   await world.apply(startAgainstBot);
   await world.until((w) => gameSessionView(w, 'bob'), {
     pred: (view) => view.current?.status === 'active',

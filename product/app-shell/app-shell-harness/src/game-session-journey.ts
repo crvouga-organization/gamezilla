@@ -7,10 +7,11 @@ import { withBoardMoves } from './game-session-move-list';
 import { OWN_BLACK_SEAT, takeBlack } from './game-session-readiness-wait';
 import { attemptSucceeds } from './journey-attempt';
 import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import { selectSpaceGameInMode } from './space-mode-gestures';
 
 async function openConnectedGameSession(ui: Driver): Promise<void> {
-  await tap(ui, Handles.gameMenu('chess'));
-  await tap(ui, 'game-choice-vs-bot');
+  await tap(ui, Handles.spaceMode('vs-bot'));
+  await selectSpaceGameInMode(ui, 'chess');
   await expectVisible(ui, 'game-session-content');
   await ui.get('game-session-connection-needed').expect.hidden({
     timeoutMs: JOURNEY_WAIT_MS,
@@ -30,8 +31,8 @@ export async function startGameSession(ui: Driver): Promise<void> {
 }
 
 export async function startGameSessionAgainstBot(ui: Driver): Promise<void> {
-  await tap(ui, Handles.gameMenu('chess'));
-  await tap(ui, Handles.gameChoice('vs-bot'));
+  await tap(ui, Handles.spaceMode('vs-bot'));
+  await selectSpaceGameInMode(ui, 'chess');
   await tap(ui, 'game-session-start');
 }
 
@@ -151,8 +152,7 @@ async function tapIfShown(ui: Driver, testId: string): Promise<void> {
 async function openGameSessionJourney(ui: Driver): Promise<void> {
   for (let poll = 0; poll < SCREEN_POLLS; poll += 1) {
     if (await ui.get('game-session-content').isVisible()) break;
-    await tapIfShown(ui, Handles.gameMenu('chess'));
-    await tapIfShown(ui, 'game-choice-vs-human');
+    await tapIfShown(ui, Handles.spaceMode('vs-human'));
     await attemptSucceeds(() =>
       ui
         .get('game-session-content')
@@ -160,6 +160,7 @@ async function openGameSessionJourney(ui: Driver): Promise<void> {
     );
   }
   await expectVisible(ui, 'game-session-content');
+  await selectSpaceGameInMode(ui, 'chess');
   await ui.get('game-session-connection-needed').expect.hidden({
     timeoutMs: JOURNEY_WAIT_MS,
   });

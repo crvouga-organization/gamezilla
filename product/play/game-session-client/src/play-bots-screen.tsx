@@ -9,6 +9,7 @@ export function PlayBotsScreen(props: PlayScreenProps): JSX.Element {
       gameId={props.gameId}
       onBack={props.onBack}
       title={props.title}
+      presets={props.presets}
       onHistory={props.onHistory}
       onBackFromBoard={props.onBackFromBoard}
       mode="vs-bot"

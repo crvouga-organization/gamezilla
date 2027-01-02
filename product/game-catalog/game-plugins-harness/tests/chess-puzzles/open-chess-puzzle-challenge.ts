@@ -1,9 +1,4 @@
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
-import { Handles } from '@product/test-ids-shared/handles';
-import { actorUi } from '@product/test-world-harness/actor-ui';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 
 export async function openChessPuzzleChallenge(
@@ -11,8 +6,5 @@ export async function openChessPuzzleChallenge(
   actor: string,
   screen: 'puzzle-sprint' | 'puzzle-survival'
 ) {
-  const ui = await s.read(actorUi, actor);
-  if (!(await ui.get(Handles.gameChoices).isVisible()))
-    await s.apply(pickGame, actor, 'chess');
-  await s.apply(openGameChoice, actor, screen);
+  await s.apply(openSpaceMode, actor, screen, 'chess');
 }

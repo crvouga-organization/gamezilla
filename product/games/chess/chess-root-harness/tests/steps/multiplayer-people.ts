@@ -1,7 +1,5 @@
-import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import { prepareNamedFriend } from '@product/friends-harness/setup-friend-request';
 import { givenGameSpace } from '@product/game-matchmaking-harness/opponent-seeking';
-import { attemptPickGame } from '@product/game-session-harness/space-game-choice';
 import {
   openProfileEdit,
   setUsername,
@@ -31,6 +29,5 @@ export async function multiplayerPeople(
     if (typeof given === 'string') await accountNamed(w, person, given);
     else await prepareNamedFriend(w.s, person);
     await w.s.apply(givenGameSpace, person);
-    await w.s.apply(attemptPickGame, person, CHESS_GAME_ID);
   }
 }

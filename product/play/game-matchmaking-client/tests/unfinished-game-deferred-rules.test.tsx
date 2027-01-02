@@ -70,7 +70,6 @@ const stubGameClient: GameRegistry['clients'][number] = {
     id: 'stub-match',
     name: () => 'Stub Match',
   },
-  MainMenu: () => null,
 };
 
 function ongoingMatchEngine() {

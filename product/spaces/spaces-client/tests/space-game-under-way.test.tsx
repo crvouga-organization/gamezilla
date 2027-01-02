@@ -1,16 +1,34 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { GameOutline } from '@product/spaces-client/game-registry-source';
+import { capabilityIdsMap } from '@product/spaces-shared/capability';
 import type { GameDefinition, HeldGame } from '@product/spaces-shared/game';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
-import { GAME_ID, mountSpaceGames, readyGame } from './space-games-menu';
+import {
+  GAME_ID,
+  mountSpaceGames,
+  OTHER_MODE_ID,
+  readyGame,
+} from './space-games-menu';
 
 afterEach(cleanup);
 
 const OTHER_ID = 'tile-puzzle';
 const OUTLINES: readonly GameOutline[] = [
-  { id: GAME_ID, title: 'Crate Puzzle', players: 1, bots: false },
-  { id: OTHER_ID, title: 'Tile Puzzle', players: 1, bots: false },
+  {
+    id: GAME_ID,
+    title: 'Crate Puzzle',
+    players: 1,
+    bots: true,
+    capabilities: capabilityIdsMap(['vs-bot']),
+  },
+  {
+    id: OTHER_ID,
+    title: 'Tile Puzzle',
+    players: 1,
+    bots: true,
+    capabilities: capabilityIdsMap(['vs-bot']),
+  },
 ];
 
 const gameHolding = (held: HeldGame): GameDefinition => ({
@@ -24,14 +42,14 @@ const gameHolding = (held: HeldGame): GameDefinition => ({
 async function openLink(search: string, underWay: string | null) {
   const mounted = await mountSpaceGames({
     online: true,
-    game: readyGame(),
+    game: readyGame(OTHER_MODE_ID),
     outlines: OUTLINES,
     search,
-    rules: [gameHolding({ game: underWay, screen: 'vs-bot' })],
+    rules: [gameHolding({ game: underWay, screen: OTHER_MODE_ID })],
   });
   mounted.setGames([
-    readyGame(),
-    { ...readyGame(), id: OTHER_ID, title: 'Tile Puzzle' },
+    readyGame(OTHER_MODE_ID),
+    { ...readyGame(OTHER_MODE_ID), id: OTHER_ID, title: 'Tile Puzzle' },
   ]);
   return mounted;
 }
@@ -49,7 +67,11 @@ test('a game to play right away is refused by name while another one its space d
 
 test.each([
   ['the game under way itself', `?game=${GAME_ID}&play=computer`, GAME_ID],
-  ['a game nobody asked to play yet', `?game=${GAME_ID}`, OTHER_ID],
+  [
+    'a game nobody asked to play yet',
+    `?mode=${OTHER_MODE_ID}&game=${GAME_ID}`,
+    OTHER_ID,
+  ],
   [
     'any game when the app does not know the one under way',
     `?game=${GAME_ID}&play=computer`,

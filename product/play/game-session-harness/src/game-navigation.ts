@@ -8,8 +8,8 @@ import {
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
 import {
-  chooseGameMode,
-  gameTile,
+  chooseSpaceGameAndMode,
+  setUpSpaceGame,
 } from '@product/test-world-harness/game-tiles';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
@@ -34,38 +34,52 @@ export const SHARED_GAME_CHOICES: readonly SharedGameScreen[] = [
   'history',
 ];
 
-export const pickGame = scenarioAction({
-  name: 'pickGame',
-  act: async (s, actor: string, gameId: string) => {
+const MODE_ALIASES: Readonly<Record<string, string>> = {
+  'how-to-play': 'classroom',
+  'puzzle-history': 'history',
+};
+
+function canonicalModeId(screen: string): string {
+  return MODE_ALIASES[screen] ?? screen;
+}
+
+export const openSpaceMode = scenarioAction({
+  name: 'openSpaceMode',
+  act: async (s, actor: string, screen: string, gameId?: string) => {
     const ui = await actorUi(s, actor);
     await bringToFront(s, actor);
-    await ui.get(gameTile(s, gameId)).expect.visible();
-    await ui.get(gameTile(s, gameId)).tap();
-    await ui.get(Handles.gameChoices).expect.visible();
+    const modeId = canonicalModeId(screen);
+    const tile = ui.get(Handles.spaceMode(modeId));
+    if (await tile.isVisible()) {
+      await tile.tap();
+    } else {
+      const legacy = ui.get(Handles.gameChoice(screen));
+      if (await legacy.isVisible()) await legacy.tap();
+      else {
+        await tile.expect.visible();
+        await tile.tap();
+      }
+    }
+    if (gameId !== undefined) {
+      await ui.get(Handles.spaceModes).expect.hidden();
+      await setUpSpaceGame(s, ui, gameId);
+    }
   },
 });
 
-const PUZZLE_MODES = [
-  'puzzle-daily',
-  'puzzle-sprint',
-  'puzzle-survival',
-] as const;
+const selectModeGame = scenarioAction({
+  name: 'selectModeGame',
+  act: async (s, actor: string, gameId: string) => {
+    const ui = await actorUi(s, actor);
+    await bringToFront(s, actor);
+    await setUpSpaceGame(s, ui, gameId);
+  },
+});
 
 export const openGameChoice = scenarioAction({
   name: 'openGameChoice',
   act: async (s, actor: string, screen: string) => {
-    const ui = await actorUi(s, actor);
-    await bringToFront(s, actor);
-    const choice = ui.get(Handles.gameChoice(screen));
-    if (
-      PUZZLE_MODES.some((mode) => mode === screen) &&
-      !(await choice.isVisible())
-    ) {
-      const more = ui.get(Handles.gameChoice('puzzle-modes'));
-      if (await more.isVisible()) await more.tap();
-    }
-    await choice.expect.visible();
-    await choice.tap();
+    await Promise.resolve(openSpaceMode.act(s, actor, screen));
   },
 });
 
@@ -80,11 +94,21 @@ export const goBackInGame = scenarioAction({
   act: backInGame,
 });
 
+const PUZZLE_MODES = [
+  'puzzle-daily',
+  'puzzle-sprint',
+  'puzzle-survival',
+] as const;
+
 const PUZZLE_GAME_CHOICES = [
   'puzzle',
-  'puzzle-modes',
+  'puzzle-library',
   ...PUZZLE_MODES,
-  'stats',
+  'puzzle-build',
+  'classroom',
+  'study',
+  'tournaments',
+  'settings',
 ] as const;
 
 export type GameChoiceScreen =
@@ -99,7 +123,7 @@ export async function offeredGameChoices(
   await bringToFront(s, actor);
   const offered: GameChoiceScreen[] = [];
   for (const screen of [...SHARED_GAME_CHOICES, ...PUZZLE_GAME_CHOICES])
-    if (await ui.get(Handles.gameChoice(screen)).isVisible())
+    if (await ui.get(Handles.spaceMode(screen)).isVisible())
       offered.push(screen);
   return offered;
 }
@@ -112,7 +136,7 @@ export async function showsGameScreen(
   const ui = await actorUi(s, actor);
   await bringToFront(s, actor);
   return ui
-    .get(screen === null ? Handles.gameChoices : SHARED_SCREEN_MARK[screen])
+    .get(screen === null ? Handles.spaceModes : SHARED_SCREEN_MARK[screen])
     .isVisible();
 }
 
@@ -170,16 +194,14 @@ export async function showGameSessions(
     s,
     async (remainingMs) => {
       await bringToFront(s, actor);
-      if (!(await content.isVisible())) {
-        const choice = ui.get(Handles.gameChoice(mode));
-        const tile = ui.get(gameTile(s, gameId));
-        if (await choice.isVisible())
-          await pressOnce('choices', remainingMs, () => tapUnlessBusy(choice));
-        else if (await tile.isVisible())
-          await pressOnce('games', remainingMs, () => tapUnlessBusy(tile));
-        if (!(await content.isVisible())) return null;
+      const onModes = await ui.get(Handles.spaceModes).isVisible();
+      if (onModes || !(await content.isVisible())) {
+        const tile = ui.get(Handles.spaceMode(mode));
+        if (await tile.isVisible())
+          await pressOnce('modes', remainingMs, () => tapUnlessBusy(tile));
+        if (onModes || !(await content.isVisible())) return null;
       }
-      return (await chooseGameMode(ui, gameId)) ? null : true;
+      return (await chooseSpaceGameAndMode(s, ui, gameId)) ? null : true;
     },
     {
       maxMs: 15_000,
@@ -197,11 +219,9 @@ export const openGameSessions = scenarioAction({
 
 async function screenInSpace(
   s: ProductHarness,
-  actor: string,
-  gameId: string
+  actor: string
 ): Promise<string> {
-  if (await visible(s, actor, [Handles.gameChoices])) return 'choices';
-  if (await visible(s, actor, [gameTile(s, gameId)])) return 'games';
+  if (await visible(s, actor, [Handles.spaceModes])) return 'modes';
   return (await gameSessionScreen(s, actor)) ?? UNKNOWN_SCREEN;
 }
 
@@ -232,8 +252,8 @@ export const switchSpaceGame = scenarioAction({
       s,
       async (remainingMs) => {
         await bringToFront(s, host);
-        const screen = await screenInSpace(s, host, gameId);
-        if (screen === 'games') return true;
+        const screen = await screenInSpace(s, host);
+        if (screen === 'modes') return true;
         if (await confirmClosingSetup(ui)) return null;
         await pressOnce(screen, remainingMs, () =>
           pressWhileShown(ui.get(Handles.navBack), () =>
@@ -245,7 +265,7 @@ export const switchSpaceGame = scenarioAction({
       {
         maxMs: 15_000,
         stepMs: 1,
-        description: `${host} reaches the game choice`,
+        description: `${host} reaches the mode list`,
       }
     );
     await showGameSessions(s, host, gameId);
@@ -271,7 +291,8 @@ export async function gameBackOffered(
 
 export const GAME_NAVIGATION_ACTIONS = [
   answerGameBack,
-  pickGame,
+  openSpaceMode,
+  selectModeGame,
   openGameChoice,
   goBackInGame,
   openGameSessions,

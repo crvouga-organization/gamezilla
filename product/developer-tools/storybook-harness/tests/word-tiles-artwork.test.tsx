@@ -1,12 +1,10 @@
 import { afterEach, expect, test } from 'bun:test';
-import { labelInName } from '@platform/a11y-shared/name-rules';
 import WordTileBoardExample from '@product/game-board-ui-client/word-tile-board/word-tile-board.example';
+import { GamePicture } from '@product/game-ui-client/game-tile';
 import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
 import { BoardSample } from '@product/game-ui-client/testing';
-import { SpaceLauncher } from '@product/space-ui-client/space-launcher';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup } from '@solidjs/testing-library';
 import { renderUi } from './render';
-import { HOST_CAN } from './space-test-fixtures';
 
 afterEach(cleanup);
 
@@ -69,28 +67,11 @@ test('Word Tiles artwork, board and rack share their palette and square geometry
   }
 });
 
-test('the launcher names the Word Tiles game and its player count beside the letter illustration', () => {
-  renderUi(() => (
-    <SpaceLauncher
-      can={HOST_CAN}
-      hostName="bob"
-      present={2}
-      games={[
-        {
-          key: 'word-tiles',
-          name: 'Word Tiles',
-          players: { counts: [2, 3, 4], bots: false },
-        },
-      ]}
-      onChoose={() => {}}
-    />
-  ));
-  const game = screen.getByRole('button', { name: 'Word Tiles 2–4 players' });
-  const tile = game.querySelector('[data-motif="letters"] svg');
+test('Word Tiles artwork renders its three tiles without text labels', () => {
+  const { container } = renderUi(() => <GamePicture game="word-tiles" />);
+  const tile = container.querySelector('[data-motif="letters"] svg');
   expect(tile?.querySelectorAll('text')).toHaveLength(0);
   expect(tile).toHaveAttribute('data-art', 'word-tiles');
   expect(tile?.querySelectorAll('rect')).toHaveLength(3);
   expect(tile?.querySelectorAll('path')).toHaveLength(3);
-  expect(labelInName.applicable(game)).toBe(true);
-  expect(labelInName.passes(game)).toBe(true);
 });

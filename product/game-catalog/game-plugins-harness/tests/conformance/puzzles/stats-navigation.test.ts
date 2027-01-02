@@ -4,7 +4,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from '../../fake-product-harness';
 import { forEveryTurnGame } from '../game-suite';
 
-function screenShows(screen: string, handle: string, gameId: string): boolean {
+function screenShows(screen: string, handle: string): boolean {
   if (screen === 'lobby')
     return [
       Handles.tabSpaces,
@@ -16,19 +16,19 @@ function screenShows(screen: string, handle: string, gameId: string): boolean {
     return handle === Handles.spaceClose || handle === Handles.spaceLoading;
   if (handle === Handles.spaceClose || handle === Handles.spaceActive)
     return true;
-  if (screen === 'games') return handle === Handles.gameMenu(gameId);
-  if (screen === 'game-menu') return handle === Handles.gameChoice('stats');
+  if (screen === 'modes') return handle === Handles.spaceMode('history');
+  if (screen === 'history') return handle === Handles.gameChoice('stats');
   return screen === 'stats' && handle === Handles.chessStatsElo;
 }
 
-function statsSurface(entryScreen: string, gameId: string) {
+function statsSurface(entryScreen: string) {
   let screen = 'lobby';
   const taps: string[] = [];
   const card = Handles.spaceCard('alice');
   const visible = (handle: string) =>
-    handle === Handles.statusCurrentUser || screenShows(screen, handle, gameId);
+    handle === Handles.statusCurrentUser || screenShows(screen, handle);
   const shown = (handle: string): void => {
-    if (screen === 'loading' || screen === 'join') screen = 'games';
+    if (screen === 'loading' || screen === 'join') screen = 'modes';
     expect(visible(handle)).toBe(true);
   };
   const ui = {
@@ -38,12 +38,12 @@ function statsSurface(entryScreen: string, gameId: string) {
       wait: async () => shown(handle),
       expect: { visible: async () => shown(handle) },
       tap: async () => {
-        if (screen === 'join') screen = 'games';
+        if (screen === 'join') screen = 'modes';
         expect(visible(handle)).toBe(true);
         taps.push(handle);
         if (handle === card) {
           screen = entryScreen;
-        } else if (handle === Handles.gameMenu(gameId)) screen = 'game-menu';
+        } else if (handle === Handles.spaceMode('history')) screen = 'history';
         else if (handle === Handles.gameChoice('stats')) screen = 'stats';
       },
     }),
@@ -52,7 +52,7 @@ function statsSurface(entryScreen: string, gameId: string) {
     actors: new Map([['alice_phone', { ui }]]),
     session: {
       advanceTime: async () => {
-        if (screen === 'loading' || screen === 'join') screen = 'games';
+        if (screen === 'loading' || screen === 'join') screen = 'modes';
       },
       waitForIdle: async () => undefined,
       scheduler: { virtual: true, starvedAdvances: () => 0 },
@@ -64,10 +64,10 @@ function statsSurface(entryScreen: string, gameId: string) {
 forEveryTurnGame(import.meta.path, (game) => {
   // regression: chess-stats-host-auto-entry
   // regression: puzzle-stats-fixture-missing-active-space
-  test.each(['games', 'loading', 'join'])(
+  test.each(['modes', 'loading', 'join'])(
     'stats navigation when host entry initially shows %s',
     async (entryScreen) => {
-      const surface = statsSurface(entryScreen, game.shared.id);
+      const surface = statsSurface(entryScreen);
       await Promise.resolve(
         showGamePuzzleStats.act(surface.harness, 'alice_phone', game.shared.id)
       );

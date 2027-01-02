@@ -2,7 +2,6 @@ import { storedContextId } from '@platform/conformance-server/stored-contexts';
 import { expect } from '@playwright/test';
 import { fireBattleshipShot } from '@product/app-shell-harness/battleship-journey';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
-import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
   Director,
   Plan,
@@ -11,6 +10,7 @@ import type {
 import { deal, fleets, hand, mover, turn } from './actions/arcade';
 import { seeMatchMove } from './actions/board-moves';
 import { find } from './actions/games';
+import { openMode } from './actions/mode';
 import { hosting } from './actions/variants';
 
 const board = 'multiplayer-board-';
@@ -392,11 +392,8 @@ async function authorChallenge(d: Director, a: Player) {
     'Create a private one-move challenge',
     'The empty board has the requested rack and target',
     async () => {
-      await a.hit(
-        H.gameMenu('word-tiles'),
-        H.gameChoice('puzzle-build'),
-        'content-create-puzzle'
-      );
+      await openMode(a, 'puzzle-build', 'word-tiles');
+      await a.hit('content-create-puzzle');
       const rack = a.loc('word-tiles-editor-rack').locator('input');
       const target = a.loc('word-tiles-editor-target').locator('input');
       await rack.fill('ZOOKEAR');

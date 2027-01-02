@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
-import { pickGame } from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import {
   returnToOwnSpace,
   startSpace,
@@ -29,9 +29,8 @@ test('a lesson finished without a network survives restart and reaches another d
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
   await cutConnection({ s }, actor);
-  await s.apply(pickGame, actor, 'chess');
+  await s.apply(openSpaceMode, actor, 'classroom', 'chess');
   const ui = await s.read(actorUi, actor);
-  await ui.get('game-choice-how-to-play').tap();
   await ui.get('practice-lesson-3').tap();
   await ui.get('practice-board-square-g1').expect.visible();
   await ui.get('practice-board-square-g1').key('enter');
@@ -44,11 +43,9 @@ test('a lesson finished without a network survives restart and reaches another d
   await s.apply(returnToOwnSpace, actor);
   const reopened = await s.read(actorUi, actor);
   await s.advanceTime(1000);
-  if (await reopened.get(Handles.gameMenu('chess')).isVisible())
-    await reopened.get(Handles.gameMenu('chess')).tap();
+  if (await reopened.get(Handles.spaceModes).isVisible())
+    await s.apply(openSpaceMode, actor, 'classroom', 'chess');
   await s.advanceTime(500);
-  if (!(await reopened.get('practice-lesson-3').isVisible()))
-    await reopened.get('game-choice-how-to-play').tap();
   expect(await reopened.get('practice-lesson-3').attribute('data-state')).toBe(
     'done'
   );

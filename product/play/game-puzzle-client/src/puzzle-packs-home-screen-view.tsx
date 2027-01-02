@@ -16,6 +16,7 @@ import type {
   ContentHistoryPlace,
   ContentPlayPlace,
 } from '@product/puzzle-draft-client/content-places';
+import { SpaceGameSelect } from '@product/spaces-client/game-setup-mode';
 import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 
 import type { JSX } from '@solidjs/web';
@@ -260,6 +261,9 @@ export function PuzzlePacksHomeScreenView(
       }
       dataSet={{ testid: 'content-library', place: props.place.screen }}
     >
+      <Show when={props.place.screen !== 'playtests'}>
+        <SpaceGameSelect />
+      </Show>
       <Show
         when={props.status === 'ready'}
         fallback={<Loading scope="page" awaiting="list" />}

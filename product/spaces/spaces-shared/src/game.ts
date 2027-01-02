@@ -22,9 +22,11 @@ import type {
 import type { Random } from '@platform/uuid-shared/create-id';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
+import type { CapabilityMap } from './capability';
 import { GamesRoomAttr } from './games';
 import type { SpaceFeedProjector } from './space-feed';
 import { SpaceMembersRoomAttr } from './space-members-messages';
+import type { SpaceModeDefinition } from './space-mode';
 
 export type GameRouterEntry<TCtx, TReturn> = {
   readonly namespace: MessageNamespace;
@@ -193,10 +195,6 @@ export type GameClientAction = {
   readonly requiresConnection?: boolean;
 };
 
-type GameClientMenuProps = {
-  onBackToGames: () => void;
-};
-
 export type GameClientDefinition = {
   readonly presentation?: GamePresentation<JSX.Element>;
   readonly id: string;
@@ -207,8 +205,10 @@ export type GameClientDefinition = {
   readonly family?: string;
   readonly mode?: GameClientMode;
   readonly actions?: readonly GameClientAction[];
+  readonly capabilities?: CapabilityMap | undefined;
+  readonly modes?: readonly SpaceModeDefinition[] | undefined;
+  readonly offlineDisabledModes?: ReadonlySet<string> | undefined;
   readonly preloadMenu?: () => Promise<unknown>;
-  readonly MainMenu: (props: GameClientMenuProps) => JSX.Element;
   readonly SessionEffects?: () => JSX.Element;
 };
 

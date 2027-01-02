@@ -11,8 +11,7 @@ import {
 import {
   answerGameBack,
   goBackInGame,
-  openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import { gameSessionSeatName } from '@product/game-session-harness/game-session-reads';
 import {
@@ -48,8 +47,7 @@ Given(
   '{actor} reaches checkmate after f3 e5 g4 Qh4 in Chess Study',
   async (w, actor: Actor) => {
     await w.s.apply(startSpace, actor);
-    await w.s.apply(pickGame, actor, 'chess');
-    await w.s.apply(openGameChoice, actor, 'study');
+    await w.s.apply(openSpaceMode, actor, 'study', 'chess');
     const ui = await w.s.read(actorUi, actor);
     await ui.get('chess-study-board').wait('visible');
     await ui.get('study-tools').tap();
@@ -105,8 +103,7 @@ Given(
   '{actor} is practising how to avoid a stalemate',
   async (w, actor: Actor) => {
     await w.s.apply(startSpace, actor);
-    await w.s.apply(pickGame, actor, 'chess');
-    await w.s.apply(openGameChoice, actor, 'how-to-play');
+    await w.s.apply(openSpaceMode, actor, 'classroom', 'chess');
     await w.s.apply(openPracticeLesson, actor, 'avoid-stalemate');
   }
 );
@@ -153,7 +150,7 @@ When(
   }
 );
 When('{actor} opens the first pawn lesson', async (w, actor: Actor) => {
-  await w.s.apply(openGameChoice, actor, 'how-to-play');
+  await w.s.apply(openSpaceMode, actor, 'classroom', 'chess');
   await w.s.apply(openPracticeLesson, actor, 'advance-a-pawn');
 });
 When(

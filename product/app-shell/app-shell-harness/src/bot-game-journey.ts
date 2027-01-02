@@ -1,6 +1,5 @@
 import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import { Handles } from '@product/test-ids-shared/handles';
 import {
   hostSpace,
   JOURNEY_WAIT_MS,
@@ -82,16 +81,7 @@ export async function startBotGameJourney(
   host.defer('bot-game-space', stopActiveSpace);
   await host.act('hostBotGameSpace', hostSpace);
   await host.act('startChosenBotGame', async (ui) => {
-    if (game.family !== undefined) {
-      await openGameSetupInSpace(ui, game.id, 'vs-bot', game.family);
-      await ui
-        .get('game-session-start')
-        .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });
-      await tap(ui, 'game-session-start');
-      return;
-    }
-    await tap(ui, Handles.gameMenu(game.id));
-    await tap(ui, Handles.gameChoice('vs-bot'));
+    await openGameSetupInSpace(ui, game.id, 'vs-bot', game.family ?? game.id);
     await ui
       .get('game-session-start')
       .wait('enabled', { timeoutMs: JOURNEY_WAIT_MS });

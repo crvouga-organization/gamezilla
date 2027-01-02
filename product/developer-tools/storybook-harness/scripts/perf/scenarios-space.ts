@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import {
   anyByTestId,
   byTestId,
@@ -9,6 +10,17 @@ import {
   waitSettled,
   waitVisible,
 } from './measure-step';
+
+async function selectModeGame(page: Page, family: string): Promise<void> {
+  const select = byTestId(page, 'space-game-select');
+  await waitVisible(select);
+  if ((await select.getAttribute('data-target')) === family) return;
+  await select.click();
+  await clickTestId(page, `space-game-option-${family}`);
+  await page
+    .locator(`[data-testid="space-game-select"][data-target="${family}"]`)
+    .waitFor({ state: 'visible', timeout: PERF_TIMEOUT_MS });
+}
 
 async function runSpaceSettingsSheetScenario(
   ctx: MeasureContext
@@ -79,24 +91,24 @@ async function runSpaceSheetsScenarios(ctx: MeasureContext): Promise<void> {
   await runSpaceSettingsSheetScenario(ctx);
 }
 
-async function pickGameAndBack(
+async function openModeAndBack(
   ctx: MeasureContext,
-  gameId: string,
+  modeId: string,
   suffix = ''
 ): Promise<void> {
   const { page } = ctx;
-  const tag = suffix === '' ? gameId : `${gameId} ${suffix}`;
+  const tag = suffix === '' ? modeId : `${modeId} ${suffix}`;
   await measureInteraction(ctx, {
     id: `space:pick-${tag}`,
     category: 'space-game-open',
-    act: () => clickTestId(page, `game-menu-${gameId}`),
-    waitReady: () => waitVisible(byTestId(page, 'game-choices')),
+    act: () => clickTestId(page, `space-mode-${modeId}`),
+    waitReady: () => waitVisible(byTestId(page, 'space-game-select')),
   });
   await measureInteraction(ctx, {
-    id: `space:back-${tag}->games`,
+    id: `space:back-${tag}->modes`,
     category: 'space-game-back',
     act: () => clickTestId(page, 'nav-back'),
-    waitReady: () => waitVisible(byTestId(page, 'game-menu-chess')),
+    waitReady: () => waitVisible(byTestId(page, 'space-modes')),
   });
 }
 
@@ -104,7 +116,8 @@ async function runConnectFourBotMatchScenarios(
   ctx: MeasureContext
 ): Promise<void> {
   const { page } = ctx;
-  await clickTestId(page, 'game-choice-vs-bot');
+  await clickTestId(page, 'space-mode-vs-bot');
+  await selectModeGame(page, 'connect-four');
   const startGame = page.getByText('Start game', { exact: true }).first();
   await waitVisible(startGame);
   await measureInteraction(ctx, {
@@ -126,90 +139,81 @@ async function runConnectFourBotMatchScenarios(
     waitReady: () => waitVisible(byTestId(page, 'game-back-confirm')),
   });
   await measureInteraction(ctx, {
-    id: 'game:c4-abort-confirm->preview',
+    id: 'game:c4-abort-confirm->setup',
     category: 'space-game-back',
     act: () => clickTestId(page, 'game-back-confirm'),
     waitReady: () =>
       page
-        .locator('[data-testid="game-choices"], button:has-text("Start game")')
+        .locator('[data-testid="space-modes"], button:has-text("Start game")')
         .locator('visible=true')
         .first()
         .waitFor({ state: 'visible', timeout: PERF_TIMEOUT_MS }),
   });
   if (
-    !(await byTestId(page, 'game-choices')
+    !(await byTestId(page, 'space-modes')
       .isVisible()
       .catch(() => false))
   ) {
     await clickTestId(page, 'nav-back');
-    await waitVisible(byTestId(page, 'game-choices'));
+    await waitVisible(byTestId(page, 'space-modes'));
   }
 }
 
 async function runConnectFourDeepScenarios(ctx: MeasureContext): Promise<void> {
   const { page } = ctx;
   await measureInteraction(ctx, {
-    id: 'space:open-connect-four-deep',
-    category: 'space-game-open',
-    act: () => clickTestId(page, 'game-menu-connect-four'),
-    waitReady: () => waitVisible(byTestId(page, 'game-choices')),
-  });
-  await measureInteraction(ctx, {
     id: 'game:c4->vs-bot-setup',
     category: 'space-game-open',
-    act: () => clickTestId(page, 'game-choice-vs-bot'),
+    act: async () => {
+      await clickTestId(page, 'space-mode-vs-bot');
+      await selectModeGame(page, 'connect-four');
+    },
     waitReady: () =>
       waitVisible(page.getByText('Start game', { exact: true }).first()),
   });
   await measureInteraction(ctx, {
-    id: 'game:back-c4-setup->preview',
+    id: 'game:back-c4-setup->modes',
     category: 'space-game-back',
     act: () => clickTestId(page, 'nav-back'),
-    waitReady: () => waitVisible(byTestId(page, 'game-choices')),
+    waitReady: () => waitVisible(byTestId(page, 'space-modes')),
   });
   await measureInteraction(ctx, {
     id: 'game:c4->how-to-play',
     category: 'space-game-open',
-    act: () => clickTestId(page, 'game-choice-how-to-play'),
+    act: async () => {
+      await clickTestId(page, 'space-mode-classroom');
+      await selectModeGame(page, 'connect-four');
+    },
     waitReady: () => waitVisible(byTestId(page, 'nav-back')),
   });
   await measureInteraction(ctx, {
-    id: 'game:back-c4-howto->preview',
+    id: 'game:back-c4-howto->modes',
     category: 'space-game-back',
     act: () => clickTestId(page, 'nav-back'),
-    waitReady: () => waitVisible(byTestId(page, 'game-choices')),
+    waitReady: () => waitVisible(byTestId(page, 'space-modes')),
   });
   await runConnectFourBotMatchScenarios(ctx);
-  await measureInteraction(ctx, {
-    id: 'space:back-c4-deep->games',
-    category: 'space-game-back',
-    act: () => clickTestId(page, 'nav-back'),
-    waitReady: () => waitVisible(byTestId(page, 'game-menu-chess')),
-  });
 }
 
 async function runChessDeepScenarios(ctx: MeasureContext): Promise<void> {
   const { page } = ctx;
   await measureInteraction(ctx, {
-    id: 'space:open-chess-deep',
-    category: 'space-game-open',
-    act: () => clickTestId(page, 'game-menu-chess'),
-    waitReady: () => waitVisible(byTestId(page, 'game-choices')),
-  });
-  await measureInteraction(ctx, {
     id: 'game:chess->vs-bot-setup',
     category: 'space-game-open',
-    act: () => clickTestId(page, 'game-choice-vs-bot'),
+    act: async () => {
+      await clickTestId(page, 'space-mode-vs-bot');
+      await selectModeGame(page, 'chess');
+    },
     waitReady: () =>
       waitVisible(page.getByText('Start game', { exact: true }).first()),
   });
   await measureInteraction(ctx, {
-    id: 'game:back-chess-setup->preview',
+    id: 'game:back-chess-setup->modes',
     category: 'space-game-back',
     act: () => clickTestId(page, 'nav-back'),
-    waitReady: () => waitVisible(byTestId(page, 'game-choices')),
+    waitReady: () => waitVisible(byTestId(page, 'space-modes')),
   });
-  const studyBtn = byTestId(page, 'game-choice-study');
+  const studyBtn = byTestId(page, 'space-mode-study');
   if (await studyBtn.isVisible().catch(() => false)) {
     await measureInteraction(ctx, {
       id: 'game:chess->study',
@@ -218,18 +222,12 @@ async function runChessDeepScenarios(ctx: MeasureContext): Promise<void> {
       waitReady: () => waitSettled(page, 3),
     });
     await measureInteraction(ctx, {
-      id: 'game:back-chess-study->preview',
+      id: 'game:back-chess-study->modes',
       category: 'space-game-back',
       act: () => clickTestId(page, 'nav-back'),
-      waitReady: () => waitVisible(byTestId(page, 'game-choices')),
+      waitReady: () => waitVisible(byTestId(page, 'space-modes')),
     });
   }
-  await measureInteraction(ctx, {
-    id: 'space:back-chess-deep->games',
-    category: 'space-game-back',
-    act: () => clickTestId(page, 'nav-back'),
-    waitReady: () => waitVisible(byTestId(page, 'game-menu-chess')),
-  });
 }
 
 async function runSokobanBackWalkthrough(ctx: MeasureContext): Promise<void> {
@@ -248,31 +246,24 @@ async function runSokobanBackWalkthrough(ctx: MeasureContext): Promise<void> {
       waitVisible(page.getByText('Warehouse basics', { exact: true }).first()),
   });
   await measureInteraction(ctx, {
-    id: 'game:back-sokoban-puzzles->preview',
+    id: 'space:back-sokoban-puzzles->modes',
     category: 'space-game-back',
     act: () => clickTestId(page, 'nav-back'),
-    waitReady: () => waitVisible(byTestId(page, 'game-choices')),
-  });
-  await measureInteraction(ctx, {
-    id: 'space:back-sokoban-deep->games',
-    category: 'space-game-back',
-    act: () => clickTestId(page, 'nav-back'),
-    waitReady: () => waitVisible(byTestId(page, 'game-menu-chess')),
+    waitReady: () => waitVisible(byTestId(page, 'space-modes')),
   });
 }
 
-async function runSokobanAndQuickActionScenarios(
-  ctx: MeasureContext
-): Promise<void> {
+async function runSokobanScenarios(ctx: MeasureContext): Promise<void> {
   const { page } = ctx;
-  const quickAction = page
-    .getByText('Play Sokoban puzzles', { exact: true })
-    .first();
-  if (!(await quickAction.isVisible().catch(() => false))) return;
+  const packsTile = byTestId(page, 'space-mode-puzzle-library');
+  if (!(await packsTile.isVisible().catch(() => false))) return;
   await measureInteraction(ctx, {
-    id: 'space:quick-action-sokoban',
+    id: 'space:open-sokoban-packs',
     category: 'space-game-open',
-    act: () => quickAction.click(),
+    act: async () => {
+      await packsTile.click();
+      await selectModeGame(page, 'sokoban');
+    },
     waitReady: () =>
       waitVisible(page.getByText('Warehouse basics', { exact: true }).first()),
   });
@@ -300,15 +291,15 @@ async function runSokobanAndQuickActionScenarios(
   await runSokobanBackWalkthrough(ctx);
 }
 
-async function visitGames({ page }: MeasureContext, visits: number) {
+async function visitModes({ page }: MeasureContext, visits: number) {
   for (let i = 0; i < visits; i++) {
     await clickTestId(
       page,
-      i % 2 === 0 ? 'game-menu-chess' : 'game-menu-connect-four'
+      i % 2 === 0 ? 'space-mode-vs-bot' : 'space-mode-classroom'
     );
-    await waitVisible(byTestId(page, 'game-choices'));
+    await waitVisible(byTestId(page, 'space-game-select'));
     await clickTestId(page, 'nav-back');
-    await waitVisible(byTestId(page, 'game-menu-chess'));
+    await waitVisible(byTestId(page, 'space-modes'));
   }
 }
 
@@ -322,7 +313,7 @@ async function retained({ page, cdp }: MeasureContext) {
 
 async function measureRetention(ctx: MeasureContext) {
   const before = await retained(ctx);
-  await visitGames(ctx, 20);
+  await visitModes(ctx, 20);
   const after = await retained(ctx);
   return {
     bytes: after.bytes - before.bytes,
@@ -335,10 +326,10 @@ async function runSpaceStressAndResizeScenarios(
 ): Promise<void> {
   const { page } = ctx;
   await measureInteraction(ctx, {
-    id: 'stress:space-game-back-forth-4x',
+    id: 'stress:space-mode-back-forth-4x',
     category: 'stress',
-    act: () => visitGames(ctx, 4),
-    waitReady: () => waitVisible(byTestId(page, 'game-menu-chess')),
+    act: () => visitModes(ctx, 4),
+    waitReady: () => waitVisible(byTestId(page, 'space-modes')),
   });
   const initialSize = page.viewportSize() ?? { width: 390, height: 844 };
   await measureInteraction(ctx, {
@@ -354,7 +345,7 @@ async function runSpaceStressAndResizeScenarios(
         await waitSettled(page, 2);
       }
     },
-    waitReady: () => waitVisible(byTestId(page, 'game-menu-chess')),
+    waitReady: () => waitVisible(byTestId(page, 'space-modes')),
   });
 }
 
@@ -383,7 +374,7 @@ async function runSpaceMinimizeAndReopenScenarios(
       id: 'space:reopen-from-miniplayer',
       category: 'space-enter',
       act: () => miniplayer.click(),
-      waitReady: () => waitVisible(byTestId(page, 'game-menu-chess')),
+      waitReady: () => waitVisible(byTestId(page, 'space-modes')),
     });
   }
 }
@@ -394,17 +385,17 @@ export async function runSpaceScenarios(ctx: MeasureContext) {
     id: 'space:new-space',
     category: 'space-enter',
     act: () => clickTestId(page, 'space-start'),
-    waitReady: () => waitVisible(byTestId(page, 'game-menu-chess')),
+    waitReady: () => waitVisible(byTestId(page, 'space-modes')),
   });
   await runSpaceSheetsScenarios(ctx);
-  await pickGameAndBack(ctx, 'chess');
-  await pickGameAndBack(ctx, 'connect-four');
-  await pickGameAndBack(ctx, 'sokoban');
-  await pickGameAndBack(ctx, 'word-tiles');
-  await pickGameAndBack(ctx, 'chess', '(warm)');
+  await openModeAndBack(ctx, 'vs-bot');
+  await openModeAndBack(ctx, 'vs-human');
+  await openModeAndBack(ctx, 'puzzle-library');
+  await openModeAndBack(ctx, 'classroom');
+  await openModeAndBack(ctx, 'vs-bot', '(warm)');
   await runConnectFourDeepScenarios(ctx);
   await runChessDeepScenarios(ctx);
-  await runSokobanAndQuickActionScenarios(ctx);
+  await runSokobanScenarios(ctx);
   await runSpaceStressAndResizeScenarios(ctx);
   const retention = await measureRetention(ctx);
   await runSpaceMinimizeAndReopenScenarios(ctx);

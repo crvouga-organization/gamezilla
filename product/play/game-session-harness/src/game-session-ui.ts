@@ -116,7 +116,7 @@ export async function waitGameSessionChoice(
     if (
       cancellingSetup &&
       !probe &&
-      (await (await actorUi(s, actor)).get(Handles.gameChoices).isVisible())
+      (await (await actorUi(s, actor)).get(Handles.spaceModes).isVisible())
     )
       return '';
     if (probe?.receipt.request === raw && !probe.receipt.pending)

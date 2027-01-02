@@ -4,6 +4,7 @@ import { AfterOpening } from '@product/space-ui-client/visit';
 import {
   GameSetupMode,
   GameSetupModeContext,
+  SpaceGameSelect,
   useSetupGameName,
 } from '@product/spaces-client/game-setup-mode';
 import { useOfferGameInvites } from '@product/spaces-client/space-management-context';
@@ -162,6 +163,7 @@ function setupBody(
                 <FriendTerms session={props.session} choices={friend} />
               }
             >
+              {props.session.presets}
               {bot.difficulty()}
             </Show>
           </Show>
@@ -280,11 +282,12 @@ export function SessionSetup(props: { session: FramePlaceProps }): JSX.Element {
       <PlayConditions
         play={bots() ? 'bots' : 'friends'}
         phase={table() ? 'setup' : 'entry'}
-        name={gameName ?? props.session.title}
+        name={gameName() ?? props.session.title}
         goal={props.session.goal}
         clock={setupTimeControlOrDefault()}
       />
       <Show when={!table() || !bots()}>
+        <SpaceGameSelect disabled={table() !== null} />
         <PlayerSetup session={props.session} open={table() !== null} />
       </Show>
       <AfterOpening>

@@ -248,9 +248,13 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 
 import { GameCommand } from './game-command/index';
 import { GameModeCard } from './game-lobby/index';
+import {
+  PresetButtons,
+  type SetupPresetOption,
+} from './game-menu-screen/preset-buttons';
 import { GameActions } from './game-section/index';
 
-type Decision =
+type DirectDecision =
   | {
       task: 'invitation';
       side: string;
@@ -265,7 +269,16 @@ type Decision =
       randomize: () => void;
       choose: () => Promise<void>;
     };
-function decisions(req: Decision): JSX.Element {
+
+type Decision =
+  | DirectDecision
+  | {
+      task: 'presets';
+      presets: readonly SetupPresetOption[];
+      opening: boolean;
+    };
+
+function decisions(req: DirectDecision): JSX.Element {
   switch (req.task) {
     case 'invitation':
       return (
@@ -325,9 +338,21 @@ function decisions(req: Decision): JSX.Element {
 /** Offer the choices for one game setup decision and report the selection. */
 export function SetupDecision(props: Decision): JSX.Element {
   return (
-    <GameActions sizing={props.task === 'commit' ? 'content' : 'fill'}>
-      {decisions(props)}
-    </GameActions>
+    <Show
+      when={props.task === 'presets' ? props : undefined}
+      fallback={
+        <GameActions sizing={props.task === 'commit' ? 'content' : 'fill'}>
+          {props.task === 'presets' ? null : decisions(props)}
+        </GameActions>
+      }
+    >
+      {(presets) => (
+        <PresetButtons
+          presets={presets().presets}
+          opening={presets().opening}
+        />
+      )}
+    </Show>
   );
 }
 

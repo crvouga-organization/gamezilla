@@ -18,6 +18,7 @@ import type {
   JourneyDriver,
   JourneyWorld,
 } from '@product/app-shell-harness/journey-types';
+import { selectSpaceGameInMode } from '@product/app-shell-harness/space-mode-gestures';
 import { recalledText } from '@product/friends-harness/recalled-values';
 import { startJourneyAttempt } from '@product/game-puzzle-harness/content-journey-playing';
 import {
@@ -25,6 +26,7 @@ import {
   pushSokobanJourneyRight,
 } from '@product/sokoban-harness/sokoban-journey-board';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorLocalSql } from '@product/test-world-harness/identity';
 import { connectionDiagnostics } from '@product/test-world-harness/network-notices';
 import { cutConnection } from '@product/test-world-harness/platform';
@@ -32,8 +34,8 @@ import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 type World = HarnessWorld & JourneyWorld;
 const { Given, When, Then } = stepsFor<World>();
-const bot = 'space-quick-action-chess-vs-bot';
-const puzzles = 'space-quick-action-sokoban-puzzle-library';
+const bot = Handles.spaceMode('vs-bot');
+const puzzles = Handles.spaceMode('puzzle-library');
 const timeoutMs = JOURNEY_WAIT_MS;
 
 Given('Alice has started a space as a connected guest', async (w) => {
@@ -52,8 +54,8 @@ Given('Alice starts her first space before ever connecting', async (w) => {
 
 When('Alice chooses Solve with friends in Sokoban', async (w) => {
   await w.journey.act('chooseSharedPuzzle', async (ui) => {
-    await tap(ui, 'game-menu-sokoban');
-    await tap(ui, 'game-choice-puzzle-library');
+    await tap(ui, puzzles);
+    await selectSpaceGameInMode(ui, 'sokoban');
     await tap(ui, 'content-bundled-room-puzzles');
   });
 });
@@ -68,9 +70,9 @@ Then('Alice can play on the shared puzzle board', async (w) => {
 async function shortcuts(ui: JourneyDriver) {
   await expectVisible(ui, bot);
   await expectVisible(ui, puzzles);
-  const words = await ui.get('space-quick-actions').text();
-  expect(await ui.get(bot).text()).toMatch(/Chess\s*Vs bots/);
-  expect(await ui.get(puzzles).text()).toMatch(/Sokoban\s*Puzzle Packs/);
+  const words = await ui.get(Handles.spaceModes).text();
+  expect(await ui.get(bot).text()).toMatch(/Play a bot/);
+  expect(await ui.get(puzzles).text()).toMatch(/Puzzle Packs/);
   expect(words).not.toMatch(/matchmaking|offline|connect to/i);
   return words;
 }
@@ -119,6 +121,7 @@ When('Alice starts Chess from the bot shortcut and plays e4', playChess);
 async function playChess(w: World) {
   await w.journey.act('playChessShortcut', async (ui) => {
     await tap(ui, bot);
+    await selectSpaceGameInMode(ui, 'chess');
     await ui.get('game-session-board').wait('visible', {
       timeoutMs,
       visibleOr: ['game-session-start'],
@@ -184,6 +187,7 @@ async function stepRight(w: World) {
   await w.journey.act('openStarter', async (ui) => {
     const device = { ui, timeoutMs };
     await tap(ui, puzzles);
+    await selectSpaceGameInMode(ui, 'sokoban');
     await tap(ui, 'content-bundled-bundled:sokoban:sokoban-starter');
     await tap(ui, 'content-pack-next');
     w.memo.set('attempt', await startJourneyAttempt(device));
@@ -317,8 +321,8 @@ When(
     await expectEmptyCatalog(w, pack.game);
     w.memo.set('pack', title);
     await w.journey.act('openNewPack', async (ui) => {
-      await tap(ui, 'game-menu-' + pack.game);
-      await tap(ui, 'game-choice-puzzle-library');
+      await tap(ui, puzzles);
+      await selectSpaceGameInMode(ui, pack.game);
       const item = 'content-bundled-bundled:' + pack.game + ':' + pack.pack;
       await ui.get(item).expect.text(title, { exact: false, timeoutMs });
       await tap(ui, item);

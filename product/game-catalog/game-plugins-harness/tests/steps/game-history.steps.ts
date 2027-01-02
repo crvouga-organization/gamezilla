@@ -8,7 +8,7 @@ import {
   reviewGameSessionMove,
 } from '@product/game-session-harness/game-history-actions';
 import {
-  pickGame,
+  openSpaceMode,
   switchSpaceGame,
 } from '@product/game-session-harness/game-navigation';
 import {
@@ -20,8 +20,10 @@ import {
   playRemainingGameSessionMoves,
 } from '@product/game-session-harness/game-session-lineup';
 import { startSpace } from '@product/spaces-harness/space-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
+import { gameFamilyOf } from '@product/test-world-harness/game-tiles';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { inSpace } from './game-session-set-up-world';
 import {
@@ -78,18 +80,31 @@ When('{actor} reviews a move that was not played', async (w, actor: string) => {
   const played = (await view(w, actor)).current?.moves.length ?? 0;
   await w.s.apply(reviewGameSessionMove, actor, played + 1);
 });
+async function openHistoryForCurrentGame(w: HarnessWorld, actor: string) {
+  const id = gameOf(w).shared.id;
+  const family = await w.s.read(gameFamilyOf, id);
+  await w.s.apply(openSpaceMode, actor, 'history', family);
+  if (family !== id) {
+    const ui = await w.s.read(actorUi, actor);
+    await ui.get('history-mode-' + id).tap();
+  }
+}
 When("{actor} opens the game's history", async (w, actor: string) => {
+  const ui = await w.s.read(actorUi, actor);
+  if (await ui.get(Handles.spaceModes).isVisible()) {
+    await openHistoryForCurrentGame(w, actor);
+    return;
+  }
   await w.s.apply(openGameHistory, actor);
 });
 async function enterAnotherSpace(w: HarnessWorld, actor: string) {
   await w.s.apply(startSpace, actor);
-  await w.s.apply(pickGame, actor, gameOf(w).shared.id);
+  await openHistoryForCurrentGame(w, actor);
 }
 When(
   "{actor} opens the game's history in another space",
   async (w, actor: string) => {
     await enterAnotherSpace(w, actor);
-    await w.s.apply(openGameHistory, actor);
   }
 );
 When(

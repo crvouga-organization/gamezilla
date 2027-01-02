@@ -367,7 +367,7 @@ test.describe('game menu and puzzle stage evidence', () => {
   const daily = 'screens-puzzle-packs-pack-practice--daily-not-started';
   const clock = 'screens-matchmaking-home--choose-time-control';
   for (const [story, selector] of [
-    ['screens-game-home--with-puzzles-and-settings', '[data-layout="hero"]'],
+    ['screens-space-home--host-choosing', id('space-modes')],
     ['screens-puzzle-feed-in-a-space--host-setup', id('puzzle-feed-start')],
     ['screens-puzzle-feed-in-a-space--daily-puzzle', id('puzzle-feed-daily')],
     ['screens-puzzle-challenges--first-sprint', id('puzzle-challenge-rules')],

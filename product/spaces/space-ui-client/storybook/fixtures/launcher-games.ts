@@ -1,6 +1,8 @@
-import type { SpaceLauncherGame } from '../../src/space-launcher/index';
+import type { SpaceGame } from '../../src/space-types';
 
-export const SPACE_EXAMPLE_LAUNCHER_GAMES: readonly SpaceLauncherGame[] = [
+export type ExampleLauncherGame = Pick<SpaceGame, 'key' | 'name' | 'players'>;
+
+export const SPACE_EXAMPLE_LAUNCHER_GAMES: readonly ExampleLauncherGame[] = [
   {
     key: 'chess',
     name: 'Chess',

@@ -3,12 +3,10 @@ import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { GameModeCard } from '@product/game-ui-client/game-lobby';
 import { GameSearchStage } from '@product/game-ui-client/game-search-stage';
 import { GamePicture, gameMotif } from '@product/game-ui-client/game-tile';
-import { SpaceLauncher } from '@product/space-ui-client/space-launcher';
 import { renderUi } from './render';
-import { HOST_CAN } from './space-test-fixtures';
 
 test.each(Object.values(games))(
-  '%s keeps one illustration across the picker, heading, search, shortcut and game menu item',
+  '%s keeps one illustration across the picture, mode card, and search stage',
   (id) => {
     const { container } = renderUi(() => (
       <>
@@ -20,22 +18,10 @@ test.each(Object.values(games))(
           elapsed="1 second"
           motif={gameMotif(id)}
         />
-        <SpaceLauncher
-          controlsPainted
-          can={HOST_CAN}
-          hostName="host"
-          present={1}
-          games={[{ key: id, name: id, players: { counts: [2], bots: true } }]}
-          quickActions={[
-            { key: id + '-play', gameKey: id, screen: 'play', title: 'Play' },
-          ]}
-          onAction={() => {}}
-          onChoose={() => {}}
-        />
       </>
     ));
     const tiles = container.querySelectorAll('[data-component="GameTile"]');
-    expect(tiles).toHaveLength(5);
+    expect(tiles).toHaveLength(3);
     const images = Array.from(tiles, (tile) => {
       expect(tile).toHaveAttribute('aria-hidden', 'true');
       expect(tile.querySelector('img, image, canvas')).toBeNull();

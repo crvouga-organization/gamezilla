@@ -4,9 +4,13 @@ import { useSpaceAccess } from './use-space-can';
 
 export function useSpaceViewerCan(
   spaceId: string | (() => string)
-): SpaceViewerCan & { readonly roleKnown: boolean } {
+): SpaceViewerCan & {
+  readonly roleKnown: boolean;
+  readonly showScreen: boolean;
+} {
   const { can, roleKnown } = useSpaceAccess(spaceId);
   const chooseGame = can(PERMISSION.spacesSelectGame);
+  const showScreen = can(PERMISSION.spacesShowScreen);
   const setUpGame = can(PERMISSION.gameSessionConfigure);
   const managePeople = can(PERMISSION.spacesManageMembers);
   return {
@@ -15,6 +19,9 @@ export function useSpaceViewerCan(
     },
     get chooseGame() {
       return chooseGame();
+    },
+    get showScreen() {
+      return showScreen();
     },
     get setUpGame() {
       return setUpGame();

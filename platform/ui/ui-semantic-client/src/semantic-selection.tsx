@@ -399,6 +399,7 @@ type SelectionProps<K extends SelectValue> = Named &
     help?: JSX.Element;
     placeholder?: LocalizedString;
     lookup?: boolean;
+    onOpen?: (() => void) | undefined;
     inputDataSet?: Tracking;
   } & (
     | { purpose: Exclude<SelectionPurpose, 'resource'>; management?: never }
@@ -437,6 +438,7 @@ export function Selection<K extends SelectValue>(
       options={props.options}
       value={props.value}
       onValueChange={props.change}
+      onOpen={props.onOpen}
       size={plan().size}
       searchable={plan().searchable}
       surfaceTitle={props.question}

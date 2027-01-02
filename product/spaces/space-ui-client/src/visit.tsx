@@ -29,19 +29,12 @@ import {
   useBoardView,
   useLiveBoardControls,
 } from './space-in-game-template/space-action-bar';
-import {
-  SpaceLauncher,
-  type SpaceLauncherAction,
-  type SpaceLauncherGame,
-} from './space-launcher';
+import { SpaceLauncher, type SpaceLauncherMode } from './space-launcher';
 import { type SpaceScreenChrome, SpaceShell } from './space-shell';
 import { SpaceStageTemplate } from './space-stage-template';
 import type { SpaceViewerCan } from './space-types';
 
-export type {
-  SpaceLauncherAction as GameShortcut,
-  SpaceLauncherGame as AvailableGame,
-} from './space-launcher';
+export type { SpaceLauncherMode as SpaceModeChoice } from './space-launcher';
 export type { SpacePersonCapability } from './space-person-actions';
 export type { SpaceShellTestIds as SpaceReferences } from './space-shell';
 export type { SpacePerson, SpaceUpdate, SpaceViewerCan } from './space-types';
@@ -153,7 +146,7 @@ export function SpaceVisit(
 
 /**
  * The part of a screen that is built once the part around it has painted, so
- * that opening a space or a game never holds one frame for all of it.
+ * that opening a space or a mode never holds one frame for all of it.
  */
 export function AfterOpening(props: {
   readonly children: JSX.Element;
@@ -163,8 +156,8 @@ export function AfterOpening(props: {
 }
 
 /**
- * Keep the space's home launcher mounted while a game is open so pressing
- * Back returns in one frame without rebuilding the shell or game tiles.
+ * Keep the space's mode launcher mounted while a mode is open so pressing
+ * Back returns in one frame without rebuilding the shell or mode list.
  */
 export function SpaceHomeDeck(props: {
   readonly showingHome: Accessor<boolean>;
@@ -199,19 +192,15 @@ export function SpaceHomeDeck(props: {
 type Gathering = Room & {
   roleKnown: boolean;
   offer: JSX.Element;
-  /** What may come and go while people gather: under the games, so it never moves them. */
   company?: JSX.Element | undefined;
   permissions: SpaceViewerCan;
-  present: number;
-  games: readonly SpaceLauncherGame[];
-  quickActions: readonly SpaceLauncherAction[];
+  modes: readonly SpaceLauncherMode[];
   prepare?: (key: string) => void;
   choose: (key: string) => void;
   opening?: string | undefined;
-  open: (action: SpaceLauncherAction) => void;
   references: {
     waiting: string;
-    shortcuts: string;
+    modes: string;
     loading: string;
   };
 };
@@ -220,27 +209,22 @@ function GatherBody(props: Gathering): JSX.Element {
   const active = useScreenActive();
   const session = useSpaceSessionStatus();
   const { opening, openAfterShowing } = useShownChoice();
-  const canChoose = () =>
-    active() &&
-    props.roleKnown &&
-    props.permissions.chooseGame &&
-    !session?.readOnly;
+  const canInteract = () => active() && props.roleKnown && !session?.readOnly;
+  const canChooseKey = (key: string): boolean => {
+    if (!canInteract()) return false;
+    const mode = props.modes.find((each) => each.key === key);
+    if (mode === undefined || mode.disabled === true) return false;
+    return props.permissions.chooseGame || mode.disabled === false;
+  };
+  const hasInteractiveMode = () =>
+    canInteract() &&
+    (props.permissions.chooseGame ||
+      props.modes.some((mode) => mode.disabled === false));
 
   const choose = (key: string) =>
     openAfterShowing(key, () =>
       untrack(() => {
-        if (canChoose() && props.games.some((game) => game.key === key))
-          props.choose(key);
-      })
-    );
-  const open = (action: SpaceLauncherAction) =>
-    openAfterShowing(action.key, () =>
-      untrack(() => {
-        if (!canChoose()) return;
-        const current = props.quickActions.find(
-          (item) => item.key === action.key
-        );
-        if (current) props.open(current);
+        if (canChooseKey(key)) props.choose(key);
       })
     );
   return (
@@ -255,18 +239,17 @@ function GatherBody(props: Gathering): JSX.Element {
         controlsPainted
         can={props.permissions}
         hostName={props.visit.hostName}
-        present={props.present}
-        games={props.games}
-        quickActions={props.quickActions}
-        onPrepare={(key) => (canChoose() ? props.prepare?.(key) : undefined)}
-        onChoose={canChoose() ? choose : undefined}
+        modes={props.modes}
+        onPrepare={(key) =>
+          canChooseKey(key) ? props.prepare?.(key) : undefined
+        }
+        onChoose={hasInteractiveMode() ? choose : undefined}
         opening={opening() ?? props.opening}
-        onAction={canChoose() ? open : undefined}
         testIds={{
           status: props.permissions.chooseGame
             ? undefined
             : props.references.waiting,
-          quickActions: props.references.shortcuts,
+          modes: props.references.modes,
         }}
       />
       {props.company}
@@ -329,7 +312,7 @@ function StandaloneGather(props: Gathering): JSX.Element {
   );
 }
 
-/** Connect the people and activities in this space to the shared space shell. */
+/** Connect the people and mode choices in this space to the shared space shell. */
 export function Gather(props: Gathering): JSX.Element {
   const visitShell = useContext(VisitShellContext);
   return (

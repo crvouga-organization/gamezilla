@@ -6,10 +6,7 @@ import { DOORBELL_PATH } from '@product/app-module-shared/doorbell';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import { multiplayerBoardShown } from '@product/game-matchmaking-harness/multiplayer-board';
 import { seekGameOpponentInLocalSpace } from '@product/game-matchmaking-harness/opponent-seeking';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { actionUsage } from '@product/infra-cost-shared/infra-cost-actions';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -98,8 +95,7 @@ async function measureRoomCalls(app: MeteredApp) {
 
 async function exportYearOfPlay({ s, pass, take }: MeteredApp) {
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', 'chess');
-  await s.apply(openGameChoice, 'alice', 'history');
+  await s.apply(openSpaceMode, 'alice', 'history', 'chess');
   await pass(5_000);
   take();
   const ui = await s.read(actorUi, 'alice');

@@ -20,7 +20,7 @@ import {
 } from './game-client-contract-fixtures';
 
 const SOURCE = new URL('../src/', import.meta.url).pathname;
-const LEADS_TO_SCREENS = ['shared-game-screens.ts', 'game-menu-choices.tsx'];
+const LEADS_TO_SCREENS = ['shared-game-screens.ts', 'space-modes.tsx'];
 
 async function importsOf(
   file: string,
@@ -43,8 +43,10 @@ async function staticallyReached(entry: string): Promise<ReadonlySet<string>> {
   return reached;
 }
 
-test("a game's choices arrive without any screen behind them", async () => {
-  const reached = [...(await staticallyReached(`${SOURCE}game-menu.tsx`))];
+test('mode outlines arrive without any deferred screen behind them', async () => {
+  const reached = [
+    ...(await staticallyReached(`${SOURCE}space-mode-outlines.tsx`)),
+  ];
   const deferred = await Promise.all(
     LEADS_TO_SCREENS.map((name) =>
       importsOf(`${SOURCE}${name}`, 'dynamic-import')
@@ -52,7 +54,6 @@ test("a game's choices arrive without any screen behind them", async () => {
   );
   const behindAChoice = new Set(deferred.flat());
   expect(behindAChoice.size).toBeGreaterThan(5);
-  expect(reached).toContain(`${SOURCE}game-menu-choices.tsx`);
   expect(reached.filter((file) => behindAChoice.has(file))).toEqual([]);
   expect(
     reached.filter(

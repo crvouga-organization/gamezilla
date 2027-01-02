@@ -4,8 +4,7 @@ import { switchSpaceGame } from '@product/game-session-harness/game-navigation';
 import { Handles } from '@product/test-ids-shared/handles';
 import { fakeProductHarness } from './fake-product-harness';
 
-const TILE = Handles.gameMenu('some-game');
-const FRIENDS = Handles.gameChoice('vs-human');
+const FRIENDS = Handles.spaceMode('vs-human');
 
 type ScreenChange = {
   readonly oldScreenMs: number;
@@ -34,15 +33,10 @@ const SCREENS: Readonly<Record<string, Screen>> = {
   'its setup': {
     shows: ['game-session-content', Handles.navBack],
     phase: 'none',
-    leadsTo: { [Handles.navBack]: 'its choices' },
+    leadsTo: { [Handles.navBack]: 'the modes' },
   },
-  'its choices': {
-    shows: [Handles.gameChoices, FRIENDS, Handles.navBack],
-    leadsTo: { [Handles.navBack]: 'the games' },
-  },
-  'the games': { shows: [TILE], leadsTo: { [TILE]: 'the next choices' } },
-  'the next choices': {
-    shows: [Handles.gameChoices, FRIENDS, Handles.navBack],
+  'the modes': {
+    shows: [Handles.spaceModes, FRIENDS],
     leadsTo: { [FRIENDS]: 'the next setup' },
   },
   'the next setup': {
@@ -148,13 +142,7 @@ function slowSpace({
   return { s, pressed, shown: () => place.screen };
 }
 
-const ONE_PRESS_PER_SCREEN = [
-  Handles.navBack,
-  Handles.navBack,
-  Handles.navBack,
-  TILE,
-  FRIENDS,
-];
+const ONE_PRESS_PER_SCREEN = [Handles.navBack, Handles.navBack, FRIENDS];
 
 test('Bob goes from a finished game to the next one with one press per screen, although every old screen stays for a moment', async () => {
   const { s, pressed, shown } = slowSpace({});

@@ -19,6 +19,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { openMode } from './actions/mode';
 import { accounts, authenticate, friends } from './actions/people';
 import { host, join } from './actions/play';
 import { dataReview } from './actions/privacy';
@@ -150,11 +151,8 @@ async function deletedProgress(d: Director) {
     'Both solves are present on the other device',
     async () => {
       await host(b);
-      await b.hit(
-        H.gameMenu('chess'),
-        H.gameChoice('history'),
-        H.gameChoice('stats')
-      );
+      await openMode(b, 'history', 'chess');
+      await b.hit(H.gameChoice('stats'));
       await b.see(H.chessStatsElo, '?');
       await b.see(H.chessStatsSolved, '2');
       await b.hit('chess-stats-open-log');
@@ -410,12 +408,10 @@ async function offlineRestart(d: Director) {
     async () => {
       await a.hit(H.navBack);
       const setup = a.loc(H.puzzleFeedSetup);
-      await setup
-        .or(a.loc(H.gameChoice('history')))
-        .first()
-        .waitFor();
+      await setup.or(a.loc(H.spaceModes)).first().waitFor();
       if (await setup.isVisible()) await a.hit(H.navBack);
-      await a.hit(H.gameChoice('history'), H.gameChoice('stats'));
+      await openMode(a, 'history', 'chess');
+      await a.hit(H.gameChoice('stats'));
       await once(a);
     }
   );
@@ -441,11 +437,8 @@ async function repeatedSync(d: Director, a: Player, b: Player) {
       await stopActiveSpace(a.ui);
       await a.see(H.spaceStopped);
       await host(b);
-      await b.hit(
-        H.gameMenu('chess'),
-        H.gameChoice('history'),
-        H.gameChoice('stats')
-      );
+      await openMode(b, 'history', 'chess');
+      await b.hit(H.gameChoice('stats'));
       await once(b);
     }
   );

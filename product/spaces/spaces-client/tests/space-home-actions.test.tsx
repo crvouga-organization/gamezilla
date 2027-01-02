@@ -23,11 +23,8 @@ import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
 import { GamesMainMenu } from '@product/spaces-client/games-main-menu';
 import { GamesRegistryProvider } from '@product/spaces-client/games-registry-context';
-import {
-  SPACE_QUICK_ACTIONS_TEST_ID,
-  spaceQuickActionTestId,
-} from '@product/spaces-client/space-home-actions';
 import { SpaceHomeScreenView } from '@product/spaces-client/space-home-screen-view';
+import { SpaceModesProvider } from '@product/spaces-client/space-modes-context';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRoomsRegistry,
@@ -40,6 +37,7 @@ import {
 import { SpaceScreenFrame } from '@product/spaces-client/space-screen-frame';
 import { SpaceSessionUiProvider } from '@product/spaces-client/space-session-ui-context';
 import { SpacesNavProvider } from '@product/spaces-client/spaces-nav-context';
+import { LAUNCHER_MODES } from '@product/spaces-client/spaces-story.example';
 import type { StoredBrowse } from '@product/spaces-client/use-offline-game-browse';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import {
@@ -55,7 +53,7 @@ import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, flush } from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
-import { SAMPLE_GAMES } from './space-home-games';
+import { SAMPLE_GAMES, SAMPLE_MODES } from './space-home-games';
 import { stubAuthPort } from './stub-auth-port';
 import {
   answeredEmpty,
@@ -142,7 +140,10 @@ async function openHostSpaceRoom(options: { readonly synced?: boolean } = {}) {
       if (SelectGame.is(payload)) {
         const prev = selected;
         selected = payload.payload.game;
-        if (prev !== null && prev !== selected) shownScreen = GAME_HOME_SCREEN;
+        if (payload.payload.screen !== undefined)
+          shownScreen = payload.payload.screen;
+        else if (prev !== null && prev !== selected)
+          shownScreen = GAME_HOME_SCREEN;
         notify();
         return;
       }
@@ -246,18 +247,20 @@ function SpaceRouteShell(props: {
     <NavigationSession history="memory">
       <SpacesNavProvider>
         <GamesRegistryProvider value={SAMPLE_GAMES}>
-          <SpaceSessionUiProvider
-            value={{
-              spaceId: SPACE_ID,
-              onRequestStop: noop,
-              onRequestLeave: noop,
-              onPressHome: noop,
-            }}
-          >
-            <SpaceScreenChromeValueProvider value={chrome('host')}>
-              <SpaceScreenFrame>{props.children}</SpaceScreenFrame>
-            </SpaceScreenChromeValueProvider>
-          </SpaceSessionUiProvider>
+          <SpaceModesProvider value={SAMPLE_MODES}>
+            <SpaceSessionUiProvider
+              value={{
+                spaceId: SPACE_ID,
+                onRequestStop: noop,
+                onRequestLeave: noop,
+                onPressHome: noop,
+              }}
+            >
+              <SpaceScreenChromeValueProvider value={chrome('host')}>
+                <SpaceScreenFrame>{props.children}</SpaceScreenFrame>
+              </SpaceScreenChromeValueProvider>
+            </SpaceSessionUiProvider>
+          </SpaceModesProvider>
         </GamesRegistryProvider>
       </SpacesNavProvider>
     </NavigationSession>
@@ -349,7 +352,7 @@ async function mountMenu(args: {
   await waitFor(() =>
     expect(
       screen
-        .getByTestId(Handles.gameMenu('example-board'))
+        .getByTestId(Handles.spaceMode('vs-bot'))
         .getAttribute('aria-disabled')
     ).not.toBe('true')
   );
@@ -357,7 +360,7 @@ async function mountMenu(args: {
   return { ...mounted, room, choose };
 }
 
-test('the game chooser shares one policy observation across role checks', async () => {
+test('the mode launcher shares one policy observation across role checks', async () => {
   const policy = mock();
   await mountMenu({
     kv: new KvImplInMemory(),
@@ -368,24 +371,14 @@ test('the game chooser shares one policy observation across role checks', async 
   expect(policy).toHaveBeenCalledTimes(1);
 });
 
-test('space home shows one Quick action per game and launches it directly', async () => {
+test('space home launches a mode directly and lets the host switch games inside it', async () => {
   const kv = new KvImplInMemory();
   const { room } = await mountMenu({ kv });
 
-  expect(screen.getByText('Play now')).toBeTruthy();
-  expect(
-    screen.getByRole('button', { name: 'Board Tactics Vs bots' })
-  ).toBeTruthy();
-  expect(
-    screen.queryByRole('button', { name: 'Board Tactics Find a match' })
-  ).toBeNull();
-  expect(
-    screen.getByRole('button', { name: 'Neon Trails Vs bots' })
-  ).toBeTruthy();
+  expect(screen.getByTestId(Handles.spaceModes)).toBeTruthy();
+  expect(screen.queryByTestId(Handles.gameMenu('example-board'))).toBeNull();
 
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Board Tactics Vs bots' })
-  );
+  fireEvent.click(screen.getByTestId(Handles.spaceMode('vs-bot')));
 
   await waitFor(() => {
     expect(GamesRoomAttr.selected.from(room.state.read())).toBe(
@@ -393,64 +386,57 @@ test('space home shows one Quick action per game and launches it directly', asyn
     );
     expect(GamesRoomAttr.screen.from(room.state.read())).toBe('vs-bot');
   });
+
+  const select = await screen.findByTestId(Handles.spaceGameSelect);
+  expect(select.getAttribute('data-target')).toBe('example-board');
+  fireEvent.click(select);
+  fireEvent.click(
+    await screen.findByTestId(Handles.spaceGameOption('example-race'))
+  );
+
+  await waitFor(() => {
+    expect(GamesRoomAttr.selected.from(room.state.read())).toBe('example-race');
+    expect(GamesRoomAttr.screen.from(room.state.read())).toBe('vs-bot');
+  });
 });
 
-test('a visited game action is recommended again after a remount', async () => {
+test('a mode remembers its most recently chosen game across a remount', async () => {
   const kv = new KvImplInMemory();
   const first = await mountMenu({ kv });
 
-  fireEvent.click(screen.getByTestId(Handles.gameMenu('example-puzzle')));
-  await waitFor(() => {
-    expect(screen.getByTestId('dummy-open-puzzles')).toBeTruthy();
-  });
-  fireEvent.click(screen.getByTestId('dummy-open-puzzles'));
-  await waitFor(() => {
-    expect(
-      screen.getByTestId('opened-example-puzzle-puzzle-library')
-    ).toBeTruthy();
-  });
+  fireEvent.click(screen.getByTestId(Handles.spaceMode('vs-bot')));
+  await screen.findByTestId('opened-example-board-vs-bot');
+  fireEvent.click(screen.getByTestId(Handles.spaceGameSelect));
+  fireEvent.click(
+    await screen.findByTestId(Handles.spaceGameOption('example-race'))
+  );
+  await screen.findByTestId('opened-example-race-vs-bot');
   fireEvent.click(screen.getByTestId('dummy-back-to-games'));
-
-  await waitFor(() => {
-    expect(screen.getByText('Play now')).toBeTruthy();
-  });
+  await waitFor(() =>
+    expect(screen.getByTestId(Handles.spaceModes)).toBeTruthy()
+  );
 
   first.unmount();
 
   const second = await mountMenu({ kv });
-  const recommended = spaceQuickActionTestId(
-    'example-puzzle',
-    'puzzle-library'
-  );
-  await waitFor(() => {
-    expect(
-      screen
-        .getByTestId(SPACE_QUICK_ACTIONS_TEST_ID)
-        .querySelector('[data-testid^="space-quick-action-"]')
-        ?.getAttribute('data-testid')
-    ).toBe(recommended);
-  });
-  expect(screen.queryByText('Recent actions')).toBeNull();
-
-  fireEvent.click(screen.getByTestId(recommended));
-
+  fireEvent.click(screen.getByTestId(Handles.spaceMode('vs-bot')));
   await waitFor(() => {
     expect(GamesRoomAttr.selected.from(second.room.state.read())).toBe(
-      'example-puzzle'
+      'example-race'
     );
-    expect(GamesRoomAttr.screen.from(second.room.state.read())).toBe(
-      'puzzle-library'
-    );
+    expect(GamesRoomAttr.screen.from(second.room.state.read())).toBe('vs-bot');
   });
 });
 
 // regression: host-game-tap-before-room-syncs
-test('a game tapped before the room syncs opens at once and reaches the room once it syncs', async () => {
+test('a mode tapped before the room syncs opens at once and reaches the room once it syncs', async () => {
   const { room } = await mountMenu({ kv: new KvImplInMemory(), synced: false });
 
-  fireEvent.click(screen.getByTestId(Handles.gameMenu('example-puzzle')));
+  fireEvent.click(screen.getByTestId(Handles.spaceMode('puzzle-library')));
   await waitFor(() => {
-    expect(screen.getByTestId('dummy-open-puzzles')).toBeTruthy();
+    expect(
+      screen.getByTestId('opened-example-puzzle-puzzle-library')
+    ).toBeTruthy();
   });
   expect(GamesRoomAttr.selected.from(room.state.read())).toBeNull();
 
@@ -459,40 +445,38 @@ test('a game tapped before the room syncs opens at once and reaches the room onc
     expect(GamesRoomAttr.selected.from(room.state.read())).toBe(
       'example-puzzle'
     );
+    expect(GamesRoomAttr.screen.from(room.state.read())).toBe('puzzle-library');
   });
-  expect(screen.getByTestId('dummy-open-puzzles')).toBeTruthy();
 });
 
-test('the host menu follows control between devices without a reload', async () => {
+test('the host launcher follows control between devices without a reload', async () => {
   const { room } = await mountMenu({ kv: new KvImplInMemory() });
-  expect(screen.getByText('Play now')).toBeTruthy();
+  const tile = screen.getByTestId(Handles.spaceMode('vs-bot'));
+  expect(tile.getAttribute('aria-disabled')).toBeNull();
   room.transfer('another-device');
   flush();
-  expect(screen.queryByText('Play now')).toBeNull();
-  expect(
-    screen.queryByRole('button', { name: 'Board Tactics Vs bots' })
-  ).toBeNull();
+  expect(tile.getAttribute('aria-disabled')).toBe('true');
   room.transfer('this-device');
   flush();
-  expect(screen.getByText('Play now')).toBeTruthy();
+  expect(tile.getAttribute('aria-disabled')).toBeNull();
 });
 
-test('a guest does not see the host Play now section', () => {
+test('a guest sees read-only modes without a game picker', () => {
   const time = createHarnessClock();
-  const onSelectGame = mock();
+  const onSelectMode = mock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <TaskContext viewport={{ width: 1280, height: 800 }}>
         <SpaceScreenChromeValueProvider value={chrome('guest')}>
           <SpaceScreenFrame>
             <SpaceHomeScreenView
-              games={SAMPLE_GAMES}
+              modes={LAUNCHER_MODES}
               can={{
                 chooseGame: false,
                 setUpGame: false,
                 managePeople: false,
               }}
-              onSelectGame={onSelectGame}
+              onSelectMode={onSelectMode}
             />
           </SpaceScreenFrame>
         </SpaceScreenChromeValueProvider>
@@ -500,24 +484,29 @@ test('a guest does not see the host Play now section', () => {
     </ClockProvider>
   ));
 
-  expect(screen.queryByText('Play now')).toBeNull();
+  const tile = screen.getByTestId(Handles.spaceMode('vs-bot'));
+  expect(tile.getAttribute('aria-disabled')).toBe('true');
+  fireEvent.click(tile);
+  expect(onSelectMode).not.toHaveBeenCalled();
 });
 
-test('opening and closing an already synced game skips offline storage writes', async () => {
+test('opening and closing an already synced mode skips offline storage writes', async () => {
   const { choose } = await mountMenu({ kv: new KvImplInMemory() });
-  fireEvent.click(screen.getByTestId(Handles.gameMenu('example-puzzle')));
+  fireEvent.click(screen.getByTestId(Handles.spaceMode('puzzle-library')));
   fireEvent.click(await screen.findByTestId('dummy-back-to-games'));
-  await waitFor(() => expect(screen.getByText('Pick a game')).toBeTruthy());
+  await waitFor(() =>
+    expect(screen.getByTestId(Handles.spaceModes)).toBeTruthy()
+  );
   expect(choose).not.toHaveBeenCalled();
 });
 
 test('automatic restoration cannot switch a host to another game but explicit return can', async () => {
   const { room } = await mountMenu({ kv: new KvImplInMemory() });
-  fireEvent.click(screen.getByTestId(Handles.gameMenu('example-board')));
+  fireEvent.click(screen.getByTestId(Handles.spaceMode('vs-bot')));
   fireEvent.click(await screen.findByTestId('dummy-restore-race'));
   flush();
   expect(GamesRoomAttr.selected.from(room.state.read())).toBe('example-board');
-  expect(GamesRoomAttr.screen.from(room.state.read())).toBe(GAME_HOME_SCREEN);
+  expect(GamesRoomAttr.screen.from(room.state.read())).toBe('vs-bot');
   fireEvent.click(screen.getByTestId('dummy-open-race'));
   flush();
   expect(GamesRoomAttr.selected.from(room.state.read())).toBe('example-race');
@@ -526,7 +515,7 @@ test('automatic restoration cannot switch a host to another game but explicit re
 
 test('an automatic restore opens the selected game once and leaves later screen changes intact', async () => {
   const { room } = await mountMenu({ kv: new KvImplInMemory() });
-  fireEvent.click(screen.getByTestId(Handles.gameMenu('example-board')));
+  fireEvent.click(screen.getByTestId(Handles.spaceMode('vs-bot')));
   const restore = await screen.findByTestId('dummy-restore-board');
   const warn = spyOn(console, 'warn');
   const error = spyOn(console, 'error');

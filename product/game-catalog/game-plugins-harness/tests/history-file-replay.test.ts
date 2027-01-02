@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 import { historyFile } from '@product/game-session-client/history-files';
-import { openGameHistory } from '@product/game-session-harness/game-history-actions';
-import { pickGame } from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { gameHistoryReviewPosition } from '@product/game-session-harness/game-session-history';
 import { finishingSimulationExample } from '@product/game-session-harness/simulation-fixtures';
 import {
@@ -16,8 +15,7 @@ import { openConformanceHarness } from './conformance-world';
 test('a guest can fix a bad paste, replay PGN and download again without a saved game', async () => {
   await using s = await openConformanceHarness();
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', 'chess');
-  await s.apply(openGameHistory, 'alice');
+  await s.apply(openSpaceMode, 'alice', 'history', 'chess');
   const ui = await s.read(actorUi, 'alice');
   await ui.get('history-menu').tap();
   await ui.get('history-download').expect.hidden();
@@ -46,8 +44,7 @@ test.each([LIGHT_CYCLES_TRIO_HARNESS_GAME, LIGHT_CYCLES_QUAD_HARNESS_GAME])(
   async (game) => {
     await using s = await openConformanceHarness();
     await s.apply(startSpace, 'alice');
-    await s.apply(pickGame, 'alice', 'light-cycles');
-    await s.apply(openGameHistory, 'alice');
+    await s.apply(openSpaceMode, 'alice', 'history', 'light-cycles');
     const ui = await s.read(actorUi, 'alice');
     await ui.get('history-mode-' + game.shared.id).tap();
     const empty = ui.get('game-history-empty');
@@ -79,8 +76,7 @@ type World = Awaited<ReturnType<typeof openConformanceHarness>>;
 
 async function replayPasted(s: World, pgn: string) {
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', 'chess');
-  await s.apply(openGameHistory, 'alice');
+  await s.apply(openSpaceMode, 'alice', 'history', 'chess');
   const ui = await s.read(actorUi, 'alice');
   await ui.get('history-menu').tap();
   await ui.get('history-open').tap();

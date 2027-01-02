@@ -38,11 +38,8 @@ async function advance(d: Director, a: Player) {
     'Play against the computer and advance to e2',
     'The computer replies and returns the turn',
     async () => {
-      await a.hit(
-        H.gameMenu('quoridor'),
-        H.gameChoice('vs-bot'),
-        'game-session-start'
-      );
+      await openGameSetupInSpace(a.ui, 'quoridor', 'vs-bot');
+      await a.hit('game-session-start');
       await botTable(a, 'Classic Quoridor');
       await a.hit('game-session-board-action-e2');
       await seeSessionMove(a, 1, 'e2');
@@ -128,12 +125,12 @@ async function resignAndReturn(d: Director, link: string) {
     }
   );
   await d.step(
-    ['choices', 'Game choices', 'A'],
+    ['choices', 'Space modes', 'A'],
     'Go back from the Quoridor setup',
-    'The game choices reopen inside the original space',
+    'The mode list reopens inside the original space',
     async () => {
       await a.hit(H.navBack);
-      await a.see(H.gameChoices);
+      await a.see(H.spaceModes);
       await a.absent('game-session-start');
       expect(spaceLinkFromLocation(a.page.url())).toBe(link);
     }
@@ -414,11 +411,8 @@ async function connectBot(d: Director) {
     'Choose a computer opponent',
     'The board opens for the first human move',
     async () => {
-      await a.hit(
-        H.gameMenu('connect-four'),
-        H.gameChoice('vs-bot'),
-        'game-session-start'
-      );
+      await openGameSetupInSpace(a.ui, 'connect-four', 'vs-bot');
+      await a.hit('game-session-start');
       await a.see('game-session-board');
       await a.see('game-session-board-column-4');
       await a.absent('game-session-versus');

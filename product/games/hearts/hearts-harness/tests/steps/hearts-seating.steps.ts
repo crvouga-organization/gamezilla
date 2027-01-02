@@ -4,8 +4,7 @@ import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   goBackInGame,
   offeredGameChoices,
-  openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import {
   agreeToRematch,
@@ -97,8 +96,7 @@ Given(
 Given("Hearts is the game of {actor}'s space", async (w, actor: string) => {
   await w.s.apply(signInWithGoogle, actor);
   await w.s.apply(startSpace, actor);
-  await w.s.apply(pickGame, actor, 'hearts');
-  await w.s.apply(openGameChoice, actor, 'vs-human');
+  await w.s.apply(openSpaceMode, actor, 'vs-human', 'hearts');
 });
 
 When('{actor} starts the game session', async (w, actor: string) => {

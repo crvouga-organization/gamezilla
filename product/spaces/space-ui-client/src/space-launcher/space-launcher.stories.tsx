@@ -1,4 +1,3 @@
-import { gameMotif } from '@product/game-ui-client/game-tile';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
@@ -12,7 +11,6 @@ import {
 } from '../../storybook/fixtures/space-story-viewpoint';
 import { SpaceLauncher } from './index';
 import SpaceLauncherExample, {
-  SPACE_EXAMPLE_LAUNCHER_GAMES,
   type SpaceLauncherExampleProps,
 } from './space-launcher.example';
 
@@ -32,7 +30,6 @@ const meta = {
     onStop: fn(),
     onPersonAction: fn(),
     onChoose: fn(),
-    onAction: fn(),
   },
   parameters: { layout: 'fullscreen', controls: { disable: true } },
   render: (args, { globals }) => (
@@ -46,54 +43,27 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
-async function expectTileBoards(canvasElement: HTMLElement): Promise<void> {
-  for (const game of SPACE_EXAMPLE_LAUNCHER_GAMES) {
-    const tile = canvasElement.querySelector(
-      `[data-component="GameTile"][data-motif="${gameMotif(game.key) ?? 'game'}"]`
-    );
-    await expect(tile).toHaveAttribute('aria-hidden', 'true');
-    const board = tile?.querySelector('svg');
-    const picture = tile?.querySelector('img');
-    const shapes = board?.querySelectorAll('rect, circle, path, line').length;
-    await expect((picture?.naturalWidth ?? 0) > 0 || (shapes ?? 0) > 1).toBe(
-      true
-    );
-    await expect(picture ?? board).toBeVisible();
-  }
-}
-
 async function expectHostPicks(
   args: Args,
   canvasElement: HTMLElement
 ): Promise<void> {
   const canvas = within(canvasElement);
-  const games = within(canvas.getByRole('region', { name: 'Games' }));
+  const play = within(canvas.getByRole('region', { name: 'Play' }));
   await expect(
-    canvas.getByRole('heading', { name: 'Pick a game' })
+    canvas.getByRole('heading', { name: 'Choose a mode' })
   ).toBeVisible();
-  await expect(
-    games.getByRole('button', { name: /Hearts/ })
-  ).toHaveAccessibleName(/2 players \+ 2 bots/);
-  await userEvent.click(games.getByRole('button', { name: /Light Cycles/ }));
-  await expect(args.onChoose).toHaveBeenCalledWith('light-cycles');
-  await userEvent.click(
-    canvas.getByRole('button', { name: /Chess Rated puzzles/ })
-  );
-  await expect(args.onAction).toHaveBeenCalled();
+  await userEvent.click(play.getByRole('button', { name: /Find a match/ }));
+  await expect(args.onChoose).toHaveBeenCalledWith('multiplayer');
 }
 
 async function expectGuestWatches(canvasElement: HTMLElement): Promise<void> {
   const canvas = within(canvasElement);
   await expect(
-    canvas.getByRole('heading', { name: 'bob is choosing a game' })
+    canvas.getByRole('heading', { name: 'bob is choosing a mode' })
   ).toBeVisible();
   await expect(
-    canvas.getByRole('button', { name: /Hearts/ })
-  ).toHaveAccessibleName(/2 players \+ 2 bots/);
-  await expect(canvas.getByRole('button', { name: /^Chess/ })).toHaveAttribute(
-    'aria-disabled',
-    'true'
-  );
+    canvas.getByRole('button', { name: /Find a match/ })
+  ).toHaveAttribute('aria-disabled', 'true');
 }
 
 async function expectFollowing(
@@ -105,26 +75,20 @@ async function expectFollowing(
   const heading = viewpoint.paused
     ? 'Waiting to reconnect'
     : viewpoint.can.chooseGame
-      ? 'Watching game selection'
-      : 'bob is choosing a game';
+      ? 'Watching mode selection'
+      : 'bob is choosing a mode';
   await expect(canvas.getByRole('heading', { name: heading })).toBeVisible();
-  await expect(canvas.getByRole('button', { name: /Hearts/ })).toBeDisabled();
-  const shortcut = canvas.queryByRole('button', {
-    name: /Chess Rated puzzles/,
-  });
-  if (viewpoint.can.chooseGame) await expect(shortcut).toBeDisabled();
-  else await expect(shortcut).toBeNull();
+  await expect(
+    canvas.getByRole('button', { name: /Find a match/ })
+  ).toBeDisabled();
   await expect(args.onChoose).not.toHaveBeenCalled();
 }
 
 /**
- * bob's space while bob chooses a game, seen from the toolbar's viewpoint.
- * The host chooses: every tile is selectable, ana's suggestion is marked,
- * Hearts says how bots fill its seats, solo games say so, and tapping a
- * game opens its setup. A guest watches, exactly as in the app's space
- * home: the tiles only show, with how many each seats, and nothing offers
- * the host's bots. A device that follows another, or waits on an offline
- * host, sees the same tiles disabled. The game toolbar does not apply.
+ * bob's space while bob chooses a mode, seen from the toolbar's viewpoint.
+ * The host chooses: every mode is selectable and opens that mode directly,
+ * where the game itself is chosen as a parameter. A guest watches while
+ * the host picks a mode.
  */
 export const Screen: Story = {
   parameters: {
@@ -135,7 +99,6 @@ export const Screen: Story = {
   },
   play: async ({ args, canvasElement, globals }) => {
     const viewpoint = spaceStoryViewpointOf(globals);
-    await expectTileBoards(canvasElement);
     if (viewpoint.readOnly)
       await expectFollowing(args, canvasElement, viewpoint);
     else if (viewpoint.can.chooseGame)

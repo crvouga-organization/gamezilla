@@ -46,7 +46,6 @@ test.each(registrations)(
     const ui = mountMenu(game, { progress });
     try {
       await ui.launch();
-      await ui.get('game-choice-how-to-play').tap();
       await ui.get('practice-find').tap();
       const assistedRow = ui.get(assisted.row);
       const cleanRow = ui.get(clean.row);

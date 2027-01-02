@@ -48,6 +48,8 @@ export type GameSessionScreenViewProps = FrameReviewHandlers & {
    * Never on the board, whose notices are drawn over it.
    */
   readonly otherGame?: JSX.Element | undefined;
+  /** Quick-start bot presets shown above the bot setup options. */
+  readonly presets?: JSX.Element | undefined;
   /** Set when the person may not watch this space's games. */
   readonly denial?: DenialView | undefined;
   /** The game's stage: nobody navigates it. A game asked for from outside the space is `opening` until it starts. */

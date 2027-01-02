@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { CHESS_HARNESS_GAME } from '@product/chess-root-harness/chess-harness-game';
 import {
   closeSpaceScreen,
   startSpace,
@@ -32,7 +31,7 @@ function countLoadingStages(page: HTMLElement) {
 test('a host starts, closes and reopens their space without a loading stage', async () => {
   await using s = await openConformanceHarness();
   const host = 'alice';
-  const picker = Handles.gameMenu(CHESS_HARNESS_GAME.shared.id);
+  const picker = Handles.spaceModes;
   await s.apply(signInWithGoogle, host);
   using loading = countLoadingStages(await s.read(actorPage, host));
 

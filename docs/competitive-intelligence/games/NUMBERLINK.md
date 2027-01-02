@@ -35,7 +35,7 @@
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [dot-link.resume-prompt](../rivals/DOT_LINK.md#dot-linkresume-prompt) | 1 |
 | Game catalog | unrated | [partial 2/5](../OURS.md#oursgame-catalog) | [dot-knot.game-catalog](../rivals/DOT_KNOT.md#dot-knotgame-catalog) | 3 |
 | Configurable game setup | unrated | [present 4/5](../OURS.md#oursgame-setup-options) | [flow-free.game-setup-options](../rivals/FLOW_FREE.md#flow-freegame-setup-options) | 1 |
-| One-press presets | unknown | [partial 4/5](../OURS.md#ourssetup-presets) |  | 0 |
+| One-press presets | unknown | [present 4/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-play) | [connect-balls.move-help-in-play](../rivals/CONNECT_BALLS.md#connect-ballsmove-help-in-play) | 5 |
 | Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [dot-knot.friends-list](../rivals/DOT_KNOT.md#dot-knotfriends-list) | 2 |
 | Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [dot-knot.player-profile](../rivals/DOT_KNOT.md#dot-knotplayer-profile) | 1 |

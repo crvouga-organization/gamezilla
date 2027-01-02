@@ -2,8 +2,7 @@ import { expect, test } from 'bun:test';
 import { matchStep } from '@platform/gherkin-shared/registry';
 import {
   goBackInGame,
-  openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import {
   closePuzzleFeedSettingsNoWait,
@@ -77,8 +76,7 @@ test('Puzzle Feed opens setup and Back returns from play to setup without confir
   await s.apply(returnToTabs, 'alice');
   await s.apply(writeKnownPuzzlePool, id, [{ id: puzzle }]);
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', id);
-  await s.apply(openGameChoice, 'alice', 'puzzle');
+  await s.apply(openSpaceMode, 'alice', 'puzzle', id);
   expect(await s.read(isPuzzleSetupShown, 'alice')).toBe(true);
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
   const ui = await s.read((world) => actorUi(world, 'alice'));
@@ -101,7 +99,7 @@ test('Puzzle Feed opens setup and Back returns from play to setup without confir
   await ui.get(Handles.puzzleFeedSetup).expect.visible();
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   expect(await s.read(isPuzzleSetupShown, 'alice')).toBe(false);
   expect(await s.read(readPuzzleOnBoard, 'alice')).toBeNull();
 });

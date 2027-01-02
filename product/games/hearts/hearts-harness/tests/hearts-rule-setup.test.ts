@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { startSpace } from '@product/spaces-harness/space-actions';
@@ -19,8 +16,7 @@ const tap = scenarioAction({
 async function openTable(s: Awaited<ReturnType<typeof openHarness>>) {
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', 'hearts');
-  await s.apply(openGameChoice, 'alice', 'vs-bot');
+  await s.apply(openSpaceMode, 'alice', 'vs-bot', 'hearts');
   return s.read((world) => actorUi(world, 'alice'));
 }
 

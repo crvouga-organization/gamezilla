@@ -4,7 +4,7 @@ import { seekGameOpponent } from '@product/game-matchmaking-harness/opponent-see
 import {
   goBackInGame,
   openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import { joinGameSessions } from '@product/game-session-harness/game-session-lineup';
@@ -28,8 +28,7 @@ async function openMode(screen: string) {
   const s = await openConformanceHarness();
   try {
     await s.apply(startSpace, 'alice');
-    await s.apply(pickGame, 'alice', 'chess');
-    await s.apply(openGameChoice, 'alice', screen);
+    await s.apply(openSpaceMode, 'alice', screen, 'chess');
     return s;
   } catch (error) {
     await s[Symbol.asyncDispose]();
@@ -48,7 +47,7 @@ async function screenBecomes(s: World, screen: 'setup' | 'play') {
 async function leaveAndReturn(s: World, screen: string) {
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   await s.apply(openGameChoice, 'alice', screen);
 }
 
@@ -74,7 +73,7 @@ test('Back from bot setup or a finished solo game goes to the menu', async () =>
   expect(await screenBecomes(s, 'play')).toBe('play');
   await ui.get('play-bots-outcome').expect.visible();
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);
 
 test('a bot game that ended is gone when Play Bots is opened again', async () => {
@@ -112,7 +111,7 @@ test('Find opponents runs main, Setup and Play in one line, Back stopping the se
   expect(
     await s.until(waitingSearchCount, { pred: (waiting) => waiting === 0 })
   ).toBe(0);
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);
 
 test('puzzles always open setup and return there after play', async () => {
@@ -127,7 +126,7 @@ test('puzzles always open setup and return there after play', async () => {
   await ui.get(Handles.puzzleFeedStart).expect.visible();
   await ui.get(Handles.puzzleFeedBoardFrame).expect.hidden();
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);
 
 test('friends keeps one setup until play, and cancellation returns directly to the menu', async () => {
@@ -150,7 +149,7 @@ test('friends keeps one setup until play, and cancellation returns directly to t
   await ui.get('game-session-setup-seats').expect.visible();
   await ui.get('game-session-cancel').expect.hidden();
   await s.apply(goBackInGame, 'alice');
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   await ui.get('game-session-cancel-done').expect.hidden();
   await s.apply(openGameChoice, 'alice', 'vs-human');
   await ui.get('game-session-setup-seats').expect.visible();
@@ -164,8 +163,7 @@ test('the other player returns straight to the menu when the host cancels setup'
   await using s = await openConformanceHarness();
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(startSpace, 'alice');
-  await s.apply(pickGame, 'alice', 'chess');
-  await s.apply(openGameChoice, 'alice', 'vs-human');
+  await s.apply(openSpaceMode, 'alice', 'vs-human', 'chess');
   await s.apply(joinGameSessions, 'chess', 'alice', 'bob');
   await s.read(bringToFront, 'alice');
   await s.apply(tap, 'game-session-create');
@@ -175,11 +173,11 @@ test('the other player returns straight to the menu when the host cancels setup'
   await s.read(bringToFront, 'alice');
   await s.apply(attemptGameSession, 'alice', { operation: 'cancel' });
   await s.read(bringToFront, 'bob');
-  await bob.get(Handles.gameChoices).expect.visible();
+  await bob.get(Handles.spaceModes).expect.visible();
   await bob.get('game-session-result-headline').expect.hidden();
   await s.read(bringToFront, 'alice');
   const alice = await s.read(actorUi, 'alice');
-  await alice.get(Handles.gameChoices).expect.visible();
+  await alice.get(Handles.spaceModes).expect.visible();
   await s.apply(openGameChoice, 'alice', 'vs-human');
   await s.read(bringToFront, 'bob');
   await bob.get('play-friend-mode').expect.visible();

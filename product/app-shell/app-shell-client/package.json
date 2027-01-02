@@ -48,6 +48,7 @@
     "@product/quick-play-client": "workspace:*",
     "@product/search-client": "workspace:*",
     "@product/spaces-client": "workspace:*",
+    "@product/spaces-shared": "workspace:*",
     "@product/ui-shell-client": "workspace:*",
     "solid-js": "catalog:"
   },

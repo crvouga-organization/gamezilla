@@ -25,6 +25,10 @@ import {
   type LessonOffer,
   LessonOfferContext,
 } from '@product/quick-play-client/lesson-offer-context';
+import {
+  GameSetupMode,
+  SpaceGameSelect,
+} from '@product/spaces-client/game-setup-mode';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
 import { useSpaceCan } from '@product/spaces-client/use-space-can';
@@ -47,7 +51,7 @@ import {
   dynamicComponent,
   Show,
 } from 'solid-js';
-import type { GameClient } from './game-client';
+import type { LessonFacet } from './game-capabilities';
 import { useLessonReview } from './lesson-review';
 import { PracticeBesidePlay } from './practice-beside-play';
 
@@ -211,10 +215,10 @@ function lessonOpen(
 export function GameClassroomScreen(props: {
   readonly gameId: string;
   readonly title: string;
-  /** One line saying what the game is, shown over the list of lessons. */
   readonly summary?: JSX.Element | undefined;
   readonly lesson: GameLesson;
   readonly cues?: GameCues | undefined;
+  readonly gameControl?: JSX.Element | undefined;
   readonly onBack: () => void;
   readonly onBackFromBoard: (personal: boolean) => void;
 }): JSX.Element {
@@ -230,13 +234,21 @@ export function GameClassroomScreen(props: {
           else if (inLesson()) room.choose(null);
           else props.onBack();
         }}
-        label={!room.watching() && inLesson() ? t`Syllabus` : props.title}
+        label={!room.watching() && inLesson() ? t`Syllabus` : undefined}
       />
       <ClassroomView
         title={props.title}
         summary={props.summary}
         lesson={props.lesson}
         cues={props.cues}
+        gameControl={
+          props.gameControl ?? (
+            <>
+              <SpaceGameSelect />
+              <GameSetupMode />
+            </>
+          )
+        }
         onCue={cuePort.play}
         onDone={props.onBack}
         room={room}
@@ -248,15 +260,16 @@ export function GameClassroomScreen(props: {
 type Place = { readonly step: string | undefined };
 
 function LessonPlace(props: {
-  readonly game: GameClient;
-  readonly lesson: GameLesson;
+  readonly gameId: string;
+  readonly title: string;
+  readonly facet: LessonFacet;
   readonly progress: ReturnType<typeof useMyLessonProgress>;
   readonly place: Place;
   readonly onPlace: (place: Place | null) => void;
 }): JSX.Element {
   const { t } = useLingui();
   const cuePort = useGameCuePort();
-  const Subtitle = dynamicComponent(() => props.game.subtitle);
+  const Subtitle = dynamicComponent(() => props.facet.summary);
   const syllabus = () => props.onPlace({ step: undefined });
   return (
     <>
@@ -267,11 +280,11 @@ function LessonPlace(props: {
         label={props.place.step === undefined ? t`your game` : t`Syllabus`}
       />
       <GameHowToPlayView
-        title={props.game.title}
+        title={props.title}
         summary={<Subtitle />}
-        gameId={props.game.shared.id}
-        lesson={props.lesson}
-        cues={props.game.puzzlePacks?.cues ?? props.game.presentation?.cues}
+        gameId={props.gameId}
+        lesson={props.facet.lesson}
+        cues={props.facet.cues}
         onCue={cuePort.play}
         progress={props.progress}
         activeId={props.place.step}
@@ -283,31 +296,40 @@ function LessonPlace(props: {
   );
 }
 
+function nextLessonStepId(
+  lesson: GameLesson,
+  progress: ReturnType<typeof useMyLessonProgress>,
+  position: string | undefined
+): string | undefined {
+  const pending = lesson.filter((step) => !progress.completed(step.id));
+  const match =
+    position === undefined
+      ? undefined
+      : pending.find((step) => step.suggest?.(position));
+  const contextual = lesson.some((step) => step.suggest);
+  return (match ?? (contextual ? pending[0] : undefined))?.id;
+}
+
 function CourseBesidePlay(props: {
-  readonly game: GameClient;
-  readonly lesson: GameLesson;
+  readonly gameId: string;
+  readonly title: string;
+  readonly facet: LessonFacet;
   readonly children: JSX.Element;
 }): JSX.Element {
-  const progress = useMyLessonProgress(() => props.game.shared.id);
+  const progress = useMyLessonProgress(() => props.gameId);
   const [place, setPlace] = createSignal<Place | null>(null);
-  const contextual = () => props.lesson.some((step) => step.suggest);
-  const unfinished = () =>
-    props.lesson.filter((step) => !progress.completed(step.id));
   const offer: LessonOffer = {
-    learned: () =>
-      contextual()
-        ? unfinished().length === 0
-        : props.lesson.some((step) => progress.completed(step.id)),
-    ready: () => progress.ready?.() ?? true,
-    open: (position) => {
-      const pending = unfinished();
-      const match =
-        position === undefined
-          ? undefined
-          : pending.find((step) => step.suggest?.(position));
-      const next = contextual() ? pending[0] : undefined;
-      setPlace({ step: (match ?? next)?.id });
+    learned: () => {
+      const steps = props.facet.lesson;
+      return steps.some((step) => step.suggest)
+        ? steps.every((step) => progress.completed(step.id))
+        : steps.some((step) => progress.completed(step.id));
     },
+    ready: () => progress.ready?.() ?? true,
+    open: (position) =>
+      setPlace({
+        step: nextLessonStepId(props.facet.lesson, progress, position),
+      }),
   };
   return (
     <LessonOfferContext value={offer}>
@@ -315,11 +337,11 @@ function CourseBesidePlay(props: {
         when={place()}
         fallback={
           <PracticeBesidePlay
-            gameId={props.game.shared.id}
-            title={props.game.title}
-            lesson={props.lesson}
+            gameId={props.gameId}
+            title={props.title}
+            lesson={props.facet.lesson}
             progress={progress}
-            cues={props.game.presentation?.cues}
+            cues={props.facet.cues}
           >
             {props.children}
           </PracticeBesidePlay>
@@ -330,8 +352,9 @@ function CourseBesidePlay(props: {
             value={{ resume: true, play: () => setPlace(null) }}
           >
             <LessonPlace
-              game={props.game}
-              lesson={props.lesson}
+              gameId={props.gameId}
+              title={props.title}
+              facet={props.facet}
               progress={progress}
               place={shown()}
               onPlace={setPlace}
@@ -349,13 +372,19 @@ function CourseBesidePlay(props: {
  * and the room keeps showing everyone else the game.
  */
 export function LessonBesidePlay(props: {
-  readonly game: GameClient;
+  readonly gameId: string;
+  readonly title: string;
+  readonly facet: LessonFacet | undefined;
   readonly children: JSX.Element;
 }): JSX.Element {
   return (
-    <Show when={props.game.lesson} keyed fallback={props.children}>
-      {(lesson) => (
-        <CourseBesidePlay game={props.game} lesson={lesson}>
+    <Show when={props.facet} keyed fallback={props.children}>
+      {(facet) => (
+        <CourseBesidePlay
+          gameId={props.gameId}
+          title={props.title}
+          facet={facet}
+        >
           {props.children}
         </CourseBesidePlay>
       )}

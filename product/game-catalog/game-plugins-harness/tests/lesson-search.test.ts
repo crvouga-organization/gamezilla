@@ -29,7 +29,6 @@ test('syllabus search on a small phone combines title and progress, announces no
   const ui = mountMenu(game, { progress: store.progress, viewport: phone });
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-search').expect.hidden();
     await ui.get('practice-find').tap();
     const search = ui.get('practice-search');
@@ -76,7 +75,6 @@ test('syllabus search opens the last unfinished lesson by its original number an
   const ui = mountMenu(game, { progress: store.progress, viewport: phone });
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-find').tap();
     selectSyllabusControl(ui, 'Unfinished');
     await ui.get('practice-search').input('Disc DROP');
@@ -84,7 +82,6 @@ test('syllabus search opens the last unfinished lesson by its original number an
     await ui.get('practice-board-column-4').tap();
     await ui.get('practice-complete-dialog').expect.visible();
     await ui.get('practice-next').tap();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-find').tap();
     await ui.get('practice-course-complete').expect.visible();
     expect(store.saved.size).toBe(lesson.length);
@@ -114,7 +111,6 @@ test('filter completed skill checks by assistance and reopen the chosen skill, e
   const ui = mountMenu(game, { progress: store.progress, viewport: phone });
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-find').tap();
     await ui.get('practice-course-complete').expect.visible();
     selectSyllabusControl(ui, 'Needs review');
@@ -153,7 +149,6 @@ test('castling after syllabus search completes the lesson when the board paints 
   const ui = mountMenu(chess, { progress: store.progress, afterPaint: true });
   try {
     await ui.launch();
-    await ui.get('game-choice-how-to-play').tap();
     await ui.get('practice-find').tap();
     await ui.get('practice-search').input('Castle');
     await ui.get('practice-lesson-5').tap();

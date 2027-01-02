@@ -36,7 +36,7 @@
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [board-game-arena.resume-prompt](../rivals/BOARD_GAME_ARENA.md#board-game-arenaresume-prompt) | 6 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 4 |
 | Configurable game setup | ahead | [present 4/5](../OURS.md#oursgame-setup-optionshearts) | [cardgames-io.game-setup-options.hearts](../rivals/CARDGAMES_IO.md#cardgames-iogame-setup-optionshearts) 3/5 | 6 |
-| One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [cardgames-io.setup-presets.hearts](../rivals/CARDGAMES_IO.md#cardgames-iosetup-presetshearts) 4/5 | 3 |
+| One-press presets | level | [present 4/5](../OURS.md#ourssetup-presets) | [cardgames-io.setup-presets.hearts](../rivals/CARDGAMES_IO.md#cardgames-iosetup-presetshearts) 4/5 | 3 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [cardgames-io.computer-opponent.hearts](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-opponenthearts) 3/5 | 6 |
 | Graded computer difficulty | unrated | [present 3/5](../OURS.md#ourscomputer-difficultyhearts) | [hearts-fiogonia.computer-difficulty.hearts](../rivals/HEARTS_FIOGONIA.md#hearts-fiogoniacomputer-difficultyhearts) | 3 |
 | Computer characters | incomplete | [partial 3/5](../OURS.md#ourscomputer-personalities) | [cardgames-io.computer-personalities.hearts](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-personalitieshearts) 4/5 | 5 |

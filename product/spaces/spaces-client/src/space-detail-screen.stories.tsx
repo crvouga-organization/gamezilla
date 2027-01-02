@@ -1,3 +1,5 @@
+import { capabilityIdsMap } from '@product/spaces-shared/capability';
+import type { SpaceModeDefinition } from '@product/spaces-shared/space-mode';
 import { Handles } from '@product/test-ids-shared/handles';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
@@ -13,12 +15,42 @@ import {
 import { spacesApp } from './space-app-story.example';
 import { SpaceDetailScreen } from './space-detail-screen';
 import { GameAreaExample } from './space-story-game-area.example';
-import { LAUNCHER_GAMES, launcherKey } from './spaces-story.example';
+import { LAUNCHER_GAMES } from './spaces-story.example';
 
 const LOADED = { timeout: 15_000 };
 
 const HOSTED: ExampleSpace = { ...MY_SPACE, guests: [JORDAN, MORGAN] };
 const JOINED: ExampleSpace = { ...GAME_NIGHT, guests: [MORGAN, AVERY] };
+
+const STORY_MODES: readonly SpaceModeDefinition[] = [
+  {
+    id: 'vs-bot',
+    order: 30,
+    group: 'play',
+    subject: 'automation',
+    label: () => 'Play a bot',
+    requiredCapabilities: ['vs-bot'],
+    Render: (props) => <GameAreaExample title={props.game.title} />,
+  },
+  {
+    id: 'vs-human',
+    order: 20,
+    group: 'play',
+    subject: 'friends',
+    label: () => 'Play with friends',
+    requiredCapabilities: ['vs-human'],
+    Render: (props) => <GameAreaExample title={props.game.title} />,
+  },
+  {
+    id: 'puzzle-library',
+    order: 40,
+    group: 'puzzles',
+    subject: 'archive',
+    label: () => 'Puzzle Packs',
+    requiredCapabilities: ['puzzle-packs'],
+    Render: (props) => <GameAreaExample title={props.game.title} />,
+  },
+];
 
 function inSpace(space: ExampleSpace, roomAnswers = true) {
   return spacesApp({
@@ -37,7 +69,10 @@ function inSpace(space: ExampleSpace, roomAnswers = true) {
       players: game.players ?? 1,
       bots: game.bots,
       actions: game.actions ?? [],
-      MainMenu: () => <GameAreaExample title={game.title} />,
+      capabilities: capabilityIdsMap(
+        (game.actions ?? []).map((action) => action.kind)
+      ),
+      modes: STORY_MODES,
     })),
   });
 }
@@ -52,8 +87,8 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The host's own space, open and ready for a game to be picked. */
-export const HostPicksAGame: Story = {
+/** The host's own space, open and ready for a mode to be picked. */
+export const HostPicksAMode: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const shown = await canvas.findByTestId(
@@ -62,14 +97,14 @@ export const HostPicksAGame: Story = {
       LOADED
     );
     await expect(shown).toBeVisible();
-    const game = await canvas.findByTestId(
-      Handles.gameMenu(launcherKey('Hearts')),
+    const mode = await canvas.findByTestId(
+      Handles.spaceMode('vs-bot'),
       undefined,
       LOADED
     );
-    await expect(game).toBeVisible();
-    await expect(game).toBeEnabled();
-    await expect(game).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(mode).toBeVisible();
+    await expect(mode).toBeEnabled();
+    await expect(mode).not.toHaveAttribute('aria-disabled', 'true');
   },
 };
 
@@ -89,11 +124,7 @@ export const OpeningTheRoom: Story = {
 
 async function openSpaceSheet(canvasElement: HTMLElement, button: string) {
   const canvas = within(canvasElement);
-  await canvas.findByTestId(
-    Handles.gameMenu(launcherKey('Hearts')),
-    undefined,
-    LOADED
-  );
+  await canvas.findByTestId(Handles.spaceMode('vs-bot'), undefined, LOADED);
   await userEvent.click(await canvas.findByTestId(button, undefined, LOADED));
   const shown = await within(document.body).findByRole(
     'dialog',

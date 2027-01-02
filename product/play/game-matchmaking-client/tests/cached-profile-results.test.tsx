@@ -125,7 +125,6 @@ function mode(players: number, name = 'Fleet') {
       id,
       name: () => name,
     },
-    MainMenu: () => null,
   };
 }
 

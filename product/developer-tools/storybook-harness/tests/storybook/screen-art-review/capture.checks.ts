@@ -13,8 +13,6 @@ const gameScreens = new Set([
   'games-shared-game-tile--motifs',
   'screens-space-home--host-choosing',
   'screens-space-home--guest-waiting',
-  'screens-game-home--with-puzzles-and-settings',
-  'screens-game-home--shared-choices',
   'screens-games-chess-puzzle--solving',
 ]);
 const navigationScreens = new Set([
@@ -28,7 +26,6 @@ const navigationScreens = new Set([
   'screens-space-join--unavailable',
   'screens-space-stopped--stopped',
   'screens-shell-not-found--not-found',
-  'screens-game-home--shared-choices',
 ]);
 const listScreens = new Set([
   'screens-settings-index--with-billing',
@@ -104,8 +101,6 @@ const extra = new Set([
   'screens-spaces-members--empty',
   'screens-spaces-share--empty',
   'screens-game-sessions-home--no-game-many-players',
-  'screens-game-home--with-puzzles-and-settings',
-  'screens-game-home--shared-choices',
   'screens-friends-list--empty',
   'screens-account-devices--empty',
   'screens-notifications-inbox--empty-archived',

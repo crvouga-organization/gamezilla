@@ -232,7 +232,7 @@ const switchId = 'space-use-this-device';
 async function control(owner: Player, follower: Player) {
   await follower.see(switchId);
   await owner.absent(switchId);
-  await owner.see(H.gameMenu('chess'));
+  await owner.see(H.spaceModes);
 }
 async function transfer(d: Director) {
   await authenticate(d, false, true);
@@ -460,7 +460,7 @@ export async function hostTwoSpaces(d: Director, prepare = open) {
     async () => {
       await a.hit(H.spaceStart);
       await a.see(H.spaceStop);
-      await a.see(H.gameMenu('chess'));
+      await a.see(H.spaceModes);
       expect(hostedId(a)).not.toBe(first);
       await a.absent(H.spacesHostingLimit);
       await a.absent(H.billingScreen);

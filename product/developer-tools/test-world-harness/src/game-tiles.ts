@@ -10,8 +10,35 @@ export function gameFamilyOf(s: ProductHarness, gameId: string): string {
   return registered?.rules.family ?? gameId;
 }
 
-export function gameTile(s: ProductHarness, gameId: string): string {
-  return Handles.gameMenu(gameFamilyOf(s, gameId));
+export function spaceModeTile(modeId: string): string {
+  return Handles.spaceMode(modeId);
+}
+
+export async function selectedSpaceGame(
+  ui: { get(testId: string): DriverNode },
+  family: string
+): Promise<boolean> {
+  return (
+    (await ui.get(Handles.spaceGameSelect).attribute('data-target')) === family
+  );
+}
+
+export async function selectSpaceGame(
+  ui: { get(testId: string): DriverNode },
+  family: string
+): Promise<boolean> {
+  const trigger = ui.get(Handles.spaceGameSelect);
+  if (!(await trigger.isVisible()) || (await selectedSpaceGame(ui, family)))
+    return false;
+  if (
+    (await trigger.attribute('disabled')) !== null ||
+    (await trigger.attribute('aria-disabled')) === 'true'
+  )
+    return false;
+  const option = ui.get(Handles.spaceGameOption(family));
+  if (!(await option.isVisible())) await trigger.tap();
+  await option.tap();
+  return true;
 }
 
 export async function chooseGameMode(
@@ -25,6 +52,21 @@ export async function chooseGameMode(
   if (!(await option.isVisible())) await trigger.tap();
   await option.tap();
   return true;
+}
+
+export async function chooseSpaceGameAndMode(
+  s: ProductHarness,
+  ui: { get(testId: string): DriverNode },
+  gameId: string
+): Promise<boolean> {
+  const family = gameFamilyOf(s, gameId);
+  if (await selectSpaceGame(ui, family)) return true;
+  if (
+    (await ui.get(Handles.spaceGameSelect).isVisible()) &&
+    !(await selectedSpaceGame(ui, family))
+  )
+    return true;
+  return chooseGameMode(ui, gameId);
 }
 
 export async function selectedSetupMode(
@@ -47,5 +89,34 @@ export async function setUpGameMode(
       return null;
     },
     { maxMs: 15_000, stepMs: 1, description: `the setup of ${gameId}` }
+  );
+}
+
+export async function setUpSpaceGame(
+  s: ProductHarness,
+  ui: { get(testId: string): DriverNode },
+  gameId: string
+): Promise<void> {
+  const family = gameFamilyOf(s, gameId);
+  await pollUntil(
+    s,
+    async () => {
+      const select = ui.get(Handles.spaceGameSelect);
+      if (
+        (await select.isVisible()) &&
+        !(await selectedSpaceGame(ui, family))
+      ) {
+        await selectSpaceGame(ui, family);
+        return null;
+      }
+      if (family !== gameId) {
+        if (!(await selectedSetupMode(ui, gameId))) {
+          await chooseGameMode(ui, gameId);
+          return null;
+        }
+      }
+      return true;
+    },
+    { maxMs: 15_000, stepMs: 1, description: `the game parameter ${gameId}` }
   );
 }

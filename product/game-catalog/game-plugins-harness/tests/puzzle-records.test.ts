@@ -156,9 +156,7 @@ test('Chess sprint and survival keep separate records across an app restart', as
   await shown(s, single);
   await s.apply(press, 'Game menu');
 
-  await (await s.read(actorUi, actor))
-    .get(Handles.gameChoices)
-    .expect.visible();
+  await (await s.read(actorUi, actor)).get(Handles.spaceModes).expect.visible();
   await s.apply(closePuzzleApp, actor);
   await s.apply(reopenPuzzleApp, actor, true);
   await openChessPuzzleChallenge(s, actor, 'puzzle-survival');

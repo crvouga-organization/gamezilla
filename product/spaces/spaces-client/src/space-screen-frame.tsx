@@ -2,6 +2,7 @@ import { DeferredFallback } from '@platform/async-client/deferred-component';
 import {
   Arrival,
   useArrivesAgain,
+  useStillArriving,
 } from '@platform/ui-semantic-client/semantic-arrival';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import {
@@ -31,6 +32,10 @@ function usePeopleChange(
 function SpaceWait(): JSX.Element {
   useArrivesAgain();
   return <Loading scope="page" dataSet={{ testid: Handles.spaceLoading }} />;
+}
+
+export function useSpaceArrivalHold(waiting: Accessor<boolean>): void {
+  useStillArriving(waiting, true);
 }
 
 export function SpaceScreenFrame(props: {

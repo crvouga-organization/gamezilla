@@ -236,13 +236,13 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Game catalog
 
-![Game picker inside a new space](../../docs/competitive-intelligence/images/ours-12fee830507fb107.webp)
+![Mode launcher inside a new space](../../docs/competitive-intelligence/images/ours-12fee830507fb107.webp)
 
-[ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog) Game picker inside a new space
+[ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog) Mode launcher inside a new space
 
-![Game picker on a phone](../../docs/competitive-intelligence/images/ours-503c48c3a5cc3261.webp)
+![Mode launcher on a phone](../../docs/competitive-intelligence/images/ours-503c48c3a5cc3261.webp)
 
-[ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog) Game picker on a phone
+[ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog) Mode launcher on a phone
 
 ![Catalog filters](../../docs/competitive-intelligence/images/board-game-arena-29d45a1b33f29d10.webp)
 
@@ -357,18 +357,6 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 [papergames.store.6532603630.screen-1](rivals/PAPERGAMES.md#papergamesstore6532603630screen-1) App home with games and shop offers
 
 ## Game home
-
-![Chess mode menu](../../docs/competitive-intelligence/images/ours-2b4268454ae4fe2d.webp)
-
-[ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) Chess mode menu
-
-![Quoridor menu on a phone](../../docs/competitive-intelligence/images/ours-e13d478831f1494b.webp)
-
-[ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) Quoridor menu on a phone
-
-![Sokoban menu](../../docs/competitive-intelligence/images/ours-6436feae4a0ad58e.webp)
-
-[ours.sokoban-puzzle-desktop.game-menu](OURS.md#ourssokoban-puzzle-desktopgame-menu) Sokoban menu
 
 ![battleship game page details](../../docs/competitive-intelligence/images/board-game-arena-5f6c1bc5076e1014.webp)
 
@@ -532,6 +520,10 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup) Chess setup against the computer
 
+![Choosing a game inside Play a bot](../../docs/competitive-intelligence/images/ours-2b4268454ae4fe2d.webp)
+
+[ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) Choosing a game inside Play a bot
+
 ![Chess setup on a phone](../../docs/competitive-intelligence/images/ours-7e6cdaeb521f33ac.webp)
 
 [ours.first-visit-phone.setup](OURS.md#oursfirst-visit-phonesetup) Chess setup on a phone
@@ -583,6 +575,10 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 ![Quoridor setup](../../docs/competitive-intelligence/images/ours-16684a383721965c.webp)
 
 [ours.quoridor-computer-desktop.setup](OURS.md#oursquoridor-computer-desktopsetup) Quoridor setup
+
+![Choosing Quoridor on a phone](../../docs/competitive-intelligence/images/ours-e13d478831f1494b.webp)
+
+[ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) Choosing Quoridor on a phone
 
 ![Quoridor setup on a phone](../../docs/competitive-intelligence/images/ours-68d67c2566b1e0c1.webp)
 
@@ -2009,6 +2005,10 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 ![Sokoban packs on a phone](../../docs/competitive-intelligence/images/ours-dc3eb0ad2998e9ad.webp)
 
 [ours.sokoban-phone.packs](OURS.md#ourssokoban-phonepacks) Sokoban packs on a phone
+
+![Choosing Sokoban inside Puzzle Packs](../../docs/competitive-intelligence/images/ours-6436feae4a0ad58e.webp)
+
+[ours.sokoban-puzzle-desktop.game-menu](OURS.md#ourssokoban-puzzle-desktopgame-menu) Choosing Sokoban inside Puzzle Packs
 
 ![Sokoban packs](../../docs/competitive-intelligence/images/ours-7f4042c2d5f65cd0.webp)
 

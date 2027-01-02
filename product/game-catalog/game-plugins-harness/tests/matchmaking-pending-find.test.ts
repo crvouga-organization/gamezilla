@@ -97,7 +97,7 @@ test('Stop before Find reaches the server keeps a waiting opponent unmatched aft
   const { games } = await s.read(storedMultiplayerSnapshot);
   expect(games).toHaveLength(0);
   expect(await s.read(waitingSearchCount)).toBe(1);
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 60_000);
 
 test.each(queues)(
@@ -106,7 +106,7 @@ test.each(queues)(
     await using s = await openConformanceHarness();
     const ui = await stopPendingFindAndReconnect(s, pool);
     await s.advanceTime(5_000);
-    await ui.get(Handles.gameChoices).expect.visible();
+    await ui.get(Handles.spaceModes).expect.visible();
     await s.apply(openFindingAnOpponent, actor, pool.gameId);
     const find = ui.get('multiplayer-find');
     await find.wait('enabled');

@@ -6,7 +6,7 @@ import {
   returnToGameOffered,
   seekOpponentOffered,
 } from '@product/game-matchmaking-harness/return-to-game';
-import { pickGame } from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import {
   attemptGoBackToGameChoice,
   pickGameOffered,
@@ -79,7 +79,12 @@ Given(
   async (w, actor: string) => {
     await w.s.apply(focusActor, actor);
     await w.s.apply(attemptGoBackToGameChoice, actor, gameOf(w).shared.id);
-    await w.s.apply(pickGame, actor, anotherGame(w, 'matchmaking').shared.id);
+    await w.s.apply(
+      openSpaceMode,
+      actor,
+      'vs-human',
+      anotherGame(w, 'matchmaking').shared.id
+    );
   }
 );
 

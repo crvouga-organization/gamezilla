@@ -37,7 +37,6 @@ test('a client defineGameClient did not make is refused at type checking and by 
   const handBuilt = {
     id: 'race',
     title: 'Race',
-    MainMenu: () => null,
     presentation: defined.presentation,
   };
 

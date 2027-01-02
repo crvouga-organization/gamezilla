@@ -11,14 +11,14 @@ export const competitorScreens: readonly CompetitorScreen[] = [
   {
     screenshot: 'chess-com-ada7880e4a9b7090.webp',
     label: 'Chess.com play menu',
-    story: 'screens-game-home--with-puzzles-and-settings',
-    storyTitle: 'Screens/Space/Game home/Home · With puzzles and settings',
+    story: 'screens-space-home--host-choosing',
+    storyTitle: 'Screens/Space/Space home · Host choosing',
   },
   {
     screenshot: 'chess-com-1f8f38c8ca473af7.webp',
     label: 'Chess.com play menu, more open',
-    story: 'screens-game-home--shared-choices',
-    storyTitle: 'Screens/Space/Game home/Home · Shared choices',
+    story: 'screens-space-home--host-choosing',
+    storyTitle: 'Screens/Space/Space home · Host choosing',
   },
   {
     screenshot: 'chess-com-69b1daa29656156a.webp',

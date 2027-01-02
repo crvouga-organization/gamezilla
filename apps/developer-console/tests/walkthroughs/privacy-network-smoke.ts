@@ -41,8 +41,8 @@ async function recordNetwork(context: BrowserContext, stack: Stack) {
 async function visit(page: Page, web: string) {
   await page.goto(web);
   await page.getByTestId('space-start').click();
-  await page.getByTestId('game-menu-chess').click();
-  await expect(page.getByTestId('game-choice-multiplayer')).toBeVisible();
+  await page.getByTestId('space-mode-multiplayer').click();
+  await expect(page.getByTestId('space-game-select')).toBeVisible();
   for (const [path, control] of [
     ['/search', 'search-input'],
     ['/notifications', 'permission-denial'],

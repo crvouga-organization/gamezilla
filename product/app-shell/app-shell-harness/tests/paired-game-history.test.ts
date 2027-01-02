@@ -13,10 +13,7 @@ import {
 import { requestGameOpponent } from '@product/game-matchmaking-harness/multiplayer-search-ui';
 import { seekGameOpponentInLocalSpace } from '@product/game-matchmaking-harness/opponent-seeking';
 import { returnToGame } from '@product/game-matchmaking-harness/return-to-game';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import {
@@ -34,14 +31,18 @@ async function aliceDemand(s: OpenHarness) {
   return present(env.serverDemand, 'Alice’s connection demand');
 }
 
-async function readHistory(s: OpenHarness) {
-  await s.apply(openGameChoice, 'alice', 'history');
+async function observeHistory(s: OpenHarness) {
   const ui = await s.read(actorUi, 'alice');
   const history = ui.get('game-history-statistics');
   const go = ui.get('return-to-game-go');
   await history.expect.visible();
   expect(await go.isVisible()).toBe(false);
   return { ui, history, go };
+}
+
+async function readHistory(s: OpenHarness) {
+  await s.apply(openSpaceMode, 'alice', 'history', 'chess');
+  return observeHistory(s);
 }
 
 async function acceptedSearch(s: OpenHarness) {
@@ -68,16 +69,15 @@ async function searchThenRead(
 ) {
   if (guest) await s.apply(startSpace, 'alice');
   else await startSignedInPersonalSpace(s);
-  await s.apply(pickGame, 'alice', 'connect-four');
-  await s.apply(openGameChoice, 'alice', 'multiplayer');
+  await s.apply(openSpaceMode, 'alice', 'multiplayer', 'connect-four');
   await s.apply(requestGameOpponent, 'alice', clock);
   expect((await s.read(playerIdentityOf, 'alice'))?.isAnon).toBe(guest);
   const searchId = await acceptedSearch(s);
 
   const space = present(await s.read(shownSpaceLink, 'alice'), 'Alice’s space');
-  const chess = new URLSearchParams({ game: 'chess' });
+  const chess = new URLSearchParams({ mode: 'history', game: 'chess' });
   await s.apply(openAddress, 'alice', `${space}?${chess.toString()}`);
-  const view = await readHistory(s);
+  const view = await observeHistory(s);
   if (!guest)
     expect(await s.read(isInSpaceOnlyItsDeviceKnows, 'alice')).toBe(true);
   return { ...view, searchId };
@@ -152,7 +152,6 @@ test('a missed opening turn removes Return and releases the connection while His
 test('an idle personal space keeps no live connection', async () => {
   await using s = await openHarness({ mode: 'fast', seed: 1 });
   await startSignedInPersonalSpace(s);
-  await s.apply(pickGame, 'alice', 'chess');
   await readHistory(s);
   expect((await aliceDemand(s)).needsLiveSocket()).toBe(false);
 }, 120_000);
@@ -162,7 +161,6 @@ test('a shared space receives the match on its existing connection', async () =>
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(startSpace, 'alice');
   present(await s.read(readSpaceLink, 'alice'), 'a shared space');
-  await s.apply(pickGame, 'alice', 'chess');
   const { history, go } = await readHistory(s);
   const demand = await aliceDemand(s);
   expect(demand.needsLiveSocket()).toBe(true);

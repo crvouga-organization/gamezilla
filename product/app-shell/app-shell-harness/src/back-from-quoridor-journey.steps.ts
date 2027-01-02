@@ -56,7 +56,7 @@ When('Alice returns from the Classic Quoridor setup', (w) =>
 
 Then("Alice sees the game's choices in the same space", async (w) => {
   await w.journey.act('observeGameChoices', async (ui) => {
-    await expectVisible(ui, Handles.gameChoices);
+    await expectVisible(ui, Handles.spaceModes);
     await ui
       .get('game-session-start')
       .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });

@@ -115,7 +115,7 @@ test('Back on a live socket ignores a successful late preparation reply', async 
   await s.never(waitingSearchCount, { forMs: VISIT_MS, stepMs: 500 });
   await expectNoTicket(s, socket.ownerId);
   expect(socket.steps()).toEqual(['prepare']);
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);
 
 test('sync.m preparation delivered after disconnect and Back cannot pair or renew', async () => {
@@ -135,7 +135,7 @@ test('sync.m preparation delivered after disconnect and Back cannot pair or rene
   await ui.get('multiplayer-error').expect.visible();
   await ui.get('multiplayer-find').expect.visible();
   await s.apply(tap, Handles.navBack);
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
   socket.release();
   await socket.verdict('prepare');
   expect(await s.read(waitingSearchCount)).toBe(0);
@@ -149,7 +149,7 @@ test('sync.m preparation delivered after disconnect and Back cannot pair or rene
   expect(resumed.steps()).toEqual([]);
   expect((await s.read(storedMultiplayerSnapshot)).games).toHaveLength(0);
   expect(await s.read(waitingSearchCount)).toBe(1);
-  await ui.get(Handles.gameChoices).expect.visible();
+  await ui.get(Handles.spaceModes).expect.visible();
 }, 120_000);
 
 test('an activation arriving after an exact Stop on the reconnected socket cannot start a wait', async () => {

@@ -36,7 +36,7 @@
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 5 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 7 |
 | Configurable game setup | level | [present 4/5](../OURS.md#oursgame-setup-optionsconnect-four) | [papergames.game-setup-options](../rivals/PAPERGAMES.md#papergamesgame-setup-options) 4/5 | 5 |
-| One-press presets | ahead | [partial 4/5](../OURS.md#ourssetup-presets) | [papergames.setup-presets](../rivals/PAPERGAMES.md#papergamessetup-presets) 3/5 | 2 |
+| One-press presets | ahead | [present 4/5](../OURS.md#ourssetup-presets) | [papergames.setup-presets](../rivals/PAPERGAMES.md#papergamessetup-presets) 3/5 | 2 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [papergames.computer-opponent.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-opponentconnect-four) 3/5 | 7 |
 | Graded computer difficulty | ahead | [present 4/5](../OURS.md#ourscomputer-difficultyconnect-four) | [papergames.computer-difficulty.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-difficultyconnect-four) 3/5 | 3 |
 | Computer characters | unrated | [partial 3/5](../OURS.md#ourscomputer-personalities) | [papergames.computer-personalities](../rivals/PAPERGAMES.md#papergamescomputer-personalities) | 2 |

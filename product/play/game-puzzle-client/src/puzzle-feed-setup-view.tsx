@@ -14,6 +14,7 @@ import {
   Preparation,
   PreparationStep,
 } from '@product/game-ui-client/game-menu-screen';
+import { SpaceGameSelect } from '@product/spaces-client/game-setup-mode';
 import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { Handles } from '@product/test-ids-shared/handles';
 
@@ -257,6 +258,7 @@ export function PuzzleFeedSetupView(
           }
         >
           <Section purpose="directory">
+            <SpaceGameSelect />
             <StatusState setup={props} />
 
             <PuzzleFeedSettingsView feed={props.feed} />

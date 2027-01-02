@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import { pickGame } from '@product/game-session-harness/game-navigation';
+import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import {
   returnToOwnSpace,
   startSpace,
@@ -26,9 +26,8 @@ test('a signed-in player can finish a hinted skill check unaided from the review
   const lesson = 'practice-lesson-9';
   await s.apply(signInWithGoogle, actor);
   await s.apply(startSpace, actor);
-  await s.apply(pickGame, actor, game);
+  await s.apply(openSpaceMode, actor, 'classroom', game);
   const ui = await s.read(actorUi, actor);
-  await ui.get('game-choice-how-to-play').tap();
   await ui.get(lesson).tap();
   await ui.get('practice-hint').tap();
   await finishLesson(ui);
@@ -42,11 +41,9 @@ test('a signed-in player can finish a hinted skill check unaided from the review
   await s.apply(returnToOwnSpace, actor);
   const reopened = await s.read(actorUi, actor);
   await s.advanceTime(1000);
-  if (await reopened.get(Handles.gameMenu(game)).isVisible())
-    await reopened.get(Handles.gameMenu(game)).tap();
+  if (await reopened.get(Handles.spaceModes).isVisible())
+    await s.apply(openSpaceMode, actor, 'classroom', game);
   await s.advanceTime(500);
-  if (!(await reopened.get(lesson).isVisible()))
-    await reopened.get('game-choice-how-to-play').tap();
   await reopened.get(lesson).expect.text('Review again', { exact: false });
   await reopened.get('practice-find').tap();
   await reopened.get('practice-search').input('Edge');

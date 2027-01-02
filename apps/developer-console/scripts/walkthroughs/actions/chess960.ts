@@ -3,7 +3,7 @@ import {
   playGameSessionE4,
 } from '@product/app-shell-harness/game-session-journey';
 import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
-import { Handles as H } from '@product/test-ids-shared/handles';
+import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
 import type { Director } from '@product/walkthrough-harness/director';
 import { reviewBot, session } from './sessions';
 import { hosting } from './variants';
@@ -16,7 +16,7 @@ async function chess960AgainstBot(d: Director) {
     'Choose Chess960 for a game against the computer',
     'The setup says what the choice changes before the game starts',
     async () => {
-      await a.hit(H.gameMenu('chess'), H.gameChoice('vs-bot'));
+      await openGameSetupInSpace(a.ui, 'chess', 'vs-bot');
       await a.hit('play-bots-settings', 'game-session-option-rules-chess960');
       await a.see('game-session-option-rules-summary', 'Shuffled back row');
     }

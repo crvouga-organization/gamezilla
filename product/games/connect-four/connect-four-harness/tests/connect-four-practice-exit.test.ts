@@ -4,8 +4,7 @@ import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
 import { connectFourRules } from '@product/connect-four-shared/connect-four-rules';
 import {
   goBackInGame,
-  openGameChoice,
-  pickGame,
+  openSpaceMode,
 } from '@product/game-session-harness/game-navigation';
 import {
   gameHistoryReviewPosition,
@@ -14,6 +13,7 @@ import {
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { leaveToGameChoice } from '@product/game-session-harness/space-game-choice';
 import { actorUi } from '@product/test-world-harness/actor-ui';
+import { spaceModeTile } from '@product/test-world-harness/game-tiles';
 import { openHarness } from './open-connect-four-harness';
 
 test('Connect Four practice returns to the game menu or the selected replay move', async () => {
@@ -21,12 +21,11 @@ test('Connect Four practice returns to the game menu or the selected replay move
   const history = CONNECT_FOUR_PLAYABLE.fixtures.firstSideVictory;
   await s.apply(establishGameSession, 'connect-four', { history });
   await s.apply(leaveToGameChoice, 'alice', 'connect-four');
-  await s.apply(pickGame, 'alice', 'connect-four');
   const ui = await s.read(actorUi, 'alice');
-  const choice = ui.get('game-choice-study');
+  const choice = ui.get(spaceModeTile('study'));
   const exit = ui.get('rematch-exit');
   const board = ui.get('rematch-board');
-  await s.apply(openGameChoice, 'alice', 'study');
+  await s.apply(openSpaceMode, 'alice', 'study', 'connect-four');
   await board.expect.visible();
   await ui.get('rematch-board-column-4').tap();
   await s.advanceTime(600);
@@ -39,7 +38,7 @@ test('Connect Four practice returns to the game menu or the selected replay move
   await s.apply(goBackInGame, 'alice');
   await choice.expect.visible();
 
-  await s.apply(openGameChoice, 'alice', 'history');
+  await s.apply(openSpaceMode, 'alice', 'history', 'connect-four');
   await s.apply(openGameHistoryRecord, 'alice');
   const practiceFromHistory = async (ply: number) => {
     const selected = connectFourRules.replay(history, ply);
