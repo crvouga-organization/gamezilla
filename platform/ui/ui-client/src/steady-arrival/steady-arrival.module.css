@@ -1,0 +1,11 @@
+.arrival {
+  position: relative;
+}
+.screen[data-arrived="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.cover {
+  position: absolute;
+  inset: 0;
+}

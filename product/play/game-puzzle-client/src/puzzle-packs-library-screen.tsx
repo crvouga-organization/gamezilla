@@ -1,5 +1,6 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
+import { useStillArriving } from '@platform/ui-semantic-client/semantic-arrival';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import {
@@ -382,6 +383,7 @@ function useLibraryHome(props: PuzzlePacksLibraryScreenProps) {
     libraryPacksWithRoom(lists.bundled(), props.room)
   );
   const { openEdition, player, resume } = usePackActions(props, lists);
+  useStillArriving(() => player.starting() !== null);
   useQuickPuzzle({
     first: () => lists.bundled()[0]?.id,
     waiting: () => data.isLoading() || data.isFetching(),

@@ -220,6 +220,7 @@
     "./state-block": "./src/state-block/index.tsx",
     "./status-dot": "./src/status-dot/index.tsx",
     "./status-icon-slot": "./src/status-icon-slot/index.tsx",
+    "./steady-arrival": "./src/steady-arrival/index.tsx",
     "./step-track": "./src/step-track/index.tsx",
     "./story-time": "./storybook/fixtures/story-time.ts",
     "./success-state": "./src/success-state/index.tsx",

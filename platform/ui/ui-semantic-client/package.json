@@ -8,6 +8,7 @@
   "type": "module",
   "exports": {
     "./semantic-action": "./src/semantic-action.tsx",
+    "./semantic-arrival": "./src/semantic-arrival.tsx",
     "./semantic-collection": "./src/semantic-collection.tsx",
     "./semantic-content": "./src/semantic-content.tsx",
     "./semantic-failure": "./src/semantic-failure.ts",

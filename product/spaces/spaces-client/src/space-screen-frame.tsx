@@ -1,4 +1,8 @@
 import { DeferredFallback } from '@platform/async-client/deferred-component';
+import {
+  Arrival,
+  useArrivesAgain,
+} from '@platform/ui-semantic-client/semantic-arrival';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import {
   AfterOpening,
@@ -24,6 +28,11 @@ function usePeopleChange(
   });
 }
 
+function SpaceWait(): JSX.Element {
+  useArrivesAgain();
+  return <Loading scope="page" dataSet={{ testid: Handles.spaceLoading }} />;
+}
+
 export function SpaceScreenFrame(props: {
   readonly children: JSX.Element;
   /** Not yet known whether the viewer is in the space. */
@@ -31,10 +40,6 @@ export function SpaceScreenFrame(props: {
 }): JSX.Element {
   const chrome = useSpaceScreenChrome();
   const change = usePeopleChange(() => chrome.activity);
-  const spinner = createMemo(
-    () => <Loading scope="page" dataSet={{ testid: Handles.spaceLoading }} />,
-    { lazy: true }
-  );
   return (
     <SpaceVisit
       arriving={props.arriving}
@@ -44,11 +49,13 @@ export function SpaceScreenFrame(props: {
     >
       <AfterOpening>
         <DeferredFallback value={null}>
-          <Suspense fallback={spinner()}>
-            <Show when={chrome.status === 'ready'} fallback={spinner()}>
-              {props.children}
-            </Show>
-          </Suspense>
+          <Arrival>
+            <Suspense fallback={<SpaceWait />}>
+              <Show when={chrome.status === 'ready'} fallback={<SpaceWait />}>
+                {props.children}
+              </Show>
+            </Suspense>
+          </Arrival>
         </DeferredFallback>
       </AfterOpening>
     </SpaceVisit>
