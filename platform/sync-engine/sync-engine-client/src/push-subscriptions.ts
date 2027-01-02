@@ -146,12 +146,14 @@ export function parsePush(data: unknown): PushMessage | null {
   if (!isRecord(data)) return null;
   const pushSeq = data['pushSeq'];
   if (typeof pushSeq !== 'string' || pushSeq.length === 0) return null;
+  const coversFromPushSeq = parseCheckpoint(data['coversFromPushSeq']);
   const tables = parsePushTables(data['tables']);
   const rows = parsePushRows(data['rows']);
   const optimistic = parseOptimistic(data['optimistic']);
   const checkpoint = parseCheckpoint(data['checkpoint']);
   return {
     pushSeq,
+    ...(coversFromPushSeq !== undefined ? { coversFromPushSeq } : {}),
     ...(optimistic !== undefined ? { optimistic } : {}),
     ...(tables !== undefined ? { tables } : {}),
     ...(rows !== undefined ? { rows } : {}),

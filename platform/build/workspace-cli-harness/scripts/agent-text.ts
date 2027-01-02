@@ -46,6 +46,7 @@ export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'docs/BROWSER.md': 8192,
   'docs/LANGUAGES.md': 3072,
   'docs/COST_AND_SYNC.md': 6144,
+  'docs/COST_ROADMAP_PROGRESS.md': 16384,
   'docs/MONETIZATION_STRATEGY.md': 11264,
   'docs/GAME_FILES.md': 3584,
   'docs/CLIENT_WORKERS.md': 24576,
