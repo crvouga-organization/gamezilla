@@ -321,6 +321,7 @@ export async function resolvePgStatStatementsRelation(
 
 const PROVIDER_CONTROL_PLANE_ROLE = 'pscale_admin';
 
+/** One row per query: Postgres counts each role that runs it apart. */
 export function statementHygieneQuery(
   relation: string
 ): Sql<StatementHygieneRow> {
@@ -330,18 +331,19 @@ export function statementHygieneQuery(
     )
     SELECT
       s.queryid::text AS query_id,
-      s.query,
-      s.calls,
-      s.total_exec_time AS total_exec_ms,
-      s.mean_exec_time AS mean_exec_ms,
-      s.rows
+      min(s.query) AS query,
+      sum(s.calls)::bigint AS calls,
+      sum(s.total_exec_time) AS total_exec_ms,
+      sum(s.total_exec_time) / greatest(sum(s.calls), 1)::float8 AS mean_exec_ms,
+      sum(s.rows)::bigint AS rows
     FROM ${raw(relation)} s
     JOIN current_db d ON d.oid = s.dbid
     WHERE s.query NOT LIKE '%pg_stat_statements%'
       AND s.userid NOT IN (
         SELECT oid FROM pg_roles WHERE rolname = ${PROVIDER_CONTROL_PLANE_ROLE}
       )
-    ORDER BY s.total_exec_time DESC
+    GROUP BY s.queryid
+    ORDER BY total_exec_ms DESC
     LIMIT 200
   `;
 }

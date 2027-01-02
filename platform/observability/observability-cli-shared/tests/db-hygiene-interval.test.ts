@@ -89,3 +89,34 @@ test('hourly performance still fails a live query that stayed slow in the last i
     'dominant_slow_query'
   );
 });
+
+// Postgres keeps one count per role. A job that moved to another role left its
+// old count behind, and the check took the new role's count from it.
+test('a retired query stays quiet when another role still runs it a little', () => {
+  const query = {
+    query_id: '423',
+    query: 'SELECT id FROM chess_puzzles',
+    mean_exec_ms: 12.7,
+  };
+  const retired = {
+    ...query,
+    calls: 20_448,
+    total_exec_ms: 258_881,
+    rows: 20_448,
+  };
+  const live = { ...query, calls: 288, total_exec_ms: 3_700, rows: 288 };
+  const more = { ...query, calls: 432, total_exec_ms: 5_550, rows: 432 };
+  const recent = snapshotWithRecentStatements(
+    snapshot([retired, more, BACKGROUND]),
+    [retired, live, BACKGROUND]
+  );
+  expect(recent.statements).toHaveLength(1);
+  expect(recent.statements[0]).toMatchObject({
+    query_id: '423',
+    calls: 144,
+    total_exec_ms: 1_850,
+  });
+  expect(evaluateDbHygiene(recent, PERFORMANCE_DB_HYGIENE_THRESHOLDS).ok).toBe(
+    true
+  );
+});
