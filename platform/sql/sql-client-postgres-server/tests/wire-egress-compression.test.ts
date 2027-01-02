@@ -183,3 +183,48 @@ test('columnar multi-row encoding in withPostgresReadBatching hydrates exact row
     await raw.disconnect();
   }
 });
+
+test('coalesced transaction CASE expressions keep matching json types (no jsonb/json mismatch)', async () => {
+  const raw = await openDb();
+  const executedSql: string[] = [];
+  const spyDb: SqlClient = {
+    ...('dbScope' in raw && raw.dbScope !== undefined
+      ? { dbScope: raw.dbScope }
+      : {}),
+    connect: () => raw.connect(),
+    disconnect: () => raw.disconnect(),
+    prepare: (q) => raw.prepare(q),
+    query: (q) => {
+      executedSql.push(q.sql);
+      return raw.query(q);
+    },
+    run: (q) => raw.run(q),
+    transaction: (fn, mode) => raw.transaction(fn, mode),
+  };
+  try {
+    const batched = withPostgresTransactionBatching(spyDb, {
+      inTransaction: true,
+    });
+    const [inserted, readBack] = await Promise.all([
+      batched.query(sql<{ readonly id: string; readonly label: string | null }>`
+        INSERT INTO other (id, label)
+        VALUES (${'o1'}, ${'a'}), (${'o2'}, ${null})
+        RETURNING id, label
+      `),
+      batched.query(sql<{ readonly id: string }>`SELECT id FROM games`),
+    ]);
+    expect(inserted).toEqual([
+      { id: 'o1', label: 'a' },
+      { id: 'o2', label: null },
+    ]);
+    expect(readBack).toEqual([]);
+    const combined = executedSql.find((text) =>
+      text.includes('json_build_object')
+    );
+    expect(combined).toBeDefined();
+    expect(combined).not.toContain('jsonb_agg');
+    expect(combined).toContain('json_agg(_r)');
+  } finally {
+    await raw.disconnect();
+  }
+});
