@@ -93,6 +93,15 @@ export class KvImplInMemory implements Kv {
     });
   }
 
+  sizes(): ReadonlyMap<string, number> {
+    return new Map(
+      [...this.map].map(([key, value]) => [
+        key,
+        key.length + JSON.stringify(value).length,
+      ])
+    );
+  }
+
   async tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T> {
     return this.enqueue(async () => {
       const tx = new KvImplInMemoryTx(this.map);

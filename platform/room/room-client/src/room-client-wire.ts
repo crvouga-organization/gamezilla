@@ -2,6 +2,7 @@ import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { MAX_CLIENT_FRAME_BYTES } from '@platform/room-shared/bounds';
 import { cacheWasInvalidated } from '@platform/room-shared/cache-invalidation';
+import type { ClientRoomStorage } from '@platform/room-shared/core-storage';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
   LogEntry,
@@ -283,6 +284,15 @@ export function connectTransport(
     resolve(transport.connect());
   });
   void connecting.catch((err: unknown) => {
+    onError?.(err instanceof Error ? err : new Error(String(err)));
+  });
+}
+
+export function freeSpaceOnDevice(
+  storage: ClientRoomStorage,
+  onError: ((err: RoomError | Error) => void) | undefined
+): void {
+  void storage.freeSpace?.().catch((err: unknown) => {
     onError?.(err instanceof Error ? err : new Error(String(err)));
   });
 }

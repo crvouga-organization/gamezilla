@@ -14,5 +14,7 @@ export interface Kv {
 
   tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T>;
 
+  sizes?(): ReadonlyMap<string, number>;
+
   onChangeElsewhere?(key: Keyword, hear: () => void): () => void;
 }

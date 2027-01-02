@@ -58,6 +58,7 @@ import {
   commandFrame,
   commandFrames,
   connectTransport,
+  freeSpaceOnDevice,
   syncFrame,
 } from './room-client-wire';
 import { RoomInbox } from './room-inbox';
@@ -90,6 +91,7 @@ export class RoomClient<
     r.captureStatus();
     r.attachTransport();
     connectTransport(config.transport, config.onError);
+    freeSpaceOnDevice(config.storage, config.onError);
     return r;
   }
 
