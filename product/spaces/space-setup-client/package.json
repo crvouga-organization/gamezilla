@@ -1,0 +1,35 @@
+{
+  "name": "@product/space-setup-client",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "type": "module",
+  "exports": {
+    "./space-game-fit": "./src/space-game-fit.ts",
+    "./space-setup-template": "./src/space-setup-template/index.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@product/game-ui-client": "workspace:*",
+    "@product/space-ui-client": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "gameNames": true,
+  "language": "typescript"
+}

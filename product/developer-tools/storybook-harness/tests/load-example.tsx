@@ -7,11 +7,16 @@ import {
 import { spaceStoryViewpoint } from '@product/space-ui-client/fixtures/space-story-viewpoint';
 import type { Component } from 'solid-js';
 
-const spaceUi = workspaceByName(
-  readWorkspaces(findWorkspaceRoot(import.meta.dirname)),
-  '@product/space-ui-client'
+const workspaces = readWorkspaces(findWorkspaceRoot(import.meta.dirname));
+const spaceSources = new Set(
+  ['@product/space-setup-client', '@product/space-ui-client'].map(
+    (name) =>
+      new URL(
+        'src/',
+        pathToFileURL(workspaceByName(workspaces, name).directory + '/')
+      ).href
+  )
 );
-const spaceUiSources = new URL('src/', pathToFileURL(spaceUi.directory + '/'));
 
 function isExampleModule(value: unknown): value is { default: Component } {
   return (
@@ -26,7 +31,7 @@ export async function loadExample(file: string, root: URL): Promise<Component> {
   const loaded: unknown = await import(new URL(file, root).href);
   if (!isExampleModule(loaded))
     throw new Error(`${file} has no default component export`);
-  if (root.href !== spaceUiSources.href) return loaded.default;
+  if (!spaceSources.has(root.href)) return loaded.default;
 
   const args = {
     viewpoint: spaceStoryViewpoint('host'),

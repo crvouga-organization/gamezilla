@@ -11,6 +11,7 @@ export const PRODUCT_COMPONENT_PACKAGES: ReadonlySet<string> = new Set([
   '@product/hearts-board-client',
   '@product/quoridor-board-client',
   '@product/sokoban-board-client',
+  '@product/space-setup-client',
   '@product/space-ui-client',
   '@product/turn-game-client',
   '@product/ui-records-client',

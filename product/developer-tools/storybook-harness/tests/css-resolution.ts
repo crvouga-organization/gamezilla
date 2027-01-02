@@ -31,6 +31,7 @@ export const DESIGN_SYSTEM_PACKAGES = [
   '@product/game-companion-client',
   '@product/game-ui-client',
   '@product/game-board-ui-client',
+  '@product/space-setup-client',
   '@product/space-ui-client',
   '@product/chess-board-client',
   '@product/hearts-board-client',

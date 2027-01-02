@@ -113,6 +113,7 @@ const privateSourceOwners = [
   'platform/ui/ui-client',
   'product/play/game-ui-client',
   'product/play/game-board-ui-client',
+  'product/spaces/space-setup-client',
   'product/spaces/space-ui-client',
 ].map((path) => ownerOf(path));
 const singleEntryOwners = [

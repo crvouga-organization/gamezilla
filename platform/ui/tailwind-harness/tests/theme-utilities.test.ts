@@ -81,6 +81,7 @@ test('application code cannot contribute utilities to the renderer', async () =>
     '@product/hearts-board-client',
     '@product/quoridor-board-client',
     '@product/sokoban-board-client',
+    '@product/space-setup-client',
     '@product/space-ui-client',
     '@product/turn-game-client',
     '@product/ui-records-client',

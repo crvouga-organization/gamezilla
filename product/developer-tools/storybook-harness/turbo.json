@@ -120,8 +120,8 @@
         "$TURBO_ROOT$/product/search/search-client/src/**/*.example.tsx",
         "$TURBO_ROOT$/product/search/{search-client,user-search-client}/src/**/*.stories.tsx",
         "$TURBO_ROOT$/product/spaces/space-ui-client/storybook/**",
-        "$TURBO_ROOT$/product/spaces/{collab-ui-client,space-ui-client,spaces-client}/src/**/*.stories.tsx",
-        "$TURBO_ROOT$/product/spaces/{space-ui-client,spaces-client}/src/**/*.example.tsx"
+        "$TURBO_ROOT$/product/spaces/{collab-ui-client,space-setup-client,space-ui-client,spaces-client}/src/**/*.stories.tsx",
+        "$TURBO_ROOT$/product/spaces/{space-setup-client,space-ui-client,spaces-client}/src/**/*.example.tsx"
       ],
       "outputs": [".cache/storybook/**"]
     },

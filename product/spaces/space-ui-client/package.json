@@ -17,7 +17,6 @@
     "./fixtures/space-example-word-tiles": "./storybook/fixtures/space-example-word-tiles.tsx",
     "./fixtures/space-story-globals": "./storybook/fixtures/space-story-globals.ts",
     "./fixtures/space-story-viewpoint": "./storybook/fixtures/space-story-viewpoint.ts",
-    "./space-game-fit": "./src/space-game-fit.ts",
     "./space-in-game-template": "./src/space-in-game-template/index.tsx",
     "./space-in-game-template/space-in-game-template.example": "./src/space-in-game-template/space-in-game-template.example.tsx",
     "./space-in-game-template/space-in-game-template.stories": "./src/space-in-game-template/space-in-game-template.stories.tsx",
@@ -25,15 +24,14 @@
     "./space-people-row": "./src/space-people-row/index.tsx",
     "./space-person-actions": "./src/space-person-actions.ts",
     "./space-person-menu/space-people": "./src/space-person-menu/space-people.tsx",
-    "./space-setup-template": "./src/space-setup-template/index.tsx",
     "./space-shell": "./src/space-shell/index.tsx",
     "./space-stage-template": "./src/space-stage-template/index.tsx",
     "./space-types": "./src/space-types.tsx",
     "./testing": "./tests/visit-context.tsx",
-    "./visit": "./src/visit.tsx",
     "./testing/examples/launcher-games": "./storybook/fixtures/launcher-games.ts",
     "./testing/examples/space-story-globals": "./storybook/fixtures/space-story-globals.ts",
-    "./testing/examples/space-story-viewpoint": "./storybook/fixtures/space-story-viewpoint.ts"
+    "./testing/examples/space-story-viewpoint": "./storybook/fixtures/space-story-viewpoint.ts",
+    "./visit": "./src/visit.tsx"
   },
   "scripts": {
     "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",

@@ -1,21 +1,21 @@
-import { SpaceSetupTemplate } from '@product/space-ui-client/space-setup-template';
-import type { JSX } from '@solidjs/web';
-import { createMemo } from 'solid-js';
+import { SpaceSetupTemplate } from '@product/space-setup-client/space-setup-template';
 import {
   SpaceExampleFrame,
   type SpaceExampleSpies,
   spaceExampleChrome,
-} from '../../storybook/fixtures/space-example-frame';
+} from '@product/space-ui-client/fixtures/space-example-frame';
 import {
   type SpaceExampleGameKey,
   spaceExampleBots,
   spaceExampleGame,
-} from '../../storybook/fixtures/space-example-games';
+} from '@product/space-ui-client/fixtures/space-example-games';
 import {
   SPACE_EXAMPLE_HOST_NAME,
   spaceExamplePeople,
-} from '../../storybook/fixtures/space-example-people';
-import type { SpaceStoryViewpoint } from '../../storybook/fixtures/space-story-viewpoint';
+} from '@product/space-ui-client/fixtures/space-example-people';
+import type { SpaceStoryViewpoint } from '@product/space-ui-client/fixtures/space-story-viewpoint';
+import type { JSX } from '@solidjs/web';
+import { createMemo } from 'solid-js';
 
 export type SpaceSetupTemplateExampleProps = SpaceExampleSpies & {
   game: SpaceExampleGameKey;

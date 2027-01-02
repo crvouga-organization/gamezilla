@@ -17,6 +17,7 @@ const COVERED_PACKAGES = [
   '@platform/ui-client',
   '@product/game-companion-client',
   '@product/game-ui-client',
+  '@product/space-setup-client',
   '@product/space-ui-client',
   '@product/game-board-ui-client',
   '@product/battleship-board-client',

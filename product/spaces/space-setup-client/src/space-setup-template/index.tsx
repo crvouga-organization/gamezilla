@@ -4,10 +4,17 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameOptionField } from '@product/game-ui-client/game-option-field';
 import { GamePicture } from '@product/game-ui-client/game-tile';
+import {
+  type SpaceScreenChrome,
+  SpaceShell,
+} from '@product/space-ui-client/space-shell';
+import type {
+  SpaceGame,
+  SpacePerson,
+  SpaceViewerCan,
+} from '@product/space-ui-client/space-types';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import { type SpaceScreenChrome, SpaceShell } from '../space-shell/index';
-import type { SpaceGame, SpacePerson, SpaceViewerCan } from '../space-types';
 import styles from './space-setup-template.module.css';
 
 export type SpaceSetupTemplateProps = SpaceScreenChrome & {

@@ -181,6 +181,7 @@ const fixtureRoots = [
   '../../../play/game-ui-client/src/',
   '../../../play/game-board-ui-client/src/',
   '../../../spaces/space-ui-client/src/',
+  '../../../spaces/space-setup-client/src/',
 ].map((path) => new URL(path, import.meta.url));
 const fixtures = fixtureRoots
   .flatMap((root) =>

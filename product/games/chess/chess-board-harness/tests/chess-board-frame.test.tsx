@@ -10,6 +10,7 @@ const UI_SOURCE_ROOTS = [
   '../../../../play/game-ui-client/src',
   '../../../../play/game-board-ui-client/src',
   '../../../../spaces/space-ui-client/src',
+  '../../../../spaces/space-setup-client/src',
 ].map((path) => join(import.meta.dirname, path));
 const uiPath = (file: string): string =>
   UI_SOURCE_ROOTS.map((dir) => join(dir, file)).find((path) =>
