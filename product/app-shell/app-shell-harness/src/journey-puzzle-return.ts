@@ -265,7 +265,7 @@ export async function keepSolving(w: AppWorld): Promise<Path> {
       'Puzzles: Solving': async () => {
         expect(await solving(d)).not.toBe(last);
         expect(await isPuzzleAttemptRated(d.s, d.id)).toBe(true);
-        expect(await starts(d)).toHaveLength(21);
+        expect(await starts(d)).toHaveLength(20);
       },
     },
   };

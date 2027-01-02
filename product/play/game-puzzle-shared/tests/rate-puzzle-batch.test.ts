@@ -342,7 +342,7 @@ test('batched readAhead uses batched IN lookups instead of single-entry prefetch
     const ledger = await db.query(sql<{ readonly quota: string }>`
       SELECT quota FROM permissions_quota_ledger WHERE owner_id = ${OWNER}
     `);
-    expect(ledger).toEqual([{ quota: ACTION.puzzleRatedSolve }]);
+    expect(ledger).toEqual([]);
   } finally {
     await db.disconnect();
   }

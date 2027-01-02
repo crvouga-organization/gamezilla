@@ -6,6 +6,7 @@ import { ACTION } from '@product/permissions-shared/permission-catalog';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 const ALLOWED: Decision = { allowed: true, policyVersion: 'test' };
+const LIMITED_ALLOWED: Decision = { ...ALLOWED, limit: 20, remaining: 1 };
 const DENIED: Decision = {
   allowed: false,
   reason: 'quota_exhausted',
@@ -30,8 +31,15 @@ function mountGate(permission: Decision, loading = false) {
   return fixture;
 }
 
+test('unlimited rated policy starts without calling consume', async () => {
+  using fixture = mountGate(ALLOWED);
+  const { gate, consume } = fixture;
+  expect(await gate.start('puzzle-1')).toBe(true);
+  expect(consume).not.toHaveBeenCalled();
+});
+
 test('a repeat picked by Next costs nothing but cannot start past the guest limit', async () => {
-  using fixture = mountGate({ ...ALLOWED, remaining: 1 });
+  using fixture = mountGate({ ...LIMITED_ALLOWED, remaining: 1 });
   const { gate, consume, setPermission } = fixture;
   expect(await gate.start('played', 'repeat')).toBe(true);
   expect(consume).not.toHaveBeenCalled();
@@ -59,7 +67,7 @@ test('clears a guest denial after permissions finish loading and allow a fresh s
   expect(gate.denial()).toBe(DENIED);
 
   setLoading(true);
-  setPermission(ALLOWED);
+  setPermission(LIMITED_ALLOWED);
   flush();
   expect(gate.denial()).toBe(DENIED);
 
@@ -71,7 +79,7 @@ test('clears a guest denial after permissions finish loading and allow a fresh s
 });
 
 test('clears a denial recorded while an allowed permission sample is still loading', async () => {
-  using fixture = mountGate(ALLOWED, true);
+  using fixture = mountGate(LIMITED_ALLOWED, true);
   const { gate, setLoading } = fixture;
   expect(await gate.start('puzzle-1')).toBe(false);
   flush();
@@ -95,19 +103,19 @@ test('clears a denial when a known permission changes from denied to allowed', a
 });
 
 test('keeps a consume denial while permissions remain known and allowed', async () => {
-  using fixture = mountGate(ALLOWED);
+  using fixture = mountGate(LIMITED_ALLOWED);
   const { gate, setPermission } = fixture;
   expect(await gate.start('puzzle-1')).toBe(false);
   flush();
   expect(gate.denial()).toBe(DENIED);
 
-  setPermission({ ...ALLOWED, remaining: 1 });
+  setPermission({ ...LIMITED_ALLOWED, remaining: 1 });
   flush();
   expect(gate.denial()).toBe(DENIED);
 });
 
 test('keeps a consume denial through a loading cycle when the permission stays allowed', async () => {
-  using fixture = mountGate(ALLOWED);
+  using fixture = mountGate(LIMITED_ALLOWED);
   const { gate, setLoading } = fixture;
   expect(await gate.start('puzzle-1')).toBe(false);
   flush();
@@ -135,7 +143,7 @@ test('denies starting a puzzle when puzzlePlayStart is exhausted even if puzzleR
     gate: createRatedStartGate(
       {
         can: (action) =>
-          action === ACTION.puzzlePlayStart ? playDecision() : ALLOWED,
+          action === ACTION.puzzlePlayStart ? playDecision() : LIMITED_ALLOWED,
         isLoading: () => false,
         consume,
       },
@@ -149,7 +157,7 @@ test('denies starting a puzzle when puzzlePlayStart is exhausted even if puzzleR
   expect(consume).not.toHaveBeenCalled();
   expect(fixture.gate.denial()).toBe(playDenied);
 
-  setPlayDecision(ALLOWED);
+  setPlayDecision(LIMITED_ALLOWED);
   flush();
   expect(fixture.gate.denial()).toBeNull();
   expect(await fixture.gate.start('puzzle-1')).toBe(true);

@@ -268,8 +268,8 @@ test('every forecast range reports public $/million matches against the $5.60 ta
   }
   const lichess = ranges.find((range) => range.mau === 4_000_000);
   expect(lichess?.matchCost.matches).toBe(100_000_000);
-  expect(lichess?.matchCost.publicUsd).toBeCloseTo(3186.69, 2);
-  expect(lichess?.matchCost.expectedUsdPerMillion).toBeCloseTo(31.8669, 4);
+  expect(lichess?.matchCost.publicUsd).toBeCloseTo(3098.3, 2);
+  expect(lichess?.matchCost.expectedUsdPerMillion).toBeCloseTo(30.983, 4);
   expect(lichess?.matchCost.expectedUsdPerMillion).toBeGreaterThanOrEqual(
     lichess?.matchCost.likelyLowUsdPerMillion ?? Infinity
   );
@@ -331,14 +331,14 @@ test('online publication and both replay scopes are charged at the measured work
   const counts = knownCounts(values);
   const receipts = receiptCount(counts, 'now');
   const year = replayMaintenance(receipts, 12);
-  expect(year.receipts * 4_000_000).toBeCloseTo(573_200_000);
-  expect(year.storedBytes).toBeCloseTo(143.3 * ((36 * 7) / 30 + 24 * 12));
-  expect(year.sentBytes).toBeCloseTo(143.3 * (212 + 12 + 12));
+  expect(year.receipts * 4_000_000).toBeCloseTo(477_200_000);
+  expect(year.storedBytes).toBeCloseTo(119.3 * ((36 * 7) / 30 + 24 * 12));
+  expect(year.sentBytes).toBeCloseTo(119.3 * (212 + 12 + 12));
   expect(replayMaintenance(receipts, 15)).toEqual(
     replayMaintenance(receipts, 14)
   );
   expect(receiptCount(counts, 'before')).toBe(0);
-  expect(receiptCount({ puzzleFeed: 2, joinFriend: 1 }, 'now')).toBe(5);
+  expect(receiptCount({ puzzleFeed: 2, joinFriend: 1 }, 'now')).toBe(3);
   expect(receiptCount({}, 'now')).toBe(0);
 });
 

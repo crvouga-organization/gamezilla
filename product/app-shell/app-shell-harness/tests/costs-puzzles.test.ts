@@ -34,7 +34,7 @@ test('solving puzzles costs what the cost model plans, also after a year of them
   take();
   await s.apply(openPuzzleFeed, 'bob', 'chess');
   await pass(6 * MINUTE);
-  expectPlanned('puzzleFeed', take(), { onlineReports: 1 });
+  expectPlanned('puzzleFeed', take(), { onlineReports: 0 });
 
   await s.apply(playUntilSolved, 'bob');
   await pass(6 * MINUTE);
@@ -66,8 +66,8 @@ test('solving puzzles costs what the cost model plans, also after a year of them
 }, 240_000);
 
 test.each([
-  { seconds: 60, uploads: 1, requests: 4 },
-  { seconds: 120, uploads: 2, requests: 7 },
+  { seconds: 60, uploads: 1, requests: 3 },
+  { seconds: 120, uploads: 2, requests: 6 },
 ])(
   'five fresh solves at $seconds seconds each retain five ratings with bounded uploads',
   async ({ seconds, uploads, requests }) => {
@@ -109,11 +109,11 @@ test.each([
       SELECT
         (SELECT COUNT(DISTINCT puzzle_id) FROM chess_puzzle_rating_events
           WHERE owner_id = ${player} AND deleted_at IS NULL) AS rated,
-        (SELECT CAST(SUM(amount) AS INTEGER) FROM permissions_quota_ledger
+        (SELECT COALESCE(CAST(SUM(amount) AS INTEGER), 0) FROM permissions_quota_ledger
           WHERE owner_id = ${player} AND deleted_at IS NULL) AS charged
     `)
     );
-    expect(saved).toEqual({ rated: 5, charged: 5 });
+    expect(saved).toEqual({ rated: 5, charged: 0 });
   },
   240_000
 );

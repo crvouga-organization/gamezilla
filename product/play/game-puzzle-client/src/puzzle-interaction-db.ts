@@ -38,6 +38,7 @@ export type FinalizePlayInput = {
   readonly terminalKind: PuzzleOutcomeKind;
   readonly scorePermille: 0 | 500 | 1000;
   readonly followedLine?: string | undefined;
+  readonly chargeQuota?: boolean | undefined;
 };
 
 export class PuzzleInteractionDb {
@@ -68,11 +69,20 @@ export class PuzzleInteractionDb {
     outcome: PuzzleOutcomeKind;
     scorePermille: number;
     followedLine?: string | undefined;
+    chargeQuota?: boolean | undefined;
   }): Promise<void> {
-    const result = await this.mutationClient.mutate(
-      ratePuzzleAttemptMutation,
-      args
-    );
+    const result = await this.mutationClient.mutate(ratePuzzleAttemptMutation, {
+      attemptKey: args.attemptKey,
+      solveIdx: args.solveIdx,
+      ownerId: args.ownerId,
+      puzzleId: args.puzzleId,
+      puzzleRating: args.puzzleRating,
+      puzzleRatingDeviation: args.puzzleRatingDeviation,
+      outcome: args.outcome,
+      scorePermille: args.scorePermille,
+      followedLine: args.followedLine,
+      ...(args.chargeQuota === true ? { chargeQuota: true } : {}),
+    });
     if (!result.ok) {
       throw mutationRejected('ratePuzzleAttempt', result.failures);
     }
@@ -90,6 +100,7 @@ export class PuzzleInteractionDb {
       outcome: args.terminalKind,
       scorePermille: args.scorePermille,
       followedLine: args.followedLine,
+      chargeQuota: args.chargeQuota,
     });
   }
 }

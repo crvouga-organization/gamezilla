@@ -73,6 +73,7 @@ export function usePuzzleInteractionWrites(args: PuzzleWriteArgs): {
       scorePermille,
       followedLine:
         terminalKind === 'solved' ? args.followedLine?.() : undefined,
+      chargeQuota: true,
     });
   };
 
