@@ -55,7 +55,7 @@ export const Idle: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      await canvas.findByRole('searchbox', { name: 'Search games and people' })
+      await canvas.findByRole('searchbox', { name: 'Explore people, spaces, and games' })
     ).toHaveValue('');
     await expect(canvas.getByText(/also search for “puzzle”/)).toBeVisible();
     await expect(canvas.queryByTestId('browse-games')).not.toBeInTheDocument();
@@ -196,7 +196,7 @@ export const LongQuery: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('searchbox', { name: 'Search games and people' })
+      canvas.getByRole('searchbox', { name: 'Explore people, spaces, and games' })
     ).toHaveValue(args.query);
     const status = await canvas.findByTestId('search-empty');
     await expect(status).toHaveTextContent('No games or people found');

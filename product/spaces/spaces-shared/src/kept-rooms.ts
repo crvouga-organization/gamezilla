@@ -50,6 +50,17 @@ function base64ToBytes(encoded: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+const BASE64_SLICE = 0x2000;
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += BASE64_SLICE)
+    binary += String.fromCharCode(
+      ...bytes.subarray(offset, offset + BASE64_SLICE)
+    );
+  return btoa(binary);
+}
+
 async function pipeBytes(
   bytes: Uint8Array<ArrayBuffer>,
   stream: CompressionStream | DecompressionStream
@@ -106,7 +117,7 @@ export async function compressRoomState(
   );
   return {
     formatVersion: KEPT_ROOM_FORMAT_VERSION,
-    stateCompressed: compressed.toBase64(),
+    stateCompressed: bytesToBase64(compressed),
     uncompressedBytes: rawBytes.byteLength,
     rawCompressedBytes: compressed.byteLength,
     contentSha256,

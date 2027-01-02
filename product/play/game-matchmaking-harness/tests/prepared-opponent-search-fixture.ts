@@ -24,6 +24,7 @@ import {
   uniqueTables,
 } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
+import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const rules: GameRules = {
   id: 'counter',
@@ -88,6 +89,7 @@ export async function openSearch() {
         ...MULTIPLAYER_TABLES,
         ...PROFILE_TABLES,
         ...BILLING_TABLES,
+        ...SPACES_TABLES,
       ])
     )
   );

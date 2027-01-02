@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import { publishPushMessages } from '@platform/sync-engine-server/notify-channels';
 import {
@@ -18,7 +17,6 @@ import { takeMultiplayerDeviceControlMutation } from '@product/game-matchmaking-
 import { preparedOpponentSearchMutation } from '@product/game-matchmaking-shared/prepared-opponent-search';
 import { MULTIPLAYER_TOPIC_MAP } from '@product/match-projection-shared/topic-map';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
-import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import {
   activate,
   openSearch,
@@ -31,7 +29,6 @@ type Fixture = Awaited<ReturnType<typeof openSearch>>;
 
 async function ready({ db }: Fixture) {
   await reconcileSqliteSchema(db, syncEngineServerSchema);
-  await reconcileSqliteSchema(db, registerTables(SPACES_TABLES));
 }
 
 function pushFor(
@@ -116,7 +113,15 @@ test.each(['chess_multiplayer_hands', 'chess_multiplayer_setups'])(
     await f.run(startSpaceMutation, { spaceId: 'studio' });
     const ownerId = f.env.actorId;
     const owner = ownerTopic(ownerId);
-    const game = { id: 'one', white_id: ownerId, black_id: 'bob', revision: 3 };
+    const game = {
+      id: 'one',
+      match_id: 'one',
+      white_id: ownerId,
+      black_id: 'bob',
+      fen: 'counter:0',
+      outcome: 'ongoing',
+      revision: 3,
+    };
     const images = {
       chess_multiplayer_games: [game],
       [CONTROL]: [{ id: ownerId, owner_id: ownerId, token_hash: 'proof' }],
