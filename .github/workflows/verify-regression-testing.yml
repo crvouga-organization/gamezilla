@@ -98,3 +98,21 @@ jobs:
           overwrite: true
           include-hidden-files: true
           if-no-files-found: error
+
+  regression-testing-handoff:
+    name: regression-testing:handoff
+    needs: [regression-testing-replay, regression-testing-localhost]
+    # A run that the repository token dispatched completes without starting Ops Regression Findings.
+    if: "!cancelled() && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: write # start the findings workflow for this run
+    steps:
+      - name: Ask for the findings to be resolved by this evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run ops-regression-findings.yml --ref main \
+            -f run_id="$GITHUB_RUN_ID" -f attempt="$GITHUB_RUN_ATTEMPT" -f sha="$GITHUB_SHA"

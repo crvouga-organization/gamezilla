@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { arrayOf, isString } from './checked-shape';
-import { jsonRecordField } from './json-fields';
+import { jsonArrayField, jsonRecordField } from './json-fields';
 import type { Run } from './workflow-evidence';
 
 const dir = '.github/workflows/';
@@ -95,7 +95,8 @@ export function currentIssueKey(key: string | undefined) {
     if (!arrayOf(isString)(pair) || pair.length !== 2) return;
     const [path, event] = pair;
     if (!path || !event) return;
-    return resultKey(path, event, decodeURIComponent(key.slice(boundary + 4)));
+    const job = decodeURIComponent(key.slice(boundary + 4));
+    return resultKey(path, event, observedWorkflow(path, event, job));
   } catch {
     return;
   }
@@ -109,8 +110,18 @@ export function sourceAttempt(run: Run): number {
   );
 }
 
-export function sourceJob(id: string, attempt: number) {
-  return 'source run ' + id + (attempt === 1 ? '' : ' attempt ' + attempt);
+export const sourceJob = (workflow: string | undefined) =>
+  'observer of ' + (workflow ?? 'an unnamed workflow');
+
+function observedWorkflow(path: string, event: string, job: string) {
+  if (event !== 'missing-observer' || !/^source run \d+/.test(job)) return job;
+  const on = jsonRecordField(definition(path), 'on');
+  const sources = jsonArrayField(
+    jsonRecordField(on, 'workflow_run'),
+    'workflows'
+  );
+  const only = sources?.length === 1 ? sources[0] : undefined;
+  return isString(only) ? sourceJob(only) : job;
 }
 
 export function sanitized(value: string) {
