@@ -1,3 +1,4 @@
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
 import type { IndexedTraceStore } from '@platform/observability-shared/indexed';
 import type { NarrateSpan } from '@platform/observability-shared/narrate';
 import type { TimeRange } from '@platform/observability-shared/types';
@@ -30,10 +31,12 @@ import {
   storageTraceSources,
   summarizeStorageTrace,
 } from './storage-trace-diagnostics';
+import { collectTransportAndRoomDiagnostics } from './transport-room-diagnostics';
 
 type DiagnosticsOptions = {
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly traces: IndexedTraceStore | null;
+  readonly metrics?: MetricSource | null;
   readonly fetch: (url: string, init: RequestInit) => Promise<Response>;
   readonly signal: AbortSignal;
   readonly now: number;
@@ -195,6 +198,12 @@ function archiveTraces(options: DiagnosticsOptions): IndexedTraceStore {
   if (options.traces === null)
     throw new Error('Missing diagnostics configuration');
   return options.traces;
+}
+
+function archiveMetrics(options: DiagnosticsOptions): MetricSource {
+  if (options.metrics === undefined || options.metrics === null)
+    throw new Error('Missing diagnostics configuration');
+  return options.metrics;
 }
 
 async function sampleTraces(traces: IndexedTraceStore, query: TraceQuery) {
@@ -368,6 +377,12 @@ export async function collectProductionDiagnostics(
         windows: await slowTapDiagnostics(options, end),
       };
     }),
+    report('Sync transport and room usage (24h)', () =>
+      collectTransportAndRoomDiagnostics(
+        archiveMetrics(options),
+        windowEnd(options)
+      )
+    ),
   ]);
   return {
     text: sections.map((section) => section.text).join('\n\n'),
