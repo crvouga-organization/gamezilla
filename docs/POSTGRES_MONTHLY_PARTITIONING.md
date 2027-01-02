@@ -1,6 +1,6 @@
 # Single-Node Postgres Monthly Range Partitioning (Phase 4A)
 
-This document records the Phase 4A audit, architecture, real PostgreSQL 17.12 benchmark, and staged zero-downtime rollout plan for monthly time-partitioning of ephemeral/prunable tables on Gamezilla's single-node Postgres database.
+This document records the Phase 4A audit, architecture, real PostgreSQL 16/17 benchmark, and staged zero-downtime rollout plan for monthly time-partitioning of ephemeral/prunable tables on the application's single-node Postgres database.
 
 > **Architecture guardrail:** Single-node PlanetScale Postgres remains the single source of truth (zero R2/blob cold storage extraction, zero multi-node HA). All partitioning primitives, policies, and maintenance hooks live in IaC/code. **Existing production tables and rows are never altered, migrated, or dropped automatically without explicit operator approval.**
 
