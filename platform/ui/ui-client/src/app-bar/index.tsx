@@ -83,6 +83,7 @@ function NavItem(props: { item: AppNavItem }): JSX.Element {
     <SdkButton
       type="button"
       class={styles['appBarItem']}
+      data-press-feedback=""
       aria-label={label()}
       title={label()}
       aria-current={props.item.active ? 'page' : undefined}
@@ -270,6 +271,7 @@ function LiveSpacePillButton(props: LiveSpacePillProps): JSX.Element {
       }
       aria-controls={props['aria-controls']}
       class={`${styles['livePill']} hitTarget`}
+      data-press-feedback=""
       data-status={props.status ?? 'live'}
       data-placement={props.placement ?? 'bar'}
       data-testid={props.testId}

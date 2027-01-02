@@ -2,6 +2,7 @@ import { afterAll, afterEach, expect, spyOn, test } from 'bun:test';
 import type { OpenAuthSessionResult } from '@platform/sign-in-shared/auth-client-port';
 import {
   createAuthNavigationHandlers,
+  createCapacitorHapticsController,
   createShareLink,
 } from '../src/wall-capacitor';
 import {
@@ -212,7 +213,66 @@ test('Android Back closes a dialog that does not hold the focus', () => {
   expect(overlay.isConnected).toBe(false);
 });
 
+test('Android Back closes an open Popover without navigating away and ignores inert closing overlays', () => {
+  const popover = document.createElement('div');
+  popover.setAttribute('data-component', 'Popover');
+  document.body.append(popover);
+  closeOnEscape(popover);
+
+  handleBackButton({ canGoBack: true });
+  expect(popover.isConnected).toBe(false);
+  expect(back).not.toHaveBeenCalled();
+
+  const closingWrapper = document.createElement('div');
+  closingWrapper.setAttribute('inert', '');
+  const closingPopover = document.createElement('div');
+  closingPopover.setAttribute('data-component', 'Popover');
+  closingWrapper.append(closingPopover);
+  document.body.append(closingWrapper);
+
+  handleBackButton({ canGoBack: true });
+  expect(back).toHaveBeenCalledTimes(1);
+});
+
 test('Android Back leaves the page once nothing is open', () => {
   handleBackButton({ canGoBack: true });
   expect(back).toHaveBeenCalledTimes(1);
+});
+
+test('Capacitor selection haptics stay pre-warmed across foreground taps and release on background', async () => {
+  const events: string[] = [];
+  const controller = createCapacitorHapticsController({
+    selectionStart: async () => {
+      events.push('start');
+    },
+    selectionChanged: async () => {
+      events.push('changed');
+    },
+    selectionEnd: async () => {
+      events.push('end');
+    },
+    impact: async () => undefined,
+    notification: async () => undefined,
+  });
+
+  controller.setForeground(true);
+  controller.port.selection();
+  controller.port.selection();
+  controller.port.selection();
+  controller.setForeground(false);
+  controller.setForeground(true);
+  controller.port.selection();
+
+  for (let i = 0; i < 32; i += 1) {
+    await Promise.resolve();
+  }
+  expect(events).toEqual([
+    'start',
+    'changed',
+    'changed',
+    'changed',
+    'end',
+    'start',
+    'changed',
+  ]);
 });

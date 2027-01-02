@@ -3083,6 +3083,13 @@
           "unit": "ms"
         }
       },
+      "sheet": {
+        "$description": "Full-screen transitions and sheets gliding into place.",
+        "$value": {
+          "value": 320,
+          "unit": "ms"
+        }
+      },
       "wobble": {
         "$description": "A refused move shakes its square or piece once, then rests.",
         "$value": {
@@ -3107,9 +3114,13 @@
     },
     "easing": {
       "$type": "cubicBezier",
-      "$description": "Ease-out for everything that answers a person; spring for a molded part that settles (a key, a thumb, a selected segment); exit for a surface leaving.",
+      "$description": "Ease-out for everything that answers a person; settle for sheets and screen transitions; spring for a molded part that settles (a key, a thumb, a selected segment); exit for a surface leaving.",
       "standard": {
         "$value": [0.2, 0, 0, 1]
+      },
+      "settle": {
+        "$description": "Fast initial launch with a long, calm native deceleration for sheets, screens and sliding indicators.",
+        "$value": [0.32, 0.72, 0, 1]
       },
       "spring": {
         "$description": "Overshoots about 8% and settles. Only on transform; under reduced motion nothing moves.",

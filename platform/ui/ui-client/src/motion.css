@@ -1,25 +1,65 @@
 @layer components {
   .surfaceEnter {
-    animation: ui-surface-enter var(--ui-duration-fast)
-      var(--ui-easing-standard) both;
+    animation: ui-surface-enter var(--ui-duration-normal)
+      var(--ui-easing-settle) both;
+  }
+
+  .surfaceEnter[data-placement^="bottom-end"] {
+    transform-origin: top right;
+  }
+
+  .surfaceEnter[data-placement^="bottom-start"] {
+    transform-origin: top left;
+  }
+
+  .surfaceEnter[data-placement^="top-end"] {
+    transform-origin: bottom right;
+  }
+
+  .surfaceEnter[data-placement^="top-start"] {
+    transform-origin: bottom left;
+  }
+
+  [dir="rtl"] .surfaceEnter[data-placement^="bottom-end"] {
+    transform-origin: top left;
+  }
+
+  [dir="rtl"] .surfaceEnter[data-placement^="bottom-start"] {
+    transform-origin: top right;
+  }
+
+  [dir="rtl"] .surfaceEnter[data-placement^="top-end"] {
+    transform-origin: bottom left;
+  }
+
+  [dir="rtl"] .surfaceEnter[data-placement^="top-start"] {
+    transform-origin: bottom right;
   }
 
   .dialogEnter {
-    animation: ui-dialog-enter var(--ui-duration-normal)
-      var(--ui-easing-standard) both;
+    contain: layout style;
+    will-change: transform, opacity;
+    animation: ui-dialog-enter var(--ui-duration-normal) var(--ui-easing-settle)
+      both;
   }
 
   .sheetBottomEnter {
-    animation: ui-sheet-bottom-enter var(--ui-duration-normal)
-      var(--ui-easing-standard) both;
+    contain: layout style;
+    will-change: transform;
+    animation: ui-sheet-bottom-enter var(--ui-duration-sheet)
+      var(--ui-easing-settle) both;
   }
 
   .sheetSideEnter {
-    animation: ui-sheet-side-enter var(--ui-duration-normal)
-      var(--ui-easing-standard) both;
+    contain: layout style;
+    will-change: transform;
+    animation: ui-sheet-side-enter var(--ui-duration-sheet)
+      var(--ui-easing-settle) both;
   }
 
   .scrimEnter {
+    contain: strict;
+    will-change: opacity;
     animation: ui-fade-in var(--ui-duration-normal) var(--ui-easing-standard)
       both;
   }
@@ -33,14 +73,14 @@
   @keyframes ui-surface-enter {
     from {
       opacity: 0;
-      transform: translateY(calc(var(--ui-space-xs) * -1));
+      transform: translate3d(0, calc(var(--ui-space-xs) * -1), 0) scale(0.96);
     }
   }
 
   @keyframes ui-dialog-enter {
     from {
       opacity: 0;
-      transform: scale(0.98);
+      transform: scale(0.94);
     }
   }
 
@@ -56,34 +96,33 @@
     }
   }
 
-  :is([data-ending-style], [data-ending-style] *):is(
-    .surfaceEnter,
-    .dialogEnter,
-    .sheetBottomEnter,
-    .sheetSideEnter,
-    .scrimEnter
-  ) {
+  [data-ending-style]:is(.surfaceEnter, .dialogEnter, .scrimEnter) {
     animation-duration: var(--ui-duration-fast);
     animation-timing-function: var(--ui-easing-exit);
   }
 
-  :is([data-ending-style], [data-ending-style] *).surfaceEnter {
+  [data-ending-style]:is(.sheetBottomEnter, .sheetSideEnter) {
+    animation-duration: var(--ui-duration-normal);
+    animation-timing-function: var(--ui-easing-settle);
+  }
+
+  .surfaceEnter[data-ending-style] {
     animation-name: ui-surface-exit;
   }
 
-  :is([data-ending-style], [data-ending-style] *).dialogEnter {
+  .dialogEnter[data-ending-style] {
     animation-name: ui-dialog-exit;
   }
 
-  :is([data-ending-style], [data-ending-style] *).sheetBottomEnter {
+  .sheetBottomEnter[data-ending-style] {
     animation-name: ui-sheet-bottom-exit;
   }
 
-  :is([data-ending-style], [data-ending-style] *).sheetSideEnter {
+  .sheetSideEnter[data-ending-style] {
     animation-name: ui-sheet-side-exit;
   }
 
-  :is([data-ending-style], [data-ending-style] *).scrimEnter {
+  .scrimEnter[data-ending-style] {
     animation-name: ui-fade-out;
   }
 
@@ -96,14 +135,14 @@
   @keyframes ui-surface-exit {
     to {
       opacity: 0;
-      transform: translateY(calc(var(--ui-space-xs) * -1));
+      transform: translate3d(0, calc(var(--ui-space-xs) * -1), 0) scale(0.96);
     }
   }
 
   @keyframes ui-dialog-exit {
     to {
       opacity: 0;
-      transform: scale(0.98);
+      transform: scale(0.96);
     }
   }
 
@@ -179,8 +218,16 @@
   [data-swipe-settling] {
     animation: none;
     transition:
-      transform var(--ui-duration-fast) var(--ui-easing-standard),
-      opacity var(--ui-duration-fast) var(--ui-easing-standard);
+      transform var(--ui-duration-normal) var(--ui-easing-settle),
+      opacity var(--ui-duration-normal) var(--ui-easing-settle);
+  }
+
+  [data-swipe-dismissing]:not([data-ending-style]) {
+    animation: none;
+    transition:
+      transform var(--ui-duration-normal) var(--ui-easing-settle),
+      opacity var(--ui-duration-normal) var(--ui-easing-settle);
+    will-change: transform;
   }
 
   [data-swipe-engaged]:not([data-ending-style]) {
@@ -190,7 +237,9 @@
   @media (prefers-reduced-motion: reduce) {
     .disclosurePanel,
     .disclosureChevron,
-    [data-swipe-settling] {
+    [data-swipe-settling],
+    [data-swipe-dismissing],
+    .sheetGrabBar {
       transition: none;
     }
 
@@ -219,6 +268,20 @@
     border-radius: var(--ui-radius-full);
     background: var(--ui-color-outline);
     opacity: var(--ui-opacity-muted);
+    transition: opacity var(--ui-duration-fast) var(--ui-easing-standard);
+  }
+
+  [data-swiping] .sheetGrabBar {
+    opacity: 1;
+  }
+
+  .sheetOverscrollSkirt {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: var(--ui-space-12);
+    background-color: var(--ui-color-surface-elevated);
+    pointer-events: none;
   }
 }
 

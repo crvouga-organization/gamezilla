@@ -1,3 +1,5 @@
+import { swipeRubberBandOffset } from './swipe-physics';
+
 type EscapeDismissHandler = () => void;
 
 type EscapeDismissEntry = {
@@ -76,6 +78,7 @@ export type SwipeDismissConfig = {
   readonly velocityThreshold?: number | undefined;
   readonly minFlickPx?: number | undefined;
   readonly fallbackSpanPx?: number | undefined;
+  readonly rubberBandPx?: number | undefined;
 };
 
 export type SwipeDismissState =
@@ -120,6 +123,15 @@ function swipeSign(direction: SwipeDismissDirection): 1 | -1 {
   return direction === 'down' || direction === 'right' ? 1 : -1;
 }
 
+export function swipeOppositeDirection(
+  direction: SwipeDismissDirection
+): SwipeDismissDirection {
+  if (direction === 'down') return 'up';
+  if (direction === 'up') return 'down';
+  if (direction === 'right') return 'left';
+  return 'right';
+}
+
 function swipePointCoord(
   point: SwipePoint,
   direction: SwipeDismissDirection
@@ -143,7 +155,7 @@ export function swipeTransformCss(
   direction: SwipeDismissDirection,
   offset: number
 ): string {
-  const signed = Math.max(0, offset) * swipeSign(direction);
+  const signed = offset * swipeSign(direction);
   const precise = Math.round(signed * 100) / 100 || 0;
   const x = swipeAxis(direction) === 'x' ? precise : 0;
   const y = swipeAxis(direction) === 'y' ? precise : 0;
@@ -186,6 +198,23 @@ function nextVelocity(args: {
   );
 }
 
+function resolveEngageDirection(
+  motion: SwipeDismissDirection,
+  config: SwipeDismissConfig
+): {
+  readonly direction: SwipeDismissDirection;
+  readonly reverse: boolean;
+} | null {
+  if (config.directions.includes(motion)) {
+    return { direction: motion, reverse: false };
+  }
+  const opposite = swipeOppositeDirection(motion);
+  if ((config.rubberBandPx ?? 0) > 0 && config.directions.includes(opposite)) {
+    return { direction: opposite, reverse: true };
+  }
+  return null;
+}
+
 function resolvePendingSwipe(
   start: SwipePoint,
   point: SwipePoint,
@@ -193,22 +222,24 @@ function resolvePendingSwipe(
   context: SwipeMoveContext
 ): SwipeDismissState {
   const slopPx = config.slopPx ?? DEFAULT_SWIPE_SLOP_PX;
-  const direction = swipeDirectionFromDelta(
+  const motion = swipeDirectionFromDelta(
     point.x - start.x,
     point.y - start.y,
     slopPx
   );
-  if (direction === null) return { phase: 'pending', start };
-  if (
-    !config.directions.includes(direction) ||
-    context.canEngage?.(direction) === false
-  )
+  if (motion === null) return { phase: 'pending', start };
+  const engaged = resolveEngageDirection(motion, config);
+  if (engaged === null || context.canEngage?.(motion) === false)
     return { phase: 'rejected' };
+  const { direction, reverse } = engaged;
   const startPos = swipePointCoord(start, direction);
   const pos = swipePointCoord(point, direction);
   const sign = swipeSign(direction);
-  const anchor = startPos + sign * slopPx;
-  const offset = Math.max(0, (pos - anchor) * sign);
+  const anchor = startPos + (reverse ? -sign : sign) * slopPx;
+  const rawOffset = (pos - anchor) * sign;
+  const offset = reverse
+    ? swipeRubberBandOffset(rawOffset, config.rubberBandPx)
+    : Math.max(0, rawOffset);
   const span = context.spanPx(direction);
   const fallback = config.fallbackSpanPx ?? DEFAULT_SWIPE_FALLBACK_SPAN_PX;
   return {
@@ -238,7 +269,10 @@ export function moveSwipe(
     return resolvePendingSwipe(state.start, point, config, context);
   const pos = swipePointCoord(point, state.direction);
   const sign = swipeSign(state.direction);
-  const offset = Math.max(0, (pos - state.anchor) * sign);
+  const offset = swipeRubberBandOffset(
+    (pos - state.anchor) * sign,
+    config.rubberBandPx
+  );
   const velocity = nextVelocity({
     previous: state.velocity,
     delta: (pos - state.lastPos) * sign,

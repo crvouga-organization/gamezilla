@@ -15,12 +15,19 @@ import {
   TabsPanel,
   TabsTab,
 } from '@ui-sdk/solid/tabs';
-import { createMemo, createSignal, For, Show, useContext } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  For,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 import { Badge } from '../badge/index';
 import { spaced } from '../layout-classes';
 import { useUiCue } from '../theme-context/index';
 import { useLayoutMode } from '../use-layout-mode';
-import { followSelectedTab, revealTab } from './tab-visibility';
+import { createTabVisibilityController, revealTab } from './tab-visibility';
 import styles from './tabs.module.css';
 
 export type TabItem<V extends string = string> = {
@@ -132,6 +139,7 @@ function TabsTabItem<V extends string>(props: {
   item: TabItem<V>;
   selectedValue: V | undefined;
   equal: boolean;
+  sliding: boolean;
   testId: string | undefined;
 }): JSX.Element {
   const isSelected = (): boolean => props.item.value === props.selectedValue;
@@ -159,7 +167,7 @@ function TabsTabItem<V extends string>(props: {
           <Badge label={String(props.item.badge)} intent="neutral" size="sm" />
         </span>
       </Show>
-      <SelectedRule selected={isSelected()} />
+      <SelectedRule selected={isSelected() && !props.sliding} />
     </TabsTab>
   );
 }
@@ -167,6 +175,7 @@ function TabsTabItem<V extends string>(props: {
 function TabsPanelItem<V extends string>(props: {
   value: V;
   selectedValue: V | undefined;
+  panelDir: 'forward' | 'backward' | undefined;
   keepMounted: boolean;
   fill: boolean;
   render: ((value: V) => JSX.Element) | undefined;
@@ -182,8 +191,13 @@ function TabsPanelItem<V extends string>(props: {
       value={props.value}
       class={[
         'box focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2',
-        { 'flex-1 min-h-0': props.fill, hidden: !isSelected() },
+        {
+          'flex-1 min-h-0': props.fill,
+          hidden: !isSelected(),
+          tabPanelEnter: isSelected() && props.panelDir !== undefined,
+        },
       ]}
+      data-tab-dir={isSelected() ? props.panelDir : undefined}
       data-component={componentId('TabPanel')}
       tabindex={0}
     >
@@ -200,6 +214,7 @@ function TabsTabItems<V extends string>(props: {
   items: readonly TabItem<V>[];
   selectedValue: V | undefined;
   equal: boolean;
+  sliding: boolean;
   testId: string | undefined;
 }): JSX.Element {
   return (
@@ -209,10 +224,59 @@ function TabsTabItems<V extends string>(props: {
           item={item()}
           selectedValue={props.selectedValue}
           equal={props.equal}
+          sliding={props.sliding}
           testId={props.testId}
         />
       )}
     </For>
+  );
+}
+
+const TAB_INDICATOR_INSET_PX = 8;
+
+type TabIndicatorRect = {
+  readonly left: number;
+  readonly scaleX: number;
+  readonly animate: boolean;
+};
+
+function measureTabIndicator(
+  row: HTMLElement,
+  index: number,
+  animate: boolean
+): TabIndicatorRect | null {
+  if (index < 0) return null;
+  const rowWidth = row.clientWidth;
+  if (rowWidth <= 0) return null;
+  const tab = row.querySelectorAll<HTMLElement>('[role="tab"]')[index];
+  if (tab === undefined || tab.offsetWidth <= 0) return null;
+  const inset = Math.min(TAB_INDICATOR_INSET_PX, tab.offsetWidth / 4);
+  const barWidth = Math.max(0, tab.offsetWidth - inset * 2);
+  if (barWidth <= 0) return null;
+  return {
+    left: tab.offsetLeft + inset,
+    scaleX: barWidth / rowWidth,
+    animate,
+  };
+}
+
+function TabsIndicator(props: {
+  readonly rect: TabIndicatorRect | null;
+}): JSX.Element {
+  return (
+    <Show when={props.rect}>
+      {(rect) => (
+        <span
+          class={styles['indicator']}
+          data-slot="tab-indicator"
+          data-animate={rect().animate ? 'true' : 'false'}
+          aria-hidden="true"
+          style={{
+            transform: `translate3d(${rect().left}px, 0, 0) scaleX(${rect().scaleX})`,
+          }}
+        />
+      )}
+    </Show>
   );
 }
 
@@ -222,6 +286,31 @@ function createTabRow<V extends string>(
 ) {
   const active = useScreenActive();
   const [row, setRow] = createSignal<HTMLDivElement>();
+  const [indicator, setIndicator] = createSignal<TabIndicatorRect | null>(null);
+  const [panelDir, setPanelDir] = createSignal<
+    'forward' | 'backward' | undefined
+  >();
+  let settledValue: V | undefined;
+  let settledIndex = -1;
+  let visibility: ReturnType<typeof createTabVisibilityController> | undefined;
+  createSteadyEffect(
+    () => (active() ? row() : undefined),
+    (el) => {
+      if (el === undefined) return undefined;
+      const syncStatic = (): void => {
+        const idx = untrack(() =>
+          props.items.findIndex((item) => item.value === selected())
+        );
+        setIndicator(measureTabIndicator(el, idx, false));
+      };
+      const ctrl = createTabVisibilityController(el, syncStatic);
+      visibility = ctrl;
+      return () => {
+        if (visibility === ctrl) visibility = undefined;
+        ctrl.dispose();
+      };
+    }
+  );
   createSteadyEffect(
     () =>
       active()
@@ -229,13 +318,24 @@ function createTabRow<V extends string>(
         : undefined,
     (state) => {
       if (!state?.row) return;
-      return followSelectedTab(
-        state.row,
-        state.items.findIndex((item) => item.value === state.value)
-      );
+      const index = state.items.findIndex((item) => item.value === state.value);
+      const changed =
+        settledValue !== undefined && settledValue !== state.value;
+      if (
+        changed &&
+        settledIndex >= 0 &&
+        index >= 0 &&
+        index !== settledIndex
+      ) {
+        setPanelDir(index > settledIndex ? 'forward' : 'backward');
+      }
+      settledValue = state.value;
+      settledIndex = index;
+      setIndicator(measureTabIndicator(state.row, index, changed));
+      visibility?.syncSelection(index);
     }
   );
-  return setRow;
+  return { setRow, indicator, panelDir };
 }
 
 /**
@@ -286,8 +386,7 @@ export function Tabs<V extends string = string>(
     setOwn(() => value);
     props.onValueChange?.(value);
   };
-  const even = (): boolean => mode() === 'compact';
-  const setRow = createTabRow(props, selected);
+  const { setRow, indicator, panelDir } = createTabRow(props, selected);
   return (
     <SdkTabs<V>
       value={selected() ?? null}
@@ -311,9 +410,11 @@ export function Tabs<V extends string = string>(
           <TabsTabItems
             items={props.items}
             selectedValue={selected()}
-            equal={even()}
+            equal={mode() === 'compact'}
+            sliding={indicator() !== null}
             testId={props.testId}
           />
+          <TabsIndicator rect={indicator()} />
         </TabsList>
       </div>
       <For each={props.items.map((item) => item.value)}>
@@ -321,6 +422,7 @@ export function Tabs<V extends string = string>(
           <TabsPanelItem
             value={value}
             selectedValue={selected()}
+            panelDir={panelDir()}
             keepMounted={props.keepMounted === true}
             fill={props.fill === true}
             render={props.children}

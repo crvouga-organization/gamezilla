@@ -262,3 +262,29 @@ test('callback and downstream overruns are measured separately and slice errors 
   await job;
   expect(calls).toBe(3);
 });
+
+test('active foreground hold suspends background frame work until released', () => {
+  const { queue, clock, timers, paint, callbacks } = fixture();
+  const foreground = installForegroundWork(clock, timers, () => undefined);
+  try {
+    clock.advance(810);
+    const release = foreground.hold();
+    const ran: string[] = [];
+    queue.submit({
+      kind: 'background',
+      checkpoints: 0,
+      run: () => ran.push('bg'),
+    });
+    expect(ran).toEqual([]);
+    expect(callbacks.size).toBe(0);
+    paint(16);
+    expect(ran).toEqual([]);
+    release();
+    expect(callbacks.size).toBe(1);
+    paint(32);
+    expect(ran).toEqual(['bg']);
+    expect(callbacks.size).toBe(0);
+  } finally {
+    foreground.dispose();
+  }
+});

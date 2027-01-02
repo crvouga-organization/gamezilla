@@ -1,0 +1,59 @@
+@layer components {
+  .clickableTint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: transparent;
+    transition: background-color var(--ui-duration-normal)
+      var(--ui-easing-standard);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .clickableTint:not(:disabled, [aria-disabled="true"]):hover::after {
+      background: var(--ui-color-interactive-hover);
+      transition-duration: var(--ui-duration-fast);
+    }
+  }
+
+  .clickableTint:not(:disabled, [aria-disabled="true"]):is(
+    :active,
+    [data-touch-pressed="true"]
+  )::after,
+  .clickableTint[data-pressed="true"]::after,
+  .clickableTint[aria-busy="true"]::after {
+    background: var(--ui-color-interactive-press);
+    transition-duration: var(--ui-duration-instant);
+  }
+
+  .panelItem
+    .clickableTint:not(:disabled, [aria-disabled="true"]):is(
+      :active,
+      [data-touch-pressed="true"]
+    )::after {
+    box-shadow: var(--ui-elev-button-pressed);
+  }
+
+  .clickableOpacity {
+    transition: opacity var(--ui-duration-normal) var(--ui-easing-standard);
+  }
+
+  .clickableOpacity:not(:disabled, [aria-disabled="true"]):is(
+    :active,
+    [data-touch-pressed="true"]
+  ) {
+    opacity: var(--ui-opacity-pressed);
+    transition-duration: var(--ui-duration-instant);
+  }
+
+  @media (pointer: coarse) {
+    .scroll {
+      scrollbar-width: none;
+    }
+
+    .scroll::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}

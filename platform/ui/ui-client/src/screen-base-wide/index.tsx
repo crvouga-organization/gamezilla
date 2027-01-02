@@ -1,10 +1,18 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, createUniqueId, Show } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  createUniqueId,
+  Show,
+  untrack,
+} from 'solid-js';
 import { ActionBar } from '../action-bar/index';
 import { useActionBarChrome } from '../action-bar-chrome';
 import { usePublishScreenNavigation } from '../app-frame-chrome/index';
 import { ContentEdgePaddingProvider } from '../content-edge-padding/index';
+import { useOptionalNavigationTransition } from '../navigation-transition';
 import {
   buildBodyContentProps,
   hasScreenBaseActions,
@@ -20,7 +28,7 @@ import {
 import type { ScreenBaseProps } from '../screen-base-types';
 import { ScreenBreadcrumbTrail } from '../screen-breadcrumb-trail/index';
 import { ScreenFooter } from '../screen-column/index';
-import { useScreenFocus } from '../screen-focus/index';
+import { useScreenActive, useScreenFocus } from '../screen-focus/index';
 import { ScreenTitleProvider } from '../screen-title-context/index';
 import { ScrollView } from '../scroll-view/index';
 import { useScreenMeasure } from '../use-layout-mode';
@@ -169,6 +177,25 @@ function WideCanvasBody(props: BodyProps): JSX.Element {
   );
 }
 
+function resolveWideArrival(): string | undefined {
+  const nav = useOptionalNavigationTransition();
+  return untrack(() => {
+    const dir = nav?.direction();
+    return dir === 'push' || dir === 'pop' || dir === 'replace'
+      ? 'screenWideEnter'
+      : undefined;
+  });
+}
+
+function useWideArrival(): () => string | undefined {
+  const screenActive = useScreenActive();
+  const [arrival, setArrival] = createSignal(resolveWideArrival());
+  createSteadyEffect(screenActive, (active) => {
+    if (!active) setArrival(undefined);
+  });
+  return arrival;
+}
+
 function WideShell(
   props: ScreenBaseProps & {
     primary: ScreenBasePrimaryActionRender | undefined;
@@ -194,12 +221,13 @@ function WideShell(
     (!titleInContent() && !trailInBar()) ||
     props.leading !== undefined ||
     (hasLocalActions() && !labelledByBar());
+  const wideArrival = useWideArrival();
   const [root, setRoot] = createSignal<HTMLDivElement>();
   useScreenFocus(root, () => props.screenId);
   return (
     <div
       ref={setRoot}
-      class="box flex-1 min-h-0 gap-2"
+      class={['box flex-1 min-h-0 gap-2', wideArrival()]}
       role={labelledByBar() ? 'region' : undefined}
       aria-labelledby={labelledByBar() ? titleId : undefined}
       {...dataAttrs({

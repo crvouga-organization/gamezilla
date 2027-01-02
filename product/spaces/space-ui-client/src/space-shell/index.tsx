@@ -9,6 +9,7 @@ import {
 import { BadgedIcon } from '@platform/ui-client/badged-icon';
 import { Button } from '@platform/ui-client/button';
 import type { IconComponent } from '@platform/ui-client/create-icon';
+import { FullscreenModalScreen } from '@platform/ui-client/fullscreen-modal-screen';
 import { IconButton } from '@platform/ui-client/icon-button';
 import {
   ArrowRightIcon,
@@ -33,7 +34,6 @@ import {
   useSpaceSessionStatus,
 } from '@platform/ui-semantic-client/semantic-session';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
-import { dataAttrs } from '@platform/ui-shared/component-id';
 import { OwnReview, ReplayHost } from '@product/game-ui-client/game-watching';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, useContext } from 'solid-js';
@@ -149,6 +149,36 @@ function SpaceStage(props: {
   );
 }
 
+function SpaceSessionToasts(props: {
+  readonly session: SpaceSessionStatus | null | undefined;
+  readonly floats: () => boolean;
+  readonly atHead: () => boolean;
+  readonly notice: JSX.Element | undefined;
+}): JSX.Element {
+  return (
+    <>
+      <ToastStack
+        persistent
+        placement="above-commands"
+        dataSet={{ component: 'SpaceSessionBanner' }}
+      >
+        <Show when={props.floats()}>{props.session?.toolbar}</Show>
+      </ToastStack>
+      <ToastStack
+        persistent={props.session?.readOnly === true}
+        placement={props.atHead() ? 'top' : 'above-commands'}
+        reserve={props.atHead()}
+        dataSet={{ component: 'SpaceSessionNotice' }}
+      >
+        {props.session?.content}
+      </ToastStack>
+      <ToastStack dataSet={{ component: 'SpaceNotice' }}>
+        {props.notice}
+      </ToastStack>
+    </>
+  );
+}
+
 /**
  * An open space: its `SpaceBar` (in place of the app bar) over a
  * scrollable page or a fixed game stage. The whole shell carries the
@@ -169,32 +199,26 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const atHead = () =>
     !session?.transientNotice && (initialNotice() || session?.paused === true);
   return (
-    <div
+    <FullscreenModalScreen
       class={styles['shell']}
-      data-space-session={session ? '' : undefined}
-      data-layout={mode()}
+      dismissEnabled={props.backDisabled !== true}
+      dragHandleSelector='[data-component="SpaceBar"]'
+      allowScrollTopDismiss={(props.stage ?? 'scroll') === 'scroll'}
+      onDismiss={() => (props.onMinimize ?? props.onBack)()}
       onPointerUp={place.settle}
-      {...dataAttrs({ component: 'SpaceShell', ...props.dataSet })}
+      extraAttrs={{
+        'data-space-session': session ? '' : undefined,
+        'data-layout': mode(),
+      }}
+      dataSet={{ component: 'SpaceShell', ...props.dataSet }}
     >
       <SpaceBar {...props} banner={banner()} bannerInBar={place.inBar()} />
-      <ToastStack
-        persistent
-        placement="above-commands"
-        dataSet={{ component: 'SpaceSessionBanner' }}
-      >
-        <Show when={place.floats()}>{session?.toolbar}</Show>
-      </ToastStack>
-      <ToastStack
-        persistent={session?.readOnly === true}
-        placement={atHead() ? 'top' : 'above-commands'}
-        reserve={atHead()}
-        dataSet={{ component: 'SpaceSessionNotice' }}
-      >
-        {session?.content}
-      </ToastStack>
-      <ToastStack dataSet={{ component: 'SpaceNotice' }}>
-        {props.notice}
-      </ToastStack>
+      <SpaceSessionToasts
+        session={session}
+        floats={place.floats}
+        atHead={atHead}
+        notice={props.notice}
+      />
       <SpaceStage
         shell={props}
         nested={nested}
@@ -208,7 +232,7 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
           </GameCommandBar>
         </div>
       </Show>
-    </div>
+    </FullscreenModalScreen>
   );
 }
 

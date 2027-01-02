@@ -152,6 +152,8 @@ function PopoverPanel(props: PopoverPanelProps): JSX.Element {
           id={props.id}
           data-testid={props.testId}
           data-component="Popover"
+          data-placement={props.placement}
+          data-ending-style={props.presence.endingStyle()}
           aria-label={props.label}
           tabindex={-1}
         >

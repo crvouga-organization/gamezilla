@@ -113,6 +113,12 @@ export function SpaceScreenOverlays(
   const [renaming, setRenaming] = createSignal(false);
   useCloseOnHandoff(props.overlays, () => setRenaming(false));
   const page = () => shownPage(props.overlays.page(), props.canManage);
+  const heldPage = createMemo<SpaceManagementPage | null>(
+    (previous) => page() ?? previous ?? null
+  );
+  const activityMounted = createMemo<boolean>(
+    (was) => was === true || props.overlays.activityOpen()
+  );
   const renameSpaceId = createMemo(() =>
     renaming() && props.canRename && page()?.area === 'settings'
       ? props.spaceId
@@ -120,10 +126,10 @@ export function SpaceScreenOverlays(
   );
   return (
     <>
-      <Show when={page()}>
+      <Show when={heldPage()}>
         {(current) => (
           <SpaceManagement
-            visible={renameSpaceId() === null}
+            visible={page() !== null && renameSpaceId() === null}
             spaceId={props.spaceId}
             spaceName={props.spaceName}
             page={current()}
@@ -135,8 +141,9 @@ export function SpaceScreenOverlays(
           />
         )}
       </Show>
-      <Show when={props.overlays.activityOpen()}>
+      <Show when={activityMounted()}>
         <SpaceActivitySheet
+          visible={props.overlays.activityOpen()}
           items={props.feed.items()}
           describe={props.feed.describe}
           onClose={props.overlays.closeActivity}

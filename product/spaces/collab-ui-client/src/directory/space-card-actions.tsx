@@ -174,17 +174,15 @@ export function SpaceCardActionsMenu(
           />
         </Show>
       </Section>
-      <Show when={copy.ready()}>
-        <Confirmation
-          visible
-          consequence="change"
-          title={t`Link ready`}
-          message={t`Anyone with the link can join ${props.space.title} while you're online.`}
-          confirmLabel={t`Copy link`}
-          onConfirm={copy.run}
-          onCancel={copy.close}
-        />
-      </Show>
+      <Confirmation
+        visible={copy.ready()}
+        consequence="change"
+        title={t`Link ready`}
+        message={t`Anyone with the link can join ${props.space.title} while you're online.`}
+        confirmLabel={t`Copy link`}
+        onConfirm={copy.run}
+        onCancel={copy.close}
+      />
     </Show>
   );
 }

@@ -57,7 +57,7 @@ const LIGHTING = {
 
 const FEEDBACK_MOTION = {
   '--ui-motion-lift': 'translateY(-1px)',
-  '--ui-motion-press': 'translateY(1px)',
+  '--ui-motion-press': 'translateY(1px) scale(0.985)',
   '--ui-motion-raise': 'translateY(-1px)',
   '--ui-motion-nudge': 'scale(0.97)',
 } as const;

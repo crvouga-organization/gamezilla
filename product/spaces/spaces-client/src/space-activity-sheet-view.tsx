@@ -17,6 +17,7 @@ export type SpaceActivityFilter = 'all' | 'people' | 'games';
 export type SpaceActivityRow = SpaceRecord;
 export type SpaceActivityDay = SpaceDay;
 export type SpaceActivitySheetViewProps = {
+  readonly visible?: boolean | undefined;
   readonly days: readonly SpaceActivityDay[];
   readonly filter: SpaceActivityFilter;
   readonly onFilter: (filter: SpaceActivityFilter) => void;
@@ -92,7 +93,7 @@ export function SpaceActivitySheetView(
   return (
     <Surface
       purpose="activity"
-      visible
+      visible={props.visible !== false}
       title={t`Space activity`}
       onClose={props.onClose}
       closeDataSet={{ testid: Handles.spaceActivityClose }}

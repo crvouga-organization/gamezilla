@@ -1,9 +1,3 @@
-import { whenForegroundIdle } from '@platform/clock-client/display-refresh';
-import {
-  afterPaint,
-  useOptionalFramePort,
-  useTimers,
-} from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { usePathname } from '@platform/ui-client/app-router';
 import { Card } from '@platform/ui-client/card';
@@ -11,7 +5,10 @@ import { Grid } from '@platform/ui-client/grid';
 import { LayoutHost } from '@platform/ui-client/layout-host';
 import { createMeasure } from '@platform/ui-client/measure';
 import { ScreenBodyScrollView } from '@platform/ui-client/screen-body-scroll-view';
-import { KeepAlivePane } from '@platform/ui-client/screen-focus';
+import {
+  KeepAlivePane,
+  useScreenActive,
+} from '@platform/ui-client/screen-focus';
 import { createScrollTarget } from '@platform/ui-client/scroll';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import { StackHorizontal } from '@platform/ui-client/stack';
@@ -21,10 +18,8 @@ import { normalizePath } from '@platform/ui-shared/href';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  type Component,
   createContext,
   createMemo,
-  createSignal,
   createUniqueId,
   For,
   onSettled,
@@ -33,6 +28,12 @@ import {
   useContext,
 } from 'solid-js';
 import './private-layout.css';
+import {
+  type Destination,
+  useMountedTabs,
+  usePrimaryTabUnderlay,
+  useRetainedPaneUnderlay,
+} from './arriving-rows';
 import type { Tracking } from './structure-policy';
 import {
   adaptiveSection,
@@ -357,85 +358,6 @@ export function Supplementary(props: {
   );
 }
 
-const PREWARM_INITIAL_DELAY_MS = 120;
-const PREWARM_STEP_DELAY_MS = 60;
-type Destination = {
-  readonly path: string;
-  readonly component?: Component & {
-    readonly preload?: () => Promise<unknown>;
-  };
-};
-function useIdleTabPrewarm<T extends Destination>(args: {
-  readonly ready: Accessor<boolean>;
-  readonly tabRoutes: readonly T[];
-  readonly mountedTabs: Accessor<readonly T[]>;
-  readonly onPrewarm: (route: T) => void;
-}): void {
-  const timers = useTimers();
-  const frame = useOptionalFramePort();
-  createSteadyEffect(
-    () => ({ ready: args.ready(), mounted: args.mountedTabs() }),
-    ({ ready, mounted }) => {
-      if (!ready) return undefined;
-      const next = args.tabRoutes.find((route) => !mounted.includes(route));
-      if (next === undefined) return undefined;
-      const delay =
-        mounted.length <= 1 ? PREWARM_INITIAL_DELAY_MS : PREWARM_STEP_DELAY_MS;
-      let cancelled = false;
-      let stopPaint = (): void => undefined;
-      let stopIdle = (): void => undefined;
-      const mount = () => {
-        if (!cancelled)
-          stopIdle = whenForegroundIdle(() => args.onPrewarm(next));
-      };
-      const mountAfterPaint = () => {
-        if (!cancelled) stopPaint = afterPaint(frame, timers, mount);
-      };
-      const load = () => {
-        const loading = next.component?.preload?.();
-        if (loading === undefined) mountAfterPaint();
-        else void loading.then(mountAfterPaint, () => undefined);
-      };
-      const handle = timers.setTimeout(() => {
-        stopIdle = whenForegroundIdle(load);
-      }, delay);
-      return () => {
-        cancelled = true;
-        stopIdle();
-        timers.clearTimeout(handle);
-        stopPaint();
-      };
-    }
-  );
-}
-
-function useMountedTabs<T extends Destination>(args: {
-  readonly tabRoutes: readonly T[];
-  readonly activeTab: Accessor<T | undefined>;
-  readonly prewarmReady: Accessor<boolean>;
-}): Accessor<readonly T[]> {
-  const [prewarmed, setPrewarmed] = createSignal<readonly T[]>([]);
-  const mountedTabs = createMemo<readonly T[]>((prev = []) => {
-    let next = prev;
-    const current = args.activeTab();
-    if (current !== undefined && !next.includes(current)) {
-      next = [...next, current];
-    }
-    for (const route of prewarmed()) {
-      if (!next.includes(route)) next = [...next, route];
-    }
-    return next;
-  });
-  useIdleTabPrewarm({
-    ready: args.prewarmReady,
-    tabRoutes: args.tabRoutes,
-    mountedTabs,
-    onPrewarm: (route) =>
-      setPrewarmed((prev) => (prev.includes(route) ? prev : [...prev, route])),
-  });
-  return mountedTabs;
-}
-
 type Journey<T extends Destination> = {
   mounted: Accessor<readonly T[]>;
   active: Accessor<T | undefined>;
@@ -463,6 +385,12 @@ export function Destinations<T extends Destination>(props: {
   fallback?: JSX.Element;
   navigation: JSX.Element;
 }): JSX.Element {
+  const paneActive = useScreenActive();
+  const lastActive = createMemo<T | undefined>(
+    (prev) => props.routes.active() ?? prev
+  );
+  const shownRoute = (): T | undefined =>
+    props.routes.active() ?? (paneActive() ? undefined : lastActive());
   return (
     <Section purpose="workspace">
       <Section purpose="tabViewport">
@@ -470,13 +398,15 @@ export function Destinations<T extends Destination>(props: {
           {(route) => (
             <KeepAlivePane
               paneId={route.path}
-              active={() => props.routes.active() === route}
+              active={() => shownRoute() === route}
             >
               {props.open(route)}
             </KeepAlivePane>
           )}
         </For>
-        <Show when={props.routes.active() === undefined}>{props.fallback}</Show>
+        <Show when={props.routes.active() === undefined && paneActive()}>
+          {props.fallback}
+        </Show>
       </Section>
       {props.navigation}
     </Section>
@@ -491,6 +421,7 @@ type PrimaryJourneyProps =
   | {
       readonly destinations: readonly Destination[];
       readonly retained?: readonly string[] | undefined;
+      readonly modals?: readonly string[] | undefined;
       readonly primary: JSX.Element;
       readonly children: JSX.Element;
     }
@@ -509,8 +440,16 @@ type PrimaryJourneyProps =
 export function PrimaryJourney(props: PrimaryJourneyProps): JSX.Element {
   if ('purpose' in props) {
     if (props.purpose === 'retained-pane') {
+      const underlay = useRetainedPaneUnderlay(
+        () => props.paneId,
+        props.active
+      );
       return (
-        <KeepAlivePane paneId={props.paneId} active={props.active}>
+        <KeepAlivePane
+          paneId={props.paneId}
+          active={props.active}
+          underlayFor={underlay}
+        >
           <RetainedRoutesContext value={EMPTY_RETAINED}>
             {props.children}
           </RetainedRoutesContext>
@@ -525,15 +464,21 @@ export function PrimaryJourney(props: PrimaryJourneyProps): JSX.Element {
     );
   }
   const path = usePathname();
-  const paths = createMemo(
-    () => new Set(props.destinations.map((route) => normalizePath(route.path)))
+  const { paths, isUnderlay } = usePrimaryTabUnderlay(
+    () => props.destinations,
+    path,
+    () => props.modals ?? []
   );
   const retained = createMemo(
     () => new Set((props.retained ?? []).map((entry) => normalizePath(entry)))
   );
   return (
     <RetainedRoutesContext value={retained}>
-      <KeepAlivePane paneId="__tabs__" active={() => paths().has(path())}>
+      <KeepAlivePane
+        paneId="__tabs__"
+        active={() => paths().has(path())}
+        underlayFor={isUnderlay}
+      >
         {props.primary}
       </KeepAlivePane>
       {props.children}

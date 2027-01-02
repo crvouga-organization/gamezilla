@@ -1,12 +1,14 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useOptionalLingui } from '@platform/lingui-solid-client/runtime';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import {
   useAppFrameHeader,
   useAppFrameHeaderOverridden,
 } from '../app-frame-chrome/index';
 import { ContentEdgePaddingProvider } from '../content-edge-padding/index';
 import { MainScope } from '../landmarks/index';
+import { useOptionalNavigationTransition } from '../navigation-transition';
 import { DismissibleBannerPortalProvider } from '../overlay-portal/index';
 import { ScreenFocusProvider } from '../screen-focus/index';
 import { useLayoutMode } from '../use-layout-mode';
@@ -24,6 +26,9 @@ export type AppFrameProps = {
 function AppFrameColumn(props: AppFrameProps & { wide: boolean }): JSX.Element {
   const header = useAppFrameHeader(() => props.header ?? null);
   const ownChrome = useAppFrameHeaderOverridden();
+  const nav = useOptionalNavigationTransition();
+  const [contentHost, setContentHost] = createSignal<HTMLDivElement>();
+  createSteadyEffect(contentHost, (el) => nav?.registerContentHost(el));
   return (
     <ContentEdgePaddingProvider step={0}>
       <div
@@ -48,10 +53,11 @@ function AppFrameColumn(props: AppFrameProps & { wide: boolean }): JSX.Element {
           )}
         </Show>
         <div
+          ref={setContentHost}
           class={
             props.wide
-              ? 'box flex-1 min-h-0 min-w-0 w-full'
-              : 'box flex-1 min-h-0 min-w-0'
+              ? 'box flex-1 min-h-0 min-w-0 w-full relative overflow-clip'
+              : 'box flex-1 min-h-0 min-w-0 relative overflow-clip'
           }
           data-region="content"
         >

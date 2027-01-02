@@ -106,6 +106,7 @@ export function Page(props: PageProps): JSX.Element {
           }
           width={plan().measure}
           titlePlacement={plan().title}
+          arriving={props.purpose === 'arriving'}
           footer={props.decision}
         >
           {props.children}
@@ -120,6 +121,7 @@ export function Page(props: PageProps): JSX.Element {
           screenId={props.route}
           breadcrumbs={props.trail}
           titlePlacement={plan().title}
+          arriving={props.purpose === 'arriving'}
           actions={actions()}
           dataSet={props.dataSet}
           content={() => props.children}

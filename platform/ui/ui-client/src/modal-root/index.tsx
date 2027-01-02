@@ -73,7 +73,10 @@ export function ModalRoot(props: ModalRootProps): JSX.Element {
           inert={presence.ending()}
         >
           <OnColorReset>
-            <ModalTitleIdProvider id={titleId}>
+            <ModalTitleIdProvider
+              id={titleId}
+              endingStyle={presence.endingStyle}
+            >
               <FocusTrap
                 active={active()}
                 onEscape={active() ? props.onRequestClose : undefined}

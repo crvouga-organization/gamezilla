@@ -1,0 +1,416 @@
+@layer components {
+  .screenPushEnter {
+    position: relative;
+    z-index: 1;
+    background-color: var(--ui-color-background);
+    box-shadow: var(--ui-elev-card);
+    contain: layout style paint;
+    will-change: transform;
+    animation: ui-screen-push-enter var(--ui-duration-sheet)
+      var(--ui-easing-settle) backwards;
+  }
+
+  .screenModalEnter {
+    position: relative;
+    z-index: 2;
+    background-color: var(--ui-color-background);
+    box-shadow: var(--ui-elev-card);
+    border-start-start-radius: var(--ui-radius-sheet);
+    border-start-end-radius: var(--ui-radius-sheet);
+    overflow: hidden;
+    contain: layout style paint;
+    will-change: transform;
+    animation: ui-screen-modal-enter var(--ui-duration-sheet)
+      var(--ui-easing-settle) backwards;
+  }
+
+  .screenPopEnter {
+    contain: layout style paint;
+    will-change: transform;
+    animation: ui-screen-pop-enter var(--ui-duration-slow)
+      var(--ui-easing-settle) backwards;
+  }
+
+  .screenPopReturn {
+    position: relative;
+    contain: layout style paint;
+    will-change: transform;
+    animation: ui-screen-pop-return var(--ui-duration-slow)
+      var(--ui-easing-settle) backwards;
+  }
+
+  .screenPopReturn > .screenUnderlayScrim {
+    animation: ui-screen-underlay-reveal var(--ui-duration-slow)
+      var(--ui-easing-settle) both;
+  }
+
+  .screenModalReturn {
+    position: relative;
+    transform-origin: center top;
+    contain: layout style paint;
+    will-change: transform;
+    animation: ui-screen-modal-return var(--ui-duration-slow)
+      var(--ui-easing-settle) backwards;
+  }
+
+  .screenModalReturn > .screenUnderlayScrim {
+    animation: ui-screen-underlay-modal-reveal var(--ui-duration-slow)
+      var(--ui-easing-settle) both;
+  }
+
+  .screenReplaceEnter,
+  .screenWideEnter {
+    animation: ui-screen-fade-enter var(--ui-duration-fast)
+      var(--ui-easing-standard) backwards;
+  }
+
+  .screenArriving {
+    position: relative;
+    z-index: 1;
+    background-color: var(--ui-color-background);
+    animation: ui-screen-arriving-reveal var(--ui-duration-fast)
+      var(--ui-easing-standard) var(--ui-duration-fast) both;
+  }
+
+  .screenUnderlayScrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-color: var(--ui-color-scrim);
+    opacity: 0;
+    contain: strict;
+    will-change: opacity;
+  }
+
+  .box.screenUnderlay {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    contain: layout style paint;
+    will-change: transform;
+  }
+
+  .box.screenUnderlay[data-underlay-presentation="modal"] {
+    transform-origin: center top;
+  }
+
+  .box.screenUnderlay[data-underlay-state="holding"] {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .box.screenUnderlay[data-underlay-state="holding"] > .screenUnderlayScrim {
+    opacity: 0;
+  }
+
+  .box.screenUnderlay[data-underlay-state="pushing"] {
+    animation: ui-screen-underlay-push var(--ui-duration-sheet)
+      var(--ui-easing-settle) both;
+  }
+
+  .box.screenUnderlay[data-underlay-state="pushing"] > .screenUnderlayScrim {
+    animation: ui-screen-underlay-dim var(--ui-duration-sheet)
+      var(--ui-easing-settle) both;
+  }
+
+  .box.screenUnderlay[data-underlay-presentation="modal"][data-underlay-state="pushing"] {
+    animation: ui-screen-underlay-modal-push var(--ui-duration-sheet)
+      var(--ui-easing-settle) both;
+  }
+
+  .box.screenUnderlay[data-underlay-presentation="modal"][data-underlay-state="pushing"]
+    > .screenUnderlayScrim {
+    animation: ui-screen-underlay-modal-dim var(--ui-duration-sheet)
+      var(--ui-easing-settle) both;
+  }
+
+  .box.screenUnderlay[data-underlay-state="swiping"],
+  .box.screenUnderlay[data-underlay-state="swiping"] > .screenUnderlayScrim {
+    transition: none;
+  }
+
+  .box.screenUnderlay[data-underlay-state="settling"],
+  .box.screenUnderlay[data-underlay-state="dismissing"] {
+    transition: transform var(--ui-duration-normal) var(--ui-easing-settle);
+  }
+
+  .box.screenUnderlay[data-underlay-state="settling"] > .screenUnderlayScrim,
+  .box.screenUnderlay[data-underlay-state="dismissing"] > .screenUnderlayScrim {
+    transition: opacity var(--ui-duration-normal) var(--ui-easing-settle);
+  }
+
+  .box.screenPopLeave {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-color: var(--ui-color-background);
+    box-shadow: var(--ui-elev-card);
+    contain: layout style paint;
+    will-change: transform;
+    animation: ui-screen-pop-leave var(--ui-duration-slow)
+      var(--ui-easing-settle) both;
+  }
+
+  .box.screenModalLeave {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background-color: var(--ui-color-background);
+    box-shadow: var(--ui-elev-card);
+    border-start-start-radius: var(--ui-radius-sheet);
+    border-start-end-radius: var(--ui-radius-sheet);
+    overflow: hidden;
+    contain: layout style paint;
+    will-change: transform;
+    animation: ui-screen-modal-leave var(--ui-duration-slow)
+      var(--ui-easing-settle) both;
+  }
+
+  [data-region="content"] > [data-tab-active="true"] {
+    position: relative;
+    z-index: 1;
+  }
+
+  [data-swipe-edge-back] {
+    position: relative;
+    z-index: 1;
+    background-color: var(--ui-color-background);
+    box-shadow: var(--ui-elev-card);
+    contain: layout style paint;
+  }
+
+  [data-swipe-modal] {
+    position: relative;
+    z-index: 2;
+    background-color: var(--ui-color-background);
+    box-shadow: var(--ui-elev-card);
+    border-start-start-radius: var(--ui-radius-sheet);
+    border-start-end-radius: var(--ui-radius-sheet);
+    overflow: hidden;
+    contain: layout style paint;
+  }
+
+  .tabPanelEnter[data-tab-dir="forward"] {
+    will-change: transform, opacity;
+    animation: ui-tab-panel-forward var(--ui-duration-normal)
+      var(--ui-easing-settle) both;
+  }
+
+  .tabPanelEnter[data-tab-dir="backward"] {
+    will-change: transform, opacity;
+    animation: ui-tab-panel-backward var(--ui-duration-normal)
+      var(--ui-easing-settle) both;
+  }
+
+  .topBarTitleReveal {
+    animation: ui-topbar-title-reveal var(--ui-duration-normal)
+      var(--ui-easing-settle) backwards;
+  }
+
+  @keyframes ui-screen-push-enter {
+    from {
+      transform: translate3d(calc(100% * var(--ui-inline-sign, 1)), 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes ui-screen-modal-enter {
+    from {
+      transform: translate3d(0, 100%, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes ui-screen-modal-leave {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, 100%, 0);
+    }
+  }
+
+  @keyframes ui-screen-modal-return {
+    from {
+      transform: translate3d(0, var(--ui-space-2), 0) scale(0.95);
+    }
+    to {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  @keyframes ui-screen-underlay-modal-push {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(0, var(--ui-space-2), 0) scale(0.95);
+    }
+  }
+
+  @keyframes ui-screen-underlay-modal-dim {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: var(--ui-opacity-subtle);
+    }
+  }
+
+  @keyframes ui-screen-underlay-modal-reveal {
+    from {
+      opacity: var(--ui-opacity-subtle);
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ui-tab-panel-forward {
+    from {
+      opacity: var(--ui-opacity-hint);
+      transform: translate3d(
+        calc(var(--ui-space-3) * var(--ui-inline-sign, 1)),
+        0,
+        0
+      );
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes ui-tab-panel-backward {
+    from {
+      opacity: var(--ui-opacity-hint);
+      transform: translate3d(
+        calc(var(--ui-space-3) * -1 * var(--ui-inline-sign, 1)),
+        0,
+        0
+      );
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes ui-screen-pop-enter {
+    from {
+      opacity: var(--ui-opacity-strong);
+      transform: translate3d(calc(-24% * var(--ui-inline-sign, 1)), 0, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes ui-screen-pop-return {
+    from {
+      transform: translate3d(calc(-24% * var(--ui-inline-sign, 1)), 0, 0);
+    }
+    to {
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes ui-screen-pop-leave {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(calc(100% * var(--ui-inline-sign, 1)), 0, 0);
+    }
+  }
+
+  @keyframes ui-screen-underlay-push {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(calc(-24% * var(--ui-inline-sign, 1)), 0, 0);
+    }
+  }
+
+  @keyframes ui-screen-underlay-dim {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: var(--ui-opacity-halo);
+    }
+  }
+
+  @keyframes ui-screen-underlay-reveal {
+    from {
+      opacity: var(--ui-opacity-halo);
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes ui-screen-fade-enter {
+    from {
+      opacity: var(--ui-opacity-hint);
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ui-screen-arriving-reveal {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes ui-topbar-title-reveal {
+    from {
+      opacity: 0;
+      transform: translate3d(0, var(--ui-space-xs), 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screenPushEnter,
+    .screenModalEnter,
+    .screenPopEnter,
+    .screenPopReturn,
+    .screenPopReturn > .screenUnderlayScrim,
+    .screenModalReturn,
+    .screenModalReturn > .screenUnderlayScrim,
+    .box.screenPopLeave,
+    .box.screenModalLeave,
+    .screenReplaceEnter,
+    .screenWideEnter,
+    .screenArriving,
+    .box.screenUnderlay,
+    .box.screenUnderlay > .screenUnderlayScrim,
+    .tabPanelEnter,
+    .topBarTitleReveal {
+      animation: none;
+    }
+
+    .box.screenUnderlay,
+    .box.screenUnderlay > .screenUnderlayScrim {
+      transition: none;
+    }
+  }
+}

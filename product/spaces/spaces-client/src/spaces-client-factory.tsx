@@ -130,7 +130,7 @@ export function buildSpacesSubClient<R>(options: {
     name: 'spaces',
     routes: [
       { path: '/', tab: true, component: SpacesScreen },
-      { path: '/space/:id', component: SpaceScreen },
+      { path: '/space/:id', presentation: 'modal', component: SpaceScreen },
     ],
     tabs: [
       {
