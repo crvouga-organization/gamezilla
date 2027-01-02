@@ -382,6 +382,7 @@
         "@platform/tts-client": "workspace:*",
         "@platform/ui-shared": "workspace:*",
         "@platform/vite-exports-server": "workspace:*",
+        "@product/app-shell-server": "workspace:*",
         "@product/app-shell-vite-server": "workspace:*",
         "@product/auth-shared": "workspace:*",
         "@product/billing-harness": "workspace:*",

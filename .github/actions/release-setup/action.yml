@@ -1,0 +1,62 @@
+name: Prepare the release build
+description: Frozen dependencies and only the generated files the two app builds read (check out the code and put the pinned Bun and Node on PATH first)
+
+inputs:
+  product-identity-json:
+    description: Public identity document supplied by workflow configuration
+    required: true
+  product-identity-mode:
+    description: The release always builds the configured identity
+    required: true
+
+outputs:
+  cache-key:
+    description: Key to save .cache/release-generation under, once the release is handed over
+    value: ${{ steps.generation.outputs.cache-primary-key }}
+
+runs:
+  using: composite
+  steps:
+    - name: Restore generation artifacts
+      id: generation
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .cache/release-generation
+        key: release-generation-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+        restore-keys: |
+          release-generation-v1-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Install frozen workspace dependencies
+      shell: bash
+      run: bun install --frozen-lockfile --ignore-scripts
+
+    - name: Inject public build identity
+      shell: bash
+      env:
+        REPOSITORY_IDENTITY_JSON: ${{ inputs.product-identity-json }}
+        PRODUCT_IDENTITY_MODE: ${{ inputs.product-identity-mode }}
+      run: bun run product/infrastructure/infra-secrets-server/scripts/export-product-identity.ts
+
+    - name: Generate what the app builds read
+      shell: bash
+      env:
+        TURBO_CACHE_DIR: .cache/release-generation
+        TURBO_TOKEN: ''
+        LINGUI_EXTRACT_CACHE_DIR: .cache/release-generation/lingui-extract
+        MACRO_CACHE: ${{ github.workspace }}/.cache/release-generation/lingui-macro-${{ hashFiles('bun.lock', 'lingui.config.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/client/scripts/cached-lingui-macro.ts') }}
+      run: |  # zizmor: ignore[github-env]
+        set -euo pipefail
+        bun run --cwd product/developer-tools/release-gate-harness configure:identity
+        bun run task:i18n:compile &
+        messages=$!
+        bunx turbo run --only --framework-inference=false \
+          '//#task:tokens:generate' \
+          '@platform/object-store-s3-server#generate:browser' \
+          '@product/release-gate-harness#generate:brand-artifacts'
+        wait "$messages"
+        {
+          echo "PRODUCT_IDENTITY_PREPARED=configured"
+          echo "LINGUI_MACRO_CACHE_DIR=$MACRO_CACHE"
+          echo "TURBO_TEAM=$(bun -p 'require("./turbo.json").remoteCache.teamSlug')"
+          echo "TURBO_API=$(bun -p 'require("./turbo.json").remoteCache.apiUrl')"
+        } >> "$GITHUB_ENV"

@@ -22,7 +22,7 @@ inputs:
     required: false
     default: 'false'
   generate:
-    description: full runs all workspace generators; runtime skips spec-only generators unused by runtime jobs; release generates only what the two app builds read
+    description: full runs all workspace generators; runtime skips spec-only generators unused by runtime jobs
     required: false
     default: full
 
@@ -88,9 +88,6 @@ runs:
           rm -rf .turbo/runs
           summary=(--summarize=true)
         fi
-        if [[ "$SETUP_GENERATE" == 'release' ]]; then
-          exec bunx turbo run --framework-inference=false ${summary[@]+"${summary[@]}"} //#task:tokens:generate @platform/object-store-s3-server#generate:browser
-        fi
         if [[ "$SETUP_GENERATE" == 'runtime' ]]; then
           exec bunx turbo run --framework-inference=false ${summary[@]+"${summary[@]}"} //#task:tokens:generate //#task:sounds:generate @platform/object-store-s3-server#generate:browser @product/infra-report-shared#generate:infra-map //#task:i18n:compile @product/release-gate-harness#generate:brand-artifacts @product/infra-observability-server#generate:slo
         fi
@@ -107,24 +104,12 @@ runs:
     - name: Configure deployment identity
       if: inputs.product-identity-mode == 'configured'
       shell: bash
-      env:
-        SETUP_GENERATE: ${{ inputs.generate }}
-        LINGUI_EXTRACT_CACHE_DIR: .cache/setup-generation/lingui-extract
       run: |  # zizmor: ignore[github-env]
         set -euo pipefail
-        if [[ "$SETUP_GENERATE" == 'release' ]]; then
-          bun run --cwd product/developer-tools/release-gate-harness configure:identity
-          TURBO_CACHE_DIR=.cache/setup-generation TURBO_TOKEN='' \
-            bunx turbo run --only --framework-inference=false --summarize=true //#task:i18n:compile &
-          messages=$!
-          bun run --cwd product/developer-tools/release-gate-harness configure:brand
-          wait "$messages"
-        else
-          TURBO_TEAM=$(bun -p 'require("./turbo.json").remoteCache.teamSlug')
-          TURBO_API=$(bun -p 'require("./turbo.json").remoteCache.apiUrl')
-          export TURBO_TEAM TURBO_API
-          bun run identity:configure
-        fi
+        TURBO_TEAM=$(bun -p 'require("./turbo.json").remoteCache.teamSlug')
+        TURBO_API=$(bun -p 'require("./turbo.json").remoteCache.apiUrl')
+        export TURBO_TEAM TURBO_API
+        bun run identity:configure
         echo "PRODUCT_IDENTITY_PREPARED=configured" >> "$GITHUB_ENV"
 
     - name: Detect new workspace generation artifacts

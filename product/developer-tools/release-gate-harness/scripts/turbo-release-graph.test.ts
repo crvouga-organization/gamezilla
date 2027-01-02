@@ -78,9 +78,6 @@ describe('turbo verify/deploy graph invariants', () => {
     expect(
       tasks['@product/app-shell-server#migrate:indexes']?.dependsOn
     ).toEqual(['migrate:schema']);
-    expect(tasks['@product/app-shell-server#release:claim']).toEqual({
-      cache: false,
-    });
 
     expect(tasks['@product/app-shell-server#migrate:packs']?.dependsOn).toEqual(
       ['migrate:schema']

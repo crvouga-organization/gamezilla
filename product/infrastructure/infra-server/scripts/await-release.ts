@@ -47,7 +47,7 @@ async function main(): Promise<void> {
   }
   appendFileSync(
     required('GITHUB_OUTPUT'),
-    `artifact_id=${outcome.artifactId}\n`
+    `artifact_id=${outcome.artifactId}\nartifact_sha256=${outcome.sha256}\n`
   );
 }
 

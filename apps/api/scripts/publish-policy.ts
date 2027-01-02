@@ -80,7 +80,7 @@ function openPostgresPolicySession(url: string): PublishPolicySession {
   };
 }
 
-async function main(): Promise<void> {
+export async function publishPermissionPolicy(): Promise<void> {
   const env = secretsEnv(
     process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV
   );
@@ -101,5 +101,5 @@ async function main(): Promise<void> {
 }
 
 if (import.meta.main) {
-  await main();
+  await publishPermissionPolicy();
 }

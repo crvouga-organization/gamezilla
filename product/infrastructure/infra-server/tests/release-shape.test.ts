@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   dataOutputLines,
-  parseClaimRecord,
   webDeploySequence,
+  writeReleaseData,
 } from '@product/infra-server/release-outputs';
 import { cloudflare, healthy } from '@product/infra-server/rollback';
 import {
@@ -115,24 +115,42 @@ test('the new workflow epoch advances past old claims and is stable across retri
     expect(() => webDeploySequence(invalid)).toThrow();
 });
 
-test('the promotion sequence matches the exact data claim', () => {
+test('the promotion reads the outcome and sequence of its own data claim', () => {
   const sequence = webDeploySequence('9');
   expect(dataOutputLines('applied', sequence)).toEqual([
     'data=applied',
     `sequence=${String(sequence)}`,
   ]);
-  const record = (outcome: string) => JSON.stringify({ sequence, outcome });
-  expect(parseClaimRecord(record('claimed'), sequence)).toBe('applied');
-  expect(parseClaimRecord(record('superseded'), sequence)).toBe('superseded');
-  expect(() => parseClaimRecord(record('other'), sequence)).toThrow(
-    'no outcome'
-  );
-  expect(() => parseClaimRecord(record('claimed'), sequence + 1)).toThrow(
-    'another deployment'
-  );
-  expect(() => parseClaimRecord('{"outcome":"claimed"}', sequence)).toThrow(
-    'another deployment'
-  );
+});
+
+test('data is written in order, and a newer release stops an older one before its schema', async () => {
+  const world = (claim: 'claimed' | 'superseded', broken = '') => {
+    const calls: string[] = [];
+    const call = async (name: string) => {
+      calls.push(name);
+      if (name === broken) throw new Error(`${name} failed`);
+    };
+    return {
+      calls,
+      ports: {
+        claim: async (sequence: number) => {
+          await call(`claim ${String(sequence)}`);
+          return claim;
+        },
+        migrate: () => call('migrate'),
+        publishPolicy: () => call('policy'),
+      },
+    };
+  };
+  const newest = world('claimed');
+  expect(await writeReleaseData(newest.ports, 9)).toBe('applied');
+  expect(newest.calls).toEqual(['claim 9', 'migrate', 'policy']);
+  const older = world('superseded');
+  expect(await writeReleaseData(older.ports, 8)).toBe('superseded');
+  expect(older.calls).toEqual(['claim 8']);
+  const stopped = world('claimed', 'migrate');
+  await expect(writeReleaseData(stopped.ports, 9)).rejects.toThrow('migrate');
+  expect(stopped.calls).toEqual(['claim 9', 'migrate']);
 });
 
 const {

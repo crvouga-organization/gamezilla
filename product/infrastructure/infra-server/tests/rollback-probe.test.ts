@@ -5,7 +5,6 @@ import { promote } from '@product/infra-server/promote';
 import { inspect } from '@product/infra-server/recover';
 import { healthy, productTargets } from '@product/infra-server/rollback';
 import { REQUEST, world } from './promotion-world';
-import { workflowJobs } from './workflow-jobs.ts';
 
 test('a failing probe says what answered, and sends the headers it was given', async () => {
   const url = 'https://app.test/api/health/ready';
@@ -67,24 +66,6 @@ test('health probes refuse redirects so non-canonical hosts fail fast', async ()
     )
   ).resolves.toBe(false);
   expect(lines).toEqual(['Probe failed (transport, status 0)']);
-});
-
-test('release-build persists the bounded Lingui macro transform cache across releases', () => {
-  const jobs = workflowJobs('deploy-web.yml');
-  const steps = jobs['release-build']?.steps ?? [];
-  const cacheIdx = steps.findIndex(
-    (step) =>
-      step.uses?.startsWith('actions/cache@') &&
-      step.with?.['path'] === '.cache/release-lingui-macro'
-  );
-  const buildIdx = steps.findIndex((step) =>
-    step.run?.includes('bun run apps/stack/scripts/release.ts build')
-  );
-  expect(cacheIdx).toBeGreaterThan(-1);
-  expect(buildIdx).toBeGreaterThan(cacheIdx);
-  expect(steps[buildIdx]?.env?.['LINGUI_MACRO_CACHE_DIR']).toBe(
-    '${{ github.workspace }}/.cache/release-lingui-macro'
-  );
 });
 
 const guest = 'https://www.example.app/api/identity/anon/ensure';

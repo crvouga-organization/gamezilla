@@ -86,9 +86,6 @@
       "passThroughEnv": ["RELEASE_DEADLINE"],
       "cache": false
     },
-    "release:claim": {
-      "cache": false
-    },
     "migrate:schema": {
       "passThroughEnv": ["RELEASE_DEADLINE"],
       "cache": false
