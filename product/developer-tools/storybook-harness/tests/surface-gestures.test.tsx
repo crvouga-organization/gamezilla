@@ -1,7 +1,5 @@
 import { expect, mock, test } from 'bun:test';
 import { AppRouterProvider } from '@platform/ui-client/app-router';
-import { CommandPalette } from '@platform/ui-client/command-palette';
-import { CommandPaletteTrigger } from '@platform/ui-client/command-palette-trigger';
 import { CommandRegistryProvider } from '@platform/ui-client/command-registry-context';
 import {
   DismissibleBanner,
@@ -16,6 +14,8 @@ import { ResponsiveSurface } from '@platform/ui-client/responsive-surface';
 import { ScreenBase } from '@platform/ui-client/screen-base';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { ToastStack } from '@platform/ui-client/toast-stack';
+import { CommandPalette } from '@platform/ui-command-client/command-palette';
+import { CommandPaletteTrigger } from '@platform/ui-command-client/command-palette-trigger';
 import { GameResultOverlay } from '@product/game-ui-client/game-stage-overlay';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { fireEvent, screen } from '@solidjs/testing-library';

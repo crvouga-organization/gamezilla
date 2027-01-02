@@ -117,6 +117,9 @@ const privateSourceOwners = [
 ].map((path) => ownerOf(path));
 const singleEntryOwners = [
   '@platform/ui-client',
+  '@platform/ui-command-client',
+  '@platform/ui-inspection-client',
+  '@platform/ui-markdown-client',
   '@platform/ui-catalog-client',
   '@platform/ui-devtools-client',
   '@product/chess-board-client',

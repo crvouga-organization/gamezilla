@@ -1,0 +1,43 @@
+{
+  "name": "@platform/ui-command-client",
+  "version": "0.0.0",
+  "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "type": "module",
+  "exports": {
+    "./command-palette": "./src/command-palette.tsx",
+    "./command-palette-filter": "./src/command-palette-filter.ts",
+    "./command-palette-kbd": "./src/command-palette-kbd.tsx",
+    "./command-palette-keyboard": "./src/command-palette-keyboard.ts",
+    "./command-palette-trigger": "./src/command-palette-trigger.tsx",
+    "./context-menu": "./src/context-menu.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
+  },
+  "dependencies": {
+    "@platform/clock-client": "workspace:*",
+    "@platform/i18n-shared": "workspace:*",
+    "@platform/lingui-solid-client": "workspace:*",
+    "@platform/ui-client": "workspace:*",
+    "@platform/ui-shared": "workspace:*",
+    "@solidjs/web": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/solid": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@platform/bun-test-solid-client": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "storybook": "catalog:",
+    "storybook-solidjs-vite": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "client",
+  "language": "typescript"
+}

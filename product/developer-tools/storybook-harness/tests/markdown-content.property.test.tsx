@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { MarkdownContent } from '@platform/ui-client/markdown-content';
+import { MarkdownContent } from '@platform/ui-markdown-client/markdown-content';
 import fc from 'fast-check';
 import { renderUi } from './render';
 

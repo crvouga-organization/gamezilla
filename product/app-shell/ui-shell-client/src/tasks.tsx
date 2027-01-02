@@ -37,7 +37,7 @@ export function useAvailableTasks(
 }
 
 const CommandPalette = deferredComponent(
-  () => import('@platform/ui-client/command-palette'),
+  () => import('@platform/ui-command-client/command-palette'),
   'CommandPalette',
   { fallback: () => null }
 );

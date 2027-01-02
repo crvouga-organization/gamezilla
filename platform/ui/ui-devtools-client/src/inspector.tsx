@@ -1,6 +1,5 @@
 // @io-wall-ok locale
 
-import { EmbeddedFrame } from '@platform/ui-client/embedded-frame';
 import {
   CodeIcon,
   DatabaseIcon,
@@ -12,6 +11,7 @@ import {
 import { LogLine } from '@platform/ui-client/log-line';
 import { createMemoryPageLoader } from '@platform/ui-devtools-shared/create-memory-page-loader';
 import type { DataTableColumn } from '@platform/ui-devtools-shared/data-table-types';
+import { EmbeddedFrame } from '@platform/ui-inspection-client/embedded-frame';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';

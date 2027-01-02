@@ -15,6 +15,9 @@ const WORKSPACES = readWorkspaces(ROOT);
 
 const COVERED_PACKAGES = [
   '@platform/ui-client',
+  '@platform/ui-command-client',
+  '@platform/ui-inspection-client',
+  '@platform/ui-markdown-client',
   '@product/game-companion-client',
   '@product/game-ui-client',
   '@product/space-ui-client',
@@ -100,7 +103,7 @@ const SILENT: Readonly<Record<string, string>> = {
     'the grouped picker opens a ResponsiveSurface, which cues its own opening',
   'platform/ui/ui-client/src/select-options/index.tsx':
     'an option press is cued by Select (picker-select) that owns the pick',
-  'platform/ui/ui-client/src/command-palette-row/index.tsx':
+  'platform/ui/ui-command-client/src/command-palette-row.tsx':
     'a row press is cued by CommandPalette (pick) where the command is invoked',
   'platform/ui/ui-client/src/floating-menu-parts/index.tsx':
     'an item press is cued by FloatingMenu (pick) where the row is run',
@@ -117,7 +120,7 @@ const SILENT: Readonly<Record<string, string>> = {
   'platform/ui/ui-client/src/text-input/index.tsx':
     'typing is silent by policy',
   'platform/ui/ui-client/src/textarea/index.tsx': 'typing is silent by policy',
-  'platform/ui/ui-client/src/code-editor/index.tsx':
+  'platform/ui/ui-inspection-client/src/code-editor.tsx':
     'typing is silent by policy',
   'platform/ui/ui-client/src/form/index.tsx':
     'the submit button is a Button, which cues the press that submits',

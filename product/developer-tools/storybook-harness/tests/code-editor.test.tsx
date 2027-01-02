@@ -1,8 +1,8 @@
 import { describe, expect, mock, test } from 'bun:test';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { CodeEditor } from '@platform/ui-client/code-editor';
-import { CODE_EDITOR_LINE_HEIGHT } from '@platform/ui-shared/code-editor-highlight';
-import type { CodeToken } from '@platform/ui-shared/code-editor-types';
+import { CodeEditor } from '@platform/ui-inspection-client/code-editor';
+import { CODE_EDITOR_LINE_HEIGHT } from '@platform/ui-inspection-client/code-editor-highlight';
+import type { CodeToken } from '@platform/ui-inspection-client/code-editor-types';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import { createSignal, flush } from 'solid-js';

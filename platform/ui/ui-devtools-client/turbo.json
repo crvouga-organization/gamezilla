@@ -11,6 +11,7 @@
         "@platform/lingui-solid-client#src",
         "@platform/ui-client#src",
         "@platform/ui-devtools-shared#src",
+        "@platform/ui-inspection-client#src",
         "@platform/ui-semantic-client#src",
         "@platform/ui-shared#src"
       ]

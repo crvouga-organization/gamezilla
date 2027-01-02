@@ -19,6 +19,9 @@ const WORKSPACES = readWorkspaces(ROOT);
 
 export const DESIGN_SYSTEM_PACKAGES = [
   '@platform/ui-client',
+  '@platform/ui-command-client',
+  '@platform/ui-inspection-client',
+  '@platform/ui-markdown-client',
   '@product/ui-records-client',
   '@platform/ui-semantic-client',
   '@product/ui-shell-client',

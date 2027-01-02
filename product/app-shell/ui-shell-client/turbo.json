@@ -11,6 +11,7 @@
         "@platform/clock-client#src",
         "@platform/clock-shared#src",
         "@platform/ui-client#src",
+        "@platform/ui-command-client#src",
         "@platform/ui-semantic-client#src",
         "@platform/ui-shared#src",
         "@product/feedback-shared#src"

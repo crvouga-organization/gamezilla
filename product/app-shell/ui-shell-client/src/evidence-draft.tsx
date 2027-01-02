@@ -1,6 +1,5 @@
 import { present } from '@platform/assert-shared/present';
 import { Button } from '@platform/ui-client/button';
-import { ContextMenu } from '@platform/ui-client/context-menu';
 import { FileDropZone } from '@platform/ui-client/file-drop-zone';
 import { Form } from '@platform/ui-client/form';
 import {
@@ -15,6 +14,7 @@ import {
   XIcon,
 } from '@platform/ui-client/icons';
 import { useUiCue } from '@platform/ui-client/theme-context';
+import { ContextMenu } from '@platform/ui-command-client/context-menu';
 import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
