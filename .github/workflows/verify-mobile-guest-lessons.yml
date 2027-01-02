@@ -1,8 +1,3 @@
-# Once this file is on the default branch, open Actions > Verify Mobile Guest Lessons,
-# select Run workflow and choose a ref that contains both Swift fixtures and the verifier.
-# The repository's PRODUCT_IDENTITY_JSON variable supplies the public app identity.
-# The hosted Mac provides Xcode and iOS 26. Download ios-guest-* for the raw results
-# and inspect screenshots/ for the three checked frames from each game.
 name: Verify Mobile Guest Lessons
 on:
   workflow_dispatch:

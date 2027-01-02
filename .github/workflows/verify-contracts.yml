@@ -6,7 +6,6 @@ on:
 permissions:
   contents: read
 
-# Separate from Verify Source so a slow suite never delays the quick checks.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
