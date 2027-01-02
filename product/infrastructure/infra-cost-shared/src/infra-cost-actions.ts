@@ -102,12 +102,12 @@ export const MEASURED_ACTIONS = {
   puzzleFeed: {
     name: 'Opening the puzzles',
     before: [19, 50, 0, 148_460, 0, 0, 4, 4, 0, 1335, 0, 1147, 0],
-    now: [4, 18, 8, 6265, 0, 0, 0, 1, 0, 506, 487, 430, 193],
+    now: [2, 5, 8, 3955, 0, 0, 0, 1, 0, 331, 281, 214, 0],
   },
   puzzle: {
     name: 'A solved puzzle',
     before: [21, 72, 0, 221_354, 0, 0, 6, 10, 0, 2824, 0, 2145, 0],
-    now: [1, 19, 2, 4201, 0, 0, 0, 1, 0, 538, 687, 645, 193],
+    now: [1, 13, 2, 3098, 0, 0, 0, 1, 0, 534, 517, 428, 0],
   },
   onlineMatch: {
     name: 'An online match, per person',

@@ -76,7 +76,9 @@ A release leaves busy rooms and hubs on the old code for up to a day. Installed 
 
 ## Storage forecast
 
-The `v27` forecast budgets **$3,296.68/month planned** (**$3,186.69/month public**, `$31.87` per million matches, p10–p90 `$29.82–$44.01/M`) at 4 million active players and 100 million monthly matches, using [Cloudflare's public rates](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+The `v28` forecast budgets **$3,208.29/month planned** (**$3,098.30/month public**, `$30.98` per million matches, p10–p90 `$29.07–$42.22/M`) at 4 million active players and 100 million monthly matches, using [Cloudflare's public rates](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+
+When puzzle rating quota is unlimited, clients skip separate `consumeQuota(puzzleRatedSolve)` mutations and pass `chargeQuota: true` to `ratePuzzleAttempt`, while the server skips ledger inserts when unlimited and dedupes prior start charges when limited (`puzzleFeed` 4→2 req, 18→5 SQL, 2→1 receipts; single `puzzle` 19→13 SQL, 3→2 receipts; `-$88.39/mo` at 4M).
 
 Both rated and casual ongoing open-info online matches group moves in WebSocket attachments and sealed client copies while all keepers are connected. Legacy keepers cap groups at 80 entries; rooms hold up to 120 when every socket advertises recovery of 120. The 12,000-byte limit, disconnects, private events, effects and game endings flush immediately. The forecast keeps the conservative 80-ply-per-write rate (`onlineMatch.roomRows = 2` per seat for the eight-ply sample).
 

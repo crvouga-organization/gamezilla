@@ -34,12 +34,18 @@ function checkRatedStart(
 ): Promise<Decision> | Decision {
   const playDecision = permissions.can(ACTION.puzzlePlayStart);
   if (!playDecision.allowed) return playDecision;
-  return kind === 'repeat'
-    ? permissions.can(ACTION.puzzleRatedSolve)
-    : permissions.consume(
-        ACTION.puzzleRatedSolve,
-        ratedStartKey(puzzleId, now)
-      );
+  const solveDecision = permissions.can(ACTION.puzzleRatedSolve);
+  if (
+    kind === 'repeat' ||
+    !solveDecision.allowed ||
+    solveDecision.limit === undefined
+  ) {
+    return solveDecision;
+  }
+  return permissions.consume(
+    ACTION.puzzleRatedSolve,
+    ratedStartKey(puzzleId, now)
+  );
 }
 
 export function createRatedStartGate(
