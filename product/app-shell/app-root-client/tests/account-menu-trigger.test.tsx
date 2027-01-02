@@ -134,7 +134,7 @@ test('Account shows the full published identity and removes it when it changes',
   let publish: ReturnType<typeof useGlobalMenuIdentityPublisher> = mock();
   function Identity() {
     publish = useGlobalMenuIdentityPublisher();
-    return <AccountMenuIdentity />;
+    return <AccountMenuIdentity holdsEmail={false} />;
   }
   renderChrome(
     () => (
@@ -153,6 +153,41 @@ test('Account shows the full published identity and removes it when it changes',
   expect(screen.getByText('@QuietOtter482')).toBeVisible();
   expect(screen.queryByText(LONG_ADDRESS)).toBeNull();
   expect(screen.queryByText(LONG_HANDLE)).toBeNull();
+});
+
+// regression: account-screen-jumps-when-the-email-arrives
+test('Account holds the lines its name and email arrive into', () => {
+  let publish: ReturnType<typeof useGlobalMenuIdentityPublisher> = mock();
+  function Identity() {
+    publish = useGlobalMenuIdentityPublisher();
+    return (
+      <div data-testid="identity">
+        <AccountMenuIdentity holdsEmail />
+      </div>
+    );
+  }
+  renderChrome(() => (
+    <GlobalMenuIdentityRoot>
+      <Identity />
+    </GlobalMenuIdentityRoot>
+  ));
+  const shape = () =>
+    [...screen.getByTestId('identity').querySelectorAll('*')].map(
+      (line) => line.tagName
+    );
+  const arriving = shape();
+  expect(arriving.length).toBeGreaterThan(1);
+  publish({ usernameLabel: '@avery', email: null, avatar: null });
+  flush();
+  expect(shape()).toEqual(arriving);
+  publish({
+    usernameLabel: '@avery',
+    email: 'avery@example.test',
+    avatar: null,
+  });
+  flush();
+  expect(shape()).toEqual(arriving);
+  expect(screen.getByText('avery@example.test')).toBeVisible();
 });
 
 test('shows the configured offer in the menu navigating to /more/billing when canViewBilling is true', () => {
