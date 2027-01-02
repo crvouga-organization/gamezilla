@@ -205,7 +205,7 @@ jobs:
     environment: production
     permissions:
       contents: read
-      actions: read
+      actions: read # download this run's release build
     concurrency:
       group: deploy-promote
       cancel-in-progress: false
