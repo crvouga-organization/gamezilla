@@ -146,7 +146,7 @@ export function DismissibleBannerPortalProvider(
         data-component="DismissibleBannerPortalRoot"
       >
         <div
-          class="box absolute inset-x-0 top-0"
+          class="box absolute inset-x-0 top-0 pointer-events-none"
           style={BANNER_LAYER}
           data-component="DismissibleBannerPortalHost"
           data-position="top"
@@ -154,7 +154,7 @@ export function DismissibleBannerPortalProvider(
         />
         <div class="box flex-1 min-h-0 min-w-0 relative">{props.children}</div>
         <div
-          class="box absolute inset-x-0 bottom-0"
+          class="box absolute inset-x-0 bottom-0 pointer-events-none"
           style={BANNER_LAYER}
           data-component="DismissibleBannerPortalHost"
           data-position="bottom"
