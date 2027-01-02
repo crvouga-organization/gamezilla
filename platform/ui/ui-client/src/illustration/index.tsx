@@ -61,11 +61,9 @@ export {
   BoardArt,
   DiceArt,
   FriendsArt,
-  HandArt,
   MagnetArt,
   MatchmakingArt,
   MoveArt,
-  PaddleArt,
   PuzzleArt,
   TableArt,
 } from './play';
@@ -98,3 +96,4 @@ export {
   RemoveArt,
   SendArt,
 } from './sharing';
+export { HandArt, PaddleArt } from './tabletop';

@@ -92,7 +92,7 @@ function bootClosureBytes(files: readonly BundleFile[]): number {
   return totalBytes(files, (path) => reached.has(path));
 }
 
-function startupCodePaths(
+export function startupCodePaths(
   files: readonly BundleFile[],
   html: string
 ): ReadonlySet<string> {

@@ -14,6 +14,7 @@ import { ProductMark } from '../illustration/brand';
 export { BrandScene, GamesArt } from '../illustration/brand';
 export {
   AutomationArt,
+  HomeArt,
   NotificationsArt,
   ProfileArt,
   SearchArt,

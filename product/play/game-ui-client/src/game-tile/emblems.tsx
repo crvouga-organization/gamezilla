@@ -1,5 +1,5 @@
-import { HandArt, PaddleArt } from '@platform/ui-client/illustration';
 import { illustration } from '@platform/ui-client/illustration-frame';
+import { HandArt, PaddleArt } from '@platform/ui-client/illustration-tabletop';
 import { ART as c } from '@platform/ui-shared/artwork';
 import type { GameTileMotif } from './index';
 

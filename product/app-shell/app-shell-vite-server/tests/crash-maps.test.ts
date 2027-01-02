@@ -116,6 +116,20 @@ test('a release keeps its maps apart and ships none of them', async () => {
   );
 });
 
+test('a kept map says how much code each source file added', async () => {
+  const mapsDir = join(root, 'maps');
+  const name = chunkNamed(await release(mapsDir), 'index')
+    .split('/')
+    .at(-1);
+  const kept: unknown = JSON.parse(
+    readFileSync(join(mapsDir, `${name}.json`), 'utf8')
+  );
+  expect(kept).toHaveProperty(
+    ['modules', 'app/src/main.ts'],
+    expect.any(Number)
+  );
+});
+
 test('a build that is not a release makes no maps', async () => {
   expect(crashMaps({ mapsDir: undefined, repoRoot: root })).toEqual([]);
   expect(crashMaps({ mapsDir: ' ', repoRoot: root })).toEqual([]);

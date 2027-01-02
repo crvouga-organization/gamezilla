@@ -8,10 +8,23 @@ import type { Plugin } from 'vite';
 type KeptMap = {
   readonly lines: number;
   readonly mappings: string;
+  readonly modules?: Readonly<Record<string, number>>;
   readonly sources: readonly string[];
 };
 
 const countLines = (code: string): number => code.split('\n').length;
+
+function moduleSizes(
+  repoRoot: string,
+  modules: Readonly<Record<string, { readonly renderedLength: number }>>
+): Readonly<Record<string, number>> {
+  return Object.fromEntries(
+    Object.entries(modules).map(([id, { renderedLength }]) => [
+      slashPath(relative(repoRoot, id)),
+      renderedLength,
+    ])
+  );
+}
 
 function workerMap(source: string | Uint8Array): Omit<KeptMap, 'lines'> {
   const parsed: unknown = JSON.parse(
@@ -70,6 +83,7 @@ export function crashMaps(options: {
           kept.set(name, {
             lines: countLines(output.code),
             mappings: output.map.mappings,
+            modules: moduleSizes(options.repoRoot, output.modules),
             sources: fromRoot(name, output.map.sources),
           });
         }
@@ -112,6 +126,7 @@ export function crashMaps(options: {
             join(mapsDir, `${basename(name)}.json`),
             JSON.stringify({
               sources: map.sources,
+              modules: map.modules,
               mappings: ';'.repeat(added) + map.mappings,
             })
           );
