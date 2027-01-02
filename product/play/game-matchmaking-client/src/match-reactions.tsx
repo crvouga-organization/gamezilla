@@ -22,7 +22,7 @@ import {
   ReactToMatch,
 } from '@product/game-session-shared/simulation-match-input';
 import type { JSX } from '@solidjs/web';
-import { createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import type { MatchRoomClient } from './use-match-room';
 import type { MultiplayerData } from './use-multiplayer-data';
 import { useUnavailableOpponent } from './use-unavailable-opponent';
@@ -61,7 +61,7 @@ function PhraseLabel(props: { id: ReactionId }): JSX.Element {
 
 type Props = {
   readonly me: string;
-  readonly live: Pick<MatchRoomClient['live'], 'send' | 'watch'>;
+  readonly live: Pick<MatchRoomClient['live'], 'send' | 'watch'> | null;
   readonly phase: 'turn' | 'waiting' | 'finished';
 };
 
@@ -73,7 +73,7 @@ function useIncomingReaction(props: Props, enabled: () => boolean) {
   createSteadyEffect(
     () => props.live,
     (live) =>
-      live.watch((message) => {
+      live?.watch((message) => {
         if (MatchReaction.is(message) && enabled()) show(message.payload);
       })
   );
@@ -114,7 +114,11 @@ function useReactions(props: Props) {
   });
   const left = () =>
     (props.phase === 'finished' ? 1 : REACTION_POLICY.perPlayer) - sent();
-  const ready = () => props.phase !== 'waiting' && !waiting() && left() > 0;
+  const ready = () =>
+    props.live !== null &&
+    props.phase !== 'waiting' &&
+    !waiting() &&
+    left() > 0;
   return {
     hydrated: mute.hydrated,
     muted,
@@ -127,8 +131,7 @@ function useReactions(props: Props) {
       mute.save(props.me, !muted());
     },
     send(id: ReactionId) {
-      if (!ready() || muted() || props.live.send(ReactToMatch(id)) === null)
-        return;
+      if (!ready() || muted() || !props.live?.send(ReactToMatch(id))) return;
       count((n) => n + 1);
       wait(true);
     },
@@ -204,7 +207,7 @@ export function MatchReactions(props: Props): JSX.Element {
         <Action
           purpose="alternative"
           scope="item"
-          disabled={!state.hydrated()}
+          disabled={!state.hydrated() || props.live === null}
           opens="dialog"
           label={
             <Show when={state.shown()} keyed fallback={<Trans>React</Trans>}>
@@ -245,33 +248,35 @@ export function PlayerReactions(props: {
   const data = props.data;
   const status = createRoomStatus(data.room);
   const unavailable = useUnavailableOpponent(data.game, data.myId);
-  const room = () => {
+  const playing = createMemo<string | undefined>((before) => {
     const game = data.game();
+    if (!game || !data.participant() || unavailable()) return undefined;
+    const reachable = game.outcome === 'ongoing' || data.room() !== null;
+    return reachable || before === game.id ? game.id : undefined;
+  });
+  const live = createMemo(() => {
+    const gameId = playing();
     if (
-      !game ||
-      game.id !== data.stored()?.id ||
-      !data.participant() ||
-      !status().isSynced ||
-      unavailable()
+      gameId === undefined ||
+      gameId !== data.stored()?.id ||
+      !status().isSynced
     )
       return null;
-    return data.room();
-  };
+    return data.room()?.live ?? null;
+  });
   return (
-    <Show when={room()} keyed>
-      {(current) => (
-        <MatchReactions
-          me={data.myId()}
-          live={current.live}
-          phase={
-            data.game()?.outcome !== 'ongoing'
-              ? 'finished'
-              : data.execution() || data.game()?.turn === data.myId()
-                ? 'turn'
-                : 'waiting'
-          }
-        />
-      )}
+    <Show when={playing()} keyed>
+      <MatchReactions
+        me={data.myId()}
+        live={live()}
+        phase={
+          data.game()?.outcome !== 'ongoing'
+            ? 'finished'
+            : data.execution() || data.game()?.turn === data.myId()
+              ? 'turn'
+              : 'waiting'
+        }
+      />
     </Show>
   );
 }

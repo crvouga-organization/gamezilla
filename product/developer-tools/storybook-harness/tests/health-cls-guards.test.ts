@@ -110,6 +110,23 @@ test('the phone bar preserves the connection mark without a competing title', ()
   expect(css).toMatch(/\.spaceBarWhere\s*\{[^}]*clip-path:\s*inset\(50%\)/);
 });
 
+test('the phone bar keeps the connection mark in a place the back button cannot move', () => {
+  const css = readPkgCss(
+    '../../../spaces/space-ui-client/src/space-shell/space-shell.module.css'
+  );
+  const phoneBlock = css.slice(
+    css.indexOf('@container space-bar (width < 30rem)'),
+    css.indexOf('@media (width < 19.5rem)')
+  );
+  expect(phoneBlock).toMatch(
+    /\.statusPlace \{[^}]*position: absolute;[^}]*inset-inline-end: 0;/
+  );
+  expect(phoneBlock).toMatch(
+    /\.spaceBarContext \{[^}]*position: relative;[^}]*padding-inline-end: var\(--ui-space-8\);/
+  );
+  expect(css).toMatch(/\.backButton \{[^}]*min-inline-size: 0;/);
+});
+
 test('seat GameClockValue keeps one box across active and inactive turns', () => {
   const css = readPkgCss(
     '../../../play/game-ui-client/src/game-player-rail/game-player-rail.module.css'

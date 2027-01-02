@@ -48,6 +48,9 @@
   overflow-x: hidden;
   overflow-y: auto;
 }
+.shell[data-layout="compact"] .stage {
+  scrollbar-width: none;
+}
 
 .controls {
   display: contents;
@@ -132,6 +135,7 @@
 .backButton {
   max-inline-size: min(14rem, 100%);
   flex-shrink: 1;
+  min-inline-size: 0;
 }
 
 .backButtonLabel {
@@ -210,9 +214,12 @@
 @container space-bar (width < 30rem) {
   .shell[data-layout="compact"] .statusPlace {
     z-index: 1;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
     display: flex;
-    order: 1;
-    flex: none;
+    align-items: center;
+    justify-content: flex-end;
     inline-size: 0;
     pointer-events: none;
     & :has(> [data-component="Badge"]) {
@@ -223,6 +230,13 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
+  }
+  .shell[data-layout="compact"] .spaceBarContext {
+    position: relative;
+    padding-inline-end: var(--ui-space-8);
+  }
+  .shell[data-layout="compact"] .sessionStatus {
+    margin-inline-start: auto;
   }
 }
 
@@ -237,6 +251,9 @@
       display: contents;
     }
     & .statusPlace {
+      position: static;
+      order: 1;
+      flex: none;
       flex-basis: 100%;
       justify-content: center;
     }
