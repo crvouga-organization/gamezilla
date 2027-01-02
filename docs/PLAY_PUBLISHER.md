@@ -14,26 +14,27 @@ APIs, and the `PLAY_WORKLOAD_IDENTITY_PROVIDER` /
 `mobile-production` GitHub environments are managed by
 [apps/client/infra/play-publisher](../apps/client/infra/play-publisher).
 
-- GCP project: `gamezilla-494422` (project number `812485685559`)
-- Service account: `mobile-play-publisher@gamezilla-494422.iam.gserviceaccount.com`
-- Package: `app.gamezilla.mobile`
+- GCP project: `{gcp_project_id}` (project number `812485685559`)
+- Service account: `mobile-play-publisher@{gcp_project_id}.iam.gserviceaccount.com`
+- Package: `app.{namespace}.mobile`
 
-To re-apply after a Google sign-in (the ADC file lives in
-`~/.config/gamezilla-mobile-signing/gcloud`, never in the repo):
+To re-apply after a Google sign-in, use the local signing directory
+(`~/.config/{namespace}-mobile-signing/`, never committed) and the
+project ID from the command above:
 
 ```bash
-export CLOUDSDK_CONFIG="$HOME/.config/gamezilla-mobile-signing/gcloud"
+export CLOUDSDK_CONFIG="$HOME/.config/{namespace}-mobile-signing/gcloud"
 export GOOGLE_APPLICATION_CREDENTIALS="$CLOUDSDK_CONFIG/application_default_credentials.json"
-export TF_DATA_DIR="$HOME/.config/gamezilla-mobile-signing/tofu"
-export TF_VAR_gcp_project_id=gamezilla-494422
-export TF_VAR_github_owner=crvouga-organization
-export TF_VAR_github_repo=gamezilla
+export TF_DATA_DIR="$HOME/.config/{namespace}-mobile-signing/tofu"
+export TF_VAR_gcp_project_id={gcp_project_id}
+export TF_VAR_github_owner={github_owner}
+export TF_VAR_github_repo={github_repo}
 export GITHUB_TOKEN=$(gh auth token)
 cd apps/client/infra/play-publisher
 tofu init -backend=false -input=false -lockfile=readonly
 # Keep state outside the repo (it is gitignored, but store it with the
-# credentials instead): -state="$HOME/.config/gamezilla-mobile-signing/tofu/state/play-publisher.tfstate"
-tofu apply -input=false -state="$HOME/.config/gamezilla-mobile-signing/tofu/state/play-publisher.tfstate"
+# credentials instead):
+tofu apply -input=false -state="$HOME/.config/{namespace}-mobile-signing/tofu/state/play-publisher.tfstate"
 ```
 
 Signing secrets (`ANDROID_UPLOAD_STORE_B64`, `ANDROID_STORE_PASSWORD`,
@@ -45,8 +46,8 @@ always means the internal track was updated.
 ## Play Console grant (one-time, account owner only)
 
 Google Cloud owns the service account; Play Console owns release rights.
-In Play Console for `app.gamezilla.mobile`, invite
-`mobile-play-publisher@gamezilla-494422.iam.gserviceaccount.com` under
+In Play Console for `app.{namespace}.mobile`, invite
+`mobile-play-publisher@{gcp_project_id}.iam.gserviceaccount.com` under
 Users and permissions and grant release access to the internal track.
 Without this grant the OIDC exchange succeeds but the internal-track
 release is rejected. No other Google account step is required: the
