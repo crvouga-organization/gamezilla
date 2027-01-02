@@ -15,7 +15,6 @@ import {
   BUNDLE_BUDGETS,
   budgetsWithoutReleaseConfiguration,
   bundleBudgetViolations,
-  chunkImportCycles,
   dynamicChunkPreloads,
   startupCodeBudgetBytes,
   startupCodePaths,
@@ -26,6 +25,7 @@ import {
   missingChunks,
   withBuiltNames,
 } from './bundle-closure';
+import { chunkImportCycles } from './chunk-import-cycles';
 import { gameRuleViolations } from './game-rule-chunks';
 import { startupGrowth, startupModules } from './startup-modules';
 import {
@@ -96,6 +96,11 @@ if (process.argv.includes('--record')) {
   writeFileSync(recordFile, `${JSON.stringify(modules, null, 2)}\n`);
 }
 
+function recordedModules(): Readonly<Record<string, number>> {
+  const recorded: unknown = JSON.parse(readFileSync(recordFile, 'utf8'));
+  return startupModules([{ modules: recorded }]);
+}
+
 function growthReport(): readonly string[] {
   if (!measured)
     return [
@@ -103,7 +108,7 @@ function growthReport(): readonly string[] {
     ];
   return [
     'Startup code that grew since startup-modules.json was recorded (bytes before minifying):',
-    ...startupGrowth(JSON.parse(readFileSync(recordFile, 'utf8')), modules),
+    ...startupGrowth(recordedModules(), modules),
   ];
 }
 

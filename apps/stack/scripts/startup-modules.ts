@@ -20,7 +20,6 @@ function keptModules(map: unknown): StartupModules {
   );
 }
 
-/** The bytes each source file adds to startup code, before minifying. */
 export function startupModules(maps: readonly unknown[]): StartupModules {
   const all = maps.flatMap((map) => Object.entries(keptModules(map)));
   return Object.fromEntries(
@@ -30,7 +29,6 @@ export function startupModules(maps: readonly unknown[]): StartupModules {
   );
 }
 
-/** Names the source files that put the most new code into startup. */
 export function startupGrowth(
   recorded: StartupModules,
   current: StartupModules
