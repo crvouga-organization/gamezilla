@@ -1,17 +1,17 @@
-import { expect, fn, userEvent, within } from 'storybook/test';
-import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   expectSpaceBarActions,
   SPACE_STORY_FIXTURE,
   SPACE_STORY_GAMES,
   type SpaceMatrix,
   spaceStoryGame,
-} from '../../storybook/fixtures/space-story-globals';
+} from '@product/space-ui-client/fixtures/space-story-globals';
 import {
   SPACE_STORY_VIEWPOINTS,
   type SpaceStoryViewpoint,
   spaceStoryViewpointOf,
-} from '../../storybook/fixtures/space-story-viewpoint';
+} from '@product/space-ui-client/fixtures/space-story-viewpoint';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SpaceSetupTemplate } from './index';
 import SpaceSetupTemplateExample, {
   type SpaceSetupTemplateExampleProps,

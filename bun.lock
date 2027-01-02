@@ -6227,6 +6227,7 @@
         "@product/game-board-ui-client": "workspace:*",
         "@product/game-companion-shared": "workspace:*",
         "@product/game-ui-client": "workspace:*",
+        "@product/space-setup-client": "workspace:*",
         "@product/space-ui-client": "workspace:*",
         "@product/ui-quality-shared": "workspace:*",
         "@solidjs/testing-library": "catalog:",
@@ -11070,6 +11071,25 @@
         "typescript": "catalog:",
       },
     },
+    "product/spaces/space-setup-client": {
+      "name": "@product/space-setup-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/lingui-solid-client": "workspace:*",
+        "@platform/ui-client": "workspace:*",
+        "@platform/ui-shared": "workspace:*",
+        "@product/game-ui-client": "workspace:*",
+        "@product/space-ui-client": "workspace:*",
+        "@solidjs/web": "catalog:",
+        "solid-js": "catalog:",
+      },
+      "devDependencies": {
+        "@typescript/native": "catalog:",
+        "storybook": "catalog:",
+        "storybook-solidjs-vite": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "product/spaces/space-ui-client": {
       "name": "@product/space-ui-client",
       "version": "0.0.0",
@@ -13013,6 +13033,8 @@
     "@product/space-scenarios-harness": ["@product/space-scenarios-harness@workspace:product/spaces/space-scenarios-harness"],
 
     "@product/space-server-harness": ["@product/space-server-harness@workspace:product/spaces/space-server-harness"],
+
+    "@product/space-setup-client": ["@product/space-setup-client@workspace:product/spaces/space-setup-client"],
 
     "@product/space-ui-client": ["@product/space-ui-client@workspace:product/spaces/space-ui-client"],
 

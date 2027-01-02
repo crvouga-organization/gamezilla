@@ -14,6 +14,7 @@
 @source "../../../../product/games/hearts/hearts-board-client/src/**/*.{ts,tsx,html}";
 @source "../../../../product/games/quoridor/quoridor-board-client/src/**/*.{ts,tsx,html}";
 @source "../../../../product/games/sokoban/sokoban-board-client/src/**/*.{ts,tsx,html}";
+@source "../../../../product/spaces/space-setup-client/src/**/*.{ts,tsx,html}";
 @source "../../../../product/spaces/space-ui-client/src/**/*.{ts,tsx,html}";
 @source "../../ui-catalog-client/src/**/*.{ts,tsx,html}";
 @source "../../ui-devtools-client/src/**/*.{ts,tsx,html}";

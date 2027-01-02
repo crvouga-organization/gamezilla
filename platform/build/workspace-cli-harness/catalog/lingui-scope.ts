@@ -52,6 +52,7 @@ export const LINGUI_CATALOG_SOURCES = [
   'product/search/search-client/src',
   'product/spaces/collab-ui-client/src',
   'product/spaces/space-ui-client/src',
+  'product/spaces/space-setup-client/src',
   'product/spaces/spaces-client/src',
 ] as const;
 

@@ -23,6 +23,7 @@ const DRAWN_PACKAGES = new Set([
   '@product/hearts-board-client',
   '@product/quoridor-board-client',
   '@product/sokoban-board-client',
+  '@product/space-setup-client',
   '@product/space-ui-client',
   '@platform/ui-catalog-client',
   '@platform/ui-devtools-client',

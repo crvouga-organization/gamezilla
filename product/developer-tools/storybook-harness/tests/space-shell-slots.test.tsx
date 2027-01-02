@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, mock, test } from 'bun:test';
 import { preloadFloatingMenu } from '@platform/ui-client/floating-menu-deferred';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
+import { SpaceSetupTemplate } from '@product/space-setup-client/space-setup-template';
 import {
   SpaceActionBar,
   SpaceInGameTemplate,
@@ -9,7 +10,6 @@ import {
 import { SpacePeopleRow } from '@product/space-ui-client/space-people-row';
 import { SPACE_PERSON_CAPABILITIES } from '@product/space-ui-client/space-person-actions';
 import { SpacePeople } from '@product/space-ui-client/space-person-menu/space-people';
-import { SpaceSetupTemplate } from '@product/space-ui-client/space-setup-template';
 import { SpaceShell } from '@product/space-ui-client/space-shell';
 import { SpaceStageTemplate } from '@product/space-ui-client/space-stage-template';
 import type {

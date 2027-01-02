@@ -29,6 +29,7 @@ export const DESIGN_SYSTEM_PACKAGES: ReadonlySet<string> = new Set([
   'product/play/game-stage-fit-client',
   'product/play/game-ui-client',
   'product/play/game-board-ui-client',
+  'product/spaces/space-setup-client',
   'product/spaces/space-ui-client',
   'product/spaces/collab-ui-client',
 ]);

@@ -74,6 +74,7 @@
     "@product/game-board-ui-client": "workspace:*",
     "@product/game-companion-shared": "workspace:*",
     "@product/game-ui-client": "workspace:*",
+    "@product/space-setup-client": "workspace:*",
     "@product/space-ui-client": "workspace:*",
     "@product/ui-quality-shared": "workspace:*",
     "@solidjs/testing-library": "catalog:",

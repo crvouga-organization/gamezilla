@@ -431,6 +431,7 @@ test('audited UI and game CSS modules contain zero global-invalidation :has() pa
   const auditedRoots = [
     'platform/ui/ui-client/src',
     'product/spaces/space-ui-client/src',
+    'product/spaces/space-setup-client/src',
     'product/play/game-ui-client/src',
     'product/play/game-board-ui-client/src',
     'product/games/chess/chess-board-client/src',
@@ -469,6 +470,7 @@ test('audited UI and game sources contain zero global-invalidation :active patte
   const auditedRoots = [
     'platform/ui/ui-client/src',
     'product/spaces/space-ui-client/src',
+    'product/spaces/space-setup-client/src',
     'product/play/game-ui-client/src',
     'product/play/game-board-ui-client/src',
     'product/games/chess/chess-board-client/src',

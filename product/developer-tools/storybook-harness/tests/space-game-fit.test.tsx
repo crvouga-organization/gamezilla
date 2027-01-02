@@ -4,7 +4,7 @@ import {
   spaceGameFit,
   spaceGameFitDimmed,
   spaceGameFitWithBots,
-} from '@product/space-ui-client/space-game-fit';
+} from '@product/space-setup-client/space-game-fit';
 
 function hoistedTheHostFillsMissingSeatsWithBots() {
   expect(spaceGameFitWithBots({ counts: [4], bots: true }, 2)).toEqual({

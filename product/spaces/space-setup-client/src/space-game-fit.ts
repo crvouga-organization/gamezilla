@@ -1,4 +1,4 @@
-import type { SpaceGamePlayers } from './space-types';
+import type { SpaceGamePlayers } from '@product/space-ui-client/space-types';
 
 export type SpaceGameFit =
   | { kind: 'fits'; counts: readonly number[] }
