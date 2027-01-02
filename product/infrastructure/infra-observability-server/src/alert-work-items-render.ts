@@ -1,3 +1,4 @@
+import { gunzipSync, gzipSync } from 'node:zlib';
 import type {
   AlertEvidence,
   WorkItem,
@@ -5,10 +6,23 @@ import type {
 } from './alert-work-items';
 import { redact } from './alert-work-items';
 
-const LOG_MARKER = 'HEALTH_ALERTS_V1';
+const LOG_MARKER = 'HEALTH_ALERTS_V2';
+const LOG_LINE = new RegExp(`${LOG_MARKER} (\\d+)/(\\d+) (\\S+)`);
+
+/**
+ * GitHub's runner searches every log line for secrets, and the time that takes
+ * grows much faster than the line: one 400 KB line held a job for minutes.
+ */
+const LOG_LINE_CHARACTERS = 4_000;
 
 export function encodeLogBlock(doc: WorkItemsDocument): string {
-  return `${LOG_MARKER} ${Buffer.from(JSON.stringify(doc), 'utf8').toString('base64')}`;
+  const payload = gzipSync(JSON.stringify(doc)).toString('base64');
+  const total = Math.ceil(payload.length / LOG_LINE_CHARACTERS);
+  return Array.from({ length: total }, (_, index) => {
+    const start = index * LOG_LINE_CHARACTERS;
+    const part = payload.slice(start, start + LOG_LINE_CHARACTERS);
+    return `${LOG_MARKER} ${index + 1}/${total} ${part}`;
+  }).join('\n');
 }
 
 function hasDocumentShell(value: object): boolean {
@@ -36,7 +50,7 @@ export function isWorkItemsDocument(
 function decodePayload(payload: string): WorkItemsDocument | null {
   try {
     const parsed: unknown = JSON.parse(
-      Buffer.from(payload, 'base64').toString('utf8')
+      gunzipSync(Buffer.from(payload, 'base64')).toString('utf8')
     );
     return isWorkItemsDocument(parsed) ? parsed : null;
   } catch {
@@ -45,16 +59,17 @@ function decodePayload(payload: string): WorkItemsDocument | null {
 }
 
 export function decodeLogBlock(log: string): WorkItemsDocument | null {
-  const lines = log.split('\n');
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i] ?? '';
-    const at = line.indexOf(`${LOG_MARKER} `);
-    if (at === -1) continue;
-    const payload = line.slice(at + LOG_MARKER.length + 1).trim();
-    const document = decodePayload(payload);
-    if (document !== null) return document;
+  let newest: WorkItemsDocument | null = null;
+  let parts: string[] = [];
+  for (const line of log.split('\n')) {
+    const [, number, total, part] = LOG_LINE.exec(line) ?? [];
+    if (part === undefined) continue;
+    if (number === '1') parts = [];
+    parts.push(part);
+    if (Number(number) !== parts.length) parts = [];
+    else if (number === total) newest = decodePayload(parts.join('')) ?? newest;
   }
-  return null;
+  return newest;
 }
 
 function percent(share: number | null): string {
