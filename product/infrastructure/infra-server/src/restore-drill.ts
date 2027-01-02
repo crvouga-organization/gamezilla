@@ -2,6 +2,13 @@ export const CORE_TABLES: readonly string[] = [
   'auth_users',
   'profile',
   'spaces',
+  'match_history',
+  'match_history_extra_seats',
+  'match_history_spaces',
+  'spaces_users',
+  'friends_friendships',
+  'chess_multiplayer_ratings',
+  'billing_subscriptions',
   'chess_puzzles',
   'puzzle_content_attempts',
   'puzzle_content_positions',
@@ -65,7 +72,12 @@ function rowProblems(
     problems.push(
       `the copy's ${table} holds ${String(copy.createdBefore)} of ${String(live.createdBefore)} rows created before the backup started`
     );
-  if (copy.total > live.total)
+  // New rows can hide lost ones in the totals, but not among the older rows.
+  if (copy.createdBefore > live.createdBefore)
+    problems.push(
+      `production's ${table} lost ${String(copy.createdBefore - live.createdBefore)} rows since the backup: restore them before the backups expire`
+    );
+  else if (copy.total > live.total)
     problems.push(
       `the copy's ${table} has ${String(copy.total)} rows, more than production's ${String(live.total)}: production never removes a row, so this is not its copy`
     );

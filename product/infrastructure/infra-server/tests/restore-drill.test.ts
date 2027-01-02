@@ -203,11 +203,36 @@ describe('the restore drill verdict: core tables', () => {
     ).toEqual(["production's spaces was not read"]);
   });
 
+  test('rows production lost are not hidden by newer ones', () => {
+    expect(
+      restoreProblems({
+        production: {
+          tables: ['match_history'],
+          rows: { match_history: { total: 120, createdBefore: 90 } },
+        },
+        restored: {
+          tables: ['match_history'],
+          rows: { match_history: { total: 100, createdBefore: 100 } },
+        },
+        coreTables: ['match_history'],
+      })
+    ).toEqual([
+      "production's match_history lost 10 rows since the backup: restore them before the backups expire",
+    ]);
+  });
+
   test('the core tables are what people keep', () => {
     expect(CORE_TABLES).toEqual([
       'auth_users',
       'profile',
       'spaces',
+      'match_history',
+      'match_history_extra_seats',
+      'match_history_spaces',
+      'spaces_users',
+      'friends_friendships',
+      'chess_multiplayer_ratings',
+      'billing_subscriptions',
       'chess_puzzles',
       'puzzle_content_attempts',
       'puzzle_content_positions',
