@@ -4,7 +4,7 @@ import {
   missingTelemetryArchiveSettings,
   telemetryArchiveStore,
 } from '@product/app-root-server/telemetry-archive-store';
-import type { ApiWorkerEnv, RoomNamespace } from '@product/app-root-shared/env';
+import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import { readDeploymentProtection } from '@product/app-root-shared/env';
 import { serviceName } from '@product/product-identity-shared/technical-names';
 
@@ -73,13 +73,23 @@ export function observabilityOff(env: TelemetrySinkEnv): boolean {
   return env.OBSERVABILITY_ENABLED?.trim() === '0';
 }
 
-export function deployedMetricsAggregate(
-  env: TelemetrySinkEnv & Pick<ApiWorkerEnv, 'PUBSUB_HUB'>
-): RoomNamespace | undefined {
-  return hasTelemetryArchive(env) ? env.PUBSUB_HUB : undefined;
-}
-
 const PRODUCTION_TRACE_SAMPLE_RATIO = 0.001;
+const PRODUCTION_METRIC_SAMPLE_RATIOS = {
+  worker: 0.01,
+  room: 0.001,
+  browser: 0.05,
+} as const;
+const FULL_METRIC_SAMPLE_RATIOS = {
+  worker: 1,
+  room: 1,
+  browser: 1,
+} as const;
+
+export type MetricSampleRatios = {
+  readonly worker: number;
+  readonly room: number;
+  readonly browser: number;
+};
 
 type ProtectionEnv = Pick<ApiWorkerEnv, 'DEPLOYMENT_PROTECTION'>;
 
@@ -87,6 +97,14 @@ export function traceSampleRatioForEnv(env: ProtectionEnv): number {
   return readDeploymentProtection(env) === 'production'
     ? PRODUCTION_TRACE_SAMPLE_RATIO
     : 1;
+}
+
+export function metricSampleRatiosForEnv(
+  env: ProtectionEnv
+): MetricSampleRatios {
+  return readDeploymentProtection(env) === 'production'
+    ? PRODUCTION_METRIC_SAMPLE_RATIOS
+    : FULL_METRIC_SAMPLE_RATIOS;
 }
 
 export function flushesTogether(env: ProtectionEnv): boolean {

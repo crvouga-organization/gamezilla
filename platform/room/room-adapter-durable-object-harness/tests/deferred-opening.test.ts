@@ -166,6 +166,26 @@ test('an unstarted abort skips both the opening put and the forget delete', asyn
   expect(world.failures).toEqual([]);
 });
 
+test('a deferred opening that wrote auxiliary reaction/topic rows still deletes all storage and alarm on abort', async () => {
+  const world = new RoomObjectWorld(singleUseTurns, TOPIC);
+  await seedOpening(world);
+  const alice = await world.enter('alice');
+  expect(alice.room.confirmed.read()[Opened.type]).toBe('g-1');
+
+  const prefix = `room.do.v3.${String(singleUseTurns.name)}.`;
+  await world.kv.put(`${prefix}reaction-limit.alice`, { count: 1, next: 500 });
+  await world.kv.put(`${prefix}topic`, TOPIC);
+  await world.kv.setAlarm(world.clock.now() + 60_000);
+  expect(world.kv.values.size).toBe(2);
+  expect(world.kv.alarm).not.toBeNull();
+
+  const abort = await lastWord(world, 0, { id: 'abort-aux-1' });
+  expect(abort.ok).toBe(true);
+  expect(world.kv.values.size).toBe(0);
+  expect(world.kv.alarm).toBeNull();
+  expect(world.failures).toEqual([]);
+});
+
 test('hibernation before Move 1 restores the deferred opening from socket attachments with 0 KV writes', async () => {
   const world = new RoomObjectWorld(singleUseTurns, TOPIC);
   await seedOpening(world);

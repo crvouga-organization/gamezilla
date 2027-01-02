@@ -9,7 +9,6 @@ import {
   type DoModuleSchedule,
   openDoModuleSchedule,
 } from '@platform/room-adapter-durable-object-shared/do-schedule';
-import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
 import type {
   DurableObjectInstance,
   DurableObjectInstanceState,
@@ -42,6 +41,10 @@ import {
 } from './observability';
 import { installPingAutoResponse } from './ping-auto-response';
 import { RoomUsageTracker } from './room-usage';
+import {
+  pruneOrphanedSavedTopics,
+  startSavedRoomModules,
+} from './saved-topics';
 import { handleDoRoomServiceFetch } from './service-fetch';
 import {
   dispatchIncomingMessage,
@@ -141,25 +144,26 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   private async fireDueTimers(): Promise<void> {
     await this.ensureReady();
     await this.ensureRestored();
-    await this.startSavedModules();
+    const savedModules = await startSavedRoomModules({
+      ctx: this.ctx,
+      moduleNames: this.config.modulesByName.keys(),
+      hasServer: (name) => this.servers.has(name),
+      recordRead: (name) => this.usage.recordStorageRead(name),
+      open: (name, topic) =>
+        this.usage.trackActive(name, () =>
+          this.getOrCreateServer(topic, name).then(() => undefined)
+        ),
+    });
     await this.storageFlushes.flushAll();
     for (const [moduleName, fire] of this.scheduleFire.entries())
       await this.usage.trackActive(moduleName, fire);
     await this.storageFlushes.flushAll();
-  }
-
-  private async startSavedModules(): Promise<void> {
-    for (const moduleName of this.config.modulesByName.keys()) {
-      if (this.servers.has(moduleName)) continue;
-      this.usage.recordStorageRead(moduleName);
-      const topic = await this.ctx.storage.get<string>(
-        roomDoKeyNs(moduleName).topic
-      );
-      if (typeof topic !== 'string' || topic.length === 0) continue;
-      await this.usage.trackActive(moduleName, () =>
-        this.getOrCreateServer(topic, moduleName)
-      );
-    }
+    await pruneOrphanedSavedTopics({
+      ctx: this.ctx,
+      savedModules,
+      lastSeqOf: (name) => this.servers.get(name)?.lastSeq,
+      alarmHub: this.alarmHub,
+    });
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -452,6 +456,9 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
         noteThatItKeepsEntries(this.ctx, id, entryLimit),
       onForgotten: async () => {
         await schedule.forget();
+        if (moduleImpl.connections.view !== undefined) {
+          this.authority.lost(topic);
+        }
         this.usage.emit(moduleName, 'forgotten');
       },
       onTamper: (event) => emitTamperRefusal(event),

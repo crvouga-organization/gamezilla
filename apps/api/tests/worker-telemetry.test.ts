@@ -1,13 +1,18 @@
 import { expect, spyOn, test } from 'bun:test';
 import { recordRoomUsageSummary } from '@apps/api/room-usage-metrics';
 import {
-  deployedMetricsAggregate,
   isDeployed,
+  metricSampleRatiosForEnv,
   ROOM_SERVICE_NAME,
   telemetryIsDisabled,
   traceSampleRatioForEnv,
 } from '@apps/api/telemetry-config';
 import {
+  hasOtlpMetricPoints,
+  shouldExportMetricPayload,
+} from '@apps/api/telemetry-metric-sampling';
+import {
+  recordScheduledHeartbeat,
   telemetryEndpointOptions,
   telemetrySink,
   traceBugReportRequest,
@@ -15,6 +20,7 @@ import {
 import { metrics } from '@opentelemetry/api';
 import { OTLP_ARCHIVE_URLS } from '@platform/observability-archive-shared/otlp-archive-sink';
 import { ATTR } from '@platform/observability-shared/attributes';
+import { TELEMETRY_SHARE_HEADER } from '@platform/observability-shared/telemetry-share';
 import { assertRoomModuleName } from '@platform/room-shared/types';
 import { SERVER_SERVICE_NAME } from '@product/infra-observability-shared/service-names';
 
@@ -28,20 +34,77 @@ const ARCHIVE_SETTINGS = {
 const http = { fetch: async () => new Response(null, { status: 500 }) };
 const createId = () => 'id-1';
 
+function createCountingHub() {
+  const counts = { hubCalls: 0 };
+  const hub = {
+    idFromName: () => {
+      counts.hubCalls += 1;
+      return {};
+    },
+    get: () => {
+      counts.hubCalls += 1;
+      return { fetch: async () => new Response(null, { status: 204 }) };
+    },
+  };
+  return { hub, counts };
+}
+
+function createCountingArchiveHttp() {
+  const counts = { archivePuts: 0 };
+  const archiveHttp = {
+    fetch: async () => {
+      counts.archivePuts += 1;
+      return new Response(null, { status: 200 });
+    },
+  };
+  return { archiveHttp, counts };
+}
+
+function encodeSumMetric(
+  name: string,
+  dataPoints: readonly Record<string, unknown>[]
+): ArrayBuffer {
+  return new TextEncoder().encode(
+    JSON.stringify({
+      resourceMetrics: [
+        { scopeMetrics: [{ metrics: [{ name, sum: { dataPoints } }] }] },
+      ],
+    })
+  ).buffer;
+}
+
 test('the API and the room server have distinct service names, so their telemetry stays apart', () => {
   expect(ROOM_SERVICE_NAME).not.toBe(SERVER_SERVICE_NAME);
 });
 
-test('a deployed Worker exports into the telemetry archive and a local one to the local OTLP endpoint', () => {
+test('a deployed Worker exports directly into the telemetry archive without touching PUBSUB_HUB DO', async () => {
+  const { hub, counts: hubCounts } = createCountingHub();
+  const { archiveHttp, counts: archiveCounts } = createCountingArchiveHttp();
+  const deployed = {
+    DEPLOYMENT_PROTECTION: 'production',
+    DEPLOYMENT_ENVIRONMENT: 'prd',
+    PUBSUB_HUB: hub,
+    ...ARCHIVE_SETTINGS,
+  };
+  expect(isDeployed(deployed)).toBe(true);
+  const sink = telemetrySink(deployed, archiveHttp, createId);
+  expect(sink?.urls).toEqual(OTLP_ARCHIVE_URLS);
+  const res = await sink?.http.fetch(OTLP_ARCHIVE_URLS.traces, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ resourceSpans: [{ name: 'test' }] }),
+  });
+  expect(res?.status).toBe(200);
+  expect(archiveCounts.archivePuts).toBe(1);
+  expect(hubCounts.hubCalls).toBe(0);
+});
+
+test('telemetrySink selects archive in deployed envs and local OTLP endpoint locally', () => {
   const deployed = {
     DEPLOYMENT_PROTECTION: 'production',
     DEPLOYMENT_ENVIRONMENT: 'prd',
     ...ARCHIVE_SETTINGS,
   };
-  expect(isDeployed(deployed)).toBe(true);
-  expect(telemetrySink(deployed, http, createId)?.urls).toEqual(
-    OTLP_ARCHIVE_URLS
-  );
   expect(
     telemetrySink(
       { ...deployed, OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318' },
@@ -87,39 +150,24 @@ test('local telemetry is off without a local OTLP endpoint; deployed telemetry k
   ).toBe(true);
 });
 
-test('deployedMetricsAggregate requires deployment, the telemetry archive, and PUBSUB_HUB binding', () => {
-  const hub = {
-    idFromName: () => ({}),
-    get: () => ({ fetch: async () => new Response(null, { status: 204 }) }),
-  };
-  expect(
-    deployedMetricsAggregate({
+test('recordScheduledHeartbeat exports directly to archive without calling PUBSUB_HUB DO', async () => {
+  const { hub, counts: hubCounts } = createCountingHub();
+  const { archiveHttp, counts: archiveCounts } = createCountingArchiveHttp();
+  const scheduled = recordScheduledHeartbeat(
+    {
       DEPLOYMENT_PROTECTION: 'production',
+      DEPLOYMENT_ENVIRONMENT: 'prd',
+      PUBSUB_HUB: hub,
       ...ARCHIVE_SETTINGS,
-      PUBSUB_HUB: hub,
-    })
-  ).toBe(hub);
-  expect(
-    deployedMetricsAggregate({
-      DEPLOYMENT_PROTECTION: 'production',
-      PUBSUB_HUB: hub,
-    })
-  ).toBeUndefined();
-  expect(
-    deployedMetricsAggregate({
-      DEPLOYMENT_PROTECTION: '',
-      ...ARCHIVE_SETTINGS,
-      PUBSUB_HUB: hub,
-    })
-  ).toBeUndefined();
-  expect(
-    deployedMetricsAggregate({
-      DEPLOYMENT_PROTECTION: 'production',
-      OBSERVABILITY_ENABLED: '0',
-      ...ARCHIVE_SETTINGS,
-      PUBSUB_HUB: hub,
-    })
-  ).toBeUndefined();
+    },
+    archiveHttp,
+    createId
+  );
+  expect(scheduled).toBeDefined();
+  scheduled?.recordDrain?.('success');
+  await scheduled?.forceFlush();
+  expect(archiveCounts.archivePuts).toBe(1);
+  expect(hubCounts.hubCalls).toBe(0);
 });
 
 test('traceBugReportRequest executes handler and returns response', async () => {
@@ -137,68 +185,88 @@ test('traceBugReportRequest executes handler and returns response', async () => 
   expect(err.status).toBe(503);
 });
 
-test('traceSampleRatioForEnv samples 0.1% in production and 100% elsewhere', () => {
+test('sample ratios bound production exports and keep 100% outside production', () => {
   expect(traceSampleRatioForEnv({ DEPLOYMENT_PROTECTION: 'production' })).toBe(
     0.001
   );
   expect(traceSampleRatioForEnv({ DEPLOYMENT_PROTECTION: 'standard' })).toBe(1);
   expect(traceSampleRatioForEnv({})).toBe(1);
+  expect(
+    metricSampleRatiosForEnv({ DEPLOYMENT_PROTECTION: 'production' })
+  ).toEqual({ worker: 0.01, room: 0.001, browser: 0.05 });
+  expect(
+    metricSampleRatiosForEnv({ DEPLOYMENT_PROTECTION: 'standard' })
+  ).toEqual({ worker: 1, room: 1, browser: 1 });
 });
 
-test('ingestBrowserMetrics skips DO fetch when there are zero metric points and pins enam placement', async () => {
-  let fetches = 0;
-  const getOptions: ({ readonly locationHint?: string } | undefined)[] = [];
-  const hub = {
-    idFromName: () => ({}),
-    get: (_id: object, options?: { readonly locationHint?: string }) => {
-      getOptions.push(options);
-      return {
-        fetch: async () => {
-          fetches += 1;
-          return new Response(null, { status: 204 });
-        },
-      };
+test('shouldExportMetricPayload skips empty payloads, samples routine payloads, and keeps critical failures', () => {
+  const empty = encodeSumMetric('x', []);
+  expect(hasOtlpMetricPoints(empty)).toBe(false);
+  expect(shouldExportMetricPayload(empty, 1, () => 0)).toBe(false);
+
+  const routine = encodeSumMetric('http.server.request.count', [
+    {
+      asInt: 1,
+      attributes: [
+        { key: 'app.http.status_class', value: { stringValue: '2xx' } },
+      ],
     },
+  ]);
+  expect(hasOtlpMetricPoints(routine)).toBe(true);
+  expect(shouldExportMetricPayload(routine, 0.01, () => 0.5)).toBe(false);
+  expect(shouldExportMetricPayload(routine, 0.01, () => 0.005)).toBe(true);
+  expect(shouldExportMetricPayload(routine, 1, () => 0.99)).toBe(true);
+
+  const fiveXx = encodeSumMetric('http.server.request.count', [
+    {
+      asInt: 1,
+      attributes: [
+        { key: 'app.http.status_class', value: { stringValue: '5xx' } },
+      ],
+    },
+  ]);
+  expect(shouldExportMetricPayload(fiveXx, 0.01, () => 0.99)).toBe(true);
+
+  const bugReport = encodeSumMetric('bug_report.sends', [{ asInt: 1 }]);
+  expect(shouldExportMetricPayload(bugReport, 0.01, () => 0.99)).toBe(true);
+});
+
+test('ingestBrowserMetrics exports directly to archive with x-telemetry-share and zero PUBSUB_HUB DO calls', async () => {
+  const { hub, counts: hubCounts } = createCountingHub();
+  const { archiveHttp, counts: archiveCounts } = createCountingArchiveHttp();
+  const env = {
+    DEPLOYMENT_PROTECTION: 'production',
+    DEPLOYMENT_ENVIRONMENT: 'prd',
+    ...ARCHIVE_SETTINGS,
+    PUBSUB_HUB: hub,
   };
   const { ingestBrowserMetrics } = telemetryEndpointOptions(
-    {
-      DEPLOYMENT_PROTECTION: 'production',
-      ...ARCHIVE_SETTINGS,
-      PUBSUB_HUB: hub,
-    },
-    http,
-    createId
+    env,
+    archiveHttp,
+    createId,
+    () => 0
   );
-  expect(ingestBrowserMetrics).toBeDefined();
-  const encoder = new TextEncoder();
-  const emptyPayload = encoder.encode(
-    JSON.stringify({
-      resourceMetrics: [
-        {
-          scopeMetrics: [{ metrics: [{ name: 'x', sum: { dataPoints: [] } }] }],
-        },
-      ],
-    })
-  ).buffer;
-  const emptyRes = await ingestBrowserMetrics?.(emptyPayload);
+  const emptyRes = await ingestBrowserMetrics?.(encodeSumMetric('x', []));
   expect(emptyRes?.status).toBe(204);
-  expect(fetches).toBe(0);
+  expect(archiveCounts.archivePuts).toBe(0);
 
-  const nonEmptyPayload = encoder.encode(
-    JSON.stringify({
-      resourceMetrics: [
-        {
-          scopeMetrics: [
-            { metrics: [{ name: 'x', sum: { dataPoints: [{ asInt: 1 }] } }] },
-          ],
-        },
-      ],
-    })
-  ).buffer;
-  const nonEmptyRes = await ingestBrowserMetrics?.(nonEmptyPayload);
-  expect(nonEmptyRes?.status).toBe(204);
-  expect(fetches).toBe(1);
-  expect(getOptions).toEqual([{ locationHint: 'enam' }]);
+  const nonEmpty = encodeSumMetric('x', [{ asInt: 1 }]);
+  const okRes = await ingestBrowserMetrics?.(nonEmpty);
+  expect(okRes?.status).toBe(204);
+  expect(okRes?.headers.get(TELEMETRY_SHARE_HEADER)).toBe('1');
+  expect(archiveCounts.archivePuts).toBe(1);
+
+  const sampledOut = telemetryEndpointOptions(
+    env,
+    archiveHttp,
+    createId,
+    () => 0.99
+  ).ingestBrowserMetrics;
+  const skippedRes = await sampledOut?.(nonEmpty);
+  expect(skippedRes?.status).toBe(204);
+  expect(skippedRes?.headers.get(TELEMETRY_SHARE_HEADER)).toBe('1');
+  expect(archiveCounts.archivePuts).toBe(1);
+  expect(hubCounts.hubCalls).toBe(0);
 });
 
 type RecordedCounter = {

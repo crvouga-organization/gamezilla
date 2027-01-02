@@ -17,6 +17,7 @@ import {
   play,
   playInTurn,
   savedLog,
+  TOPIC,
   turns,
   twoPhones,
 } from './turns';
@@ -285,4 +286,43 @@ test('a room that shares its object with another room does not take that one wit
     expect(storedKeys(world)).toHaveLength(2);
     world.kv.values.delete(other);
   }
+});
+
+test('a room with only auxiliary keys or an armed alarm cleans up completely on isLast even at seq 0', async () => {
+  const { world, alice, bob } = await twoPhones();
+  const prefix = `room.do.v3.${String(turns.name)}.`;
+  await world.kv.put(`${prefix}reaction-limit.alice`, { count: 2, next: 999 });
+  await world.kv.put(`${prefix}topic`, TOPIC);
+  await world.kv.setAlarm(world.clock.now() + MINUTE_MS);
+  await world.leave(alice, bob);
+  await world.sleep();
+
+  const receipt = await receiptOf(lastWord(world, 0));
+  expect(receipt).toMatchObject({ ok: true });
+  expect(storedKeys(world)).toEqual([]);
+  expect(world.kv.alarm).toBeNull();
+  expect(world.failures).toEqual([]);
+});
+
+test('an empty room with only an armed alarm cancels it on forget without leaking', async () => {
+  const { world } = await twoPhones();
+  await world.kv.setAlarm(world.clock.now() + MINUTE_MS);
+  const storage = new DurableObjectRoomStorage(world.kv, turns.name);
+  await storage.forget();
+  expect(storedKeys(world)).toEqual([]);
+  expect(world.kv.alarm).toBeNull();
+});
+
+test('an orphaned saved topic key on an empty idle room is pruned when its alarm rings', async () => {
+  const { world, alice, bob } = await twoPhones();
+  const topicKey = `room.do.v3.${String(turns.name)}.topic`;
+  await world.leave(alice, bob);
+  await world.sleep();
+  await world.kv.put(topicKey, TOPIC);
+  expect(storedKeys(world)).toEqual([topicKey]);
+
+  await world.ring();
+  expect(storedKeys(world)).toEqual([]);
+  expect(world.kv.alarm).toBeNull();
+  expect(world.failures).toEqual([]);
 });

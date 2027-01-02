@@ -43,6 +43,14 @@ export class DoAlarmHub {
     if (!this.ringing) await this.arm(() => this.earliestNeeded());
   }
 
+  hasNeeded(moduleName: string): boolean {
+    assert.nonEmptyString(
+      moduleName,
+      'DO alarm hub moduleName must be non-empty'
+    );
+    return this.neededByModule.has(moduleName);
+  }
+
   forget(moduleName: string): void {
     assert.nonEmptyString(moduleName, 'a room with a name is forgotten');
     this.neededByModule.delete(moduleName);

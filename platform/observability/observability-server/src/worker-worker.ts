@@ -114,3 +114,4 @@ export function createWorkerTelemetry(
 }
 
 export { createWorkerMetrics } from '@platform/observability-runtime-shared/signals';
+export { createDeltaJsonMetricExporter } from '@platform/observability-runtime-shared/worker-exporters';
