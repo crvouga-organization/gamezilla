@@ -3,6 +3,7 @@ import type { Timers } from '@platform/clock-shared/types';
 const CHECK_EVERY_MS = 10_000;
 const SETTLE_EVERY_MS = 1_000;
 const RETRY_MS = 60_000;
+const EARLY_RETRY_MS = 3_000;
 const AWAY_MS = 5_000;
 const LONG_AWAY_MS = 60_000;
 const RETURNED_MS = 10_000;
@@ -10,7 +11,8 @@ const UNTOUCHED_MS = 5 * 60_000;
 const UNTOUCHED_UNSEEN_MS = 60_000;
 const ABANDONED_MS = 30 * 60_000;
 
-export type RestartOutcome = 'restarting' | 'interrupted';
+/** `early`: the servers still answer with the release before this one. */
+export type RestartOutcome = 'restarting' | 'interrupted' | 'early';
 
 export type StagedUpdate = {
   readonly id: string;
@@ -134,12 +136,15 @@ function createRestarter(
     const { apply } = staged;
     retryAt = now() + RETRY_MS;
     void work.run(async () => {
-      if ((await apply(mayRestart)) === 'interrupted') retryAt = -Infinity;
+      const outcome = await apply(mayRestart);
+      if (outcome === 'interrupted') retryAt = -Infinity;
+      if (outcome === 'early') retryAt = now() + EARLY_RETRY_MS;
     });
   };
   return {
     staged: () => staged,
     accept: (found: StagedUpdate | undefined) => {
+      if (found?.id !== staged?.id) retryAt = -Infinity;
       staged = found;
     },
     settle,

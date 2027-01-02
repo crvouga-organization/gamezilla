@@ -73,7 +73,7 @@ function webUpdate(restart: WebRestart): StagedUpdate {
       if (await tabs.isAnotherPlaying()) return 'interrupted';
       const published = await readPublishedBuild(location.origin);
       if (published === undefined || published.client === running)
-        throw new Error('The published page is not a new release');
+        return 'early';
       const isPrepared = isDownloaded && (await prepareRelease());
       if (!mayRestart()) return 'interrupted';
       const canHold = isPrepared && limit.isFirst(id);
@@ -102,6 +102,7 @@ function createWebUpdateFinder(
     if (!limit.allows(id)) return undefined;
     const failures = failed.get(id) ?? 0;
     const isDownloaded = await downloadGameUpdate(
+      id,
       AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS)
     ).catch(() => false);
     if (

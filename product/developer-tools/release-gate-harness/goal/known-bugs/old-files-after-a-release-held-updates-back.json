@@ -1,0 +1,4 @@
+{
+  "summary": "For some seconds after a release Cloudflare answers with a mix of old and new files. An open app that read about the new release but was then handed the old offline worker counted the release as downloaded, failed to start it and waited a minute, twice in a row. On the live site an untouched page restarted 145 seconds after its download was complete.",
+  "regressionTest": "product/app-shell/app-root-client/tests/download-game-update.test.ts"
+}
