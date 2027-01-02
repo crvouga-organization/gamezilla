@@ -48,9 +48,8 @@ import {
   stalled,
 } from './workflow-evidence';
 import {
-  equivalentDispatch,
+  coveredUntil,
   scheduleDue,
-  scheduleObserved,
   workflowCreatedMap,
   workflowsShape,
 } from './workflow-schedule';
@@ -421,32 +420,25 @@ function scheduleRun(dir: string, file: string, now: number): Run {
     conclusion: 'success',
   };
 }
-async function latestSchedule(file: string, runs: Run[]) {
-  const recent = runs.findLast(
-    (item) =>
-      item.path === '.github/workflows/' + file && scheduleObserved(item)
+async function latestSchedule(path: string, runs: Run[], now: number) {
+  const recent = coveredUntil(
+    runs.filter((run) => run.path === path),
+    now
   );
-  if (recent) return Date.parse(recent.created_at);
-  const scheduled = await lastTrigger(file, 'schedule');
-  if (!equivalentDispatch('.github/workflows/' + file)) return scheduled;
-  return Math.max(
-    scheduled,
-    await lastTrigger(file, 'workflow_dispatch&status=success')
-  );
+  if (recent) return recent;
+  const file = path.slice(path.lastIndexOf('/') + 1);
+  const older = [];
+  for (const event of ['schedule', 'workflow_dispatch']) {
+    const history = await api(
+      `actions/workflows/${file}/runs?branch=main&event=${event}&per_page=30`,
+      objectOf({ workflow_runs: arrayOf(runShape) })
+    );
+    for (const run of history.workflow_runs)
+      older.push({ ...run, conclusion: run.conclusion ?? 'stalled' });
+  }
+  return coveredUntil(older, now);
 }
 
-async function lastTrigger(file: string, filter: string) {
-  const history = await api(
-    'actions/workflows/' +
-      file +
-      '/runs?branch=main&event=' +
-      filter +
-      '&per_page=1',
-    objectOf({ workflow_runs: arrayOf(objectOf({ created_at: isString })) })
-  );
-  const last = history.workflow_runs[0]?.created_at;
-  return last ? Date.parse(last) : 0;
-}
 async function readWorkflow(
   run: Run,
   known: Map<string, Issue>,
@@ -492,7 +484,7 @@ async function schedules(
     const check = (start: number) =>
       scheduleDue(config.on.schedule, { start, now, createdAt });
     if (!check(from - grace) && !open) continue;
-    const overdue = check(await latestSchedule(file, runs));
+    const overdue = check(await latestSchedule(run.path, runs, now));
     if (open && overdue) continue;
     await apply(
       reconcile(

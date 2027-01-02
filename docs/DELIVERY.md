@@ -106,12 +106,11 @@ installed mobile bundle. Redeploy a fix and let verification close the issue.
 
 [Verify Source](../.github/workflows/verify-source.yml) runs independent
 Turbo tasks on main. Run a scope with `mise run verify-source -- Contracts` (`--list` shows its tasks).
-Slower scopes have their own workflows and queues:
+Slower scopes have their own workflows:
 [Typecheck](../.github/workflows/verify-typecheck.yml),
 [Lint](../.github/workflows/verify-lint.yml),
 [Other unit tests](../.github/workflows/verify-unit-tests.yml) and
-[Contracts](../.github/workflows/verify-contracts.yml). Results of the quick
-checks never wait for them.
+[Contracts](../.github/workflows/verify-contracts.yml).
 
 * `Swift` runs SwiftPM and the native app's tests on a Mac and uploads line
   counts in `.cache/swift-coverage.json`.
@@ -124,48 +123,45 @@ checks never wait for them.
 * [Behavioral tests](../.github/workflows/verify-behavioral-tests.yml) include
   cross-version features: `SHARD=0 TOTAL=12 mise run verify-source -- Behavior`.
 
-Run `bun run spec:ownership` on a local branch to check the commits since
-`origin/main`. On main, the Specifications scope validates the resulting tree.
+Run `bun run spec:ownership` to check a branch's commits since `origin/main`.
 
 [Resume Verification](../.github/workflows/ops-resume-verification.yml) checks
 main after ten minutes. It dispatches missing runs, retries a skipped, cancelled
-or timed-out first attempt once and starts up to two overdue scheduled checks
-(which must accept a dispatch without inputs). Each availability round restarts
-reporting and verification sweeps idle for 15 minutes. Secret scanning and
+or timed-out first attempt once and starts every scheduled workflow that is 20
+minutes late and idle once per missed time. Each must do the same work when
+dispatched without inputs. Each availability round restarts reporting and
+verification sweeps idle for 15 minutes. Secret scanning and
 schema evolution cover commits since their own last success.
 
-Live probes and randomized discovery keep sampling even when source is unchanged.
 [Verify Live Journeys](../.github/workflows/verify-live-journeys.yml) runs every
 critical flow (sign-up, test-Stripe subscribing, multiplayer, matchmaking)
 against production every 30 minutes and films it into one report.
-[Diagnostics](../.github/workflows/verify-live-journey-diagnostics.yml) checks one
-feature.
+[Diagnostics](../.github/workflows/verify-live-journey-diagnostics.yml) checks one.
 Each [Verify Availability](../.github/workflows/verify-availability.yml) run
-starts the next one after the five-minute `factory-clock` wait, because GitHub
-drops scheduled runs. Dispatch it once if the chain ever breaks.
+starts the next after the five-minute `factory-clock` wait: GitHub drops
+scheduled runs.
 
 ## Failure reporting
 
 [Ops Failure Reconciliation](../.github/workflows/ops-failure-reconciliation.yml)
 scans from its last success and gives a missed schedule 45 minutes of grace.
-Dispatch it on main after an outage.
+A resumed run meets the schedule; failing jobs report their own issues;
+overdue issues mean recovery failed. Dispatch after an outage.
 
 [Ops Crash Reports](../.github/workflows/ops-crash-reports.yml) adds the failing
-source lines to each automatic crash report and closes repeats as duplicates.
-It reads the source maps each web release keeps for 14 days. They are never
-served. Mobile builds keep none. Dispatch it with an issue number to retry.
+source lines to automatic crash reports and closes repeats. It reads the unserved
+source maps web releases keep for 14 days; mobile builds keep none. Dispatch it
+with an issue number to retry.
 
 Claim the issue by assignment, reproduce, fix and merge. Leave closure to
 matching verification. Keep [security findings](../SECURITY.md) private.
 
-GitHub Actions reports failures and verifies fixes; it never claims issues or
-publishes fixes.
+GitHub Actions never claims issues or publishes fixes.
 
 ## Operations
 
-Measure merge-to-live time from commit timestamps and provider traffic, and
-detection and resolution from issue history. Check Actions queue time when
-delivery slows.
+Measure merge-to-live from commit timestamps and provider traffic. Check Actions
+queue time when delivery slows.
 
 For local verification run `mise run ci-contracts` and `bun agent check`.
 To exercise the reporting loop without writing to GitHub run

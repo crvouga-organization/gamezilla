@@ -8,7 +8,7 @@ on:
       scope:
         description: Experience selection
         type: choice
-        default: full
+        default: all
         options: [full, all, games, social, spaces, matchmaking, multiplayer]
   schedule:
     - cron: '23 */6 * * *'

@@ -1,5 +1,5 @@
 import { arrayOf, type GuardedType, isString, objectOf } from './checked-shape';
-import { resultScope } from './failure-workflow-history';
+import { repeatsSchedule } from './failure-workflow-history';
 import { grace, type Run } from './workflow-evidence';
 
 export const workflowsShape = objectOf({
@@ -29,25 +29,29 @@ export function due(cron: string, start: number, end: number): boolean {
 
 export function scheduleDue(
   crons: readonly { cron: string }[],
-  { start, now, createdAt }: { start: number; now: number; createdAt: number }
+  {
+    start,
+    now,
+    createdAt,
+    allowance = grace,
+  }: { start: number; now: number; createdAt: number; allowance?: number }
 ): boolean {
   const baseline = Math.max(start, createdAt);
-  return crons.some((s) => due(s.cron, baseline, now - grace));
-}
-
-export function equivalentDispatch(path: string) {
-  return (
-    resultScope(path, 'workflow_dispatch') === resultScope(path, 'schedule')
-  );
+  return crons.some((s) => due(s.cron, baseline, now - allowance));
 }
 
 export function scheduleObserved(run: Run) {
   return (
     run.event === 'schedule' ||
-    (run.event === 'workflow_dispatch' &&
-      run.conclusion === 'success' &&
-      (equivalentDispatch(run.path) ||
-        (run.path === '.github/workflows/ops-agent-assignment.yml' &&
-          run.display_title === 'Ops Agent Assignment · queue')))
+    (repeatsSchedule(run) && run.conclusion !== 'skipped')
+  );
+}
+
+export function coveredUntil(runs: readonly Run[], now: number) {
+  return Math.max(
+    0,
+    ...runs
+      .filter(scheduleObserved)
+      .map((run) => (run.conclusion ? Date.parse(run.updated_at) : now))
   );
 }

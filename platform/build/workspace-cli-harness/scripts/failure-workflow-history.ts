@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { arrayOf, isString } from './checked-shape';
-import { jsonArrayField, jsonRecordField } from './json-fields';
+import { jsonArrayField, jsonField, jsonRecordField } from './json-fields';
 import type { Run } from './workflow-evidence';
 
 const dir = '.github/workflows/';
@@ -30,10 +30,7 @@ export function definition(path: string) {
   return definitions.get(path);
 }
 function currentEvent(path: string, event: string) {
-  if (
-    event !== 'workflow_dispatch' ||
-    !(path.startsWith(dir + 'verify-') || path.startsWith(dir + 'ops-'))
-  )
+  if (event !== 'workflow_dispatch' || !/\/(?:verify|ops|deploy)-/.test(path))
     return event;
   const on = jsonRecordField(definition(path), 'on');
   if (on?.['workflow_dispatch'] !== null || Object.keys(on).length !== 2)
@@ -41,6 +38,30 @@ function currentEvent(path: string, event: string) {
   if (on['push'] && path.startsWith(dir + 'verify-')) return 'push';
   return on['schedule'] ? 'schedule' : event;
 }
+
+export function recoverable(workflow: unknown) {
+  const on = jsonRecordField(workflow, 'on');
+  if (
+    !on?.['schedule'] ||
+    !('workflow_dispatch' in on) ||
+    Object.keys(on).length !== 2
+  )
+    return false;
+  const inputs = jsonRecordField(on['workflow_dispatch'], 'inputs') ?? {};
+  return Object.values(inputs).every(
+    (input) => jsonField(input, 'required') !== true
+  );
+}
+
+export function repeatsSchedule(run: Run) {
+  const workflow = definition(run.path);
+  if (run.event !== 'workflow_dispatch' || !recoverable(workflow)) return false;
+  return (
+    jsonRecordField(workflow, 'on')?.['workflow_dispatch'] === null ||
+    run.actor?.login === 'github-actions[bot]'
+  );
+}
+
 export function currentRun(run: Run): Run {
   return currentEvent(run.path, run.event) === 'push'
     ? { ...run, event: 'push' }

@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { eligible, overdue, pending } from './resume-verification';
+import { recoverable } from './failure-workflow-history';
+import { jsonRecordField } from './json-fields';
+import { eligible, missedSince, pending } from './resume-verification';
 
 const root = join(import.meta.dirname, '../../../..');
 
@@ -66,57 +68,96 @@ test('bound writes independently of other runs and reject truncated history', ()
   expect(() => pending(files, page(), truncated)).toThrow('Incomplete');
 });
 
-test('missed verification schedules resume only when an equivalent check is idle and overdue', () => {
-  const yaml =
-    'on:\n  schedule:\n    - cron: "0 * * * *"\n  workflow_dispatch:\n';
-  const now = Date.parse('2027-01-01T03:46:00Z');
-  const last = { created_at: '2027-01-01T02:10:00Z', conclusion: 'success' };
-  const file = 'verify-health.yml';
-  expect(overdue(file, yaml, { created_at: last.created_at }, now)).toBeTrue();
+const workflows = join(root, '.github/workflows');
+const yaml =
+  'on:\n  schedule:\n    - cron: "0 * * * *"\n  workflow_dispatch:\n';
+const created = Date.parse('2026-12-01T00:00:00Z');
+const run = {
+  id: 1,
+  run_attempt: 1,
+  path: '.github/workflows/verify-health.yml',
+  event: 'schedule',
+  head_sha: 'a'.repeat(40),
+  html_url: '',
+  created_at: '2027-01-01T02:10:00Z',
+  updated_at: '2027-01-01T02:20:00Z',
+  conclusion: 'success',
+};
+
+test('a missed schedule resumes before it is reported, once per missed tick', () => {
+  const start = Date.parse(run.created_at);
+  const before = Date.parse('2027-01-01T03:19:00Z');
+  const late = Date.parse('2027-01-01T03:20:00Z');
+  expect(missedSince(yaml, [run], created, before)).toBeUndefined();
+  expect(missedSince(yaml, [run], created, late)).toBe(start);
   expect(
-    overdue(file, yaml, { created_at: last.created_at }, now - 120000)
-  ).toBeFalse();
-  expect(overdue(file, yaml, last, now)).toBeTrue();
-  expect(overdue(file, yaml, last, now - 120000)).toBeFalse();
-  expect(overdue(file, yaml, { ...last, conclusion: null }, now)).toBeFalse();
-  expect(overdue(file, yaml + '    inputs: {}', last, now)).toBeFalse();
-  for (const other of [
-    'deploy-web.yml',
-    'ops-billing-sync.yml',
-    'verify-live-journey-diagnostics.yml',
-    'verify-restore-drill.yml',
-    'verify-availability.yml',
-  ])
-    expect(overdue(other, yaml, last, now)).toBeFalse();
+    missedSince(yaml, [{ ...run, conclusion: '' }], created, late)
+  ).toBeUndefined();
+  const retried = {
+    ...run,
+    event: 'workflow_dispatch',
+    conclusion: 'cancelled',
+    created_at: '2027-01-01T03:20:00Z',
+  };
+  expect(missedSince(yaml, [retried, run], created, late + 60000)).toBe(
+    undefined
+  );
+  expect(missedSince(yaml, [], late - 30 * 60000, late)).toBe(
+    late - 30 * 60000
+  );
+  expect(missedSince(yaml, [], late, late)).toBeUndefined();
 });
 
-test('production live journeys stay resumable while manual diagnostics stay excluded', () => {
-  const liveFile = 'verify-live-journeys.yml';
-  const liveSource = readFileSync(
-    join(root, '.github/workflows', liveFile),
-    'utf8'
+test('optional inputs resume, required inputs and other triggers do not', () => {
+  const late = Date.parse('2027-01-01T05:00:00Z');
+  const resumes = (source: string) =>
+    missedSince(source, [], created, late) !== undefined;
+  const inputs = yaml + '    inputs:\n      scope:\n        type: string\n';
+  expect(resumes(inputs)).toBeTrue();
+  expect(resumes(inputs + '        required: true\n')).toBeFalse();
+  expect(resumes(yaml + '  push:\n')).toBeFalse();
+  expect(resumes(yaml.replace('  workflow_dispatch:\n', ''))).toBeFalse();
+});
+
+test('every scheduled workflow can be resumed', () => {
+  const stuck = readdirSync(workflows).filter((name) => {
+    const workflow: unknown = Bun.YAML.parse(
+      readFileSync(join(workflows, name), 'utf8')
+    );
+    const on = jsonRecordField(workflow, 'on');
+    return on && 'schedule' in on && !recoverable(workflow);
+  });
+  expect(stuck).toEqual([]);
+});
+
+test('one rejected start does not keep the other overdue workflows from starting', () => {
+  const script = `
+ const started=[];
+ globalThis.fetch=async (url,options)=>{
+  const {pathname}=new URL(url);
+  const file=pathname.match(/workflows\\/([^/]+)/)[1];
+  if(options.method==='POST'){
+   started.push(file);
+   return new Response(null,{status:file==='deploy-catalog.yml'?500:204});
+  }
+  if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[]});
+  return Response.json({created_at:'2026-01-01T00:00:00Z',state:file==='verify-cost.yml'?'disabled_manually':'active'});
+ };
+ const {resumeSchedules}=await import(${JSON.stringify(import.meta.resolve('./resume-verification'))});
+ let failed=false;
+ try{await resumeSchedules()}catch{failed=true}
+ if(!failed)throw Error('a rejected start passed silently');
+ for(const file of ['deploy-catalog.yml','ops-billing-sync.yml','verify-visual-regression.yml','verify-browser-journeys.yml'])
+  if(!started.includes(file))throw Error(file+' was not started');
+ for(const file of ['verify-cost.yml','deploy-web.yml'])
+  if(started.includes(file))throw Error(file+' must not start');
+ `;
+  const result = Bun.spawnSync(
+    [process.execPath, '--no-install', '-e', script],
+    {
+      cwd: root,
+      env: { GH_TOKEN: 'fixture', GITHUB_REPOSITORY: 'example/repo' },
+    }
   );
-  const last = { created_at: '2027-01-01T02:00:00Z', conclusion: 'failure' };
-  expect(
-    overdue(liveFile, liveSource, last, Date.parse('2027-01-01T03:00:00Z'))
-  ).toBeTrue();
-  expect(
-    overdue(liveFile, liveSource, last, Date.parse('2027-01-01T02:30:00Z'))
-  ).toBeFalse();
-  expect(
-    overdue(
-      liveFile,
-      liveSource,
-      { ...last, conclusion: null },
-      Date.parse('2027-01-01T05:00:00Z')
-    )
-  ).toBeFalse();
-  const diagFile = 'verify-live-journey-diagnostics.yml';
-  const diagSource = readFileSync(
-    join(root, '.github/workflows', diagFile),
-    'utf8'
-  );
-  expect(
-    overdue(diagFile, diagSource, last, Date.parse('2027-01-01T05:00:00Z'))
-  ).toBeFalse();
+  expect(result.exitCode, result.stderr.toString()).toBe(0);
 });

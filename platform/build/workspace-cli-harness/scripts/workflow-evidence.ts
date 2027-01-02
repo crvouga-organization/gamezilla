@@ -8,6 +8,7 @@ import {
 } from './checked-shape';
 import {
   definition,
+  repeatsSchedule,
   sourceAttempt,
   workflowFiles,
   workflowSource,
@@ -25,6 +26,7 @@ export const runShape = objectOf({
       v === null || objectOf({ full_name: isString })(v)
   ),
   event: isString,
+  actor: optional(nullable(objectOf({ login: isString }))),
   head_sha: isString,
   html_url: isString,
   created_at: isString,
@@ -37,11 +39,13 @@ export const origin = (run: Run) =>
     ? run.display_title?.match(/source run (\d+) · ([a-f0-9]{40})$/)
     : undefined;
 export function observedRun(run: Run): Run {
+  if (repeatsSchedule(run)) return { ...run, event: 'schedule' };
   const sha = origin(run)?.[2];
   return sha ? { ...run, head_sha: sha } : run;
 }
 
 export const grace = 45 * 60000;
+export const recoveryDelay = 20 * 60000;
 
 function jobMinutes(job: unknown): number {
   const strategy = jsonRecordField(job, 'strategy');
@@ -115,7 +119,7 @@ export function passedObservers(runs: readonly Run[]) {
   return runs.flatMap((observer) => {
     const [, id, sha] = origin(observer) ?? [];
     const source = sources.get(Number(id));
-    if (observer.conclusion !== 'success' || source?.head_sha !== sha)
+    if (observer.conclusion !== 'success' || !source || source.head_sha !== sha)
       return [];
     return [
       {

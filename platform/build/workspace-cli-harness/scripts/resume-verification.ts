@@ -8,8 +8,10 @@ import {
   isString,
   objectOf,
 } from './checked-shape';
+import { recoverable, repeatsSchedule } from './failure-workflow-history';
 import { nullable } from './json-narrow';
 import { scriptClock } from './script-clock';
+import { type Run, recoveryDelay, runShape } from './workflow-evidence';
 import { scheduleDue } from './workflow-schedule';
 
 const directory = '.github/workflows/';
@@ -94,85 +96,80 @@ async function api(path: string, dispatch = false) {
   return response;
 }
 
-const scheduledChecks = [
-  'verify-browser-contracts.yml',
-  'verify-code-scanning.yml',
-  'verify-coverage-and-formal-models.yml',
-  'verify-dependency-security.yml',
-  'verify-exploratory-health.yml',
-  'verify-health.yml',
-  'verify-live-journeys.yml',
-  'verify-mobile-tests.yml',
-  'verify-performance.yml',
-  'verify-regression-testing.yml',
-  'verify-release-journeys.yml',
-  'verify-service-objectives.yml',
-  'verify-visual-regression.yml',
-];
 const scheduled = objectOf({
-  on: objectOf({
-    schedule: arrayOf(objectOf({ cron: isString })),
-    workflow_dispatch: (value): value is null => value === null,
-  }),
+  on: objectOf({ schedule: arrayOf(objectOf({ cron: isString })) }),
 });
-const latest = objectOf({
-  created_at: isString,
-  conclusion: nullable(isString),
-});
-export function overdue(
-  file: string,
+
+export function missedSince(
   source: string,
-  last: GuardedType<typeof latest> | { created_at: string },
+  runs: readonly Run[],
+  createdAt: number,
   now: number
 ) {
-  if (
-    !scheduledChecks.includes(file) ||
-    ('conclusion' in last && !last.conclusion)
-  )
-    return false;
-  const workflow = Bun.YAML.parse(source);
-  const start = Date.parse(last.created_at);
-  return (
-    scheduled(workflow) &&
-    Object.keys(workflow.on).length === 2 &&
-    Number.isFinite(start) &&
-    scheduleDue(workflow.on.schedule, { start, now, createdAt: start })
+  const workflow: unknown = Bun.YAML.parse(source);
+  if (!recoverable(workflow) || !scheduled(workflow)) return undefined;
+  const same = runs.filter(
+    (run) => run.event === 'schedule' || repeatsSchedule(run)
   );
+  if (same.some((run) => !run.conclusion)) return undefined;
+  const start = Math.max(
+    createdAt,
+    ...same.map((run) => Date.parse(run.created_at))
+  );
+  return scheduleDue(workflow.on.schedule, {
+    start,
+    now,
+    createdAt,
+    allowance: recoveryDelay,
+  })
+    ? start
+    : undefined;
 }
 
-async function firstSchedule(file: string) {
-  const response = await api('actions/workflows/' + file);
-  const workflow = checked(
-    objectOf({ created_at: isString, state: isString }),
-    await response.json(),
-    file
-  );
-  return workflow.state === 'active' ? workflow : undefined;
-}
-
-async function resumeSchedules() {
-  const candidates = [];
-  const files = new Set(readdirSync(directory));
-  for (const file of scheduledChecks) {
-    if (!files.has(file)) continue;
+export async function resumeSchedules() {
+  const candidates: { file: string; at: number }[] = [];
+  const problems: unknown[] = [];
+  for (const file of readdirSync(directory)) {
+    if (!/\.ya?ml$/.test(file)) continue;
     const source = readFileSync(directory + file, 'utf8');
-    const response = await api(
-      'actions/workflows/' + file + '/runs?branch=main&per_page=1'
-    );
-    const history = checked(
-      objectOf({ total_count: isSafeInteger, workflow_runs: arrayOf(latest) }),
-      await response.json(),
-      file
-    );
-    const last =
-      history.total_count === 0
-        ? await firstSchedule(file)
-        : history.workflow_runs[0];
-    if (last && overdue(file, source, last, scriptClock.now()))
-      candidates.push({ file, at: Date.parse(last.created_at) });
+    if (!recoverable(Bun.YAML.parse(source))) continue;
+    try {
+      const path = 'actions/workflows/' + file;
+      const workflow = checked(
+        objectOf({ created_at: isString, state: isString }),
+        await (await api(path)).json(),
+        file
+      );
+      if (workflow.state !== 'active') continue;
+      const page = checked(
+        objectOf({ workflow_runs: arrayOf(runShape) }),
+        await (await api(path + '/runs?branch=main&per_page=30')).json(),
+        file
+      );
+      const at = missedSince(
+        source,
+        page.workflow_runs.map((run) => ({
+          ...run,
+          conclusion: run.conclusion ?? '',
+        })),
+        Date.parse(workflow.created_at),
+        scriptClock.now()
+      );
+      if (at !== undefined) candidates.push({ file, at });
+    } catch (error) {
+      problems.push(error);
+    }
   }
-  for (const { file } of candidates.sort((a, b) => a.at - b.at).slice(0, 2))
-    await api('actions/workflows/' + file + '/dispatches', true);
+  for (const { file } of candidates.sort((a, b) => a.at - b.at)) {
+    try {
+      await api('actions/workflows/' + file + '/dispatches', true);
+      process.stdout.write('Started overdue ' + file + '\n');
+    } catch (error) {
+      problems.push(error);
+    }
+  }
+  if (problems.length)
+    throw new AggregateError(problems, 'Some overdue schedules did not start');
 }
 
 async function resume() {
@@ -225,6 +222,9 @@ async function resume() {
   }
 }
 if (import.meta.main) {
-  await resume();
-  await resumeSchedules();
+  try {
+    await resume();
+  } finally {
+    await resumeSchedules();
+  }
 }
