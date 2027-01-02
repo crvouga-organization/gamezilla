@@ -1,6 +1,7 @@
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { createCapacitorPlatform } from '@platform/device-capacitor-client/wall-capacitor';
 import type { LaunchIconVariant } from '@platform/ui-shared/app-icon';
+import type { NativeUpdater } from '@product/app-root-client/mobile-live-updates';
 import type { PlatformPorts } from '@product/app-root-client/wall-client-env';
 import { createMobilePlatform } from '@product/ui-shell-client/browser-entry';
 import { LAUNCH_ICON_VARIANT } from './launch-icon';
@@ -8,7 +9,9 @@ import { mobileLinkPolicy } from './mobile-links';
 
 export async function createPlatformPorts(): Promise<
   PlatformPorts & {
-    readonly checkForUpdates: () => Promise<unknown>;
+    readonly updater: NativeUpdater & {
+      readonly onReady: (ready: () => void) => () => void;
+    };
     readonly notifyAppReady: () => void;
     readonly revealApp: () => void;
     readonly applyLaunchIcon: () => void;
@@ -21,7 +24,20 @@ export async function createPlatformPorts(): Promise<
   return {
     ...platform,
     hostedBillingAvailable: false,
-    checkForUpdates: () => CapacitorUpdater.triggerUpdateCheck(),
+    updater: {
+      check: () => CapacitorUpdater.triggerUpdateCheck(),
+      next: () => CapacitorUpdater.getNextBundle(),
+      restart: () => CapacitorUpdater.reload(),
+      onReady: (ready) => {
+        const listening = CapacitorUpdater.addListener(
+          'updaterEvent',
+          ({ type }) => {
+            if (type === 'updateAvailable') ready();
+          }
+        ).catch(() => undefined);
+        return () => void listening.then((handle) => handle?.remove());
+      },
+    },
     notifyAppReady: () => {
       void CapacitorUpdater.notifyAppReady();
     },

@@ -37,7 +37,7 @@ jobs:
     timeout-minutes: 12
     environment: production
     concurrency:
-      group: release-build-main
+      group: release-build-${{ github.sha }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -69,7 +69,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           tools: bun node
-          generate: runtime
+          generate: release
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - name: Cache Lingui macro transforms
@@ -182,8 +182,8 @@ jobs:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
         with:
           version: 2026.9.13
-          install_args: bun node
-          cache_key_prefix: mise-production-v1
+          install_args: bun
+          cache_key_prefix: mise-promote-v1
           cache_save_post: true
       - name: Fetch this run's Worker version
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -199,7 +199,7 @@ jobs:
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
           RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
           RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
-        run: node product/infrastructure/infra-server/scripts/promote.ts select
+        run: bun product/infrastructure/infra-server/scripts/promote.ts select
       - name: Publish schema and runtime permission policy
         if: steps.desired.outputs.publish == 'true'
         id: data
@@ -226,4 +226,4 @@ jobs:
           RELEASE_RECORD_SHA256: ${{ needs.release-build.outputs.record_sha256 }}
           GITHUB_TOKEN: ${{ github.token }}
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
-        run: node product/infrastructure/infra-server/scripts/promote.ts
+        run: bun product/infrastructure/infra-server/scripts/promote.ts

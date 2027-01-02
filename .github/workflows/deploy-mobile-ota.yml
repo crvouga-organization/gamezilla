@@ -30,18 +30,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
-      group: mobile-ota
+      group: mobile-ota-${{ github.sha }}
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/actions/setup
         with:
           tools: bun node
-          generate: runtime
+          generate: release
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - name: Build installed client
@@ -49,7 +47,11 @@ jobs:
           WEB_CLIENT_GOOGLE_CLIENT_ID: ${{ vars.WEB_CLIENT_GOOGLE_CLIENT_ID }}
           STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
           PADDLE_CHECKOUT_URL: ${{ vars.PADDLE_CHECKOUT_URL }}
-        run: bun run apps/stack/scripts/publish-mobile-update.ts build
+        run: |
+          git fetch --quiet --no-tags --filter=tree:0 --unshallow origin main &
+          history=$!
+          bun run apps/stack/scripts/publish-mobile-update.ts build
+          wait "$history"
       - name: Publish archive and update native version
         id: publish
         env:

@@ -3,7 +3,11 @@ import { createHash } from 'node:crypto';
 import { installedLane, nativeLane } from '@apps/client/native-lane';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
-import { previousLanes, publishMobileUpdate } from './publish-mobile-update';
+import {
+  previousLanes,
+  publishBesideOthers,
+  publishMobileUpdate,
+} from './publish-mobile-update';
 
 const version = installedLane();
 
@@ -268,4 +272,45 @@ test('launcher paint cannot strand installed clients, while Android runtime edit
   expect(
     nativeLane(tree + 'a\t' + resources + 'values/strings.xml', 'android')
   ).not.toBe(nativeLane(tree, 'android'));
+});
+
+test('two releases publishing together leave the newer one advertised', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const newer = { ...update, commit: 'f'.repeat(40) };
+  const older = { ...update, commit: 'e'.repeat(40) };
+  await publishMobileUpdate(store, update);
+  let raced = false;
+  const shared = (first: string, second: string) =>
+    first === commit || second === commit ? commit : older.commit;
+  const outcome = await publishBesideOthers(() =>
+    publishMobileUpdate(
+      {
+        get: (key) => store.get(key),
+        put: async (key, body, type, expected) => {
+          if (key === descriptor && !raced) {
+            raced = true;
+            await publishMobileUpdate(store, newer, shared);
+          }
+          await store.put(key, body, type, expected);
+        },
+      },
+      older,
+      shared
+    )
+  );
+  expect(outcome).toBe('overtaken');
+  expect(
+    await new Response((await store.get(descriptor))?.body).json()
+  ).toMatchObject({ version: version + '+' + newer.commit });
+});
+
+test('only a lost race is published again', async () => {
+  let attempts = 0;
+  await expect(
+    publishBesideOthers(async () => {
+      attempts += 1;
+      throw new Error('denied');
+    })
+  ).rejects.toThrow('denied');
+  expect(attempts).toBe(1);
 });

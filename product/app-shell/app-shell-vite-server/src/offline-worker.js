@@ -82,7 +82,19 @@ async function fetchAssetWithRetry(request, path, onDemand = false) {
   throw lastError ?? new Error('Asset download failed');
 }
 
+async function runningReleaseCopy(path) {
+  if (!path.startsWith('/assets/')) return undefined;
+  for (const key of await caches.keys()) {
+    if (!key.startsWith(prefix) || key === name) continue;
+    const copy = await caches.match(path, { cacheName: key, ignoreVary: true });
+    if (copy) return copy;
+  }
+  return undefined;
+}
+
 async function cacheAsset(cache, path) {
+  const copy = await runningReleaseCopy(path);
+  if (copy) return cache.put(path, copy);
   const response = await fetchAssetWithRetry(assetRequest(path), path, true);
   if (!response.ok) throw new Error('Unavailable offline asset');
   await cache.put(path, response);

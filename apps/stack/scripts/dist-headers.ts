@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { RELEASE_ANSWERS_DIRECTORY } from '@platform/sync-engine-results-shared/released-answer-files';
 import { RELEASE_RECORDINGS_DIRECTORY } from '@platform/tts-shared/recording-files';
+import { RELEASE_SIGNAL_FILE } from '@product/app-shell-vite-server/release-signal';
 import {
   apiHost,
   websiteHosts,
@@ -26,6 +27,7 @@ const noStoreFiles = new Set([
   'artifact-provenance.json',
   'sw.js',
   'offline-play.js',
+  RELEASE_SIGNAL_FILE,
 ]);
 const noStoreDirectories = new Set(['mobile-update']);
 const directoriesForInstalledApps = [
@@ -194,6 +196,17 @@ function collectDistPaths(files: readonly string[]): {
   };
 }
 
+function releaseSignalSection(files: readonly string[]): readonly string[] {
+  return files.includes(RELEASE_SIGNAL_FILE)
+    ? [
+        `/${RELEASE_SIGNAL_FILE}`,
+        '\tAccess-Control-Allow-Origin: *',
+        '\tCross-Origin-Resource-Policy: cross-origin',
+        '',
+      ]
+    : [];
+}
+
 function installedAppSections(files: readonly string[]): readonly string[] {
   return directoriesForInstalledApps
     .filter((directory) =>
@@ -264,6 +277,7 @@ function optionalSections(args: {
           '',
         ]
       : []),
+    ...releaseSignalSection(args.files),
     ...installedAppSections(args.files),
   ];
 }

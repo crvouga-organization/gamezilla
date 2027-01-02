@@ -14,12 +14,33 @@ for collaboration. GitHub Actions runs on hosted runners.
 for a relevant main push. It uploads the Worker and retains hashed public
 assets. One writer applies additive schema changes and switches traffic.
 The writer checks Git and the provider before changing production.
+Every merge builds at once, without waiting for older builds. The writer skips a
+build that main has passed, unless production has stood still for two minutes.
 
 Mobile binaries, native updates and content have separate distribution targets.
 [Delivery reconciliation](../.github/workflows/ops-delivery-reconciliation.yml)
 compares main with deployed versions, resumes missed web or mobile updates
 and repairs schedules for the live Worker. A rollback keeps the failed version
 out of rotation. The run summary shows live and desired revisions.
+
+### Open apps update themselves
+
+Nobody refreshes to get a release. Each web build publishes `/release.json`, a
+static file that costs no Worker request. It names the client program without
+its commit, so a server-only release restarts nobody.
+[Open web pages](../product/app-shell/app-root-client/src/wall-live-update.ts)
+read it every ten seconds, download the changed files beside the running ones
+and restart in place. [Installed apps](../product/app-shell/app-root-client/src/wall-mobile-live-updates.ts)
+read the same file, ask the native updater only when it names another commit
+and come back to the screen people were on.
+
+[The restart rule](../product/app-shell/app-root-client/src/live-update.ts) is
+at once in a hidden web page and after five untouched seconds on screen. A
+match, an open dialog or a focused field waits for thirty seconds, or ten once
+the release is five minutes old. Unsent words and temporary storage hold the
+restart until they are gone. A rollback reaches open web pages after three
+readings of the older release. A release that does not arrive is retried
+after one minute, then at doubling intervals up to an hour.
 
 [Verify Release Integrity](../.github/workflows/verify-release-integrity.yml) checks the specific
 artifact, SBOM, provenance and web bundle. [Verify Production Smoke](../.github/workflows/verify-production-smoke.yml)

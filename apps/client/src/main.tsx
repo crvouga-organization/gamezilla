@@ -13,6 +13,7 @@ import {
   deferredModule,
 } from '@product/app-root-client/create-client';
 import { wallClientEnv } from '@product/app-root-client/wall-client-env';
+import { keepMobileAppCurrent } from '@product/app-root-client/wall-mobile-live-updates';
 import { wallOfflineNetworkController } from '@product/app-root-client/wall-offline-network';
 import { prepareOfflinePlay } from '@product/app-root-client/wall-offline-play';
 import {
@@ -29,7 +30,7 @@ import {
   useBrowserOpening,
 } from '@product/ui-shell-client/opening';
 import { onCleanup } from 'solid-js';
-import { loadPlatformPorts, watchMobileUpdates } from './load-platform-ports';
+import { loadPlatformPorts, MOBILE_BUILD } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
 const platform = await loadPlatformPorts();
@@ -194,10 +195,11 @@ function AppBoot(props: {
   if (platform) {
     platform.applyLaunchIcon();
     onCleanup(
-      watchMobileUpdates(
-        wallTimers,
+      keepMobileAppCurrent(
         platform.lifecycle,
-        platform.checkForUpdates
+        { timers: wallTimers, now: monotonicClock.now },
+        MOBILE_BUILD,
+        platform.updater
       )
     );
     const reveal = () => {

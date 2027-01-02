@@ -17,6 +17,7 @@ import {
   promotionMessage,
   sameCrons,
 } from '../src/promotion.ts';
+import { productionHasWaited } from '../src/promotion-wait.ts';
 import {
   compareGithub,
   currentWebSource,
@@ -43,6 +44,7 @@ export type PromotePorts = {
   ) => Promise<CommitRelation>;
   readonly sleep: (ms: number) => Promise<void>;
   readonly desired?: () => Promise<boolean>;
+  readonly now?: () => number;
 };
 
 export type PromoteRequest = {
@@ -179,7 +181,11 @@ export async function promote(
     if (decision.kind === 'refuse') throw new Error(decision.reason);
     if (decision.kind === 'skip')
       return { kind: 'skipped', reason: decision.reason };
-    if (transport.desired && !(await transport.desired()))
+    if (
+      transport.desired &&
+      !productionHasWaited(history, (transport.now ?? releaseTime.now)()) &&
+      !(await transport.desired())
+    )
       return { kind: 'skipped', reason: 'superseded' };
     requireSameDeployment(latestDeployment(await deployments()), current);
     await switchTrafficOnce(ports.call, path, request);
@@ -246,7 +252,7 @@ async function main(): Promise<void> {
     const history = deploymentsOf(await call('GET', path + '/deployments'));
     const publish =
       activeSource(history).live.commit !== request.commit &&
-      (await desired()) &&
+      (productionHasWaited(history, releaseTime.now()) || (await desired())) &&
       !(await refusedCandidate(history, request, (id) =>
         call('GET', path + '/versions/' + id)
       ));

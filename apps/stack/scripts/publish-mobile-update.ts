@@ -81,6 +81,25 @@ export async function publishMobileUpdate(
   return 'published';
 }
 
+const PUBLISH_ATTEMPTS = 4;
+
+export async function publishBesideOthers<T>(
+  publish: () => Promise<T>
+): Promise<T> {
+  for (let attempt = 1; attempt < PUBLISH_ATTEMPTS; attempt += 1) {
+    try {
+      return await publish();
+    } catch (error) {
+      if (
+        !(error instanceof Error) ||
+        !/changed before publication|already exists/.test(error.message)
+      )
+        throw error;
+    }
+  }
+  return publish();
+}
+
 async function prepareAdvertisement(
   store: PublicationStore,
   lane: string,
@@ -174,11 +193,9 @@ if (import.meta.main) {
       join(root, '../client/dist-mobile'),
       commit
     );
-    const outcome = await publishMobileUpdate(
-      await storeForLane(version),
-      update,
-      sharedCommit,
-      storeForLane
+    const store = await storeForLane(version);
+    const outcome = await publishBesideOthers(() =>
+      publishMobileUpdate(store, update, sharedCommit, storeForLane)
     );
     process.stdout.write(`mobile update ${update.commit}: ${outcome}\n`);
     const output = process.env['GITHUB_OUTPUT'];

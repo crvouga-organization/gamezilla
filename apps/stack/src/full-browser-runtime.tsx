@@ -33,6 +33,7 @@ import {
 } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
+import { LiveUpdates } from './live-updates';
 
 const POST_REVEAL_IDLE_MS = 60_000;
 const OBSERVABILITY_BOOT_IDLE_MS = 2_000;
@@ -196,6 +197,7 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
           env.audio.prepareForInteraction?.();
         }}
       />
+      <LiveUpdates lifecycle={env.lifecycle} />
       <Show when={obsTrigger()} keyed>
         {(trigger) => (
           <AfterReveal

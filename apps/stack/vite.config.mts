@@ -40,6 +40,7 @@ import {
   openingAssets,
 } from '@product/app-shell-vite-server/offline-play';
 import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
+import { releaseSignal } from '@product/app-shell-vite-server/release-signal';
 import {
   filesArriveFirst,
   runFilesInTurns,
@@ -191,6 +192,7 @@ function devPlugins(): PluginOption[] {
     zodWithoutJsonSchemas(),
     steadyChunkNames(),
     compileWhileDownloading(START_FILES),
+    releaseSignal(process.env),
     artifactProtection(),
     offlinePlay(publicDir),
     feedbackDevPlugin({ repoRoot }),
