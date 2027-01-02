@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
@@ -11,28 +12,46 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, Show, useContext } from 'solid-js';
 import { LanguageContext } from './language';
 
-function useSaveLanguage(save: (choice: LanguageChoice) => Promise<boolean>) {
+function useSaveLanguage(
+  saved: () => LanguageChoice | undefined,
+  save: (choice: LanguageChoice) => Promise<boolean>
+) {
+  const [chosen, setChosen] = createSignal<LanguageChoice>();
   const [saving, setSaving] = createSignal(false);
   const [error, setError] = createSignal(false);
   const change = async (choice: LanguageChoice) => {
+    setChosen(choice);
     setSaving(true);
     setError(false);
-    try {
-      setError(!(await save(choice)));
-    } catch {
+    const refused = () => {
+      setChosen(undefined);
       setError(true);
+    };
+    try {
+      if (!(await save(choice))) refused();
+    } catch {
+      refused();
     } finally {
       setSaving(false);
     }
   };
-  return { saving, error, change };
+  createSteadyEffect(
+    () => chosen() !== undefined && saved() === chosen(),
+    (arrived) => {
+      if (arrived) setChosen(undefined);
+    }
+  );
+  return { shown: () => chosen() ?? saved(), saving, error, change };
 }
 
 export function LanguageSetting(): JSX.Element {
   const preference = useContext(LanguageContext);
   const { t } = useLingui();
   if (!preference) return null;
-  const { saving, error, change } = useSaveLanguage(preference.save);
+  const { shown, saving, error, change } = useSaveLanguage(
+    preference.choice,
+    preference.save
+  );
   return (
     <Collection
       scope="topic"
@@ -48,7 +67,7 @@ export function LanguageSetting(): JSX.Element {
               purpose="preference"
               labelledByHeading
               accessibleName={t`Use this language`}
-              value={preference.choice() ?? 'device'}
+              value={shown() ?? 'device'}
               disabled={saving() || preference.choice() === undefined}
               options={[
                 {

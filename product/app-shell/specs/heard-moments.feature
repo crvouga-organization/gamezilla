@@ -3,11 +3,14 @@ Feature: The app lets a person hear what happens around them
   When something happens around a person while the app is open, they want to
   hear it, so they notice it without looking at the app.
 
-  Rule: A new notification is heard while the app is open
+  Rule: A new notification is heard while the inbox is open
+    An app left on another screen asks for news now and then, and keeps no live
+    connection for it.
 
     Scenario: A new friend request is heard
       Given Alice and Bob are signed in
       And Alice has turned sounds on
+      And Alice is viewing their inbox
       When Bob sends Alice a friend request from Alice's profile
       Then Alice hears a new notification arrive
 
@@ -74,6 +77,7 @@ Feature: The app lets a person hear what happens around them
     Scenario: A new friend request is silent with sounds off
       Given Alice and Bob are signed in
       And Alice has turned sounds off
+      And Alice is viewing their inbox
       When Bob sends Alice a friend request from Alice's profile
       Then Alice's app stays silent
 
