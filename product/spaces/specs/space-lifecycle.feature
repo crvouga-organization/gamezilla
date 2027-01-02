@@ -26,6 +26,11 @@ Feature: Find and return to your space
       When Alice steps out of the space
       Then Alice's lobby lists Alice's space
 
+    Scenario: The way back to an open space shows on every tab
+      Given Alice is hosting a space
+      When Alice steps out of the space
+      Then Alice is offered the way back to the space on every tab
+
   Rule: Leaving one's space stops it with or without a connection
     No counter-example: leaving as its host always stops the space.
 

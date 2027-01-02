@@ -192,19 +192,18 @@ const miniplayerPill = (): Element | null =>
     `[data-testid="${Handles.spaceMiniplayerOpen(SPACE_ID)}"]`
   );
 
-test('SpaceMiniplayer hides on the Spaces lobby while keeping reservation state synced and shows on other tabs', async () => {
+test('the way back to a live space shows on the Spaces lobby and on every other tab alike', async () => {
   const { kv, navigate } = mountMiniplayer('/');
 
+  await waitFor(() => expect(miniplayerPill()).not.toBeNull());
   await waitFor(async () =>
     expect((await kv.get(LIVE_SPACES_KEY))?.[LIVE_SPACES_VALUE]).toBe(true)
   );
-  expect(miniplayerPill()).toBeNull();
+  const pill = miniplayerPill();
 
-  navigate('/profile');
-  flush();
-  await waitFor(() => expect(miniplayerPill()).not.toBeNull());
-
-  navigate('/');
-  flush();
-  await waitFor(() => expect(miniplayerPill()).toBeNull());
+  for (const href of ['/profile', '/']) {
+    navigate(href);
+    flush();
+    expect(miniplayerPill()).toBe(pill);
+  }
 });

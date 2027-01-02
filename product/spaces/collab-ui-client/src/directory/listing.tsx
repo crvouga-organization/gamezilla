@@ -405,7 +405,7 @@ function TabCardViewport(props: Listing): JSX.Element {
           data-testid={props.directory.recordId(props.space.spaceId)}
         >
           <div class={styles['previewHeader']}>
-            <SpaceCardMark space={props.space} size="md" />
+            <SpaceCardMark directory={props.directory} space={props.space} />
             <div class={styles['previewMeta']}>
               <Section purpose="accessory">
                 <Section purpose="name">

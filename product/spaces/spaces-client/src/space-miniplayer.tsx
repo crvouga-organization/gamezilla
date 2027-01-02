@@ -1,7 +1,6 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { usePathname } from '@platform/ui-semantic-client/semantic-navigation';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -24,7 +23,6 @@ const ActiveSpaces = deferredComponent(
 );
 
 export function SpaceMiniplayer(): JSX.Element {
-  const pathname = usePathname();
   const { paintReady } = useSyncEngine();
   const dbReady = useLocalDbReady();
   const reading = useSpaceMiniplayerReading();
@@ -43,9 +41,7 @@ export function SpaceMiniplayer(): JSX.Element {
   );
   const requestStopSpace = useRequestStopSpace();
   const requestLeaveSpace = useRequestLeaveSpace();
-  const mode = createMemo(() =>
-    resolveMiniplayerMode(spaceIds(), { pathname: pathname() })
-  );
+  const mode = createMemo(() => resolveMiniplayerMode(spaceIds()));
   const single = createMemo(() => {
     const current = mode();
     return current.mode === 'single' ? current.primarySpaceId : null;

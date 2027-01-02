@@ -1,10 +1,4 @@
 import { present } from '@platform/assert-shared/present';
-export function isSpaceMiniplayerHidden(args: {
-  readonly activeSpaceCount: number;
-  readonly pathname?: string | undefined;
-}): boolean {
-  return args.activeSpaceCount === 0 || args.pathname === '/';
-}
 
 export type MiniplayerMode =
   | { readonly mode: 'hidden'; readonly spaceIds: readonly [] }
@@ -19,16 +13,11 @@ export type MiniplayerMode =
       readonly primarySpaceId: string;
     };
 
+/** Depends on the spaces alone, so every screen shows the same one. */
 export function resolveMiniplayerMode(
-  spaceIds: readonly string[],
-  options?: { readonly pathname?: string | undefined }
+  spaceIds: readonly string[]
 ): MiniplayerMode {
-  if (
-    isSpaceMiniplayerHidden({
-      activeSpaceCount: spaceIds.length,
-      pathname: options?.pathname,
-    })
-  ) {
+  if (spaceIds.length === 0) {
     return { mode: 'hidden', spaceIds: [] };
   }
   const primarySpaceId = present(spaceIds[0], 'spaceIds[0]');

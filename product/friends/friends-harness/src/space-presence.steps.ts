@@ -4,12 +4,15 @@ import {
   profileIdOf,
 } from '@product/profile-harness/identity-reads';
 import {
+  APP_TABS,
   closeSpaceMembers,
+  openAppTab,
   openSpaceLink,
   openSpaceMembers,
 } from '@product/spaces-harness/space-actions';
 import { presenceShown } from '@product/spaces-harness/space-presence-reads';
 import { spaceScreenOf } from '@product/spaces-harness/space-screen-read';
+import { liveSpacePillShown } from '@product/spaces-harness/space-ui';
 import {
   readSpacePresenceCount,
   spaceMemberName,
@@ -87,3 +90,15 @@ Then('{actor} is back in the lobby', async (w, actor: Actor) => {
 Then('{actor} sees they have left the space', async (w, actor: Actor) => {
   expect(await w.s.read(spaceScreenOf, actor)).toBe('left');
 });
+
+Then(
+  '{actor} is offered the way back to the space on every tab',
+  async (w, actor: Actor) => {
+    for (const tab of APP_TABS) {
+      await w.s.apply(openAppTab, actor, tab);
+      await w.s.until((s) => liveSpacePillShown(s, actor), {
+        maxMs: 10_000,
+      });
+    }
+  }
+);

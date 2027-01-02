@@ -1,7 +1,10 @@
 import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
+import {
+  type SpaceCardData,
+  SpaceDirectory,
+} from '@product/collab-ui-client/space-directory';
 import { preloadSpaceCards } from '@product/collab-ui-client/testing';
 import {
   preloadSpacesList,
@@ -55,14 +58,38 @@ test('an odd group, and a lone card, keep one column each', () => {
   expect(placement(mountWide([HOSTED_SPACE], 1), HOSTED_SPACE)).toBe('paired');
 });
 
-test('even groups pair every card, and every space wears its own mark', () => {
+test('even groups pair every card, and each has a face', () => {
   const container = mountWide(LOBBY_SPACES, 2);
   for (const space of LOBBY_SPACES) {
     expect(placement(container, space)).toBe('paired');
+    expect(
+      screen
+        .getByTestId(Handles.spaceLobbyCard(space.spaceId))
+        .querySelector('[data-component="Avatar"]')
+    ).not.toBeNull();
   }
-  expect(
-    container.querySelectorAll('[data-component="MonogramTile"]').length
-  ).toBe(LOBBY_SPACES.length);
+  expect(container.querySelector('[data-component="MonogramTile"]')).toBeNull();
+});
+
+test("a card without a game underway wears its host's own avatar", () => {
+  const { container } = renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 1280, height: 800 }}>
+      <SpaceDirectory
+        spaces={LOBBY_SPACES}
+        onOpenSpace={() => undefined}
+        access={() => 'open'}
+        identify={() => undefined}
+        recordId={Handles.spaceLobbyCard}
+        member={(person, purpose) => (
+          <span data-face={purpose}>{person.id}</span>
+        )}
+      />
+    </TaskContext>
+  ));
+  const owners = [...container.querySelectorAll('[data-face="owner"]')];
+  expect(owners.map((face) => face.textContent)).toEqual(
+    LOBBY_SPACES.map((space) => space.host?.id ?? 'no host')
+  );
 });
 
 test('a live space update keeps existing cards mounted without filter tabs', () => {
@@ -98,7 +125,7 @@ test('wide space cards announce the host and visible action with the destination
   mountWide([FRIEND_SPACE], 0);
   const card = screen.getByRole('button', { name: /^Join space robin_42/ });
   expect(card).toHaveAccessibleName(
-    'Join space robin_42’s space R robin_42’s space Join Hosted by robin_42 No one else here'
+    'Join space robin_42’s space robin_42’s space Join Hosted by robin_42 No one else here'
   );
 });
 
