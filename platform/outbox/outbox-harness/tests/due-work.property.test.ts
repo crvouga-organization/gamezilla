@@ -58,10 +58,15 @@ test('a negative scoped witness leaves no delivery attempt, cleanup or retry for
         if (!due) {
           expect(h.attempts).toEqual([]);
           expect(h.seen).toEqual([]);
+          const queried =
+            input.consumers.length > 0 &&
+            input.eventIds?.length !== 0 &&
+            input.causationIds?.length !== 0;
           expect(result).toEqual({
             processed: 0,
             exhausted: 0,
             notifyUserIds: [],
+            ...(queried ? { drainedWholeBatch: true } : {}),
           });
           const prior = new Map(before.map((row) => [row.id, row]));
           for (const row of await h.deliveryState())
