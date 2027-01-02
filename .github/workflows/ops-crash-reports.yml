@@ -1,0 +1,50 @@
+name: Ops Crash Reports
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Number of the crash report to read again
+        required: true
+
+permissions:
+  contents: read
+
+# One at a time, so two reports of one crash never both become the first.
+concurrency:
+  group: crash-reports
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  crash-report:
+    name: Name the failing code
+    permissions:
+      contents: read
+      actions: read # fetch the source maps of the crashing release
+      issues: write # describe the crash and close repeats of it
+    # Only people who can write here can add the label, and the app does.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.issue.labels.*.name, 'bug-report') &&
+       startsWith(github.event.issue.title, 'Feedback: Automatic crash'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: platform/build/workspace-cli-harness/scripts
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache: false
+      - run: bun platform/build/workspace-cli-harness/scripts/ops-crash-reports.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}

@@ -276,7 +276,7 @@ function resolveViteConfig(
   }
 }
 
-test('cachedLinguiMacro reuses transformed output across no-sourcemap builds and skips cache in serve mode', async () => {
+test('cachedLinguiMacro reuses transformed output and its source maps across builds and skips cache in serve mode', async () => {
   const cacheDir = mkdtempSync(join(tmpdir(), 'cached-lingui-test-'));
   const sampleMap = { version: 3, mappings: '', sources: [], names: [] };
   try {
@@ -316,6 +316,16 @@ test('cachedLinguiMacro reuses transformed output across no-sourcemap builds and
     const devOut = await linguiHandlerOf(dev)('hello', '/repo/a.tsx');
     expect(devOut?.map).toEqual(sampleMap);
     expect(calls).toBe(3);
+
+    for (const expected of [4, 4]) {
+      const mapped = cachedLinguiMacro(base, cacheDir);
+      resolveViteConfig(mapped, 'build', true);
+      const out = await linguiHandlerOf(mapped)('hello', '/repo/a.tsx');
+      const map: unknown =
+        typeof out?.map === 'string' ? JSON.parse(out.map) : out?.map;
+      expect(map).toEqual(sampleMap);
+      expect(calls).toBe(expected);
+    }
   } finally {
     removeTree(cacheDir);
   }

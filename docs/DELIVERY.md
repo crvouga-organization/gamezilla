@@ -185,6 +185,11 @@ scans from its last successful run. Pending sweeps can coalesce. A missed
 schedule gets 45 minutes of grace. Dispatch the workflow on main after an
 outage if scheduling has stalled.
 
+[Ops Crash Reports](../.github/workflows/ops-crash-reports.yml) adds the failing
+source lines to each automatic crash report and closes repeats as duplicates.
+It reads the source maps each web release keeps for 14 days. They are never
+served. Mobile builds keep none. Dispatch it with an issue number to retry.
+
 Claim the issue by assignment, reproduce, fix and merge. Leave closure to
 matching verification. Keep [security findings](../SECURITY.md) private.
 
