@@ -3,7 +3,8 @@ export type Stack =
   | 'fleet'
   | 'foundation'
   | 'edge'
-  | 'restore-drill';
+  | 'restore-drill'
+  | 'm3-load-test';
 
 export const STACKS: readonly Stack[] = [
   'bootstrap',
@@ -11,6 +12,7 @@ export const STACKS: readonly Stack[] = [
   'foundation',
   'edge',
   'restore-drill',
+  'm3-load-test',
 ];
 
 export const GLOBAL_STACKS: readonly Stack[] = ['bootstrap', 'fleet'];
@@ -186,6 +188,13 @@ export const CREDENTIAL_ENV: Readonly<
   },
   'restore-drill': {
     TF_VAR_state_passphrase: 'TOFU_STATE_PASSPHRASE',
+    PLANETSCALE_SERVICE_TOKEN_ID: 'PLANETSCALE_SERVICE_TOKEN_ID',
+    PLANETSCALE_SERVICE_TOKEN: 'PLANETSCALE_SERVICE_TOKEN',
+    ...STATE_CREDENTIALS,
+  },
+  'm3-load-test': {
+    TF_VAR_state_passphrase: 'TOFU_STATE_PASSPHRASE',
+    CLOUDFLARE_API_TOKEN: 'CLOUDFLARE_API_TOKEN',
     PLANETSCALE_SERVICE_TOKEN_ID: 'PLANETSCALE_SERVICE_TOKEN_ID',
     PLANETSCALE_SERVICE_TOKEN: 'PLANETSCALE_SERVICE_TOKEN',
     ...STATE_CREDENTIALS,

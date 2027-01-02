@@ -10,6 +10,7 @@ export type PlanJson = {
   }[];
   readonly variables?: Record<string, { readonly value: unknown }>;
   readonly restore_drill?: true;
+  readonly m3_load_test?: true;
 };
 
 export type ConftestRunner = (input: {

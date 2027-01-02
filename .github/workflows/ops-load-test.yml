@@ -1,0 +1,255 @@
+name: Ops Load Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      probe_only:
+        description: Run read-only zero-spend token-scope probe only (no Tofu apply, no resources created)
+        type: boolean
+        required: true
+        default: true
+      simulated_players:
+        description: Number of concurrent simulated players (1-1000)
+        type: string
+        required: true
+        default: '50'
+      duration_minutes:
+        description: Fixed load-test duration in minutes (1-60)
+        type: string
+        required: true
+        default: '60'
+      cluster_size:
+        description: Ephemeral PlanetScale Postgres branch size (capped at PS_20)
+        type: choice
+        required: true
+        default: 'PS_20'
+        options:
+          - PS_DEV_AWS_ARM
+          - PS_10
+          - PS_20
+      confirm_budget_cap_usd:
+        description: Hard budget cap in USD (must be <= 35)
+        type: string
+        required: true
+        default: '35'
+      confirm_paid_run:
+        description: Type I_APPROVE_M3_LOAD_TEST when probe_only is false
+        type: string
+        required: true
+        default: ''
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: m3-load-test
+  cancel-in-progress: false
+
+jobs:
+  m3-load-test:
+    name: Isolated M3 load test with probe mode and mandatory teardown
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    environment: production
+    permissions:
+      contents: read
+    env:
+      SECRETS_ENV: prd
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+      PLANETSCALE_SERVICE_TOKEN_ID: ${{ secrets.PLANETSCALE_SERVICE_TOKEN_ID }}
+      PLANETSCALE_SERVICE_TOKEN: ${{ secrets.PLANETSCALE_SERVICE_TOKEN }}
+      TOFU_STATE_PASSPHRASE: ${{ secrets.TOFU_STATE_PASSPHRASE }}
+      TOFU_STATE_ACCESS_KEY_ID: ${{ secrets.TOFU_STATE_ACCESS_KEY_ID }}
+      TOFU_STATE_SECRET_ACCESS_KEY: ${{ secrets.TOFU_STATE_SECRET_ACCESS_KEY }}
+      M3_PROBE_ONLY: ${{ inputs.probe_only }}
+      M3_SIMULATED_PLAYERS: ${{ inputs.simulated_players }}
+      M3_DURATION_MINUTES: ${{ inputs.duration_minutes }}
+      M3_CLUSTER_SIZE: ${{ inputs.cluster_size }}
+      M3_BUDGET_CAP_USD: ${{ inputs.confirm_budget_cap_usd }}
+      M3_CONFIRM: ${{ inputs.confirm_paid_run }}
+      TF_VAR_cluster_size: ${{ inputs.cluster_size }}
+    steps:
+      - name: Guard explicit paid-run confirmation and budget ceiling
+        if: ${{ !inputs.probe_only }}
+        run: |
+          set -euo pipefail
+          if [ "$M3_CONFIRM" != "I_APPROVE_M3_LOAD_TEST" ]; then
+            echo "::error::Refusing paid run without confirm_paid_run=I_APPROVE_M3_LOAD_TEST"
+            exit 1
+          fi
+          awk -v cap="$M3_BUDGET_CAP_USD" 'BEGIN { if (cap + 0 <= 0 || cap + 0 > 35) exit 1 }' || {
+            echo "::error::confirm_budget_cap_usd must be > 0 and <= 35"
+            exit 1
+          }
+          awk -v d="$M3_DURATION_MINUTES" 'BEGIN { if (d + 0 < 1 || d + 0 > 60) exit 1 }' || {
+            echo "::error::duration_minutes must be between 1 and 60"
+            exit 1
+          }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node gh opentofu conftest
+          tofu-providers: 'true'
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+          generate: runtime
+      - name: Compute itemized zero-free-tier cost quote and enforce budget cap
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          bun run apps/stack/scripts/m3-load-test-quote.ts | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Read-only zero-spend token-scope probe
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          probe_failed=0
+          bun run product/infrastructure/infra-server/scripts/m3-load-test-cleanup.ts probe | tee -a "$GITHUB_STEP_SUMMARY" || probe_failed=1
+          project="$(jq -r '.technical.namespace' <<< "$PRODUCT_IDENTITY_JSON")"
+          bucket="${project}-m3-load-test"
+          token_name="${project}-s3-m3-load-test"
+          r2_list_status="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/r2/buckets")"
+          r2_test_status="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/r2/buckets/${bucket}")"
+          tokens_body="$(curl -sS -w '\n%{http_code}' -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/tokens?per_page=100")"
+          tokens_status="$(tail -n1 <<< "$tokens_body")"
+          tokens_json="$(sed '$d' <<< "$tokens_body")"
+          token_matches='n/a'
+          if [ "$tokens_status" = "200" ]; then
+            token_matches="$(jq --arg name "$token_name" '[.result[]? | select(.name == $name)] | length' <<< "$tokens_json" 2>/dev/null || echo 'parse-error')"
+          else
+            probe_failed=1
+          fi
+          if [ "$r2_list_status" != "200" ] || [ "$r2_test_status" != "404" ]; then
+            probe_failed=1
+          fi
+          {
+            echo "| Cloudflare R2 buckets list | \`GET /accounts/.../r2/buckets\` | HTTP ${r2_list_status} | $([ "$r2_list_status" = "200" ] && echo pass || echo FAIL) | list readable |"
+            echo "| Cloudflare R2 test bucket absent | \`GET /accounts/.../r2/buckets/${bucket}\` | HTTP ${r2_test_status} | $([ "$r2_test_status" = "404" ] && echo pass || echo FAIL) | expected 404 |"
+            echo "| Cloudflare Account API Tokens read | \`GET /accounts/.../tokens\` | HTTP ${tokens_status} | $([ "$tokens_status" = "200" ] && echo pass || echo FAIL) | matching test tokens=${token_matches} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$probe_failed" != "0" ]; then
+            echo "::error::One or more read-only token-scope probes failed"
+            exit 1
+          fi
+      - name: Read-only preflight check (main branch, no collisions)
+        if: ${{ !inputs.probe_only }}
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          bun run product/infrastructure/infra-server/scripts/m3-load-test-cleanup.ts preflight | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Provision isolated M3 load-test stack (branch, roles, Hyperdrive, R2)
+        id: provision
+        if: ${{ !inputs.probe_only }}
+        env:
+          TF_VAR_active: 'true'
+          TF_VAR_domain_active: 'false'
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:m3-load-test
+      - name: Wait for ephemeral PlanetScale branch to be ready
+        if: ${{ !inputs.probe_only }}
+        run: bun run product/infrastructure/infra-server/scripts/m3-load-test-cleanup.ts wait-ready
+      - name: Build web assets for isolated Worker
+        if: ${{ !inputs.probe_only }}
+        env:
+          VITE_COMMIT_HASH: ${{ github.sha }}
+        run: bun run --cwd apps/stack build
+      - name: Deploy isolated test Worker (workers_dev=false)
+        id: deploy_worker
+        if: ${{ !inputs.probe_only }}
+        env:
+          SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}
+          SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
+          SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
+          SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
+          SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          auth_secret="$(openssl rand -hex 32)"
+          monitor_token="$(openssl rand -hex 32)"
+          echo "::add-mask::$auth_secret"
+          echo "::add-mask::$monitor_token"
+          {
+            echo "M3_EPHEMERAL_MONITOR_TOKEN=$monitor_token"
+          } >> "$RUNNER_TEMP/m3-ephemeral.env"
+          M3_EPHEMERAL_AUTH_SECRET="$auth_secret" \
+          M3_EPHEMERAL_MONITOR_TOKEN="$monitor_token" \
+          bun run product/infrastructure/infra-server/scripts/m3-load-test-worker.ts > "$RUNNER_TEMP/m3-worker.env"
+          grep -E '^M3_(API_ORIGIN|HYPERDRIVE_ID)=' "$RUNNER_TEMP/m3-worker.env" >> "$GITHUB_OUTPUT"
+      - name: Attach isolated custom domain via OpenTofu (m3-load-test.gamezilla.app)
+        if: ${{ !inputs.probe_only }}
+        env:
+          TF_VAR_active: 'true'
+          TF_VAR_domain_active: 'true'
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:m3-load-test
+      - name: Run bounded Lichess-mix load generator and collect meter report
+        id: load_test
+        if: ${{ !inputs.probe_only }}
+        env:
+          M3_API_ORIGIN: ${{ steps.deploy_worker.outputs.M3_API_ORIGIN }}
+          M3_HYPERDRIVE_ID: ${{ steps.deploy_worker.outputs.M3_HYPERDRIVE_ID }}
+          M3_REPORT_PATH: ${{ runner.temp }}/m3-load-test-report.json
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          set -a
+          source "$RUNNER_TEMP/m3-ephemeral.env"
+          set +a
+          project="$(jq -r '.technical.namespace' <<< "$PRODUCT_IDENTITY_JSON")"
+          export M3_WORKER_NAME="${project}-m3-load-test"
+          export M3_BUCKET_NAME="${project}-m3-load-test"
+          timeout_seconds=$(( M3_DURATION_MINUTES * 60 + 180 ))
+          timeout "$timeout_seconds" bun run apps/stack/scripts/m3-load-test.ts | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload M3 load-test measurement artifact
+        if: always() && !inputs.probe_only && steps.load_test.outcome != 'skipped' && steps.load_test.outcome != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: m3-load-test-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/m3-load-test-report.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Detach isolated custom domain via OpenTofu before deleting Worker
+        if: always() && !inputs.probe_only && steps.provision.outcome != 'skipped' && steps.provision.outcome != ''
+        env:
+          TF_VAR_active: 'true'
+          TF_VAR_domain_active: 'false'
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:m3-load-test
+      - name: Delete test Worker and empty test R2 bucket
+        if: always() && !inputs.probe_only && steps.provision.outcome != 'skipped' && steps.provision.outcome != ''
+        run: |
+          rm -f "$RUNNER_TEMP/m3-ephemeral.env"
+          bun run product/infrastructure/infra-server/scripts/m3-load-test-cleanup.ts prepare-destroy
+      - name: Destroy isolated M3 load-test Tofu stack
+        if: always() && !inputs.probe_only && steps.provision.outcome != 'skipped' && steps.provision.outcome != ''
+        env:
+          TF_VAR_active: 'false'
+          TF_VAR_domain_active: 'false'
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:m3-load-test
+      - name: Verify zero M3 load-test resources remain (read-only)
+        if: always() && !inputs.probe_only && steps.provision.outcome != 'skipped' && steps.provision.outcome != ''
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          bun run product/infrastructure/infra-server/scripts/m3-load-test-cleanup.ts verify-absent | tee -a "$GITHUB_STEP_SUMMARY"
+          project="$(jq -r '.technical.namespace' <<< "$PRODUCT_IDENTITY_JSON")"
+          bucket="${project}-m3-load-test"
+          token_name="${project}-s3-m3-load-test"
+          bucket_status="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/r2/buckets/${bucket}")"
+          if [ "$bucket_status" != "404" ]; then
+            echo "::error::Expected R2 bucket ${bucket} HTTP 404 after teardown, got ${bucket_status}"
+            exit 1
+          fi
+          token_count="$(curl -sfS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/tokens?per_page=100" | jq --arg name "$token_name" '[.result[] | select(.name == $name)] | length')"
+          if [ "$token_count" != "0" ]; then
+            echo "::error::Expected 0 Cloudflare tokens named ${token_name} after teardown, got ${token_count}"
+            exit 1
+          fi
+          TF_VAR_active=false TF_VAR_domain_active=false bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#plan:m3-load-test

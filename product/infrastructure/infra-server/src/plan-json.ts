@@ -24,6 +24,7 @@ const planShape = shape({
   resource_changes: optional(list(planChangeShape)),
   variables: optional(dict(isJsonRecord)),
   restore_drill: optional(literal(true)),
+  m3_load_test: optional(literal(true)),
 });
 
 export const isPlanJson: Guard<PlanJson> = (value): value is PlanJson =>

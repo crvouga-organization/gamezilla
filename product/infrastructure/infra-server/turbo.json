@@ -103,6 +103,18 @@
     "verify:restore-drill": {
       "cache": false,
       "passThroughEnv": ["*"]
+    },
+    "plan:m3-load-test": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "apply:m3-load-test": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "verify:m3-load-test-absent": {
+      "cache": false,
+      "passThroughEnv": ["*"]
     }
   }
 }

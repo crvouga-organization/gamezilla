@@ -106,6 +106,7 @@ test('only infrastructure workflows run OpenTofu', () => {
     expect(runsTofu, file).toBe(
       [
         'deploy-infrastructure.yml',
+        'ops-load-test.yml',
         'verify-infrastructure-drift.yml',
         'verify-restore-drill.yml',
       ].includes(file)
