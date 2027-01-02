@@ -259,7 +259,8 @@ test.each(Object.entries(OWN_WORKFLOWS))(
     expect(concurrency.group).toContain('github.workflow');
     const [job, ...others] = Object.values(jobs);
     expect(others).toEqual([]);
-    expect(job?.name).toBe(scope);
+    const split = ' (${{ matrix.part }}/${{ strategy.job-total }})';
+    expect(job?.name.replace(split, '')).toBe(scope);
     expect(taskGraph(job?.steps)?.run?.replaceAll("'", '')).toBe(
       './mise-tasks/verify-source ' + scope
     );
@@ -269,6 +270,42 @@ test.each(Object.entries(OWN_WORKFLOWS))(
     const scopes =
       workflow('verify-source.yml').jobs['source']?.strategy?.matrix?.include;
     expect(scopes?.map((entry) => entry.scope)).not.toContain(scope);
+  }
+);
+
+test.each([
+  ['lint.yml', 'Lint'],
+  ['unit-tests.yml', 'Other unit tests'],
+])(
+  'the machines of %s share its packages without leaving any out',
+  (file, scope) => {
+    const job = present(
+      Object.values(workflow('verify-' + file).jobs)[0],
+      scope
+    );
+    const parts = present(job.strategy?.matrix?.part, scope);
+    expect(job.strategy?.['fail-fast']).toBe(false);
+    expect(job.env?.['PART']).toBe('${{ matrix.part }}');
+    for (const action of ['inputs', 'outputs'])
+      expect(
+        job.steps?.find(
+          (step) => step.uses === './.github/actions/verification-' + action
+        )?.with?.['scope']
+      ).toBe(scope + ' ${{ matrix.part }}');
+    const whole = selection(scope);
+    const added = parts.map((part) => {
+      const chosen = selection(scope, { PART: String(part) });
+      expect(chosen.slice(0, whole.length)).toEqual(whole);
+      return chosen.slice(whole.length);
+    });
+    const rest = present(added.pop(), scope);
+    const taken = added.flat();
+    expect(new Set(taken).size).toBe(taken.length);
+    expect(rest).toEqual(
+      taken.map((filter) => filter.replace('--filter=', '--filter=!'))
+    );
+    for (const part of [0, parts.length + 1])
+      expect(() => selection(scope, { PART: String(part) })).toThrow();
   }
 );
 

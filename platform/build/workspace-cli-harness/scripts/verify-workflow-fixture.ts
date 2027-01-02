@@ -20,6 +20,7 @@ export type Job = {
     'fail-fast'?: boolean | string;
     matrix?: {
       shard?: number[] | string;
+      part?: number[];
       revision?: string;
       include?: {
         scope: string;

@@ -9,10 +9,25 @@ if [[ -n "${GITHUB_RUN_ID:-}" ]]; then
   export VERIFICATION_IMAGE="${ImageOS:-linux}-${ImageVersion:-$GITHUB_RUN_ID}-$RUNNER_ARCH"
 fi
 workspace=('--filter=!*-swift' '--filter=!//')
+split() {
+  [[ -n ${PART:-} ]] || return 0
+  local rest=$(($# + 1)) directory
+  if ! [[ $PART =~ ^[1-9]$ ]] || (( PART > rest )); then
+    echo "Expected a PART from 1 to $rest" >&2
+    exit 2
+  fi
+  if (( PART == rest )); then
+    for directory in $*; do tasks+=("--filter=!./$directory/**"); done
+  else
+    for directory in ${!PART}; do tasks+=("--filter=./$directory/**"); done
+  fi
+}
 case "$SCOPE" in
   Swift) tasks=(lint test '--filter=*-swift') ;;
   Typecheck) tasks=(tc "${workspace[@]}") ;;
-  Lint) tasks=(lint "${workspace[@]}") ;;
+  Lint)
+    tasks=(lint "${workspace[@]}")
+    split platform 'product/games product/play product/game-catalog' ;;
   'Workflow security') tasks=(@platform/workspace-cli-harness#verify:{actionlint,workflow-security}) ;;
   Architecture) tasks=(//#task:deps:{cycles,unused} @platform/workspace-cli-harness#verify:root-lint @platform/workspace-cli-harness#ci:{agent-commands,cache-hygiene,technology-footprint,workspace-lifecycle,package-names,syncpack}) ;;
   Specifications) tasks=(@product/release-gate-harness#ci:{specs,conformance,goals} @platform/workspace-cli-harness#verify:holdouts @product/storybook-harness#storybook:coverage) ;;
@@ -25,7 +40,8 @@ case "$SCOPE" in
     case "$SCOPE" in
       'Fast unit tests') tasks+=('--filter=@platform/*-shared' '--filter=@product/*-shared' '--filter=!./product/games/**') ;;
       'Game Tests') tasks+=('--filter=./product/games/**') ;;
-      'Other unit tests') tasks+=('--filter=!@platform/*-shared' '--filter=!@product/*-shared' '--filter=!./product/games/**') ;;
+      'Other unit tests') tasks+=('--filter=!@platform/*-shared' '--filter=!@product/*-shared' '--filter=!./product/games/**')
+        split platform 'apps product/app-shell' 'product/journeys product/game-catalog' ;;
       Contracts) tasks=(test:contract test:contract:{0..4} verify:board-contract "${workspace[@]}") ;;
       Behavior)
         count=$(bun -p "require('./platform/build/workspace-cli-harness/scripts/test-parts.ts').MAX_SPEC_PARTS")
