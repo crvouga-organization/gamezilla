@@ -65,9 +65,8 @@ function ProfileEntityBootstrap(props: {
     await new ProfileEnsurer(mutationClient, authClient).ensure(id, externalId);
   };
   const report = (cause: unknown): void => {
-    const error = new Error('Profile bootstrap failed', { cause });
-    if (props.onBootstrapError === undefined) throw error;
-    props.onBootstrapError(error);
+    if (props.onBootstrapError === undefined) return;
+    props.onBootstrapError(new Error('Profile bootstrap failed', { cause }));
   };
   const ensureUntilItWorks = (
     id: string,
