@@ -1,4 +1,5 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
+import { getRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql, { join } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
@@ -31,6 +32,7 @@ export function prefetchMultiplayerTopics(
   db: MutationDb,
   owners: readonly string[]
 ): Promise<HostedSpaceRow[]> {
+  if (getRequestReadScope(db) === undefined) return Promise.resolve([]);
   const ids = [...new Set(owners.filter((id) => id.length > 0))];
   return ids.length === 0
     ? Promise.resolve([])

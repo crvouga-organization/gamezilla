@@ -18,6 +18,7 @@ import {
   OPPONENT_TIME_CONTROL_KEY,
   opponentPoolSignature,
 } from '@product/game-matchmaking-search-shared/search-config';
+import { prefetchMultiplayerTopics } from '@product/match-projection-shared/multiplayer-topics';
 import { matchIdForSearch } from './durable-names';
 import { createMultiplayerGame, readShownRatings } from './game-creation';
 import {
@@ -185,6 +186,7 @@ async function writeAcceptedMatch(args: {
       timeControl,
       nowMs: ports.nowMs,
     }),
+    prefetchMultiplayerTopics(tx, facts.ownerIds),
   ];
   await Promise.allSettled(writes);
   await Promise.all(writes);

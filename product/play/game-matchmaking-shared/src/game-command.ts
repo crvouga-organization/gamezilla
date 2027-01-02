@@ -8,7 +8,6 @@ import {
   requireTurnGames,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
-import { prefetchMultiplayerTopics } from '@product/match-projection-shared/multiplayer-topics';
 import { requireInMutationSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
 import type { AppGrantKey } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -26,7 +25,6 @@ import {
   multiplayerSpaceControl,
   readStandaloneDeviceControl,
 } from './multiplayer-device-control';
-import { multiplayerPeople } from './multiplayer-roster';
 import {
   readParticipantGameRow,
   requireMultiplayerParticipant,
@@ -239,9 +237,6 @@ async function persistGameCommand(args: {
       ...(announce === undefined ? {} : { announce }),
     }),
     remembered(),
-    ...(ended
-      ? [prefetchMultiplayerTopics(ctx.tx, multiplayerPeople(stored))]
-      : []),
   ]);
   await (!ended && recorded.outcome === 'ongoing'
     ? finishWriteWave(ctx.tx, writes)
