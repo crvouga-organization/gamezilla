@@ -27,7 +27,7 @@ import { runWithSqlSavepoint } from '@platform/sql-client-shared/statements';
 import sql from '@platform/sql-shared/sql';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
-import { seedStarterContent } from '@product/game-puzzle-shared/starter-content';
+import { seedStarterContent } from '@product/game-puzzle-starter-shared/starter-content';
 import { assertNonProdDatabaseUrlForTooling } from '@product/infra-database-server/database-url-policy-tooling';
 import { readDevVarsDatabaseUrl } from '@product/infra-database-server/dev-vars';
 import { isProductionEnv } from '@product/infra-shared/env-file';

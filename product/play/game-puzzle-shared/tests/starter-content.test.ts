@@ -8,7 +8,7 @@ import {
   STARTER_CONTENT_OWNER,
   seedStarterContent,
   starterContentProblems,
-} from '@product/game-puzzle-shared/starter-content';
+} from '@product/game-puzzle-starter-shared/starter-content';
 import { type ContentFixture, withContentFixture } from './content-fixture';
 import { pileContent } from './pile-game';
 import { rowQuery } from './query-rows';

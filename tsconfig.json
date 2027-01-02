@@ -761,6 +761,9 @@
       "@product/game-puzzle-shared/*": [
         "./product/play/game-puzzle-shared/src/*"
       ],
+      "@product/game-puzzle-starter-shared/*": [
+        "./product/play/game-puzzle-starter-shared/src/*"
+      ],
       "@product/game-replay-client/*": [
         "./product/game-catalog/game-replay-client/src/*"
       ],

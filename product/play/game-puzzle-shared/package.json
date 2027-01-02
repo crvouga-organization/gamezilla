@@ -49,6 +49,7 @@
     "@platform/sql-client-sqlite-shared": "workspace:*",
     "@platform/sync-engine-server": "workspace:*",
     "@product/billing-shared": "workspace:*",
+    "@product/game-puzzle-starter-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",
