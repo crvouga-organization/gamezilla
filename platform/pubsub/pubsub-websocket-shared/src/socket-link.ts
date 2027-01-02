@@ -7,7 +7,7 @@ import { type DecodedHubFrame, decodeHub, hubDecode } from './hub-decode.actor';
 import type { MuxClientController } from './mux-client';
 import { OrderedDecoder } from './ordered-decoder';
 import type { OpenSocket, SocketConnection } from './socket';
-import { MUX_PROTOCOL_VERSION } from './wire';
+import { KEEPALIVE_PONG, MUX_PROTOCOL_VERSION } from './wire';
 
 export type WebSocketPubSubCredentials = (
   fresh: boolean
@@ -143,6 +143,37 @@ export function dispatchMuxFrame(
     return true;
   }
   return false;
+}
+
+export function receiveLiveFrame(
+  live: Live,
+  raw: string,
+  moment: number
+): void {
+  live.awaitingPong = false;
+  if (raw !== KEEPALIVE_PONG) live.decoder.receive(raw, moment);
+}
+
+export function placeTopicPosition(
+  live: Live,
+  topic: Topic,
+  position: string | undefined,
+  subscribed: boolean
+): void {
+  if (position !== undefined && subscribed) live.positions.set(topic, position);
+  else live.positions.delete(topic);
+}
+
+export function endLooks(live: Live, isAnswered: boolean): void {
+  for (const answered of live.looks) answered(isAnswered);
+  live.looks.clear();
+}
+
+export function activeMuxSocket(
+  live: Live | null,
+  unavailable: boolean
+): SocketConnection | null {
+  return !unavailable && live?.admitted && live.muxEnabled ? live.socket : null;
 }
 
 export function linkTiming(options: WebSocketPubSubOptions) {

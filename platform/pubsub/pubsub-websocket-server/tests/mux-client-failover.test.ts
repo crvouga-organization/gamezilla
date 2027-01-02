@@ -432,3 +432,38 @@ test('syncHttp retries once over the socket after a rebind hint and falls back i
   ]);
   f.pubsub.close();
 });
+
+test('mux stays enabled during pending topic subscribe and disables on refusal or disconnect', async () => {
+  const f = socketHarness({ mux: true });
+  const ws = await f.admit(0);
+  expect(f.pubsub.status()).toBe('connected');
+  expect(f.mux.isEnabled()).toBe(true);
+
+  const unsub = f.pubsub.subscribe('user:alice', () => undefined);
+  expect(f.pubsub.status()).toBe('connecting');
+  expect(f.mux.isEnabled()).toBe(true);
+  ws.sent.length = 0;
+
+  const pending = f.mux.syncRequest({ op: 'sync.q', batch: { queries: [] } });
+  const frame = parseClientFrame(ws.sent[0] ?? '');
+  if (frame?.op !== 'sync.q') throw new Error('expected sync.q during sub');
+  ws.handlers.onMessage(
+    encodeFrame({
+      op: 'sync.qr',
+      id: frame.id,
+      status: 200,
+      results: { ok: true },
+    })
+  );
+  expect(await pending).toEqual({
+    kind: 'ok',
+    status: 200,
+    results: { ok: true },
+  });
+
+  ws.handlers.onMessage(encodeFrame({ op: 'refused', topic: 'user:alice' }));
+  await Promise.resolve();
+  expect(f.mux.isEnabled()).toBe(false);
+  unsub();
+  f.pubsub.close();
+});
