@@ -6,7 +6,10 @@ import {
   type SqlTx,
   schedulePipelinedCommit,
 } from '@platform/sql-client-shared/interface';
-import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
+import {
+  propagateRequestMeta,
+  shouldSkipAllNullRows,
+} from '@platform/sql-client-shared/statement-cache';
 import { Sql } from '@platform/sql-shared/sql';
 import { isCoalescableRead } from './coalesce-postgres-reads';
 import { createTxChunkScheduler } from './dispatch-postgres-tx-chunks';
@@ -66,6 +69,7 @@ type QueuedTxWrite = {
   readonly readTables: ReadonlySet<string>;
   readonly allTables: ReadonlySet<string>;
   readonly hasReturning: boolean;
+  readonly skipAllNullRows?: boolean;
   readonly appendOnlyInsert: boolean;
   readonly parseCell: (
     cell: unknown,
@@ -149,6 +153,7 @@ function createQueuedTxWriteQuery<T extends Record<string, unknown>>(
     readTables: parsed.readTables,
     allTables: parsed.allTables,
     hasReturning: parsed.hasReturning,
+    ...(shouldSkipAllNullRows(query) ? { skipAllNullRows: true } : {}),
     appendOnlyInsert: parsed.appendOnlyInsert,
     parseCell: (cell, tsCols) => {
       const rows = parseRowsCell<T>(cell, tsCols);

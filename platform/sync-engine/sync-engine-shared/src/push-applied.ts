@@ -50,6 +50,23 @@ export function isContiguousNext(
   }
 }
 
+export function isContiguousRange(
+  lastPushSeq: string | null,
+  pushSeq: string,
+  coversFromPushSeq?: string
+): boolean {
+  if (isContiguousNext(lastPushSeq, pushSeq)) return true;
+  if (coversFromPushSeq === undefined) return false;
+  if (lastPushSeq === null || isLegacyWallClockCheckpoint(lastPushSeq)) {
+    return true;
+  }
+  return (
+    compareCheckpoint(lastPushSeq, pushSeq) < 0 &&
+    (isContiguousNext(lastPushSeq, coversFromPushSeq) ||
+      compareCheckpoint(lastPushSeq, coversFromPushSeq) >= 0)
+  );
+}
+
 export async function readLastSyncedAtMs(
   db: Pick<SqlClient, 'query'>
 ): Promise<number | null> {

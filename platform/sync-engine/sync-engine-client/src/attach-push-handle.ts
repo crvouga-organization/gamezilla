@@ -101,7 +101,13 @@ async function tryApplyRows(
     const outcome = await applyRowImages(getMergeDeps(), rows, push);
     if (outcome !== 'applied') return false;
     const number = payload.pushSeq;
-    noteApplied(bag, topic, { number, saves, rows, shownIn: fed });
+    noteApplied(bag, topic, {
+      number,
+      coversFrom: payload.coversFromPushSeq,
+      saves,
+      rows,
+      shownIn: fed,
+    });
     return true;
   } catch (error) {
     warnPush('[push] row fanout apply failed; falling back', topic, error);

@@ -283,12 +283,10 @@ test.each([
   }
 );
 
-test('chess_multiplayer_games never publishes raw row images, so clients refetch the decoded session row', async () => {
-  // The server row differs from what chessMultiplayerSession shows: its
-  // match_id is null (the query coalesces it to the id) and archived games
-  // have fen/pgn/reason cleared, recovered from match_history instead. A
-  // fanned-out raw image would overwrite the decoded local row and a
-  // bookmarked refetch would not return the old settled game to repair it.
+test('chess_multiplayer_games never publishes raw archived rows, and projects ongoing rows with match_id', async () => {
+  // Archived settled rows without a companion match_history row have cleared
+  // fen/pgn/reason and must be refused so clients refetch the decoded row
+  // (preventing #5867/#5868).
   const settled = {
     id: 'match-1',
     white_id: 'alice',
@@ -299,10 +297,6 @@ test('chess_multiplayer_games never publishes raw row images, so clients refetch
     outcome: 'black',
     deleted_at: null,
   };
-  const entries: TopicMap = MULTIPLAYER_TOPIC_MAP;
-  expect(
-    entries['chess_multiplayer_games']?.rowImage?.publish?.(settled, CTX)
-  ).toBe(false);
   expect(
     filterPublishableImages(
       { chess_multiplayer_games: [settled] },
@@ -310,8 +304,29 @@ test('chess_multiplayer_games never publishes raw row images, so clients refetch
       CTX
     )
   ).toEqual({});
-  // Topics are still announced, so clients refetch instead of keeping a
-  // stale or raw row.
+  // Ongoing rows with null match_id are projected to match_id = id to match
+  // chessMultiplayerSession's COALESCE(g.match_id, g.id).
+  const ongoing = {
+    id: 'match-2',
+    white_id: 'alice',
+    black_id: 'bob',
+    match_id: null,
+    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+    pgn: '',
+    outcome: 'ongoing',
+    deleted_at: null,
+  };
+  expect(
+    filterPublishableImages(
+      { chess_multiplayer_games: [ongoing] },
+      MULTIPLAYER_TOPIC_MAP,
+      CTX
+    )
+  ).toEqual({
+    chess_multiplayer_games: [{ ...ongoing, match_id: 'match-2' }],
+  });
+  // Topics are still announced for settled rows so clients refetch instead of
+  // keeping a stale or raw row.
   expect(
     await topicsFromWriteCapture({
       topicMap: MULTIPLAYER_TOPIC_MAP,
