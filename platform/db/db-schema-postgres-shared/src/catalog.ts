@@ -122,7 +122,8 @@ function tableNamesSql(schemaName: string): Sql<RelationRow> {
     FROM pg_class c
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = ${schemaName}
-      AND c.relkind = 'r'`;
+      AND c.relkind IN ('r', 'p')
+      AND NOT c.relispartition`;
 }
 
 type Scope = { readonly schemaName: string; readonly declared: SqlFragment };

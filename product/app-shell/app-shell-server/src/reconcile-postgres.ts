@@ -3,6 +3,7 @@ import type { Clock } from '@platform/clock-shared/types';
 import { createPostgresPort } from '@platform/db-indexes-postgres-shared/create-postgres-port';
 import { renderDropRetiredDeclaredIndexSql } from '@platform/db-indexes-postgres-shared/render-ddl';
 import type { WorkloadManifest } from '@platform/db-indexes-shared/types';
+import { ensureMonthlyPartitionsForPolicies } from '@platform/db-schema-postgres-shared/monthly-partitions';
 import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
 import { applyKvStorageOptimizations } from '@platform/kv-postgres-shared/postgres-storage-knobs';
 import type { Logger } from '@platform/logger-shared/logger';
@@ -14,6 +15,7 @@ import { join, raw, sql } from '@platform/sql-shared/sql';
 import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { queueLegacyExportCleanup } from '@product/account-privacy-server/export-cleanup';
+import { EPHEMERAL_MONTHLY_PARTITION_POLICIES } from '@product/infra-storage-shared/ephemeral-partitions';
 import { APP_AUTH_PROVIDER } from './app-auth-provider';
 import { extractAppWorkload } from './app-workload';
 import {
@@ -254,6 +256,15 @@ export async function reconcilePostgres(
     await assertDeclaredSchemasCurrent(resolved);
   }
   await reconcileIndexes(workload);
+  await ensureMonthlyPartitionsForPolicies(
+    resolved.sqlClient,
+    EPHEMERAL_MONTHLY_PARTITION_POLICIES,
+    {
+      nowMs: resolved.clock.now(),
+      schema: resolved.dbScope.schema,
+      logger: resolved.logger,
+    }
+  );
   await resetStatementStatsOnce(resolved, check.kv);
   await recoverFailedExportsOnce(resolved, check.kv);
 }

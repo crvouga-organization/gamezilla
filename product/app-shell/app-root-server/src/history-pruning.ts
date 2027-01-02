@@ -16,6 +16,10 @@ import { createObjectStoreBlobStore } from '@platform/sync-engine-server/object-
 import { pruneBlobs } from '@platform/sync-engine-server/prune-blobs';
 import { pruneObservabilityEvents } from '@platform/sync-engine-server/prune-observability-events';
 import { USED_ALLOWANCE_KEPT_MS } from '@product/permissions-shared/ledger-time';
+import {
+  type EphemeralPartitionTableName,
+  maintainEphemeralPartitionsForMinute,
+} from './ephemeral-partitions';
 import { isMissingTable } from './missing-table';
 import { ROOM_TICKET_LIFETIME_MS } from './room-ticket';
 
@@ -40,6 +44,7 @@ type HistoryArgs = {
 type History = {
   readonly name: string;
   readonly atMinute: number;
+  readonly partitionTable?: EphemeralPartitionTableName;
   readonly prune: (nowMs: number, limit: number) => Promise<number>;
 };
 
@@ -236,11 +241,13 @@ function expiryHistories(
     {
       name: 'issued room tickets',
       atMinute: ROOM_TICKETS_AT_MINUTE,
+      partitionTable: 'auth_issued_room_tickets',
       prune: (nowMs, limit) => pruneExpiredIssuedRoomTickets(db, nowMs, limit),
     },
     {
       name: 'consumed room tickets',
       atMinute: ROOM_TICKETS_AT_MINUTE,
+      partitionTable: 'auth_consumed_room_tickets',
       prune: (nowMs, limit) =>
         pruneExpiredConsumedRoomTickets(db, nowMs, limit),
     },
@@ -293,6 +300,7 @@ function historiesOf({
     {
       name: 'delivered work',
       atMinute: BOOKKEEPING_AT_MINUTE,
+      partitionTable: 'outbox_events',
       prune: (nowMs, limit) =>
         pruneSettledOutbox(db, {
           nowMs,
@@ -303,6 +311,7 @@ function historiesOf({
     {
       name: 'investigation trail',
       atMinute: BOOKKEEPING_AT_MINUTE,
+      partitionTable: 'sync_engine_observability_events',
       prune: (nowMs, limit) => pruneObservabilityEvents(db, { nowMs, limit }),
     },
     {
@@ -313,6 +322,7 @@ function historiesOf({
     {
       name: 'marks of saved changes',
       atMinute: SAVED_CHANGES_AT_MINUTE,
+      partitionTable: 'sync_engine_known_mutations',
       prune: (nowMs, limit) => forgetOldestMonths(db, { nowMs, limit }),
     },
     {
@@ -326,20 +336,25 @@ function historiesOf({
 
 export class HistoryPruner {
   private readonly startedMs: number;
+  private readonly minute: number;
   private readonly waiting: History[];
   private readonly batches = new Map<string, number>();
+  private partitionsMaintained = false;
 
   constructor(private readonly args: HistoryArgs) {
     this.startedMs = args.clock.now();
     assert.number(this.startedMs, 'pruning starts at a known time');
-    const minute = Math.floor(this.startedMs / MINUTE_MS) % PRUNE_EVERY_MINUTES;
+    this.minute = Math.floor(this.startedMs / MINUTE_MS) % PRUNE_EVERY_MINUTES;
     this.waiting = historiesOf(args).filter(
-      ({ atMinute }) => atMinute === minute
+      ({ atMinute }) => atMinute === this.minute
     );
   }
 
   async workUntil(untilMs: number): Promise<void> {
     assert.number(untilMs, 'pruning needs a time to stop at');
+    if (this.waiting.length === 0) return;
+    if (this.args.clock.now() >= untilMs || this.args.shouldYield()) return;
+    await this.maintainPartitionsOnce();
     const batchesLeft = this.waiting.length * PRUNE_BATCHES_PER_ROUND;
     await boundedAttemptsAsync(batchesLeft + 1, async () => {
       if (this.args.clock.now() >= untilMs || this.args.shouldYield())
@@ -349,6 +364,47 @@ export class HistoryPruner {
       if (await this.hasMoreAfterBatch(history)) this.waiting.push(history);
       return undefined;
     });
+  }
+
+  private async maintainPartitionsOnce(): Promise<void> {
+    if (this.partitionsMaintained) return;
+    assert.inRange(
+      this.minute,
+      0,
+      PRUNE_EVERY_MINUTES - 1,
+      'partition maintenance minute must lie within the pruning cycle'
+    );
+    this.partitionsMaintained = true;
+    if (!this.waiting.some((history) => history.partitionTable !== undefined)) {
+      return;
+    }
+    const logger = createLogger({
+      name: 'history-retention',
+      now: this.args.clock.now,
+    });
+    try {
+      const { partitionedTables } = await maintainEphemeralPartitionsForMinute({
+        db: this.args.db,
+        minute: this.minute,
+        nowMs: this.startedMs,
+        reconcileSinceMs: this.args.reconcileSinceMs,
+        logger,
+      });
+      if (partitionedTables.size === 0) return;
+      for (let i = this.waiting.length - 1; i >= 0; i -= 1) {
+        const table = this.waiting[i]?.partitionTable;
+        if (table !== undefined && partitionedTables.has(table)) {
+          this.waiting.splice(i, 1);
+        }
+      }
+    } catch (error: unknown) {
+      if (!isMissingTable(error)) {
+        logger.error('monthly partition maintenance failed', {
+          minute: this.minute,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
   }
 
   private async hasMoreAfterBatch(history: History): Promise<boolean> {
