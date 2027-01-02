@@ -41,7 +41,7 @@ case "$SCOPE" in
       'Fast unit tests') tasks+=('--filter=@platform/*-shared' '--filter=@product/*-shared' '--filter=!./product/games/**') ;;
       'Game Tests') tasks+=('--filter=./product/games/**') ;;
       'Other unit tests') tasks+=('--filter=!@platform/*-shared' '--filter=!@product/*-shared' '--filter=!./product/games/**')
-        split platform 'apps product/app-shell' 'product/journeys product/game-catalog' ;;
+        split platform apps product/app-shell product/journeys product/game-catalog ;;
       Contracts) tasks=(test:contract test:contract:{0..4} verify:board-contract "${workspace[@]}") ;;
       Behavior)
         count=$(bun -p "require('./platform/build/workspace-cli-harness/scripts/test-parts.ts').MAX_SPEC_PARTS")
