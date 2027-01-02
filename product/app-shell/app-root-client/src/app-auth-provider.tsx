@@ -1,3 +1,5 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { hasPriorLocalDatabase } from './local-db-boot-marker';
 import { reviewPendingMutations } from '@platform/sync-engine-client/cancel-unaccepted-mutation';
 import { pendingMutationCount } from '@platform/sync-engine-snapshots-client/mutation-status';
 import {
@@ -119,6 +121,19 @@ function AccountBridge(props: { readonly children: JSX.Element }): JSX.Element {
   );
 }
 
+function OpenEarly(): JSX.Element {
+  const identity = useLocalIdentity();
+  const open = useOpenSyncEngine();
+  createSteadyEffect(
+    () => ({ user: identity.userId(), device: identity.deviceId() }),
+    ({ user, device }) => {
+      if (user !== null && device !== null && hasPriorLocalDatabase(user))
+        void open(user).catch(() => undefined);
+    }
+  );
+  return null;
+}
+
 export function AppAuthProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
@@ -126,6 +141,7 @@ export function AppAuthProvider(props: {
   return (
     <AuthClientProvider port={env.createAuthClient(env.server)}>
       <LocalIdentityProvider>
+        <OpenEarly />
         <AccountBridge>{props.children}</AccountBridge>
       </LocalIdentityProvider>
     </AuthClientProvider>
