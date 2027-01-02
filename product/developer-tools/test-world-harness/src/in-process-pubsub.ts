@@ -17,7 +17,10 @@ import {
   createAppMuxHandler,
   extractMuxBearerToken,
 } from '@product/app-root-server/mux-dispatch';
-import { verifyServerSession } from '@product/app-root-server/mux-session';
+import {
+  resolveServerPubSubGrants,
+  verifyServerSession,
+} from '@product/app-root-server/mux-session';
 import { isMuxEnabledForSubject } from '@product/app-root-shared/feature-flags';
 import type { HarnessKernel } from './create-harness';
 import {
@@ -60,6 +63,8 @@ function serverMux(kernel: HarnessKernel) {
       deleteToken: (id) => tokens.delete(id),
       verifySession: (identity, token) =>
         verifyServerSession(server(), identity, token),
+      refreshGrants: (identity, token) =>
+        resolveServerPubSubGrants(server(), identity, token),
       dispatch: async (request) => server().fetch(request),
       ingestTelemetry: (signal, payload) =>
         ingestBrowserTelemetrySample({ env: telemetryEnv, signal, payload }),

@@ -29,7 +29,8 @@ export type MuxClientFrame =
       readonly id: string;
       readonly batch: Readonly<Record<string, unknown>>;
     }
-  | { readonly op: 'auth.rebind'; readonly token: string };
+  | { readonly op: 'auth.rebind'; readonly token: string }
+  | { readonly op: 'grants.refresh' };
 
 export type ClientFrame =
   | { readonly op: 'sub'; readonly topic: Topic }
@@ -48,6 +49,7 @@ type Admission = Returning & {
   readonly answersLooks?: true;
   readonly mux?: typeof MUX_PROTOCOL_VERSION;
   readonly requestNames?: readonly string[];
+  readonly grantsRefresh?: true;
 };
 
 type Sighting = Returning & {
@@ -79,7 +81,15 @@ type MuxHubFrame =
       readonly reason: string;
       readonly epoch: number;
     }
-  | { readonly op: 'obs.full' };
+  | { readonly op: 'obs.full' }
+  | (Returning & {
+      readonly op: 'grants.updated';
+      readonly topics: readonly Topic[] | null;
+    })
+  | {
+      readonly op: 'grants.retry';
+      readonly rebind?: true;
+    };
 
 export type HubFrame =
   | Admission
@@ -167,10 +177,15 @@ export function isRequestNameList(value: unknown): value is readonly string[] {
 
 export function muxGrant(
   mux: unknown,
-  requestNames: unknown
-): Pick<Admission, 'mux' | 'requestNames'> {
+  requestNames: unknown,
+  grantsRefresh?: unknown
+): Pick<Admission, 'mux' | 'requestNames' | 'grantsRefresh'> {
   if (mux !== MUX_PROTOCOL_VERSION) return {};
-  return isRequestNameList(requestNames) ? { mux, requestNames } : { mux };
+  return {
+    mux,
+    ...(isRequestNameList(requestNames) ? { requestNames } : {}),
+    ...(grantsRefresh === true ? { grantsRefresh: true as const } : {}),
+  };
 }
 
 export function isPositionsByTopic(value: unknown): value is PositionsByTopic {
@@ -187,13 +202,13 @@ function returning({ returnWithinMs }: Record<string, unknown>): Returning {
 }
 
 function parseAdmission(frame: Record<string, unknown>): Admission | null {
-  const { topics, answersLooks, mux, requestNames } = frame;
+  const { topics, answersLooks, mux, requestNames, grantsRefresh } = frame;
   if (topics !== null && !isTopicList(topics)) return null;
   return {
     op: 'grants',
     topics,
     ...(answersLooks === true ? { answersLooks } : {}),
-    ...muxGrant(mux, requestNames),
+    ...muxGrant(mux, requestNames, grantsRefresh),
     ...returning(frame),
   };
 }
@@ -251,6 +266,9 @@ function parseMuxClientFrame(
       ? { op: 'auth.rebind', token: frame['token'] }
       : null;
   }
+  if (op === 'grants.refresh') {
+    return Object.hasOwn(frame, 'topics') ? null : { op: 'grants.refresh' };
+  }
   return null;
 }
 
@@ -270,7 +288,10 @@ function isHttpStatus(value: unknown): value is number {
 function isMuxOp(op: unknown): op is string {
   return (
     typeof op === 'string' &&
-    (op.startsWith('obs.') || op.startsWith('sync.') || op.startsWith('auth.'))
+    (op.startsWith('obs.') ||
+      op.startsWith('sync.') ||
+      op.startsWith('auth.') ||
+      op.startsWith('grants.'))
   );
 }
 
@@ -326,6 +347,16 @@ function parseMuxHubFrame(
       : null;
   }
   if (op === 'auth.revoked') return parseAuthRevoked(frame);
+  if (op === 'grants.updated') {
+    const { topics } = frame;
+    if (topics !== null && !isTopicList(topics)) return null;
+    return { op: 'grants.updated', topics, ...returning(frame) };
+  }
+  if (op === 'grants.retry') {
+    return frame['rebind'] === true
+      ? { op: 'grants.retry', rebind: true }
+      : { op: 'grants.retry' };
+  }
   return null;
 }
 

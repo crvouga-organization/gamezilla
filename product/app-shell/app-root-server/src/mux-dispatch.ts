@@ -1,4 +1,5 @@
 import type {
+  HubMuxGrantsOutcome,
   HubMuxHandler,
   HubMuxIdentity,
   HubMuxObsOutcome,
@@ -30,6 +31,12 @@ export type AppMuxHandlerDeps = {
     identity: HubMuxIdentity,
     token: string
   ) => Promise<HubMuxRebindOutcome>;
+  readonly refreshGrants?:
+    | ((
+        identity: HubMuxIdentity,
+        token: string | undefined
+      ) => Promise<HubMuxGrantsOutcome>)
+    | undefined;
   readonly ingestTelemetry: (
     signal: string,
     payload: unknown
@@ -311,9 +318,37 @@ async function executeRebind(
   }
 }
 
+async function executeRefreshGrants(
+  deps: AppMuxHandlerDeps,
+  identity: HubMuxIdentity,
+  connId?: string
+): Promise<HubMuxGrantsOutcome> {
+  if (deps.refreshGrants === undefined) return { kind: 'retry' };
+  const gate = canExecuteFor(deps, identity, connId);
+  if (!gate.ok) {
+    return { kind: 'retry', ...(gate.rebind ? { rebind: true } : {}) };
+  }
+  try {
+    const outcome = await deps.refreshGrants(identity, gate.token);
+    if (outcome.kind === 'revoked' && connId !== undefined) {
+      deps.deleteToken(connId);
+    }
+    return outcome;
+  } catch (error) {
+    deps.onWarn?.('hub mux grants refresh failed', { error: String(error) });
+    return { kind: 'retry' };
+  }
+}
+
 export function createAppMuxHandler(deps: AppMuxHandlerDeps): HubMuxHandler {
   return {
     requestNames: deps.reserveOpponentSearch ? [RESERVE_OPPONENT_SEARCH] : [],
+    ...(deps.refreshGrants === undefined
+      ? {}
+      : {
+          refreshGrants: (identity, connId) =>
+            executeRefreshGrants(deps, identity, connId),
+        }),
     syncQuery: (identity, request, connId) =>
       executeSync({
         deps,

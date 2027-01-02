@@ -13,7 +13,7 @@ const DEFAULT_MAX_CONCURRENT_MUX = 12;
 export const MAX_CONCURRENT_MUX_LIMIT = 16;
 export const MAX_SOCKET_MUX_IN_FLIGHT = 4;
 
-type RateBucketKind = 'sync' | 'obs' | 'tel' | 'rebind';
+type RateBucketKind = 'sync' | 'obs' | 'tel' | 'rebind' | 'grants';
 type RateRule = { readonly limit: number; readonly windowMs: number };
 type RateWindow = { count: number; resetAt: number };
 
@@ -22,12 +22,14 @@ const MUX_RATE_RULES: Readonly<Record<RateBucketKind, RateRule>> = {
   obs: { limit: 6, windowMs: 10_000 },
   tel: { limit: 6, windowMs: 10_000 },
   rebind: { limit: 4, windowMs: 60_000 },
+  grants: { limit: 12, windowMs: 60_000 },
 };
 
 function rateBucketOf(frame: MuxClientFrame): RateBucketKind {
   if (frame.op === 'sync.q' || frame.op === 'sync.m') return 'sync';
   if (frame.op === 'obs.tel') return 'tel';
   if (frame.op === 'auth.rebind') return 'rebind';
+  if (frame.op === 'grants.refresh') return 'grants';
   return 'obs';
 }
 

@@ -18,11 +18,16 @@ import {
   readLoadedConnection,
   revocationOf,
   type StoredConnection,
-  USER_TOPIC_PREFIX,
   WS_CLOSE_AUTH_REVOKED,
 } from './hub-listen-only';
-import { HubRebindBarrier, type RebindWait } from './hub-rebind-barrier';
-import { isMuxFrame, muxByteLimitOf, runMuxHandler } from './mux-dispatch';
+import { HubRebindBarrier } from './hub-rebind-barrier';
+import {
+  applyConnectionGrantsRefresh,
+  isMuxFrame,
+  kickMatchingAccountSockets,
+  muxByteLimitOf,
+  runHubMuxDispatch,
+} from './mux-dispatch';
 import {
   frameBytesAtMost,
   MAX_CLIENT_FRAME_BYTES,
@@ -72,14 +77,6 @@ export type HubDeps = {
 };
 
 type Reply = () => Promise<void>;
-
-type MuxDispatchArgs = {
-  readonly connId: string;
-  readonly handler: HubMuxHandler;
-  readonly identity: HubMuxIdentity;
-  readonly frame: MuxClientFrame;
-  readonly wait?: RebindWait | undefined;
-};
 
 const GATHER_FOR_MS = 10;
 const GATHER_PATIENTLY_FOR_MS = 1_000;
@@ -199,7 +196,11 @@ export class PubSubHub {
         ? {}
         : { answersLooks: true }),
       ...(enableMux
-        ? muxGrant(MUX_PROTOCOL_VERSION, this.mux?.requestNames)
+        ? muxGrant(
+            MUX_PROTOCOL_VERSION,
+            this.mux?.requestNames,
+            this.mux?.refreshGrants !== undefined ? true : undefined
+          )
         : {}),
       ...(await this.returning()),
     });
@@ -297,47 +298,56 @@ export class PubSubHub {
       return null;
     }
     if (!this.muxGate.tryAcquire(connId, frame)) {
-      this.sendIfSync(connId, frame, 'busy');
+      if (frame.op === 'grants.refresh') {
+        this.sendTo(connId, { op: 'grants.retry' });
+      } else {
+        this.sendIfSync(connId, frame, 'busy');
+      }
       return null;
     }
     const { mux: handler } = this;
     const identity = connection.identity;
     const wait = this.rebindBarrier.enqueue(connId, frame.op === 'auth.rebind');
-    return () => this.dispatchMux({ connId, handler, identity, frame, wait });
+    return () =>
+      runHubMuxDispatch({
+        connId,
+        handler,
+        identity,
+        frame,
+        wait,
+        rebindBarrier: this.rebindBarrier,
+        muxGate: this.muxGate,
+        logger: this.deps.logger,
+        sendTo: (id, reply) => this.sendTo(id, reply),
+        revokeConnection: (id, reason, epoch) =>
+          this.revokeConnection(id, reason, epoch),
+        applyGrants: (id, topics) =>
+          this.serially(() => this.applyRefreshedGrants(id, topics)),
+      });
   }
 
-  private async dispatchMux(args: MuxDispatchArgs): Promise<void> {
-    const { connId, handler, identity, frame, wait } = args;
-    let keepOpen = true;
-    try {
-      if (!(await this.rebindBarrier.waitForPrior(wait))) {
-        keepOpen = false;
-        return;
-      }
-      const result = await runMuxHandler(handler, identity, frame, connId);
-      if (result.kind === 'revoked') {
-        keepOpen = false;
-        if (wait !== undefined) wait.chain.closed = true;
-        await this.revokeConnection(connId, result.reason, result.epoch);
-      } else if (result.kind === 'frame') {
-        this.sendTo(connId, result.frame);
-      }
-    } catch (error) {
-      this.deps.logger.warn('hub mux handler failed', {
-        op: frame.op,
-        error: String(error),
-      });
-      if (frame.op === 'sync.q' || frame.op === 'sync.m') {
-        this.sendTo(connId, { op: 'sync.http', id: frame.id, reason: 'busy' });
-      }
-    } finally {
-      this.rebindBarrier.finish(
-        connId,
-        wait,
-        keepOpen && wait?.chain.closed !== true
-      );
-      this.muxGate.release(connId);
-    }
+  private async applyRefreshedGrants(
+    connId: string,
+    rawTopics: readonly Topic[] | null
+  ): Promise<void> {
+    const updated = await applyConnectionGrantsRefresh({
+      connection: await this.connectionOf(connId),
+      rawTopics,
+      currentTopics: () => this.topicsOf(connId),
+      saveConnection: (stored) =>
+        this.deps.store.put({ [connectionKey(connId)]: stored }),
+      unsubscribeTopics: (topics) =>
+        this.deps.store.delete([
+          ...topics.map((topic) => ownedKey(connId, topic)),
+          ...topics.map((topic) => subscriberKey(topic, connId)),
+        ]),
+    });
+    if (updated === null) return;
+    this.sendTo(connId, {
+      op: 'grants.updated',
+      topics: updated.topics,
+      ...(await this.returning()),
+    });
   }
 
   private async revokeConnection(
@@ -426,30 +436,6 @@ export class PubSubHub {
     return true;
   }
 
-  private async kickAccountSockets(
-    topic: Topic,
-    revocation: RevocationNotice,
-    alreadyHandled: ReadonlySet<string>
-  ): Promise<void> {
-    const accountId = topic.slice(USER_TOPIC_PREFIX.length);
-    const connKeys = await this.deps.store.keys(CONNECTION_PREFIX);
-    for (const key of connKeys) {
-      const connId = key.slice(CONNECTION_PREFIX.length);
-      if (alreadyHandled.has(connId)) continue;
-      const connection = await this.connectionOf(connId);
-      if (connection === undefined) continue;
-      if (
-        connection.identity?.accountId !== accountId &&
-        connection.grants?.has(topic) !== true
-      ) {
-        continue;
-      }
-      const socket = this.deps.socket(connId);
-      if (socket !== null) await this.kickIfRevoked(connId, socket, revocation);
-      else await this.forget(connId);
-    }
-  }
-
   private async deliverToTopic(
     topic: Topic,
     data: string,
@@ -480,7 +466,20 @@ export class PubSubHub {
       }
     }
     if (revocation !== null) {
-      await this.kickAccountSockets(topic, revocation, forgotten);
+      await kickMatchingAccountSockets({
+        topic,
+        revocation,
+        alreadyHandled: forgotten,
+        connectionPrefix: CONNECTION_PREFIX,
+        listConnectionKeys: () => this.deps.store.keys(CONNECTION_PREFIX),
+        loadConnection: (connId) => this.connectionOf(connId),
+        hasSocket: (connId) => this.deps.socket(connId) !== null,
+        kick: async (connId, notice) => {
+          const socket = this.deps.socket(connId);
+          if (socket !== null) await this.kickIfRevoked(connId, socket, notice);
+        },
+        forget: (connId) => this.forget(connId),
+      });
     }
     return delivered;
   }

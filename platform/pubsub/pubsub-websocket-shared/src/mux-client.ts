@@ -85,6 +85,7 @@ type PendingMuxRequest = {
   readonly resolve: (settled: SettledSync) => void;
   readonly timer: unknown;
   readonly live: MuxSocketTarget;
+  readonly sentRebindEpoch: number;
   requestPhase?: 'checking' | 'sent';
   detachAbort?: () => void;
 };
@@ -113,6 +114,7 @@ export class MuxClientController {
     (event: PubSubMuxAuthRevoked) => void
   >();
   private readonly lastReboundToken = new WeakMap<MuxSocketTarget, string>();
+  private readonly rebindEpoch = new WeakMap<MuxSocketTarget, number>();
   private readonly bindings = new WeakMap<
     MuxSocketTarget,
     { readonly query: URLSearchParams; port?: LiveRequest }
@@ -205,8 +207,12 @@ export class MuxClientController {
     if (reply && entry.requestPhase === 'checking') return;
     if (reply === 'sync.qr' && entry.requestPhase === 'sent') return;
     if (rebind) {
-      this.lastReboundToken.delete(entry.live);
-      this.bindings.delete(entry.live);
+      if ((this.rebindEpoch.get(entry.live) ?? 0) === entry.sentRebindEpoch) {
+        this.lastReboundToken.delete(entry.live);
+      }
+      if (entry.requestPhase !== undefined) {
+        this.bindings.delete(entry.live);
+      }
     }
     this.pending.delete(id);
     this.deps.timers.clearTimeout(entry.timer);
@@ -354,7 +360,12 @@ export class MuxClientController {
       const timer = this.deps.timers.setTimeout(() => {
         this.settleSync(id, { kind: 'http', reason: 'timeout' });
       }, timeoutMs);
-      const entry: PendingMuxRequest = { resolve, timer, live };
+      const entry: PendingMuxRequest = {
+        resolve,
+        timer,
+        live,
+        sentRebindEpoch: this.rebindEpoch.get(live) ?? 0,
+      };
       this.pending.set(id, entry);
       if (!check) return this.transmitOrClose(id, live, encoded);
       entry.requestPhase = 'checking';
@@ -422,6 +433,7 @@ export class MuxClientController {
       this.bindings.delete(live);
     if (!this.trySend(live, encoded)) return false;
     this.lastReboundToken.set(live, token);
+    this.rebindEpoch.set(live, (this.rebindEpoch.get(live) ?? 0) + 1);
     return true;
   }
 
