@@ -63,10 +63,16 @@ export function useStoredBrowse(): StoredBrowse {
   );
   const [local, setLocal] = createSignal<LocalBrowse>({ kind: 'room' });
   const [ready, setReady] = createSignal(false);
+  let unsaved: { readonly key: string; readonly choice: LocalBrowse } | null =
+    null;
   createSteadyEffect(key, (current) => {
     const refresh = () => {
       setReady(store.isHydrated(current));
-      setLocal(readBrowse(store.getValue(current)));
+      setLocal(
+        unsaved?.key === current
+          ? unsaved.choice
+          : readBrowse(store.getValue(current))
+      );
     };
     const unsubscribe = store.subscribe(current, refresh);
     refresh();
@@ -77,10 +83,17 @@ export function useStoredBrowse(): StoredBrowse {
     return unsubscribe;
   });
   const choose = (choice: LocalBrowse): void => {
+    const pending = { key: untrack(key), choice };
+    unsaved = pending;
     setLocal(choice);
-    void store.write(untrack(key), serializeBrowse(choice)).catch((error) => {
-      log.error('Offline mode choice could not be saved', { error });
-    });
+    void store.write(pending.key, serializeBrowse(choice)).then(
+      () => {
+        if (unsaved === pending) unsaved = null;
+      },
+      (error: unknown) => {
+        log.error('Offline mode choice could not be saved', { error });
+      }
+    );
   };
   return { local, ready, choose };
 }

@@ -10,7 +10,7 @@ import { createLogger } from '@platform/logger-shared/logger';
 import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
 import { assertRoomModuleName } from '@platform/room-shared/types';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
-import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
@@ -29,7 +29,6 @@ import {
   type GameOutline,
   GameOutlinesContext,
 } from '@product/spaces-client/game-registry-source';
-import { GamesMainMenu } from '@product/spaces-client/games-main-menu';
 import { GamesRegistryProvider } from '@product/spaces-client/games-registry-context';
 import {
   SpaceModeOutlinesContext,
@@ -67,12 +66,14 @@ import type {
 } from '@product/spaces-shared/space-mode';
 import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { Handles } from '@product/test-ids-shared/handles';
-import { createRouter, memoryHistory } from '@solidjs/router';
+import type { createRouter } from '@solidjs/router';
 import { screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Errored, flush } from 'solid-js';
 import { openSpaceRoom, watchTestRoom } from './open-space-room';
 import { createOriginDouble, type OriginDoublePhase } from './origin-double';
+import { signedInStore } from './signed-in-store';
+import { createSpaceRouter } from './space-router';
 import { stubAuthPort } from './stub-auth-port';
 import {
   answeredEmpty,
@@ -393,25 +394,6 @@ function SpaceTestTree(props: {
   );
 }
 
-function createSpaceRouter(browse: StoredBrowse, search = '') {
-  const history = memoryHistory();
-  history.set({ value: `/space/${SPACE_ID}${search}` });
-  return createRouter({
-    routes: [
-      {
-        path: '/space/:id',
-        component: () => <GamesMainMenu browse={browse} />,
-      },
-    ],
-    history: {
-      get: history.get,
-      set: history.set,
-      init: history.listen,
-      utils: { go: history.go },
-    },
-  });
-}
-
 async function listOrLinkShown(
   search: string | undefined,
   modeId: string
@@ -428,14 +410,6 @@ async function listOrLinkShown(
   );
 }
 
-function signedInStore(): SecureStorageStore {
-  return new SecureStorageStore({
-    getItem: () => Promise.resolve(USER_ID),
-    setItem: () => Promise.resolve(),
-    deleteItem: () => Promise.resolve(),
-  });
-}
-
 type MountSpaceGamesOptions = {
   readonly online: boolean;
   readonly originPhase?: OriginDoublePhase;
@@ -447,6 +421,7 @@ type MountSpaceGamesOptions = {
   readonly search?: string;
   readonly openedBy?: string;
   readonly rules?: readonly GameDefinition[];
+  readonly storageFull?: boolean;
 };
 
 function resolveInitialRoom(options: MountSpaceGamesOptions) {
@@ -488,8 +463,13 @@ export async function mountSpaceGames(options: MountSpaceGamesOptions) {
     resolved.initialGame,
     resolved.initialScreen
   );
-  const store = signedInStore();
-  const Router = createSpaceRouter(browseState.browse, options.search);
+  const storageFull = options.storageFull === true;
+  const store = signedInStore(USER_ID, storageFull);
+  const Router = createSpaceRouter(
+    SPACE_ID,
+    storageFull ? null : browseState.browse,
+    options.search
+  );
   const cues: UiCue[] = [];
   const spaceModule = createSpaceModule(
     assertRoomModuleName('space'),
