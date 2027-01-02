@@ -27,18 +27,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--ui-space-2);
+  min-height: var(--ui-text-caption-leading);
   padding-inline: var(--ui-space-4);
   text-align: center;
 }
 
 .hint > span:only-child {
   flex: 1;
-}
-
-@container arena-room (width < 360px) {
-  .hint {
-    min-height: calc(2 * var(--ui-text-caption-leading));
-  }
 }
 
 .review {
