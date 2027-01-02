@@ -165,7 +165,8 @@ const SCRIPT_LITERAL_ESCAPE: Readonly<Record<string, string>> = {
   '\u2029': '\\u2029',
 };
 
-export function scriptLiteral(value: string): string {
+/** Writes a value into a script, where it can never end the script itself. */
+export function scriptLiteral(value: string | object): string {
   return JSON.stringify(value).replace(
     /[<>\b\f\n\r\t\0\u2028\u2029]/g,
     (character) => SCRIPT_LITERAL_ESCAPE[character] ?? character
