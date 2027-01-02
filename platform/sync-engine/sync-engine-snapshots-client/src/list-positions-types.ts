@@ -19,7 +19,7 @@ export type FollowedList = {
   readonly topics: ReadonlySet<Topic>;
 };
 
-export type RowIds = readonly string[];
+type RowIds = readonly string[];
 
 export type OwnSave = {
   readonly numbers: Readonly<Record<Topic, string>>;

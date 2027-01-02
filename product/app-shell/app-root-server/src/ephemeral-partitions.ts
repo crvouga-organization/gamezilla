@@ -20,9 +20,9 @@ import {
 } from '@product/infra-storage-shared/ephemeral-partitions';
 import { ROOM_TICKET_LIFETIME_MS } from './room-ticket';
 
-export const BOOKKEEPING_PARTITION_MINUTE = 0;
-export const ROOM_TICKETS_PARTITION_MINUTE = 2;
-export const SAVED_CHANGES_PARTITION_MINUTE = 5;
+const BOOKKEEPING_PARTITION_MINUTE = 0;
+const ROOM_TICKETS_PARTITION_MINUTE = 2;
+const SAVED_CHANGES_PARTITION_MINUTE = 5;
 
 export type EphemeralPartitionTableName =
   EphemeralMonthlyPartitionTablePolicy['table'];
@@ -39,7 +39,7 @@ const POLICY_MINUTES: Readonly<Record<EphemeralPartitionTableName, number>> = {
   auth_consumed_room_tickets: ROOM_TICKETS_PARTITION_MINUTE,
 };
 
-export const SCHEDULED_EPHEMERAL_PARTITION_POLICIES: readonly ScheduledEphemeralPolicy[] =
+const SCHEDULED_EPHEMERAL_PARTITION_POLICIES: readonly ScheduledEphemeralPolicy[] =
   EPHEMERAL_MONTHLY_PARTITION_POLICIES.map((policy) => ({
     ...policy,
     atMinute: POLICY_MINUTES[policy.table],

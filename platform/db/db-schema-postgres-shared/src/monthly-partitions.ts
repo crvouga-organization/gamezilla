@@ -30,7 +30,6 @@ export {
   type MonthlyPartitionPolicy,
   type MonthlyPartitionStrategy,
   type MonthlyPartitionWindow,
-  type MonthSlot,
   monthlyPartitionName,
   monthlyPartitionWindow,
   monthSlotFromMs,
@@ -39,7 +38,7 @@ export {
   plannedMonthlyPartitions,
 } from './monthly-partition-windows';
 
-export type AttachedPartition = {
+type AttachedPartition = {
   readonly partitionName: string;
   readonly boundExpr: string;
   readonly window: MonthlyPartitionWindow | null;

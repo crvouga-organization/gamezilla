@@ -141,7 +141,7 @@ function subscribeTargetPreview(
   };
 }
 
-export function createBoardTargetPreview(
+function createBoardTargetPreview(
   room: Accessor<Room | undefined>,
   source: Accessor<BoardTargetPreviewSource>
 ): {
