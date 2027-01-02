@@ -186,12 +186,28 @@ function chooseSalvo(
   return salvoProposal(cells);
 }
 
+const EASY_FOLLOW_UP_CHANCE = 0.55;
+
+function easyAdjacentTargets(intel: ShotIntel): readonly string[] {
+  const open = (cell: string) => intel.legal.includes(cell);
+  return distinct(intel.unresolved.flatMap(orthogonalNeighbours).filter(open));
+}
+
+function pickEasyCell(intel: ShotIntel, random: () => number): string | null {
+  if (intel.unresolved.length > 0) {
+    const adjacent = easyAdjacentTargets(intel);
+    if (adjacent.length > 0 && random() < EASY_FOLLOW_UP_CHANCE)
+      return pick(adjacent, random);
+  }
+  return pick(intel.legal, random);
+}
+
 function pickStandardCell(
   intel: ShotIntel,
   difficulty: BotDifficulty,
   random: () => number
 ): string | null {
-  if (difficulty === 'easy') return pick(intel.legal, random);
+  if (difficulty === 'easy') return pickEasyCell(intel, random);
   if (difficulty === 'medium') return huntAndTarget(intel, random);
   return densestCell(intel, random);
 }
@@ -203,10 +219,10 @@ export function chooseBattleshipShot(
 ): string | null {
   const battle = readBattleshipPosition(position);
   if (battle === null) return null;
-  if (difficulty === 'easy' && !battle.mode)
-    return pick(untargetedCells(battle), random);
   const intel = shotIntel(battle);
   if (intel.legal.length === 0) return null;
+  if (difficulty === 'easy' && !battle.mode && intel.unresolved.length === 0)
+    return pick(untargetedCells(battle), random);
   if (isSalvo(battle.mode))
     return chooseSalvo(battle, intel, difficulty, random);
   const cell =
@@ -241,8 +257,87 @@ function chooseRound(
 }
 export const BATTLESHIP_BOT_DELAY_MS = 2000;
 
+const MIN_THINK_MS = 1250;
+const MAX_THINK_MS = 3200;
+
+function seededUnit(seed: number, salt: number): number {
+  let x = (seed ^ Math.imul(salt, 2654435761)) >>> 0;
+  x = Math.imul(x ^ (x >>> 16), 2246822507) >>> 0;
+  x = Math.imul(x ^ (x >>> 13), 3266489909) >>> 0;
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+}
+
+function thinkRangeMs(
+  intel: ShotIntel,
+  difficulty: BotDifficulty
+): readonly [number, number] {
+  if (intel.legal.length <= 8) return [1250, 1750];
+  if (intel.unresolved.length >= 2) {
+    return difficulty === 'easy' ? [1450, 2250] : [1250, 1850];
+  }
+  if (intel.unresolved.length === 1) {
+    return difficulty === 'hard' ? [1450, 2150] : [1550, 2400];
+  }
+  if (difficulty === 'easy') return [1500, 2650];
+  if (difficulty === 'medium') return [1700, 2850];
+  return [1800, 3100];
+}
+
+export function battleshipBotThinkTimeMs(
+  position: string,
+  difficulty: BotDifficulty,
+  seed: number
+): number {
+  const battle = readBattleshipPosition(position);
+  if (battle === null) return BATTLESHIP_BOT_DELAY_MS;
+  const intel = shotIntel(battle);
+  if (intel.legal.length === 0) return BATTLESHIP_BOT_DELAY_MS;
+  const [low, high] = thinkRangeMs(intel, difficulty);
+  const triangular = (seededUnit(seed, 1) + seededUnit(seed, 2)) / 2;
+  const raw = Math.round(low + triangular * (high - low));
+  return Math.min(MAX_THINK_MS, Math.max(MIN_THINK_MS, raw));
+}
+
+export function battleshipBotScanCandidates(
+  position: string,
+  difficulty: BotDifficulty,
+  random: () => number,
+  count = 3
+): readonly string[] {
+  const battle = readBattleshipPosition(position);
+  if (battle === null || battle.winner !== null) return [];
+  const intel = shotIntel(battle);
+  if (intel.legal.length === 0) return [];
+  const limit = Math.min(Math.max(1, count), intel.legal.length);
+  const chosen: string[] = [];
+  const seen = new Set<string>();
+  const addFrom = (pool: readonly string[]) => {
+    const open = pool.filter((cell) => !seen.has(cell));
+    const needed = limit - chosen.length;
+    if (needed <= 0 || open.length === 0) return;
+    for (const cell of pickMany(open, needed, random)) {
+      chosen.push(cell);
+      seen.add(cell);
+    }
+  };
+  if (intel.unresolved.length > 0) {
+    addFrom(
+      difficulty === 'easy' ? easyAdjacentTargets(intel) : targetCells(intel)
+    );
+  }
+  if (difficulty === 'hard' && chosen.length < limit) {
+    addFrom(densestSalvo(intel, limit - chosen.length, random));
+  }
+  if (difficulty === 'medium' && chosen.length < limit) {
+    addFrom(huntCells(intel));
+  }
+  addFrom(intel.legal);
+  return chosen;
+}
+
 export const battleshipBots: GameBots = {
   difficulties: BOT_DIFFICULTIES,
   delayMs: BATTLESHIP_BOT_DELAY_MS,
+  thinkTimeMs: battleshipBotThinkTimeMs,
   choose: chooseBattleshipShot,
 };

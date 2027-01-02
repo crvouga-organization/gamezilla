@@ -1,7 +1,7 @@
 import type { CompanionMood, GameCompanion } from './game-companion';
 import type { GameCues } from './game-cue';
 import type { GameFrame } from './game-frame';
-import type { GameSide, RecordedMove } from './game-rules';
+import type { BotDifficulty, GameSide, RecordedMove } from './game-rules';
 export type GameSimulationControls = {
   readonly paused: boolean;
   readonly stale: boolean;
@@ -18,6 +18,7 @@ export type GameArrival = {
 export type GameBoardSeat = {
   readonly side: GameSide;
   readonly name?: string | undefined;
+  readonly bot?: BotDifficulty | undefined;
 };
 export type GameBoardProps = {
   /**
@@ -100,6 +101,16 @@ export type GameBoardProps = {
    * `null` or absent when it points at none.
    */
   readonly suggested?: string | null | undefined;
+  /**
+   * The square or target the opponent is currently hovering or considering
+   * on their turn; `null` or absent when none is known.
+   */
+  readonly opponentAim?: string | null | undefined;
+  /**
+   * Reports the square or target the local player is hovering or considering
+   * on their turn so the room can share live targeting presence.
+   */
+  readonly onAimPreview?: ((target: string | null) => void) | undefined;
 };
 export type GameSetupBoardProps = {
   /** The arrangement so far, as the game writes it; `''` before anything is placed. */

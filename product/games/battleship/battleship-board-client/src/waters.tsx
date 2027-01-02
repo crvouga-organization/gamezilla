@@ -32,13 +32,19 @@ type Board = {
   vessels: readonly Vessel[] | undefined;
 } & (
   | { activity: 'review'; preferences: Aids }
-  | { activity: 'defend'; preferences: Aids; ownsFleet: boolean }
+  | {
+      activity: 'defend';
+      preferences: Aids;
+      ownsFleet: boolean;
+      activeCell?: string | null | undefined;
+    }
   | {
       activity: 'target';
       preferences: Aids;
       activeCell: string | null | undefined;
       cancelAim: (() => void) | undefined;
       onAim: ((cell: string) => void) | undefined;
+      onPreview?: ((cell: string | null) => void) | undefined;
     }
   | {
       activity: 'arrange';
@@ -115,6 +121,7 @@ export function Waters(props: Board) {
     props.activity === 'arrange' ||
     (props.activity === 'defend' && props.ownsFleet);
   const placement = () => (props.activity === 'arrange' ? props : undefined);
+  const defend = () => (props.activity === 'defend' ? props : undefined);
   const target = () => (props.activity === 'target' ? props : undefined);
   const preferences = () =>
     props.activity === 'arrange' ? undefined : props.preferences;
@@ -149,11 +156,11 @@ export function Waters(props: Board) {
         guides={preferences()?.guides}
         guided={props.activity === 'target'}
         cells={cells()}
-        activeCell={target()?.activeCell}
+        activeCell={target()?.activeCell ?? defend()?.activeCell}
         cancelAim={target()?.cancelAim}
         pickup={placement()?.pickup}
         onHold={placement()?.onHold}
-        onPreview={placement()?.onPreview}
+        onPreview={placement()?.onPreview ?? target()?.onPreview}
         onCellKey={
           props.activity === 'arrange'
             ? (key, cell) => placementKeys(props, key, cell)

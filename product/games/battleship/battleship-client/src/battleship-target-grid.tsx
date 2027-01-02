@@ -98,10 +98,7 @@ function choiceLabel(
 function patternChoices(powers: readonly Power[]) {
   return powers
     .filter((power) => power !== 'radar')
-    .map((power) => ({
-      id: power,
-      name: roundName(power),
-    }));
+    .map((id) => ({ id, name: roundName(id) }));
 }
 export function createRoundAim(input: {
   enabled: () => boolean;
@@ -233,9 +230,7 @@ function createSalvoFiring(props: GameBoardProps) {
   const firing = (): boolean => {
     const state = firingState();
     return (
-      state !== null &&
-      state.position === props.position &&
-      state.syncKey === props.syncKey
+      state?.position === props.position && state.syncKey === props.syncKey
     );
   };
   return {
@@ -345,8 +340,7 @@ export function createAim(props: GameBoardProps, round: () => AimRound) {
   } | null>(null);
   const aiming = (): string | null => {
     const current = pending();
-    return current !== null &&
-      current.position === props.position &&
+    return current?.position === props.position &&
       current.syncKey === props.syncKey
       ? current.cell
       : null;
@@ -384,25 +378,28 @@ export function battleshipOver(
 export function createShotQueue(
   props: GameBoardProps,
   battle: () => BattleshipPosition,
-  interactive: () => boolean,
+  gate: {
+    readonly interactive: () => boolean;
+    readonly readyToLock: () => boolean;
+  },
   onLockOn: (cell: string) => void
 ) {
   const cues = useGameCuePort();
+  const side = () => requireTwoPlayerSide(props.orientation);
   const queueable = createMemo(
     () =>
       props.setup !== null &&
       !isSalvo(battle().mode) &&
-      !interactive() &&
+      !gate.interactive() &&
       !battleshipOver(props, battle()) &&
-      battle().turn !== requireTwoPlayerSide(props.orientation)
+      battle().turn !== side()
   );
   const [queued, setQueued] = createSignal<string | null>(null);
   const fired = (cell: string): boolean =>
-    battle().shots[requireTwoPlayerSide(props.orientation)].some(
-      (shot) => shot.cell === cell
-    );
+    battle().shots[side()].some((shot) => shot.cell === cell);
+  const ready = () => gate.interactive() && gate.readyToLock();
   createSteadyEffect(
-    () => ({ live: interactive(), over: battleshipOver(props, battle()) }),
+    () => ({ live: ready(), over: battleshipOver(props, battle()) }),
     ({ live, over }) =>
       untrack(() => {
         const next = queued();
@@ -414,7 +411,8 @@ export function createShotQueue(
   );
   return {
     queueable,
-    queued: (): string | null => (queueable() ? queued() : null),
+    queued: (): string | null =>
+      !battleshipOver(props, battle()) && !ready() ? queued() : null,
     toggle: (cell: string): void => {
       if (!queueable() || fired(cell)) return;
       const next = queued() === cell ? null : cell;

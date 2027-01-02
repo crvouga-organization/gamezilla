@@ -22,6 +22,7 @@ function WholeWaters(props: {
   aim: boolean;
   cancelAim?: (() => void) | undefined;
   onAim: (cell: string) => void;
+  onPreview?: ((cell: string | null) => void) | undefined;
   legend?: JSX.Element;
   finished?: boolean | undefined;
   focus?: 'active' | 'resting' | undefined;
@@ -43,6 +44,7 @@ function WholeWaters(props: {
           cells={props.cells}
           cancelAim={props.cancelAim}
           onAim={props.aim ? props.onAim : undefined}
+          onPreview={props.aim ? props.onPreview : undefined}
         />
         {props.roster}
         {props.confirmation}
@@ -61,6 +63,7 @@ type BattleshipTargetGridProps = {
   roster?: JSX.Element;
   cancelAim?: (() => void) | undefined;
   onAim: (cell: string) => void;
+  onPreview?: ((cell: string | null) => void) | undefined;
   /**
    * The viewer only looks: a watcher, or a player whose turn it is not.
    * A shot being sent is still the viewer's aim, not an inspection.
@@ -115,6 +118,7 @@ export function TargetWaters(props: BattleshipTargetGridProps): JSX.Element {
         aim={canAim()}
         cancelAim={props.cancelAim}
         onAim={props.onAim}
+        onPreview={props.onPreview}
         legend={props.legend}
         finished={props.finished}
         focus={props.focus}

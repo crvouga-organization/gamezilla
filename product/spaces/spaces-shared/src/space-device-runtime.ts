@@ -8,6 +8,7 @@ import {
 } from '@platform/room-shared/types';
 import { dinosaurMeetups } from '@product/spaces-device-shared/dinosaur-meetup';
 import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
+import { PreviewBoardTarget } from './board-target-preview';
 import {
   PreviewPuzzlePath,
   ReleaseSpaceDevice,
@@ -24,6 +25,22 @@ import type { SpaceModule } from './space-module';
 type Factory = NonNullable<
   RoomModule<RoomState, Message, Message, string>['live']
 >['start'];
+
+function broadcastPreview(
+  ports: Parameters<Factory>[0],
+  payload: Message,
+  identity: string
+): boolean {
+  if (PreviewPuzzlePath.is(payload)) {
+    ports.broadcast(payload, [identity]);
+    return true;
+  }
+  if (PreviewBoardTarget.is(payload)) {
+    ports.broadcast(payload);
+    return true;
+  }
+  return false;
+}
 
 export function deviceControlledRuntime(create?: Factory): Factory {
   return (ports) => {
@@ -67,10 +84,8 @@ export function deviceControlledRuntime(create?: Factory): Factory {
         if (checked.error !== null) return checked.error;
         if (meetup.handle(identity, checked.command.payload, actor?.clientId))
           return null;
-        if (PreviewPuzzlePath.is(checked.command.payload)) {
-          ports.broadcast(checked.command.payload, [identity]);
+        if (broadcastPreview(ports, checked.command.payload, identity))
           return null;
-        }
         if (runtime !== undefined)
           return runtime.receiveSignal(checked.command, identity, actor);
         return {

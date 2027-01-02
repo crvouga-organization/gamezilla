@@ -41,6 +41,7 @@ function BoardPanel(props: {
   ownsFleet: boolean;
   cells: readonly Water[];
   ships: readonly Vessel[];
+  activeCell?: string | null | undefined;
   roster?: JSX.Element;
   legend: JSX.Element;
   heading: string | null;
@@ -60,6 +61,7 @@ function BoardPanel(props: {
           label={props.label}
           testId={props.testId}
           ownsFleet={props.ownsFleet}
+          activeCell={props.activeCell}
           preferences={props.preferences}
           vessels={props.ships}
           cells={props.cells}
@@ -160,6 +162,7 @@ function OwnBoardPanel(props: {
   ships: readonly Vessel[];
   roster: readonly FleetRosterShip[];
   hasOwnFleet: boolean;
+  activeCell?: string | null | undefined;
   finished: boolean;
   focus?: PanelFocus;
 }): JSX.Element {
@@ -169,6 +172,7 @@ function OwnBoardPanel(props: {
       label={props.label}
       testId={props.testId}
       ownsFleet={props.hasOwnFleet}
+      activeCell={props.activeCell}
       cells={props.cells}
       ships={props.ships}
       heading={props.hasOwnFleet ? null : t`Shots so far`}
@@ -204,6 +208,7 @@ function TargetBoardPanel(props: {
   activeTarget: string | null;
   cancelAim?: (() => void) | undefined;
   onAim: (cell: string) => void;
+  onAimPreview?: ((cell: string | null) => void) | undefined;
   inspect: boolean;
   finished: boolean;
   reserveConfirmation?: boolean | undefined;
@@ -229,6 +234,7 @@ function TargetBoardPanel(props: {
       }
       cancelAim={props.cancelAim}
       onAim={props.onAim}
+      onPreview={props.onAimPreview}
       inspect={props.inspect}
       finished={props.finished}
       legend={
@@ -347,9 +353,12 @@ type PanelProps = {
   target: readonly Water[];
   targetShips: readonly Vessel[];
   targetRoster: readonly FleetRosterShip[];
+  opponentTarget?: string | null | undefined;
   activeTarget: string | null;
   cancelAim?: (() => void) | undefined;
+  cancelLock?: (() => void) | undefined;
   onAim: (cell: string) => void;
+  onAimPreview?: ((cell: string | null) => void) | undefined;
   ships: boolean;
   seated: boolean;
   finished: boolean;
@@ -386,6 +395,7 @@ function RivalWaters(args: {
         activeTarget={props.activeTarget}
         cancelAim={props.cancelAim}
         onAim={props.onAim}
+        onAimPreview={props.onAimPreview}
         inspect={inspect()}
         finished={props.finished}
         reserveConfirmation={props.seated}
@@ -473,6 +483,7 @@ export function FleetEncounter(props: PanelProps): JSX.Element {
                 ships={props.ownShips}
                 roster={props.ownRoster}
                 hasOwnFleet={props.ships}
+                activeCell={props.opponentTarget}
                 finished={props.finished}
                 focus={panelFocus(props.liveFocus, view(), 'own')}
               />
@@ -490,7 +501,7 @@ function createView(props: PanelProps) {
   const view = (): BoardView => props.view ?? localView();
   const setView = (next: BoardView): void => {
     if (next !== 'target') {
-      props.cancelAim?.();
+      (props.cancelLock ?? props.cancelAim)?.();
     }
     if (props.onSelectView !== undefined) props.onSelectView(next);
     else setLocalView(next);

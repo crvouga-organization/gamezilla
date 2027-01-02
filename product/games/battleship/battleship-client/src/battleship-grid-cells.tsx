@@ -1,9 +1,13 @@
 import { t } from '@lingui/core/macro';
+import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import type { Water } from '@product/battleship-board-client/waters';
 import {
   boardFor,
   type ShipId,
 } from '@product/battleship-shared/battleship-board';
+import { battleshipBotScanCandidates } from '@product/battleship-shared/battleship-bot';
 import {
   type Fleet,
   type PlacedShip,
@@ -11,7 +15,12 @@ import {
 } from '@product/battleship-shared/battleship-fleet';
 import { cellLabel } from '@product/battleship-shared/battleship-grid';
 import { sunkShipCells } from '@product/battleship-shared/battleship-intel';
-import type { Shot } from '@product/battleship-shared/battleship-position';
+import type {
+  BattleshipPosition,
+  Shot,
+} from '@product/battleship-shared/battleship-position';
+import { otherSide } from '@product/battleship-shared/shot-codec';
+import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import { shipName } from './battleship-copy';
 
 import { hullEdges } from './battleship-fleet-art';
@@ -212,5 +221,105 @@ export function reviewFleetCells(
           ? t`${at}: ${name} hit`
           : t`${at}: ${name} afloat`;
     return withRecent({ ...cell, label }, cell.recent === true);
+  });
+}
+
+const SCAN_START_MS = 380;
+const SCAN_STEP_MS = 560;
+
+function positionHash(input: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function createMulberry(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function createBotAimPreview(options: {
+  readonly active: Accessor<boolean>;
+  readonly position: Accessor<string>;
+  readonly difficulty: Accessor<BotDifficulty | undefined>;
+}): Accessor<string | null> {
+  const timers = useOptionalTimers();
+  const [aim, setAim] = createSignal<string | null>(null);
+  createSteadyEffect(
+    () => {
+      const difficulty = options.difficulty();
+      if (!options.active() || difficulty === undefined || !timers) return null;
+      return { position: options.position(), difficulty };
+    },
+    (turn) => {
+      setAim(null);
+      if (turn === null || !timers) return undefined;
+      const random = createMulberry(
+        positionHash(`${turn.position}:${turn.difficulty}`)
+      );
+      const candidates = battleshipBotScanCandidates(
+        turn.position,
+        turn.difficulty,
+        random,
+        4
+      );
+      if (candidates.length === 0) return undefined;
+      let step = 0;
+      let interval: ReturnType<typeof timers.setInterval> | null = null;
+      const first = timers.setTimeout(() => {
+        setAim(candidates[0] ?? null);
+        step = 1;
+        if (candidates.length <= 1) return;
+        interval = timers.setInterval(() => {
+          const next = candidates[step];
+          if (next === undefined) {
+            if (interval !== null) timers.clearInterval(interval);
+            interval = null;
+            return;
+          }
+          setAim(next);
+          step += 1;
+        }, SCAN_STEP_MS);
+      }, SCAN_START_MS);
+      return () => {
+        timers.clearTimeout(first);
+        if (interval !== null) timers.clearInterval(interval);
+      };
+    }
+  );
+  onCleanup(() => setAim(null));
+  return aim;
+}
+
+export function createOpponentTarget(options: {
+  readonly active: Accessor<boolean>;
+  readonly position: Accessor<string>;
+  readonly battle: Accessor<BattleshipPosition>;
+  readonly side: Accessor<'white' | 'black'>;
+  readonly opponentAim: Accessor<string | null | undefined>;
+  readonly botDifficulty: Accessor<BotDifficulty | undefined>;
+}): Accessor<string | null> {
+  const rival = () => otherSide(options.side());
+  const rivalTurn = () => options.active() && options.battle().turn === rival();
+  const botAim = createBotAimPreview({
+    active: () => rivalTurn() && options.opponentAim() == null,
+    position: options.position,
+    difficulty: options.botDifficulty,
+  });
+  return createMemo((): string | null => {
+    if (!rivalTurn()) return null;
+    const candidate = options.opponentAim() ?? botAim();
+    if (candidate === null) return null;
+    return options.battle().shots[rival()].some((s) => s.cell === candidate)
+      ? null
+      : candidate;
   });
 }
