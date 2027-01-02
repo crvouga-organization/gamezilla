@@ -88,7 +88,6 @@ class WebSocketPubSub implements PubSub {
       closed: this.closed,
       everAdmitted: this.everAdmitted,
       status: this.currentStatus,
-      reconnecting: this.reconnectTimer !== null,
     }));
     this.mux = this.muxController.client;
     void this.openConnection();
@@ -285,6 +284,7 @@ class WebSocketPubSub implements PubSub {
   }
 
   private refused(topic: Topic): void {
+    if (this.live !== null) this.live.refused = true;
     if (this.reconnectTimer === null)
       this.options.logger.warn('subscription refused; reconnecting', { topic });
     this.scheduleReconnect();
