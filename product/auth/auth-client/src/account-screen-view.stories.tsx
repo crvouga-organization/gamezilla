@@ -125,13 +125,13 @@ export const MethodsLoading: Story = {
 
 /** The first sync failed: methods may be missing, and the notice says so. */
 export const MethodsSyncFailed: Story = {
-  render: refreshWith([GOOGLE]),
+  render: (args, context) => refreshWith([GOOGLE])(args, context),
   args: { methods: methods({ syncFailed: true }) },
 };
 
 /** The first sync failed before any method reached this device: the card says so instead of standing empty. */
 export const MethodsNotSyncedYet: Story = {
-  render: refreshWith([GOOGLE]),
+  render: (args, context) => refreshWith([GOOGLE])(args, context),
   args: {
     methods: methods({ syncFailed: true, identities: [], providers: [] }),
   },
@@ -204,7 +204,7 @@ export const LongEmail: Story = {
 
 /** A provider conflict calls for checking the account before another connection. */
 export const ConnectFailed: Story = {
-  render: refreshWith([GOOGLE, APPLE_HIDDEN]),
+  render: (args, context) => refreshWith([GOOGLE, APPLE_HIDDEN])(args, context),
   args: {
     onConnectMethod: fn(async () => {
       throw new AuthFlowError('provider_already_linked');

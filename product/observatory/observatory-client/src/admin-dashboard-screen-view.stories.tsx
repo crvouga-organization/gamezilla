@@ -88,7 +88,7 @@ const meta = {
     onPuzzles: fn().mockName('onPuzzles'),
     onSignOut: fn().mockName('onSignOut'),
   },
-  render: withReports(),
+  render: (args) => withReports()(args),
 } satisfies Meta<typeof AdminDashboardScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -152,7 +152,7 @@ export const ConfirmingDecision: Story = {
 
 /** The reports are still being read: the status row says so in place. */
 export const ReportsLoading: Story = {
-  render: withReports({ state: 'loading' }),
+  render: (args) => withReports({ state: 'loading' })(args),
 };
 
 /**
@@ -160,7 +160,7 @@ export const ReportsLoading: Story = {
  * earlier read never lingers; the tools stay usable.
  */
 export const ReportsFailed: Story = {
-  render: withReports({ state: 'failed' }),
+  render: (args) => withReports({ state: 'failed' })(args),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const failed = await canvas.findByText('Reports could not be loaded');
@@ -175,7 +175,7 @@ export const ReportsFailed: Story = {
  */
 export const LimitedTools: Story = {
   args: { online: { state: 'loading' } },
-  render: withReports(undefined, 'observatory'),
+  render: (args) => withReports(undefined, 'observatory')(args),
 };
 
 /** A signed-in person who is not an administrator: the denial replaces it. */

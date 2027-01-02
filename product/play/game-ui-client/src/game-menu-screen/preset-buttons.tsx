@@ -13,6 +13,7 @@ export type SetupPresetOption = {
   readonly start: () => void;
 };
 
+/** One button per bot setup preset that starts it after navigation is confirmed; the last played preset is marked and all are disabled while `opening`. */
 export function PresetButtons(props: {
   presets: readonly SetupPresetOption[];
   opening: boolean;

@@ -8,14 +8,12 @@ import type {
   GameLesson,
   LessonStep,
 } from '@product/how-to-play-client/lesson';
-import {
-  ClassroomView,
-  GameHowToPlayView,
-} from '@product/how-to-play-client/tour';
+import { ClassroomView } from '@product/how-to-play-client/tour';
 import { type LessonAttempt, startLesson } from '@product/spaces-shared/games';
 import { Show } from 'solid-js';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { GameClassroomScreen } from './game-classroom-screen';
 import {
   GameHowToPlay,
   type StoryGame,
@@ -27,7 +25,7 @@ import {
 const meta = {
   id: 'screens-game-home-how-to-play',
   title: 'Screens/Space/Game home/How to play',
-  component: GameHowToPlayView,
+  component: GameClassroomScreen,
   tags: ['autodocs'],
   parameters: { appRouter: true, catalogLesson: true },
   args: { gameId: games.quoridor },

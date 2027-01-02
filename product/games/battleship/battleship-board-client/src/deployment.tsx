@@ -208,6 +208,7 @@ function SetupLockedNotice(props: {
   );
 }
 
+/** Urgent notice, labelled by `id`, that this fleet could not be saved on the device but still works in the current game; it scrolls itself into view on layout changes. */
 export function FleetSaveFailure(props: { id: string }): JSX.Element {
   const viewport = useThemeLayout();
   const message = createScrollTarget();
