@@ -1,5 +1,13 @@
+import type { Locator } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 import { verifyStoryScenario } from '../verify-story-scenario';
+
+async function expectDrawnTiles(icon: Locator): Promise<void> {
+  const art = icon.locator('svg[data-art="word-tiles"]');
+  await expect(art.locator('text')).toHaveCount(0);
+  await expect(art.locator('rect')).toHaveCount(3);
+  await expect(art.locator('rect + path')).toHaveCount(3);
+}
 
 for (const width of [390, 1440]) {
   for (const story of [
@@ -23,13 +31,7 @@ for (const width of [390, 1440]) {
           const icon = root.locator('[data-component="GameTile"]');
           await expect(icon).toBeVisible();
           await expect(icon).toHaveAttribute('aria-hidden', 'true');
-          await expect(icon.locator('svg text')).toHaveCount(0);
-          await expect(
-            icon.locator('rect[data-state="committed"]')
-          ).toHaveCount(3);
-          await expect(
-            icon.locator('g[fill="var(--word-ink)"] path')
-          ).toHaveCount(6);
+          await expectDrawnTiles(icon);
           const cover = await icon.locator(':scope > span').evaluate((node) => {
             const paint = getComputedStyle(node, '::after');
             return {
@@ -65,9 +67,7 @@ test('storybook integration: word-tiles artwork draws letters as paths', async (
   });
   const icon = page.locator('[data-component="GameTile"]');
   await expect(icon).toBeVisible();
-  await expect(icon.locator('svg text')).toHaveCount(0);
-  await expect(icon.locator('rect[data-state="committed"]')).toHaveCount(3);
-  await expect(icon.locator('g[fill="var(--word-ink)"] path')).toHaveCount(6);
+  await expectDrawnTiles(icon);
 });
 
 // regression: word-tiles-artwork-opaque-finish

@@ -13,12 +13,14 @@ export {
 export {
   CheckArt,
   CrossArt,
+  DownArt,
   ExchangeArt,
   InfoArt,
   PauseArt,
   PowerArt,
   RefreshArt,
   UndoArt,
+  UpArt,
 } from './actions';
 export {
   HeadphonesArt,

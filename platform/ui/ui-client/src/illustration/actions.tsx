@@ -36,6 +36,12 @@ export const PauseArt = /* @__PURE__ */ illustration('pause', () => (
     <path d="M18 15V33M30 15V33" stroke={c.paper} stroke-width="5.5" />
   </>
 ));
+export const UpArt = /* @__PURE__ */ illustration('up', () => (
+  <path d="M24 5L43 25H32V43H16V25H5Z" fill={c.accent} />
+));
+export const DownArt = /* @__PURE__ */ illustration('down', () => (
+  <path d="M24 43L43 23H32V5H16V23H5Z" fill={c.accent} />
+));
 export const ExchangeArt = /* @__PURE__ */ illustration('exchange', () => (
   <>
     <path d="M4 11H30V5L44 15L30 25V19H4Z" fill={c.orange} />

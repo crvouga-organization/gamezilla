@@ -2,7 +2,10 @@ import {
   LoggerProvider,
   type LoggerProviderProps,
 } from '@platform/logger-client/solid';
-import { outlastLoadingDelay } from '@platform/ui-semantic-client/testing/examples';
+import {
+  expectWaitShown,
+  outlastLoadingDelay,
+} from '@platform/ui-semantic-client/testing/examples';
 import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import {
@@ -92,9 +95,10 @@ export const SigningOut: Story = {
     await confirmSignOut(canvasElement);
     outlastLoadingDelay(canvasElement);
     await expect(args.signOut).toHaveBeenCalledOnce();
-    await expect(
-      await within(canvasElement.ownerDocument.body).findByText('Signing out…')
-    ).toBeVisible();
+    const caption = await within(canvasElement.ownerDocument.body).findByText(
+      'Signing out…'
+    );
+    await expectWaitShown(caption);
   },
 };
 

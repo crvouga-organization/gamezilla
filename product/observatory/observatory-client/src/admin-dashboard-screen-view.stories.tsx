@@ -110,7 +110,7 @@ export const Dashboard: Story = {
 
 /** The queue and permitted tools fit together before a report is chosen. */
 export const OpenReports: Story = {
-  render: renderOpenReports,
+  render: (args) => renderOpenReports(args),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(await canvas.findByText('2 open reports')).toBeVisible();
@@ -122,7 +122,7 @@ export const OpenReports: Story = {
 
 /** A keyboard selection reveals only the chosen report. */
 export const ReviewingReport: Story = {
-  render: renderOpenReports,
+  render: (args) => renderOpenReports(args),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     (await page.findByRole('button', { name: 'All reports' })).focus();
@@ -137,7 +137,7 @@ export const ReviewingReport: Story = {
 
 /** A decision still needs confirmation for this account. */
 export const ConfirmingDecision: Story = {
-  render: renderOpenReports,
+  render: (args) => renderOpenReports(args),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(await page.findByText('Review next'));

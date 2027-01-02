@@ -75,7 +75,7 @@ test('setup keeps the cover, title and help aligned across destinations', async 
     'game-sessions-home--play-bot',
     'matchmaking-home--word-tiles-three',
     'history-tournaments--new-round-robin',
-    'puzzles-setup--ready',
+    'puzzle-feed-setup--ready',
     'game-sessions-setup--friends-and-bots',
     'game-sessions-setup--bot-table-many-bots',
   ]) {
@@ -124,7 +124,7 @@ const phone = { width: 390, height: 844, globals: {}, suffix: '' };
 
 test('setup settings open inline with no nested cards', async ({ page }) => {
   for (const [story, toggle] of [
-    ['puzzles-setup--ready', 'puzzle-more-settings'],
+    ['puzzle-feed-setup--ready', 'puzzle-more-settings'],
     ['history-tournaments--new-round-robin', 'tournament-settings'],
   ] as const) {
     await verifyStoryScenario(page, 'screens-' + story, phone);

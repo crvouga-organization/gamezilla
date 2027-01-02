@@ -2,6 +2,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import {
   advanceStoryTime,
+  expectWaitShown,
   outlastLoadingDelay,
 } from '../../storybook/fixtures/story-time';
 import { MutationModal } from './index';
@@ -38,16 +39,26 @@ export const Confirm: StoryObj<MutationArgs> = {
   render: (args) => <MutationModalStateExample {...args} />,
 };
 
+async function stopSpace(
+  canvasElement: HTMLElement,
+  args: MutationArgs,
+  attempt: number
+): Promise<HTMLElement> {
+  const canvas = within(canvasElement);
+  await userEvent.click(canvas.getByRole('button', { name: 'Stop space' }));
+  outlastLoadingDelay(canvasElement);
+  const caption = await canvas.findByText('Stopping space…');
+  await expect(args.onOperation).toHaveBeenCalledTimes(attempt);
+  await expect(args.onOperation).toHaveBeenLastCalledWith(attempt);
+  return caption;
+}
+
 /** Keep the dialog open with progress while the confirmed operation is pending. */
 export const Loading: StoryObj<MutationArgs> = {
   ...Confirm,
   play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'Stop space' }));
-    outlastLoadingDelay(canvasElement);
-    await expect(await canvas.findByText('Stopping space…')).toBeVisible();
-    await expect(args.onOperation).toHaveBeenCalledTimes(1);
-    await expect(args.onOperation).toHaveBeenLastCalledWith(1);
+    const caption = await stopSpace(canvasElement, args, 1);
+    await expectWaitShown(caption);
   },
 };
 
@@ -69,7 +80,7 @@ async function expectSpaceEnded(canvasElement: HTMLElement): Promise<void> {
 export const Success: StoryObj<MutationArgs> = {
   ...Confirm,
   play: async (context) => {
-    await Loading.play?.(context);
+    await stopSpace(context.canvasElement, context.args, 1);
     advanceOperation(context.canvasElement);
     await expectSpaceEnded(context.canvasElement);
     await expect(
@@ -85,7 +96,7 @@ export const Error: StoryObj<MutationArgs> = {
   ...Confirm,
   args: { ...Confirm.args, outcome: 'retry' },
   play: async (context) => {
-    await Loading.play?.(context);
+    await stopSpace(context.canvasElement, context.args, 1);
     advanceOperation(context.canvasElement);
     await expect(
       await within(context.canvasElement).findByRole('alert')
@@ -114,10 +125,7 @@ export const Recovery: StoryObj<MutationArgs> = {
     await Error.play?.(context);
     const canvas = within(context.canvasElement);
     await context.step('Retry the refused operation', async () => {
-      await userEvent.click(canvas.getByRole('button', { name: 'Stop space' }));
-      outlastLoadingDelay(context.canvasElement);
-      await expect(await canvas.findByText('Stopping space…')).toBeVisible();
-      await expect(context.args.onOperation).toHaveBeenLastCalledWith(2);
+      await stopSpace(context.canvasElement, context.args, 2);
       advanceOperation(context.canvasElement);
       await expectSpaceEnded(context.canvasElement);
       await waitFor(() =>

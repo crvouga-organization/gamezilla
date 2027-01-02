@@ -9,6 +9,7 @@ import {
   ArchiveArt,
   ChainArt,
   CrossArt,
+  DownArt,
   EnterArt,
   FlagArt,
   FriendsArt,
@@ -28,6 +29,7 @@ import {
   SoundArt,
   StatsArt,
   SunArt,
+  UpArt,
 } from '@platform/ui-client/illustration';
 import type { LayoutMode } from '@platform/ui-client/layout-props';
 import type { PressableProps } from '@platform/ui-client/pressable';
@@ -244,8 +246,6 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   ArrowUpIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
   Columns2Icon,
   CopyIcon,
   EllipsisIcon,
@@ -282,8 +282,8 @@ const tasks = {
   rename: [PencilArt, 'record'],
   leave: [LeaveArt, 'exit'],
   stop: [PowerArt, 'exit'],
-  up: [ChevronUpIcon, 'ordering'],
-  down: [ChevronDownIcon, 'ordering'],
+  up: [UpArt, 'ordering'],
+  down: [DownArt, 'ordering'],
   remove: [RemoveArt, 'exit'],
   share: [SendArt, 'relationship'],
   unfriend: [CrossArt, 'relationship'],

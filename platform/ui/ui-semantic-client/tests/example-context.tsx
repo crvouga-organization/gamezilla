@@ -8,6 +8,7 @@ import { Match, Switch } from 'solid-js';
 export { SettledConnection } from '@platform/ui-client/status-icon-slot';
 export {
   advanceStoryTime,
+  expectWaitShown,
   outlastLoadingDelay,
 } from '@platform/ui-client/story-time';
 
