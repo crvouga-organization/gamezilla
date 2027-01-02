@@ -43,13 +43,21 @@ present with the `PLAY_*` variables. `mobile:play` fails instead of
 signing without uploading when any of the six is missing, so a green run
 always means the internal track was updated.
 
-## Play Console grant (one-time, account owner only)
+## Play Console setup (one-time, account owner only)
 
-Google Cloud owns the service account; Play Console owns release rights.
-In Play Console for `app.{namespace}.mobile`, invite
-`mobile-play-publisher@{gcp_project_id}.iam.gserviceaccount.com` under
-Users and permissions and grant release access to the internal track.
-Without this grant the OIDC exchange succeeds but the internal-track
-release is rejected. No other Google account step is required: the
-Android Publisher API cannot create the app record or grant this
-permission, and the upload key in GitHub is the registered upload key.
+Google Cloud owns the service account; Play Console owns the app record
+and release rights. The Android Publisher API cannot create either, so
+these two steps are manual:
+
+1. Create the app: Play Console > All apps > Create app, name `{brand}`,
+   default language English (United States), app, free. The package name
+   `app.{namespace}.mobile` is assigned when the first bundle is
+   uploaded.
+2. Invite `mobile-play-publisher@{gcp_project_id}.iam.gserviceaccount.com`
+   under Users and permissions and grant release access to the internal
+   track.
+
+Until step 1 is done, `mobile:play` fails with "Package not found" (the
+OIDC exchange and signing succeed). Until step 2 is done, the
+internal-track release is rejected. The upload key in GitHub is the
+registered upload key; do not regenerate it.
