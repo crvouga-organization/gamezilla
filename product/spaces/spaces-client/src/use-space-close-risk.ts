@@ -1,3 +1,4 @@
+import type { Message } from '@platform/message-shared/message';
 import type { RoomState } from '@platform/room-shared/types';
 import {
   isPresentSpaceClient,
@@ -10,6 +11,8 @@ import {
   type SpaceCloseRisk,
 } from '@product/spaces-shared/space-close-policy';
 import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-commands';
+
+import { AnnounceRenamed } from '@product/spaces-shared/space-log-messages';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { useHeldGameOf } from './space-module-context';
 import {
@@ -33,6 +36,14 @@ function resolveViewerId(
   if (matching !== undefined) return matching.id;
   if (isHost) return SpaceMembersRoomAttr.hostMemberId.from(state);
   return null;
+}
+
+/** A line for the activity list is no work to lose, even while it waits. */
+function losesWork(payload: Message): boolean {
+  return (
+    SpaceDeviceCommand.is(payload) &&
+    !AnnounceRenamed.is(payload.payload.command)
+  );
 }
 
 export function evaluateOpenRoomCloseRisk(
@@ -69,7 +80,7 @@ export function evaluateOpenRoomCloseRisk(
   const hasActiveLesson = ClassroomBoard.from(state) !== null;
   const hasUnconfirmedChanges = entry.room.unconfirmed
     .read()
-    .some(({ payload }) => SpaceDeviceCommand.is(payload));
+    .some(({ payload }) => losesWork(payload));
   return evaluateSpaceCloseRisk({
     isHost: options.isHost,
     otherPresentMemberIds,

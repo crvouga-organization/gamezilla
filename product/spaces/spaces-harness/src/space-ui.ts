@@ -9,7 +9,7 @@ import {
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { actorHtml } from '@product/test-world-harness/observations';
 import { backToTabs } from '@product/test-world-harness/shell-actions';
-import { tapSpaceBarControl } from './space-bar-gestures';
+import { openSpaceSettings, tapSpaceBarControl } from './space-bar-gestures';
 
 export const SPACE_WAIT_MS = 10_000;
 const SPACE_HIDDEN_MS = 5_000;
@@ -305,8 +305,7 @@ export async function tapSpaceAction(
   handle: string
 ): Promise<void> {
   const ui = await actorUi(s, actorId);
-  if (handle === Handles.spaceRename && !(await ui.get(handle).isVisible())) {
-    await tapSpaceBarControl(ui, Handles.spaceSettings, SPACE_WAIT_MS);
-  }
+  if (handle === Handles.spaceRename)
+    await openSpaceSettings(ui, SPACE_WAIT_MS);
   await tapSpaceBarControl(ui, handle, SPACE_WAIT_MS);
 }

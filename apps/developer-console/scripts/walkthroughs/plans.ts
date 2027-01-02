@@ -179,7 +179,7 @@ async function removeGuest(d: Director) {
     async () => {
       await a.hit(H.spaceRemoveConfirm);
       await a.see(H.spaceRemoveSuccess);
-      await b.absent(H.spaceLeave);
+      await b.absent(H.spaceClose);
       await a.hit(H.spaceMutationDismiss);
       await b.see(H.spaceJoin);
       await a.verify('Only the host remains in People', async () => {

@@ -11,6 +11,7 @@ import { chooseMultiplayerTimeControl } from '@product/app-shell-harness/multipl
 import { joinFromLink } from '@product/app-shell-harness/space-gestures';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Player } from '@product/walkthrough-harness/director';
+import { seeSpaceEnd } from '../space-end';
 import { seeSessionMove } from './board-moves';
 import { checkmate } from './chess-line';
 import {
@@ -23,7 +24,7 @@ import { openMode } from './mode';
 export async function host(p: Player, target?: 'second-device') {
   await hostSpace(p.ui);
   await p.see(H.spaceModes);
-  await p.see(H.spaceStop);
+  await seeSpaceEnd(p, 'stop');
   if (target === 'second-device') await prepareForSecondDevice(p);
 }
 async function prepareForSecondDevice(owner: Player) {
@@ -38,8 +39,7 @@ export async function join(p: Player, owner: Player) {
   await p.goto(spaceLinkFromLocation(await owner.takeAddress()));
   await joinFromLink(p.ui);
   await p.see(H.spaceModes);
-  await p.see(H.spaceLeave);
-  await p.absent(H.spaceStop);
+  await seeSpaceEnd(p, 'leave');
 }
 export async function presence(p: Player, total: number) {
   await p.hit(H.spaceMembersButton);
@@ -354,8 +354,7 @@ async function inSpace(d: Director, a: Player, b: Player) {
       await seeSearchClock(a, '5+0');
       await seeWatchedSearch(b);
       await b.absent('multiplayer-waiting');
-      await b.see(H.spaceLeave);
-      await b.absent(H.spaceStop);
+      await seeSpaceEnd(b, 'leave');
     }
   );
   await pair(d, 'C', true);
@@ -369,7 +368,7 @@ async function inSpace(d: Director, a: Player, b: Player) {
         await p.see(H.spaceStopped);
         await p.absent('multiplayer-game');
       });
-      await d.actor('C').see(H.spaceStop);
+      await seeSpaceEnd(d.actor('C'), 'stop');
       await d
         .actor('C')
         .attribute('multiplayer-game', 'data-reason', 'checkmate');

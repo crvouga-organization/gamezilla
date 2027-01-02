@@ -240,11 +240,14 @@ async function courtyard(d: Director) {
   );
 }
 const stages: Record<string, [string, string]> = {
-  hostSpace: ['Host an independent space', H.spaceStop],
-  hostNumberlinkGuestSpace: ['Make a second space for the solver', H.spaceStop],
+  hostSpace: ['Host an independent space', H.spaceClose],
+  hostNumberlinkGuestSpace: [
+    'Make a second space for the solver',
+    H.spaceClose,
+  ],
   hostSokobanOfflineGuestSpace: [
     'Start a space on Basil’s device',
-    H.spaceStop,
+    H.spaceClose,
   ],
   openNumberlink: [
     'Open the Numberlink editor library',
@@ -300,7 +303,7 @@ const stages: Record<string, [string, string]> = {
     'Check the queued publication',
     'content-publication-pending',
   ],
-  observeSokobanConnectionRestored: ['Reconnect both devices', H.spaceStop],
+  observeSokobanConnectionRestored: ['Reconnect both devices', H.spaceClose],
   observeSokobanPublishedAfterReconnecting: [
     'Inspect the new publication',
     'content-author',

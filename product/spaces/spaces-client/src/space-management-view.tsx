@@ -9,6 +9,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section, Topics } from '@platform/ui-semantic-client/semantic-section';
 import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
+import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { RosterWithInvitation } from '@product/collab-ui-client/presence';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -126,9 +127,15 @@ function PeoplePanel(props: {
   );
 }
 
+/**
+ * Stopping or leaving is for the whole account, so a device that only follows
+ * another cannot do it. A guest may still leave while play is disconnected.
+ */
 function SpaceEndSettingsAction(props: {
   readonly view: SpaceManagementViewProps;
 }): JSX.Element {
+  const session = useSpaceSessionStatus();
+  const following = () => session?.following === true;
   return (
     <Show when={props.view.onStop ?? props.view.onLeave}>
       <Section purpose="control">
@@ -142,6 +149,7 @@ function SpaceEndSettingsAction(props: {
                   purpose="request-removal"
                   task="leave"
                   label={<Trans>Leave space</Trans>}
+                  disabled={following() && session?.paused !== true}
                   run={() => {
                     props.view.onClose();
                     leave();
@@ -157,6 +165,7 @@ function SpaceEndSettingsAction(props: {
               purpose="request-removal"
               task="stop"
               label={<Trans>Stop space</Trans>}
+              disabled={following()}
               run={() => {
                 props.view.onClose();
                 stop();

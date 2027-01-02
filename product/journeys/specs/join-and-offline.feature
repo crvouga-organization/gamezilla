@@ -22,7 +22,7 @@ Feature: Joining from a link, and reopening after a lost connection
 
     Scenario: A guest who leaves can join the same space again
       Given a person is hosting a space
-      When a guest joins from its link and confirms leaving
+      When a guest joins from its link and leaves
       Then the guest can rejoin and the host still has the same open space
 
     Scenario: A guest rejoins while the same space is still open

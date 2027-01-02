@@ -2,6 +2,7 @@ import { mock } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import type { Message } from '@platform/message-shared/message';
 import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
 import type { RoomActor, RoomState } from '@platform/room-shared/types';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
@@ -36,10 +37,20 @@ export const SPACE_ID = '5bace000-0000-4000-8000-000000000077';
 export async function makeRoom(args: {
   readonly state: RoomState;
   readonly roster: readonly RoomActor[];
+  readonly waiting?: readonly Message[];
 }): Promise<SpaceOpenRoomEntry['room']> {
   return openSpaceRoom(SPACE_ID, {
     state: readable(
       () => args.state,
+      () => () => {}
+    ),
+    unconfirmed: readable(
+      () =>
+        (args.waiting ?? []).map((payload, index) => ({
+          id: `waiting-${String(index)}`,
+          payload,
+          ts: 0,
+        })),
       () => () => {}
     ),
     roster: readable(

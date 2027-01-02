@@ -71,6 +71,7 @@
     "@product/billing-harness": "workspace:*",
     "@product/chess-root-harness": "workspace:*",
     "@product/experience-harness": "workspace:*",
+    "@product/spaces-harness": "workspace:*",
     "@product/test-ids-shared": "workspace:*",
     "@product/walkthrough-harness": "workspace:*",
     "@solidjs/testing-library": "catalog:",

@@ -51,7 +51,7 @@ export function createSpace(d: Device): Transition[] {
       await d.see(H.spaceClose);
     }),
     via('SpaceOpened', 'Spaces: Hosting a space', async () => {
-      await d.see(H.spaceStop);
+      await d.see(H.spaceClose);
       await d.see(H.spaceModes);
     }),
   ];

@@ -3,6 +3,7 @@
 import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
+  chooseSpaceEnd,
   dismissGameResult,
   tapSpaceBarControl,
 } from '@product/spaces-harness/space-bar-gestures';
@@ -99,33 +100,18 @@ export async function openTab(ui: Driver, tab: string): Promise<void> {
 const ENTER_POLLS = 3;
 const ENTER_SETTLE_MS = 5_000;
 
-async function endIsUp(ui: Driver): Promise<boolean> {
-  try {
-    await ui
-      .get(Handles.spaceStop)
-      .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function hostedSpaceReady(ui: Driver): Promise<boolean> {
-  const end = ui.get(Handles.spaceStop);
-  if (await end.isVisible()) return true;
-  if (
-    (await dismissGameResult(ui, JOURNEY_WAIT_MS)) &&
-    (await end.isVisible())
-  ) {
-    return true;
-  }
-  return (await ui.get(Handles.spaceClose).isVisible()) && (await endIsUp(ui));
+async function hostedSpaceOpens(ui: Driver): Promise<boolean> {
+  await dismissGameResult(ui, JOURNEY_WAIT_MS);
+  return settlesWithin(() =>
+    ui.get(Handles.spaceClose).expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
+  );
 }
 
 async function enterHostedSpace(ui: Driver): Promise<void> {
   const join = ui.get(Handles.spaceJoin);
   for (let attempt = 0; attempt < ENTER_POLLS; attempt += 1) {
-    if (await hostedSpaceReady(ui)) return;
+    await dismissGameResult(ui, JOURNEY_WAIT_MS);
+    if (await ui.get(Handles.spaceClose).isVisible()) return;
     if (!(await join.isVisible())) {
       try {
         await join.expect.visible({ timeoutMs: ENTER_SETTLE_MS });
@@ -136,10 +122,10 @@ async function enterHostedSpace(ui: Driver): Promise<void> {
     try {
       await ui.get(Handles.spaceJoin).tap({ timeoutMs: ENTER_SETTLE_MS });
     } catch (error) {
-      if (await endIsUp(ui)) return;
+      if (await hostedSpaceOpens(ui)) return;
       throw error;
     }
-    if (await endIsUp(ui)) return;
+    if (await hostedSpaceOpens(ui)) return;
   }
   validation.ok(false, 'the hosted space never opened, so it cannot be ended');
 }
@@ -147,7 +133,12 @@ async function enterHostedSpace(ui: Driver): Promise<void> {
 export async function stopActiveSpace(ui: Driver): Promise<void> {
   await dismissGameResult(ui, JOURNEY_WAIT_MS);
   await enterHostedSpace(ui);
-  await tapSpaceBarControl(ui, Handles.spaceStop, JOURNEY_WAIT_MS);
+  if ((await chooseSpaceEnd(ui, 'stop', JOURNEY_WAIT_MS)) === 'confirming')
+    await confirmStopping(ui);
+  await expectVisible(ui, Handles.spaceStopped);
+}
+
+async function confirmStopping(ui: Driver): Promise<void> {
   await tapSpaceBarControl(ui, Handles.spaceStopConfirm, JOURNEY_WAIT_MS);
   await ui
     .get(Handles.spaceStopConfirm)
@@ -156,7 +147,6 @@ export async function stopActiveSpace(ui: Driver): Promise<void> {
   await ui
     .get(Handles.spaceMutationDismiss)
     .expect.hidden({ timeoutMs: MUTATION_SETTLE_MS });
-  await expectVisible(ui, Handles.spaceStopped);
 }
 
 const LEFTOVER_HOST_LIMIT = 20;

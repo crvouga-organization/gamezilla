@@ -18,6 +18,7 @@ import {
   addPersonToSpace,
   openSpacePersonPicker,
 } from './space-addition-actions';
+import { chooseSpaceEnd, spaceEndOffered } from './space-bar-gestures';
 import { joinSpaceFromLink, openSpaceLinkOnDevice } from './space-link';
 import {
   cancelRenameSpace,
@@ -238,9 +239,9 @@ const reopenLiveSpace = scenarioAction({
 export const stopSpace = scenarioAction({
   name: 'stopSpace',
   act: async (s, actorId: string) => {
-    await tapSpaceAction(s, actorId, Handles.spaceStop);
-    await confirmSpaceMutation(s, actorId, Handles.spaceStopConfirm);
     const ui = await actorUi(s, actorId);
+    if ((await chooseSpaceEnd(ui, 'stop', SPACE_WAIT_MS)) === 'confirming')
+      await confirmSpaceMutation(s, actorId, Handles.spaceStopConfirm);
     await ui.get(Handles.spaceStopped).expect.visible({
       timeoutMs: SPACE_WAIT_MS,
     });
@@ -253,11 +254,11 @@ export const leaveSpace = scenarioAction({
   name: 'leaveSpace',
   act: async (s, actorId: string) => {
     const ui = await actorUi(s, actorId);
-    if (await ui.get(Handles.spaceStop).isVisible()) {
+    if (await spaceEndOffered(ui, 'stop', SPACE_WAIT_MS)) {
       await Promise.resolve(stopSpace.act(s, actorId));
       return;
     }
-    await tapSpaceAction(s, actorId, Handles.spaceLeave);
+    if ((await chooseSpaceEnd(ui, 'leave', SPACE_WAIT_MS)) === 'ended') return;
     await ui.get(Handles.spaceLeaveConfirm).tap({ timeoutMs: SPACE_WAIT_MS });
     await ui
       .get(Handles.spaceLeaveConfirm)

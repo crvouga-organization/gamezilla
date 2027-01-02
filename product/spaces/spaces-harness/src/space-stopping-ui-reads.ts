@@ -1,10 +1,11 @@
-import { Handles } from '@product/test-ids-shared/handles';
+import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import { visible } from '@product/test-world-harness/observations';
+import { spaceEndOffered } from './space-bar-gestures';
+import { SPACE_WAIT_MS } from './space-ui';
 
-export function stopOffered(
+export async function stopOffered(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
-  return visible(s, actorId, [Handles.spaceStop]);
+  return spaceEndOffered(await actorUi(s, actorId), 'stop', SPACE_WAIT_MS);
 }

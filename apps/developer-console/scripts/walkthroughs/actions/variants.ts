@@ -23,6 +23,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { leaveSpace, seeSpaceEnd } from '../space-end';
 import { accounts, friends, open, request } from './people';
 import { host, join, pair, presence, queue } from './play';
 
@@ -70,20 +71,11 @@ export const variants: Plan[] = [
       );
       await d.together(d.all, (p) => p.hit(H.spaceMembersClose));
       await d.step(
-        ['leave', 'People', 'B'],
-        'Ask to leave',
-        'Departure requires confirmation',
-        async () => {
-          await b.hit(H.spaceLeave);
-          await b.see(H.spaceLeaveConfirm);
-        }
-      );
-      await d.step(
         ['left', 'People', 'B'],
-        'Confirm and return to the join screen',
+        'Leave from Space settings',
         'Basil can rejoin. The host sees one fewer member.',
         async () => {
-          await b.hit(H.spaceLeaveConfirm, H.spaceMutationDismiss);
+          await leaveSpace(b);
           await b.see(H.spaceJoin);
           await presence(a, d.players.length - 1);
         }
@@ -410,7 +402,7 @@ async function reconnect(d: Director, a: Player, c: Player) {
     async () => {
       await c.page.context().setOffline(false);
       await c.absent(H.statusConnectionMissing);
-      await c.see(H.spaceLeave);
+      await seeSpaceEnd(c, 'leave');
     }
   );
   await d.step(
@@ -419,7 +411,7 @@ async function reconnect(d: Director, a: Player, c: Player) {
     'Subscription survives refresh',
     async () => {
       await c.page.reload();
-      await c.see(H.spaceLeave);
+      await seeSpaceEnd(c, 'leave');
       await presence(c, d.players.length - 1);
     }
   );

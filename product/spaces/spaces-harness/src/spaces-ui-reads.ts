@@ -9,6 +9,8 @@ import {
   bringToFront,
 } from '@product/test-world-harness/observations';
 import { otherDevice } from '@product/test-world-harness/other-device';
+import { readInSpaceSettings, spaceEndOffered } from './space-bar-gestures';
+import { SPACE_WAIT_MS } from './space-ui';
 import { shownSpaceLink, takeSpaceLink } from './take-space-link';
 
 async function frontUi(s: ProductHarness, actorId: string) {
@@ -219,11 +221,11 @@ export function spaceHostOfflineShown(
   return shows(s, actorId, Handles.spaceHostOffline);
 }
 
-export function leaveOffered(
+export async function leaveOffered(
   s: ProductHarness,
   actorId: string
 ): Promise<boolean> {
-  return shows(s, actorId, Handles.spaceLeave);
+  return spaceEndOffered(await frontUi(s, actorId), 'leave', SPACE_WAIT_MS);
 }
 
 export async function joinRetryOffered(
@@ -298,14 +300,10 @@ export async function renameOffered(
   actorId: string
 ): Promise<boolean> {
   const ui = await frontUi(s, actorId);
-  const settings = ui.get(Handles.spaceSettings);
-  if (!(await settings.isVisible())) return false;
-  await settings.tap();
-  const close = ui.get(Handles.spaceMembersClose);
-  await close.expect.visible();
-  const offered = await ui.get(Handles.spaceRename).isVisible();
-  await close.tap();
-  return offered;
+  if (!(await ui.get(Handles.spaceSettings).isVisible())) return false;
+  return readInSpaceSettings(ui, SPACE_WAIT_MS, () =>
+    ui.get(Handles.spaceRename).isVisible()
+  );
 }
 
 export async function localSpaceHostUsername(

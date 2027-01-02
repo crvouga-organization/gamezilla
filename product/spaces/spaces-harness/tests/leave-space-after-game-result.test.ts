@@ -11,11 +11,14 @@ test.each(['already visible', 'arrives at Leave'])(
     let closed = false;
     let prompt = false;
     let left = false;
+    let settings = false;
     const taps: string[] = [];
     const ui = {
       get: (id: string) => ({
         isVisible: async () =>
           (id === 'game-result-close' && result) ||
+          (id === Handles.spaceLeave && settings) ||
+          (id === Handles.spaceLeaveConfirm && prompt) ||
           (id === Handles.spaceMutationDismiss && left),
         tap: async () => {
           if (id === Handles.spaceLeave && !closed) result = true;
@@ -26,13 +29,16 @@ test.each(['already visible', 'arrives at Leave'])(
             result = false;
             closed = true;
           }
+          settings = id === Handles.spaceSettings || (settings && result);
           if (id === Handles.spaceLeave) prompt = true;
           if (id === Handles.spaceLeaveConfirm && prompt) {
             prompt = false;
             left = true;
           }
         },
+        wait: async () => {},
         expect: {
+          visible: async () => {},
           hidden: async () => {
             expect(id === 'game-result-close' ? result : prompt).toBe(false);
           },
@@ -43,7 +49,9 @@ test.each(['already visible', 'arrives at Leave'])(
     await Promise.resolve(leaveSpace.act(s, 'bob'));
     expect(left).toBe(true);
     expect(taps).toEqual([
-      'game-result-close',
+      ...(arrival === 'already visible'
+        ? ['game-result-close', Handles.spaceSettings]
+        : [Handles.spaceSettings, 'game-result-close']),
       Handles.spaceLeave,
       Handles.spaceLeaveConfirm,
       Handles.spaceMutationDismiss,
