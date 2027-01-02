@@ -28,6 +28,7 @@ import type {
   RecordedPlay,
   recordRatedDailyTry,
 } from './recorded-play';
+import type { puzzleAttemptedEvent } from './telemetry';
 
 export type BatchDeps = {
   readonly wholeNumber: (value: unknown) => number | null;
@@ -62,6 +63,7 @@ export type BatchDeps = {
   readonly puzzleOutcomeId: typeof puzzleOutcomeId;
   readonly puzzleRatingEventId: typeof puzzleRatingEventId;
   readonly recordRatedDailyTry: typeof recordRatedDailyTry;
+  readonly puzzleAttemptedEvent: typeof puzzleAttemptedEvent;
 };
 
 type BatchCtx = { readonly tx: MutationDb; readonly env: MutationEnv };
@@ -510,6 +512,20 @@ export async function runBatchedPuzzleRatings(
       deps.recordRatedDailyTry(ctx, entry, play, (moves) =>
         deps.solvesLine(entry, moves, catalogue)
       )
+    );
+  }
+  const absorbedStart = entries.findLast(
+    (entry) => entry.startedAt !== undefined
+  );
+  if (absorbedStart !== undefined) {
+    writes.push(
+      deps.puzzleAttemptedEvent.record(ctx, {
+        id: `${absorbedStart.ownerId}:${absorbedStart.puzzleId}:${absorbedStart.solveIdx}:${deps.interactionKind.started}`,
+        attributes: {
+          'puzzle.id': absorbedStart.puzzleId,
+          'subject.id': ctx.env.actorId,
+        },
+      })
     );
   }
   if (writes.length > 0)

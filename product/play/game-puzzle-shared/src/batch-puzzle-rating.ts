@@ -6,6 +6,7 @@ import type {
   MutationEnv,
   SharedLater,
   SkippableChange,
+  WaitingChange,
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
@@ -114,7 +115,12 @@ export function joinPuzzleRatings(
   const earlier = flattenPuzzleRatingArgs(waiting).map(
     ({ ownerId: _ownerId, ...rest }) => rest
   );
-  if (earlier.length >= MAX_BATCHED_PUZZLE_RATINGS) return null;
+  if (
+    earlier.length >= MAX_BATCHED_PUZZLE_RATINGS ||
+    earlier.some((entry) => entry.puzzleId === next.puzzleId)
+  ) {
+    return null;
+  }
   const joined: RatePuzzleAttemptArgs = { ...next, earlier };
   return JSON.stringify(joined).length <= MAX_JOINED_BATCH_CHARS
     ? joined
@@ -129,6 +135,39 @@ const skippableInteractionSchema = z.object({
   ownerId: z.string().min(1),
   puzzleId: z.string().min(1),
 });
+
+const absorbableStartSchema = z.object({
+  ownerId: z.string().min(1),
+  puzzleId: z.string().min(1),
+  kind: z.literal(PUZZLE_INTERACTION_KIND.started),
+});
+
+function absorbPuzzleStart(
+  earlier: WaitingChange,
+  next: RatePuzzleAttemptArgs
+): RatePuzzleAttemptArgs | null {
+  if (
+    earlier.name !== 'appendPuzzleInteraction' ||
+    next.startedAt !== undefined
+  ) {
+    return null;
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(earlier.args);
+  } catch {
+    return null;
+  }
+  const parsed = absorbableStartSchema.safeParse(raw);
+  if (
+    !parsed.success ||
+    parsed.data.ownerId !== next.ownerId ||
+    parsed.data.puzzleId !== next.puzzleId
+  ) {
+    return null;
+  }
+  return { ...next, startedAt: earlier.createdAt };
+}
 
 function canSkipForPuzzleRating(
   earlier: SkippableChange,
@@ -153,6 +192,7 @@ function canSkipForPuzzleRating(
 
 export const RATE_PUZZLE_SHARED_LATER: SharedLater<RatePuzzleAttemptArgs> = {
   waitsMs: () => STEP_SHARED_WITHIN_MS,
+  absorbs: absorbPuzzleStart,
   takesIn: {
     join: joinPuzzleRatings,
     forget: async () => ({}),

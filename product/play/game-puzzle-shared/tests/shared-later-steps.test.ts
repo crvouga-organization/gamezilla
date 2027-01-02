@@ -58,6 +58,60 @@ test('solo puzzle ratings batch across a visit and skip only unrelated puzzle st
     ...second,
     earlier: [earlier],
   });
+  expect(
+    RATE_PUZZLE_SHARED_LATER.takesIn?.join(
+      first,
+      { ...first, attemptKey: 'a1-repeat' },
+      5_000
+    )
+  ).toBeNull();
+  const absorb = RATE_PUZZLE_SHARED_LATER.absorbs;
+  const startAt = '2027-01-01T00:00:00.000Z';
+  expect(
+    absorb?.(
+      {
+        id: 's1',
+        name: 'appendPuzzleInteraction',
+        args: JSON.stringify({
+          ownerId: 'alice',
+          puzzleId: 'chess/p1',
+          kind: 'started',
+        }),
+        createdAt: startAt,
+      },
+      first
+    )
+  ).toEqual({ ...first, startedAt: startAt });
+  expect(
+    absorb?.(
+      {
+        id: 'm1',
+        name: 'appendPuzzleInteraction',
+        args: JSON.stringify({
+          ownerId: 'alice',
+          puzzleId: 'chess/p1',
+          kind: 'moved',
+        }),
+        createdAt: startAt,
+      },
+      first
+    )
+  ).toBeNull();
+  expect(
+    absorb?.(
+      {
+        id: 's2',
+        name: 'appendPuzzleInteraction',
+        args: JSON.stringify({
+          ownerId: 'alice',
+          puzzleId: 'chess/p2',
+          kind: 'started',
+        }),
+        createdAt: startAt,
+      },
+      first
+    )
+  ).toBeNull();
   const maySkip = RATE_PUZZLE_SHARED_LATER.takesIn?.maySkip;
   const check = (name: string, args: Record<string, unknown>) =>
     maySkip?.({ name, args: JSON.stringify(args) }, first, second);

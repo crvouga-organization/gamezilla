@@ -111,3 +111,17 @@ test('replays at the same instant keep one entry per finished attempt, newest fi
     ['solved', true, undefined],
   ]);
 });
+
+test('a repeat synced without started rows still logs each unrated repeat newest first', () => {
+  const log = derivePuzzleGameLog(
+    [event('p1', at(1))],
+    [
+      { ...row('p1', 'solved', at(1)), activityOrder: 1 },
+      { ...row('p1', 'failed', at(6)), activityOrder: 2 },
+    ]
+  );
+  expect(log.map((entry) => [entry.outcome, entry.rated, entry.at])).toEqual([
+    ['failed', false, at(6)],
+    ['solved', true, at(1)],
+  ]);
+});

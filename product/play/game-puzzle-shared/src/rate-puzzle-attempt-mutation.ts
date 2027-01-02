@@ -39,6 +39,7 @@ import {
 } from './recorded-play';
 import { actionsSolvePuzzle, solverActions } from './solved-line';
 import { lineActions } from './step';
+import { puzzleAttemptedEvent } from './telemetry';
 
 const {
   wholeNumber,
@@ -432,6 +433,15 @@ async function recordOutcome(
       },
       (moves) => solvesLine(args, moves, catalogue)
     ),
+    args.startedAt === undefined
+      ? Promise.resolve()
+      : puzzleAttemptedEvent.record(ctx, {
+          id: `${args.ownerId}:${args.puzzleId}:${args.solveIdx}:${PUZZLE_INTERACTION_KIND.started}`,
+          attributes: {
+            'puzzle.id': args.puzzleId,
+            'subject.id': ctx.env.actorId,
+          },
+        }),
   ]);
   return created;
 }
@@ -488,6 +498,7 @@ const BATCH_DEPS = {
   puzzleOutcomeId,
   puzzleRatingEventId,
   recordRatedDailyTry,
+  puzzleAttemptedEvent,
 };
 
 type SingleWrite = {

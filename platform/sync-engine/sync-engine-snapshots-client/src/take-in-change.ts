@@ -5,7 +5,7 @@ import type {
   ForgottenRows,
   Mutation,
   MutationCtx,
-  SkippableChange,
+  WaitingChange,
 } from '@platform/sync-engine-shared/mutations-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 
@@ -15,8 +15,13 @@ export type OpenChange<A> = {
   readonly id: string;
   readonly args: A;
   readonly atMs: number;
-  readonly skipped?: readonly SkippableChange[];
+  readonly skipped?: readonly WaitingChange[];
   readonly optimisticWrites?: boolean;
+};
+
+export type OpenQueue<A> = {
+  readonly open: OpenChange<A> | null;
+  readonly waiting: readonly WaitingChange[];
 };
 
 type LastChange = {
@@ -47,57 +52,79 @@ async function toOpenChange<A>(
     : null;
 }
 
+function toWaitingChange(row: LastChange): WaitingChange {
+  return {
+    id: row.id,
+    name: row.name,
+    args: row.args,
+    createdAt: row.created_at,
+  };
+}
+
 async function readLatestOpenChange<A>(
   tx: Pick<SqlClient, 'query'>,
   clientId: string,
   mutation: Mutation<A>
-): Promise<OpenChange<A> | null> {
+): Promise<OpenQueue<A>> {
   const [last] = await tx.query(sql<LastChange>`
     SELECT id, name, args, created_at, waits_until FROM sync_engine_mutations
     WHERE client_id = ${clientId} AND deleted_at IS NULL
     ORDER BY seq DESC, id DESC LIMIT 1
   `);
-  if (last?.name !== mutation.name || last.waits_until === null) return null;
-  return toOpenChange(mutation, last);
+  if (last?.name !== mutation.name || last.waits_until === null) {
+    return { open: null, waiting: [] };
+  }
+  return { open: await toOpenChange(mutation, last), waiting: [] };
 }
 
-async function readSkippableOpenChange<A>(
+async function readWaitingOpenQueue<A>(
   tx: Pick<SqlClient, 'query'>,
   clientId: string,
   mutation: Mutation<A>
-): Promise<OpenChange<A> | null> {
+): Promise<OpenQueue<A>> {
   const rows = await tx.query(sql<LastChange>`
     SELECT id, name, args, created_at, waits_until, optimistic_writes
     FROM sync_engine_mutations
     WHERE client_id = ${clientId} AND deleted_at IS NULL
     ORDER BY seq DESC, id DESC LIMIT ${MAX_SKIP_SCAN}
   `);
-  for (let index = 0; index < rows.length; index += 1) {
-    const row = rows[index];
-    if (row === undefined || row.waits_until === null) return null;
-    if (row.name !== mutation.name) continue;
-    const open = await toOpenChange(mutation, row);
-    if (open === null) return null;
-    if (index === 0) return open;
-    return {
-      ...open,
-      skipped: rows.slice(0, index).map(({ name, args }) => ({ name, args })),
-      optimisticWrites: row.optimistic_writes === 1,
-    };
+  const waiting: WaitingChange[] = [];
+  let open: OpenChange<A> | null = null;
+  const wantsOpen = mutation.sharedLater?.takesIn !== undefined;
+  for (const row of rows) {
+    if (row.waits_until === null) break;
+    if (wantsOpen && open === null && row.name === mutation.name) {
+      const parsed = await toOpenChange(mutation, row);
+      if (parsed !== null) {
+        open =
+          waiting.length === 0
+            ? parsed
+            : {
+                ...parsed,
+                skipped: [...waiting],
+                optimisticWrites: row.optimistic_writes === 1,
+              };
+      }
+    }
+    waiting.push(toWaitingChange(row));
   }
-  return null;
+  return { open, waiting };
 }
 
 export async function readOpenChange<A>(
   tx: Pick<SqlClient, 'query'>,
   clientId: string,
   mutation: Mutation<A>
-): Promise<OpenChange<A> | null> {
-  const takesIn = mutation.sharedLater?.takesIn;
-  if (takesIn === undefined) return null;
-  return takesIn.maySkip === undefined
+): Promise<OpenQueue<A>> {
+  const sharedLater = mutation.sharedLater;
+  if (sharedLater === undefined) return { open: null, waiting: [] };
+  const { takesIn, absorbs } = sharedLater;
+  if (takesIn === undefined && absorbs === undefined) {
+    return { open: null, waiting: [] };
+  }
+  return takesIn?.maySkip === undefined && absorbs === undefined
     ? readLatestOpenChange(tx, clientId, mutation)
-    : readSkippableOpenChange(tx, clientId, mutation);
+    : readWaitingOpenQueue(tx, clientId, mutation);
 }
 
 function releaseClaims(
@@ -123,19 +150,25 @@ export type JoinedChange<A> = {
   readonly optimisticWrites?: boolean;
 };
 
+export type SharedLaterResult<A> = {
+  readonly args: A;
+  readonly joined: JoinedChange<A> | null;
+};
+
 type TakesIn<A> = NonNullable<
   NonNullable<Mutation<A>['sharedLater']>['takesIn']
 >;
 
 function canSkipOpen<A>(
   takesIn: TakesIn<A>,
+  skipped: readonly WaitingChange[],
   open: OpenChange<A>,
   next: A
 ): boolean {
-  if (open.skipped === undefined || open.skipped.length === 0) return true;
+  if (skipped.length === 0) return true;
   const { maySkip } = takesIn;
   if (maySkip === undefined) return false;
-  return open.skipped.every((earlier) => maySkip(earlier, open.args, next));
+  return skipped.every((earlier) => maySkip(earlier, open.args, next));
 }
 
 async function relocateOpenChange(
@@ -158,36 +191,82 @@ async function relocateOpenChange(
   ]);
 }
 
+async function absorbWaiting<A>(
+  ctx: MutationCtx,
+  mutation: Mutation<A>,
+  waiting: readonly WaitingChange[],
+  incomingArgs: A
+): Promise<{ readonly args: A; readonly absorbedIds: ReadonlySet<string> }> {
+  const absorbs = mutation.sharedLater?.absorbs;
+  if (absorbs === undefined || waiting.length === 0) {
+    return { args: incomingArgs, absorbedIds: new Set() };
+  }
+  let current = incomingArgs;
+  const absorbedIds = new Set<string>();
+  for (const earlier of waiting) {
+    const next = absorbs(earlier, current);
+    if (next === null) continue;
+    current = next;
+    absorbedIds.add(earlier.id);
+  }
+  if (absorbedIds.size > 0) {
+    const ids = [...absorbedIds].map((id) => sql`${id}`);
+    await Promise.all([
+      ctx.tx.run(sql`
+        DELETE FROM sync_engine_mutations
+        WHERE sync_engine_mutations.id IN (${join(ids)})
+          AND sync_engine_mutations.waits_until IS NOT NULL
+      `),
+      ctx.tx.run(sql`
+        DELETE FROM sync_engine_optimistic_peer_rows
+        WHERE sync_engine_optimistic_peer_rows.mutation_id IN (${join(ids)})
+      `),
+    ]);
+  }
+  return { args: current, absorbedIds };
+}
+
 export async function takeIn<A>(
   ctx: MutationCtx,
   mutation: Mutation<A>,
-  open: OpenChange<A> | null,
+  queue: OpenQueue<A>,
   incoming: { readonly args: A; readonly mutationId?: string }
-): Promise<JoinedChange<A> | null> {
+): Promise<SharedLaterResult<A>> {
+  const { args: absorbedArgs, absorbedIds } = await absorbWaiting(
+    ctx,
+    mutation,
+    queue.waiting,
+    incoming.args
+  );
   const takesIn = mutation.sharedLater?.takesIn;
-  if (takesIn === undefined || open === null) return null;
-  if (!canSkipOpen(takesIn, open, incoming.args)) return null;
+  const { open } = queue;
+  if (takesIn === undefined || open === null) {
+    return { args: absorbedArgs, joined: null };
+  }
+  const skipped = (open.skipped ?? []).filter((row) => !absorbedIds.has(row.id));
+  if (!canSkipOpen(takesIn, skipped, open, absorbedArgs)) {
+    return { args: absorbedArgs, joined: null };
+  }
   const elapsedMs = ctx.env.now().getTime() - open.atMs;
-  const args = takesIn.join(open.args, incoming.args, elapsedMs);
-  if (args === null) return null;
-  const forgotten = await takesIn.forget(ctx, open.args, incoming.args);
+  const args = takesIn.join(open.args, absorbedArgs, elapsedMs);
+  if (args === null) return { args: absorbedArgs, joined: null };
+  const forgotten = await takesIn.forget(ctx, open.args, absorbedArgs);
   await Promise.all(
     releaseClaims(open.id, forgotten).map((release) => ctx.tx.run(release))
   );
-  if (
-    open.skipped !== undefined &&
-    open.skipped.length > 0 &&
-    incoming.mutationId !== undefined
-  ) {
+  if (skipped.length > 0 && incoming.mutationId !== undefined) {
     await relocateOpenChange(ctx, open.id, incoming.mutationId);
     return {
-      id: incoming.mutationId,
       args,
-      replacedId: open.id,
-      optimisticWrites: open.optimisticWrites === true,
+      joined: {
+        id: incoming.mutationId,
+        args,
+        replacedId: open.id,
+        optimisticWrites: open.optimisticWrites === true,
+      },
     };
   }
-  return { id: open.id, args };
+  return { args, joined: { id: open.id, args } };
 }
 
 export type ChangeTiming = {

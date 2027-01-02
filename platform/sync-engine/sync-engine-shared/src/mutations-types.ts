@@ -116,8 +116,17 @@ export type SkippableChange = {
   readonly args: string;
 };
 
+export type WaitingChange = SkippableChange & {
+  readonly id: string;
+  readonly createdAt: string;
+};
+
 type MaySkipChange<A> = {
   bivarianceHack(earlier: SkippableChange, waiting: A, next: A): boolean;
+}['bivarianceHack'];
+
+type AbsorbWaiting<A> = {
+  bivarianceHack(earlier: WaitingChange, next: A): A | null;
 }['bivarianceHack'];
 
 export type SharedLater<A> = {
@@ -127,6 +136,7 @@ export type SharedLater<A> = {
     readonly forget: ForgetJoined<A>;
     readonly maySkip?: MaySkipChange<A>;
   };
+  readonly absorbs?: AbsorbWaiting<A>;
 };
 
 export type ServerMutationAction = {
