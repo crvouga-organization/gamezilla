@@ -6,6 +6,7 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { createDisplaySubscription } from '@platform/solid-context-client/subscription-signal';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import { useStillArriving } from '@platform/ui-semantic-client/semantic-arrival';
 import {
   useLocalSearchParams,
   useRouter,
@@ -38,6 +39,7 @@ import {
 } from './space-routes';
 import { useSpaceSessionUi } from './space-session-ui-context';
 import { DefineBackButton } from './spaces-nav-context';
+import { useStartingLink } from './starting-link';
 import { createPlayLock, PlayLockContext } from './use-game-screen';
 import {
   type StoredBrowse,
@@ -374,6 +376,19 @@ function useArenaSelection(chooseGame: (game: SelectedGameId) => void) {
   return { chooseMode, takeArena };
 }
 
+/** From the open space to the linked game's own menu, which takes over there. */
+function useLinkedGameOnItsWay(args: {
+  readonly games: readonly GameClientDefinition[];
+  readonly allowed: () => boolean;
+  readonly shown: () => string | undefined;
+}): void {
+  const link = useStartingLink(args.allowed);
+  useStillArriving(() => {
+    const game = link()?.game;
+    return args.shown() !== game && args.games.some((each) => each.id === game);
+  }, true);
+}
+
 /** Lets the people in a space choose the game they will play together. */
 export function GamesMainMenu(props: {
   readonly browse: StoredBrowse;
@@ -394,6 +409,11 @@ export function GamesMainMenu(props: {
   const { chooseMode, takeArena } = useArenaSelection(chooseGame);
   const showingHome = () => selectedMenu() === null && !early.openingGame();
   useDoorbellWhenCompanyAwaited(showingHome);
+  useLinkedGameOnItsWay({
+    games,
+    allowed: canSelectGame,
+    shown: () => selectedMenu()?.id,
+  });
   return (
     <PlayLockContext value={lock}>
       <SpaceHomeDeck

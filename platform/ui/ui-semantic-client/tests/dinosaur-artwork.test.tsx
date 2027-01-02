@@ -1,10 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
+import type { DisplayLoader } from '@platform/dinosaur-pet-client/renderer';
 import {
   DinosaurDesigner,
+  DinosaurFace,
   DinosaurIllustration,
   type DinosaurParts,
   type Features,
   type Performance,
+  PetSettings,
 } from '@platform/dinosaur-pet-client/solid';
 import { cleanup, fireEvent, render } from '@solidjs/testing-library';
 import { createSignal, flush, untrack } from 'solid-js';
@@ -148,4 +151,54 @@ test('the standalone designer edits a look without app providers or a graphics c
   expect(untrack(current).style).toBe('soft');
   expect(untrack(current).features).toBeUndefined();
   expect(ui.getByRole('button', { name: /Pet Rowan, Soft/ })).toBeDefined();
+});
+
+function thumbnail(loadDisplay: DisplayLoader) {
+  const view = render(() => (
+    <PetSettings value={{ loadDisplay }}>
+      <DinosaurFace look={look} />
+    </PetSettings>
+  ));
+  flush();
+  const root = view.container.querySelector('[data-dinosaur-root]');
+  return {
+    arriving: () => root?.getAttribute('data-arriving') ?? null,
+    renderer: () => root?.getAttribute('data-renderer'),
+  };
+}
+
+test('a face without a graphics context shows its drawing at once', () => {
+  const face = thumbnail(() => new Promise(() => undefined));
+  expect(face.arriving()).toBeNull();
+  expect(face.renderer()).toBe('static');
+});
+
+test('the drawing waits while the 3D face is on its way, and stays if that fails', async () => {
+  const observer = Object.getOwnPropertyDescriptor(
+    globalThis,
+    'IntersectionObserver'
+  );
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    configurable: true,
+    value: undefined,
+  });
+  Object.defineProperty(globalThis, 'WebGL2RenderingContext', {
+    configurable: true,
+    value: class {},
+  });
+  try {
+    const face = thumbnail(() => Promise.reject(new Error('offline')));
+    expect(face.arriving()).toBe('drawing');
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    flush();
+    expect(face.arriving()).toBeNull();
+    expect(face.renderer()).toBe('static');
+  } finally {
+    Reflect.deleteProperty(globalThis, 'WebGL2RenderingContext');
+    if (observer)
+      Object.defineProperty(globalThis, 'IntersectionObserver', observer);
+    else Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+  }
 });
