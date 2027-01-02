@@ -1,0 +1,27 @@
+{
+  "name": "@platform/generated-imports-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./await-generated": "./src/await-generated.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/async-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/fs-server": "workspace:*",
+    "vite": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

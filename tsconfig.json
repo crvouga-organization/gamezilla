@@ -123,6 +123,9 @@
         "./platform/spec-languages/formal-tools-server/src/*"
       ],
       "@platform/fs-server/*": ["./platform/system/fs-server/src/*"],
+      "@platform/generated-imports-server/*": [
+        "./platform/build/generated-imports-server/src/*"
+      ],
       "@platform/gherkin-server/*": [
         "./platform/spec-languages/gherkin-server/src/*"
       ],

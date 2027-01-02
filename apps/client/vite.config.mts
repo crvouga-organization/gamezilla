@@ -9,11 +9,11 @@ import {
   workspaceOwner,
   workspaceTier,
 } from '@platform/fs-server/workspaces';
+import { awaitGenerated } from '@platform/generated-imports-server/await-generated';
 import {
   sqliteTransactionProgram,
   sqliteWebAssets,
 } from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
-import { awaitGenerated } from '@platform/vite-exports-server/await-generated';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import {
   CLIENT_BOOT_ENTRIES,

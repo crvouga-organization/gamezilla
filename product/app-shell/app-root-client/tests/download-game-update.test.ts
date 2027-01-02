@@ -31,10 +31,15 @@ function browser(served: string) {
   const ledger = new Map([['/running', 'offline-play-' + OLD]]);
   const pages = new Map([['offline-play-' + OLD, OLD]]);
   const state = { served, updates: 0 };
-  const registration = {
+  const registration: {
+    active: { scriptURL: string };
+    installing: null;
+    waiting: EventTarget | null;
+    update: () => Promise<void>;
+  } = {
     active: { scriptURL: 'https://app.example/offline-play.js' },
     installing: null,
-    waiting: null as EventTarget | null,
+    waiting: null,
     update: async () => {
       state.updates += 1;
       if (pages.has('offline-play-' + state.served)) return;
@@ -67,7 +72,7 @@ function browser(served: string) {
   return state;
 }
 
-const download = () => downloadGameUpdate(NEW, AbortSignal.timeout(1_000));
+const download = () => downloadGameUpdate(NEW, new AbortController().signal);
 
 // regression: old-files-after-a-release-held-updates-back
 test('a server that still hands out the old worker has not delivered the release', async () => {

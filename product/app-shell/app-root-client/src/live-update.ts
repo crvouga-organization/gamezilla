@@ -11,7 +11,6 @@ const UNTOUCHED_MS = 5 * 60_000;
 const UNTOUCHED_UNSEEN_MS = 60_000;
 const ABANDONED_MS = 30 * 60_000;
 
-/** `early`: the servers still answer with the release before this one. */
 export type RestartOutcome = 'restarting' | 'interrupted' | 'early';
 
 export type StagedUpdate = {

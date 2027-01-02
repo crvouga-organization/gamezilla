@@ -120,6 +120,7 @@
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/device-capacitor-client": "workspace:*",
+        "@platform/generated-imports-server": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/polyfill-shared": "workspace:*",
         "@platform/ui-recovery-client": "workspace:*",
@@ -284,6 +285,7 @@
         "@platform/conformance-server": "workspace:*",
         "@platform/conformance-shared": "workspace:*",
         "@platform/db-indexes-harness": "workspace:*",
+        "@platform/generated-imports-server": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/kv-shared": "workspace:*",
         "@platform/layout-stability-shared": "workspace:*",
@@ -422,6 +424,21 @@
       "version": "0.0.0",
       "devDependencies": {
         "@platform/fs-server": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/build/generated-imports-server": {
+      "name": "@platform/generated-imports-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/async-shared": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
+        "@platform/fs-server": "workspace:*",
+        "vite": "catalog:",
+      },
+      "devDependencies": {
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -4806,6 +4823,7 @@
         "@platform/async-shared": "workspace:*",
         "@platform/cache-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/db-schema-postgres-shared": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/kv-postgres-shared": "workspace:*",
         "@platform/logger-shared": "workspace:*",
@@ -4849,7 +4867,6 @@
       "devDependencies": {
         "@opentelemetry/sdk-metrics": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
-        "@platform/db-schema-postgres-shared": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
         "@platform/message-shared": "workspace:*",
@@ -12191,6 +12208,8 @@
     "@platform/formal-tools-server": ["@platform/formal-tools-server@workspace:platform/spec-languages/formal-tools-server"],
 
     "@platform/fs-server": ["@platform/fs-server@workspace:platform/system/fs-server"],
+
+    "@platform/generated-imports-server": ["@platform/generated-imports-server@workspace:platform/build/generated-imports-server"],
 
     "@platform/gherkin-server": ["@platform/gherkin-server@workspace:platform/spec-languages/gherkin-server"],
 

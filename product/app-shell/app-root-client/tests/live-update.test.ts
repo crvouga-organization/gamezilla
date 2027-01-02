@@ -266,7 +266,6 @@ test('an offline app neither checks nor restarts until the network returns', asy
   expect(state.restarts).toEqual(['next']);
 });
 
-// regression: old-files-after-a-release-held-updates-back
 test('a release still spreading over the servers is asked for again within seconds', async () => {
   const { state, wait, device } = openApp();
   device.setForeground(false);

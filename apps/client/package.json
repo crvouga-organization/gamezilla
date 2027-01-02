@@ -39,6 +39,7 @@
     "@platform/clock-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/device-capacitor-client": "workspace:*",
+    "@platform/generated-imports-server": "workspace:*",
     "@platform/http-client-shared": "workspace:*",
     "@platform/polyfill-shared": "workspace:*",
     "@platform/ui-recovery-client": "workspace:*",

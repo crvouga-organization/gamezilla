@@ -35,7 +35,7 @@ keeps them equal to `mise.toml`. [The release setup](../.github/actions/release-
 generates only what the builds read, reuses unchanged artwork, translations and
 styles, and saves caches after the handoff. A lost cache is slower, never wrong.
 Packages install while those files arrive, and translations are written beside
-the build: [only the import that reads them waits](../platform/build/vite-exports-server/src/await-generated.ts).
+the build: [only the import that reads them waits](../platform/build/generated-imports-server/src/await-generated.ts).
 
 Each native change starts a new line of phone updates. Apps installed before it
 keep updating only while

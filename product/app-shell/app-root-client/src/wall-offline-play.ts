@@ -180,17 +180,12 @@ async function isReleaseHeld(client: string): Promise<boolean> {
     const cacheName = await (await ledger?.match(role))?.text();
     if (cacheName === undefined) continue;
     const page = await storage?.match('/', { cacheName, ignoreVary: true });
-    if (page && parsePublishedPage(await page.text())?.client === client)
-      return true;
+    const html = await page?.text();
+    if (html && parsePublishedPage(html)?.client === client) return true;
   }
   return false;
 }
 
-/**
- * Says whether this browser now holds the release named `client`. For some
- * seconds after a release the servers still hand out the worker of the one
- * before it, so finding nothing to download does not mean it arrived.
- */
 export async function downloadGameUpdate(
   client: string,
   signal: AbortSignal
