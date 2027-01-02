@@ -7,8 +7,6 @@ inputs:
 runs:
   using: composite
   steps:
-    # Restore only: actions/cache saves on success alone, so a suite with one failing task never kept the
-    # hundreds it passed. verification-outputs saves them whether or not the task graph passed.
     - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .turbo/cache
