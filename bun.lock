@@ -5219,6 +5219,7 @@
         "@lingui/conf": "catalog:",
         "@platform/fs-server": "workspace:*",
         "@platform/tailwind-shared": "workspace:*",
+        "@platform/ui-recovery-client": "workspace:*",
         "@platform/ui-shared": "workspace:*",
         "@platform/vite-exports-server": "workspace:*",
         "vite": "catalog:",

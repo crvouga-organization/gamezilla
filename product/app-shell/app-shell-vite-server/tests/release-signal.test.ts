@@ -3,6 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { heldScreenScript } from '@platform/ui-recovery-client/held-screen';
 import {
   clientBuild,
   releaseSignal,
@@ -50,9 +51,11 @@ test('the page and the published file name the same release', async () => {
     });
     const published = await Bun.file(join(root, 'dist/release.json')).json();
     expect(published).toMatchObject({ sequence: 42, commit: FIRST });
-    expect(await Bun.file(join(root, 'dist/index.html')).text()).toContain(
+    const page = await Bun.file(join(root, 'dist/index.html')).text();
+    expect(page).toContain(
       `<meta name="client-build" content="${published.client}.42">`
     );
+    expect(page).toContain(`<script>${heldScreenScript()}</script>`);
   } finally {
     removeTree(root, { whenLocked: 'leave' });
   }

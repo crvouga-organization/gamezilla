@@ -2,6 +2,10 @@
 
 import { tabStorageArea } from '@platform/browser-client/web-storage-area';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import {
+  canHoldScreen,
+  restartBehindHeldScreen,
+} from '@platform/ui-recovery-client/held-screen';
 import { reloadApp } from '@product/app-root-shared/reload-app';
 import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { isAppBroken } from './app-broken';
@@ -40,6 +44,16 @@ type WebRestart = {
   readonly limit: ReturnType<typeof createRestartLimit>;
 };
 
+function holdAndRestart(): boolean {
+  return restartBehindHeldScreen({
+    window,
+    document,
+    location,
+    onSwap: (run) => addEventListener('pageswap', run, { once: true }),
+    storage: tabStorageArea,
+  });
+}
+
 function webUpdate(restart: WebRestart): StagedUpdate {
   const { id, running, isDownloaded, tabs, limit } = restart;
   return {
@@ -49,17 +63,19 @@ function webUpdate(restart: WebRestart): StagedUpdate {
       const published = await readPublishedBuild(location.origin);
       if (published === undefined || published.client === running)
         throw new Error('The published page is not a new release');
+      let canHold = false;
       if (isDownloaded) {
         const prepared = await prepareGameUpdate(
           AbortSignal.timeout(ACTIVATE_TIMEOUT_MS)
         );
+        canHold = prepared !== null && limit.isFirst(id);
         if (prepared === false && !(await isNextReleaseOpenable()))
           throw new Error('The release did not start');
       }
       if (!mayRestart()) return 'interrupted';
       limit.record(id);
       keptScroll.keep();
-      reloadApp();
+      if (!canHold || !holdAndRestart()) reloadApp();
       return 'restarting';
     },
   };
@@ -122,6 +138,7 @@ export function keepWebAppCurrent(
     lifecycle,
     moment: appQuietMoment(page, window),
     worksInBackground: true,
+    restartsUnseen: canHoldScreen(window),
     onPlaying: tabs.report,
     find: createWebUpdateFinder(running, tabs, limit),
   });

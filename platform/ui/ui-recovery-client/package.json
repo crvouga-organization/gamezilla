@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./held-screen": "./src/held-screen.ts",
     "./opening": "./src/opening.ts",
     "./recovery": "./src/recovery.ts",
     "./wall-arriving-files": "./src/wall-arriving-files.ts"

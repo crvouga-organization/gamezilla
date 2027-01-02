@@ -34,15 +34,23 @@ ones. [Installed apps](../product/app-shell/app-root-client/src/wall-mobile-live
 read the same file, ask the native updater only when it names another commit
 and come back to the screen people were on.
 
-A restart blanks the screen for about half a second, so
-[the restart rule](../product/app-shell/app-root-client/src/live-update.ts) is
-that nobody is there to see it:
+A restart takes about a second. Chrome, Edge and Safari
+[keep the old screen up](../platform/ui/ui-recovery-client/src/held-screen.ts)
+until the new release shows at least 90% of its text and all its pictures, then
+swap them, so nothing moves. The old screen stays five seconds at most. A tap on
+it reaches the same place in the new release, and a tap, key or scroll ends the
+wait once half the text is there. Firefox, installed apps and a second try at
+the same release restart plainly and blank the screen for about half a second.
+[The restart rule](../product/app-shell/app-root-client/src/live-update.ts) still
+waits for a moment when nobody is busy:
 
 | Situation | Restart |
 | --- | --- |
-| App hidden for ten seconds on Spaces, Search, Notifications, Profile or More | Yes |
-| The same screens on show but untouched for five minutes | Yes |
-| Any game, match, search for a match, open dialog, focused field, full screen or sound | No, until untouched for thirty minutes |
+| App hidden for five seconds on Spaces, Search, Notifications, Profile, More or a More page without a form | Yes |
+| The same screens on show but untouched for one minute, or five where the restart can be seen | Yes |
+| Back after a minute or more away, before the first touch and within ten seconds, where the restart cannot be seen | Yes |
+| Any game, match, search for a match, open dialog, focused field, full screen or sound | No, until untouched or hidden for thirty minutes |
+| An empty field left focused for a minute, or in a hidden app | Does not count as busy |
 | A match in another tab | No |
 | Unsent words, unsaved changes or temporary storage | Never |
 | The app has crashed | At once |
@@ -58,6 +66,10 @@ A rollback reaches open web pages after three readings of the older release.
 A page restarts only once the published page really is another release. A
 release that does not arrive is retried after one minute, then at doubling
 intervals up to an hour.
+
+Check a held restart in plain Chrome. Under the flags Playwright launches with,
+the browser never shows the next page's first frame and gives up after four
+seconds, which looks like a perfect restart on film.
 
 ### Promotion gets ready during the build
 

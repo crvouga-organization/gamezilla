@@ -20,7 +20,7 @@ async function settled() {
   for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
 }
 
-function openApp(worksInBackground = true) {
+function openApp(worksInBackground = true, restartsUnseen = false) {
   const time = createHarnessClock();
   const device = createControllableLifecycle();
   const restarts: string[] = [];
@@ -50,6 +50,7 @@ function openApp(worksInBackground = true) {
       isBroken: () => state.crashed,
     },
     worksInBackground,
+    restartsUnseen,
     onPlaying: (playing) => {
       state.playing = playing;
     },
@@ -98,13 +99,13 @@ test('a glance at another page never costs the one left open', async () => {
   state.release.id = 'next';
   await wait(15, true);
   device.setForeground(false);
-  await wait(9);
+  await wait(4);
   expect(state.restarts).toEqual([]);
   device.setForeground(true);
   await wait(15, true);
   expect(state.restarts).toEqual([]);
   device.setForeground(false);
-  await wait(10);
+  await wait(5);
   expect(state.restarts).toEqual(['next']);
 });
 
@@ -117,6 +118,55 @@ test('a page in sight restarts only once nobody has touched it for five minutes'
   expect(state.restarts).toEqual([]);
   await wait(1);
   expect(state.restarts).toEqual(['next']);
+});
+
+test('a restart nobody can see needs one untouched minute', async () => {
+  const { state, wait } = openApp(true, true);
+  state.release.id = 'next';
+  await wait(2 * MINUTES, true);
+  await wait(MINUTES - 1);
+  expect(state.restarts).toEqual([]);
+  await wait(1);
+  expect(state.restarts).toEqual(['next']);
+});
+
+async function sleepThrough(
+  minutes: number,
+  restartsUnseen = true,
+  busy = false
+) {
+  const app = openApp(true, restartsUnseen);
+  await settled();
+  app.state.busy = busy;
+  app.device.setForeground(false);
+  app.state.now += minutes * 60_000;
+  app.state.release.id = 'next';
+  app.device.setForeground(true);
+  return app;
+}
+
+test('a page the browser froze restarts on return, before anyone touches it', async () => {
+  const back = await sleepThrough(10);
+  await back.wait(1);
+  expect(back.state.restarts).toEqual(['next']);
+  const match = await sleepThrough(31, true, true);
+  await match.wait(1);
+  expect(match.state.restarts).toEqual(['next']);
+});
+
+test('a return is left alone once touched, when short, in a match or if the restart would show', async () => {
+  for (const app of [
+    await sleepThrough(0.5),
+    await sleepThrough(10, false),
+    await sleepThrough(29, true, true),
+  ]) {
+    await app.wait(20);
+    expect(app.state.restarts).toEqual([]);
+  }
+  const touched = await sleepThrough(10);
+  touched.state.lastTouch = touched.state.now + 1;
+  await touched.wait(20);
+  expect(touched.state.restarts).toEqual([]);
 });
 
 test('a match is left alone in sight and out of sight, until it is abandoned', async () => {
@@ -247,9 +297,9 @@ test('unsent words hold a restart for as long as they are there', () => {
     isBroken: () => broken,
   });
   for (const away of [undefined, 24 * 3_600_000]) {
-    expect(canRestart(moment(false), away)).toBe(true);
-    expect(canRestart(moment(true), away)).toBe(false);
-    expect(canRestart(moment(true, true), away)).toBe(false);
+    expect(canRestart(moment(false), away, false)).toBe(true);
+    expect(canRestart(moment(true), away, true)).toBe(false);
+    expect(canRestart(moment(true, true), away, true)).toBe(false);
   }
   expect(isPlaying(moment(false))).toBe(false);
 });
@@ -318,5 +368,7 @@ test('a release that never arrives cannot make the app restart in a loop', () =>
     restarts += 1;
   }
   expect(restarts).toBe(6);
+  expect(limit.isFirst('next')).toBe(false);
+  expect(limit.isFirst('another')).toBe(true);
   expect(limit.allows('another')).toBe(true);
 });

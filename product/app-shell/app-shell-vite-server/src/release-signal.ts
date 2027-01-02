@@ -1,3 +1,4 @@
+import { heldScreenScript } from '@platform/ui-recovery-client/held-screen';
 import { artifactDigest } from '@product/app-shell-vite-server/artifact-protection';
 import type { Plugin } from 'vite';
 
@@ -50,7 +51,8 @@ export function releaseSignal(
         if (!page.includes('</head>')) throw new Error('Missing document head');
         html.source = page.replace(
           '</head>',
-          `<meta name="${CLIENT_BUILD_META}" content="${client}.${String(sequence)}"></head>`
+          () =>
+            `<meta name="${CLIENT_BUILD_META}" content="${client}.${String(sequence)}"><script>${heldScreenScript()}</script></head>`
         );
         this.emitFile({
           type: 'asset',

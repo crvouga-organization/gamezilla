@@ -27,6 +27,7 @@ export function createRestartLimit(
       );
       return now() - at >= wait;
     },
+    isFirst: (id: string): boolean => read(id).count === 0,
     record: (id: string): void => {
       storage.set(key, [id, read(id).count + 1, now()].join(' '));
     },
