@@ -17,6 +17,14 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Start installing while the generation artifacts arrive
+      shell: bash
+      run: |
+        {
+          bun install --frozen-lockfile --ignore-scripts \
+            && echo ok > "$RUNNER_TEMP/install.done" || echo failed > "$RUNNER_TEMP/install.done"
+        } > "$RUNNER_TEMP/install.log" 2>&1 &
+
     - name: Restore generation artifacts
       id: generation
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -28,7 +36,13 @@ runs:
 
     - name: Install frozen workspace dependencies
       shell: bash
-      run: bun install --frozen-lockfile --ignore-scripts
+      run: |
+        for _ in $(seq 6000); do
+          [[ -f "$RUNNER_TEMP/install.done" ]] && break
+          sleep 0.05
+        done
+        cat "$RUNNER_TEMP/install.log"
+        [[ "$(cat "$RUNNER_TEMP/install.done")" == ok ]]
 
     - name: Inject public build identity
       shell: bash
@@ -47,15 +61,20 @@ runs:
       run: |  # zizmor: ignore[github-env]
         set -euo pipefail
         bun run --cwd product/developer-tools/release-gate-harness configure:identity
-        bun run task:i18n:compile &
-        messages=$!
+        outcome="$RUNNER_TEMP/messages.outcome"
+        {
+          bun run task:i18n:compile > "$RUNNER_TEMP/messages.log" 2>&1 \
+            && echo ok > "$outcome.part" \
+            || { echo failed; tail -n 40 "$RUNNER_TEMP/messages.log"; } > "$outcome.part"
+          mv "$outcome.part" "$outcome"
+        } > /dev/null 2>&1 &
         bunx turbo run --only --framework-inference=false \
           '//#task:tokens:generate' \
           '@platform/object-store-s3-server#generate:browser' \
           '@product/release-gate-harness#generate:brand-artifacts'
-        wait "$messages"
         {
           echo "PRODUCT_IDENTITY_PREPARED=configured"
+          echo "MESSAGES_OUTCOME=$outcome"
           echo "LINGUI_MACRO_CACHE_DIR=$MACRO_CACHE"
           echo "TURBO_TEAM=$(bun -p 'require("./turbo.json").remoteCache.teamSlug')"
           echo "TURBO_API=$(bun -p 'require("./turbo.json").remoteCache.apiUrl')"

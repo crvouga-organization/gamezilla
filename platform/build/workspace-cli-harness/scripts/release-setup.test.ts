@@ -37,6 +37,17 @@ function indexOf(
   return index;
 }
 
+const mobileSteps = stepsIn(
+  requireRecord(
+    requireRecord(
+      yaml('.github/workflows/deploy-mobile-ota.yml')['jobs'],
+      'mobile jobs'
+    )['mobile-ota'],
+    'mobile-ota'
+  ),
+  'mobile-ota'
+);
+
 const named = (name: string) => (step: WorkflowStep) => step.name === name;
 const SOURCE = named('Restore the source already fetched today');
 const HANDOFF = named('Hand the uploaded version to promotion');
@@ -76,6 +87,26 @@ test('the code still comes from the official checkout, over the source of an ear
   });
 });
 
+test('mobile updates get their code and tools the same quick way', () => {
+  const start = (steps: readonly WorkflowStep[]) =>
+    steps.slice(
+      0,
+      1 +
+        indexOf(
+          steps,
+          (step) => step.uses === './.github/actions/release-setup'
+        )
+    );
+  expect(start(mobileSteps)).toEqual(start(buildSteps));
+});
+
+test('no step waits for work left running beside the build', () => {
+  const generate = present(setupSteps.at(-1)?.run, 'generation');
+  expect(generate).toContain('} > /dev/null 2>&1 &');
+  const install = present(setupSteps[0]?.run, 'install');
+  expect(install).toContain('> "$RUNNER_TEMP/install.log" 2>&1 &');
+});
+
 test('saving caches never holds a release back', () => {
   const handoff = indexOf(buildSteps, HANDOFF);
   const saves = buildSteps.flatMap((step, index) =>
@@ -104,7 +135,11 @@ test('messages and artwork are generated from the configured identity, without a
     '#generate:brand-artifacts',
   ])
     expect(generate.indexOf(later), later).toBeGreaterThan(identity);
-  expect(generate).toContain('wait "$messages"');
+  expect(generate).toContain('echo "MESSAGES_OUTCOME=$outcome"');
+  for (const app of ['stack', 'client'])
+    expect(
+      readFileSync(join(ROOT, `apps/${app}/vite.config.mts`), 'utf8')
+    ).toContain("process.env['MESSAGES_OUTCOME']");
   const source = readFileSync(
     join(ROOT, '.github/actions/release-setup/action.yml'),
     'utf8'

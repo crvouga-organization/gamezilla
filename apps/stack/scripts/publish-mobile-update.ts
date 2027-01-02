@@ -20,10 +20,21 @@ import {
 
 const version = installedLane();
 
+/**
+ * Installed apps that still run today's web code. Each native change starts a
+ * new lane, and every lane left out here stops getting updates, so add the one
+ * it replaces unless the web code now needs the new native code.
+ */
 export function previousLanes(runtime: string): readonly string[] {
   return runtime ===
-    '1.0.0-480616ea72c72bce3027fcb7600f0ea5da89fb0b1bd7e576f7fbcc046f442bb5'
+    '1.0.0-8eae439568b3dd9085aaafe4f2dc58963108374a78c4d0a16d91fbcc60d1d77a'
     ? [
+        '1.0.0-22c326352023e4d94af8e6bc5e626a71ef1e818f201e2f0f2f624615c14b52e6',
+        '1.0.0-ebff345a7d647bdace02aa2a716fe47d19b8813527c37775a57bc216d2d16725',
+        '1.0.0-0a79ccc9a9c731de19e6125d04ef2c766d075be6d7a5fd90aa28590664661b9f',
+        '1.0.0-480616ea72c72bce3027fcb7600f0ea5da89fb0b1bd7e576f7fbcc046f442bb5',
+        '1.0.0-9f33da3e442f1c19ad1272c66743eb2db36b2d2ae961d43f3433655ed6c3dca5',
+        '1.0.0-377758c1cd7eb3176f282061e8437ddecea856bcb0734fd8fbc6ece0b9330534',
         '1.0.0-29545ba8add7aeae9f3ab419cffe446b09de7a076a035d5a6ab39f7f1b15c146',
         '1.0.0-4c4c280a29faaca41d19e2562ad29552f529ce95ac40fe47e12b604d223d7a29',
         '1.0.0-2d5e9049aaeb4507b50545b2f8af7e7ab51f107d66edcc23f1d3df93c08c481b',

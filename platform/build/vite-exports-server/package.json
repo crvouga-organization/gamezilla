@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./await-generated": "./src/await-generated.ts",
     "./workspace": "./src/workspace.ts",
     "./depth-first": "./src/depth-first.ts",
     "./printed-page-styles": "./src/printed-page-styles.ts",

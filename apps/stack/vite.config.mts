@@ -15,6 +15,7 @@ import {
   sqliteTransactionProgram,
   sqliteWebAssets,
 } from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
+import { awaitGenerated } from '@platform/vite-exports-server/await-generated';
 import { steadyChunkNames } from '@platform/vite-exports-server/steady-chunk-names';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import {
@@ -186,6 +187,7 @@ const WEB_STAGES = {
 
 function devPlugins(): PluginOption[] {
   return [
+    awaitGenerated(/\/locales\/en\/messages$/, process.env['MESSAGES_OUTCOME']),
     compactDesignTokens(),
     compactSql(),
     openingAssets(),

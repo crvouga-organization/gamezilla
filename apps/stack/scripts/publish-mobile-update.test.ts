@@ -258,10 +258,29 @@ test('one archive advances Android and TestFlight before the reconciled feed, ev
 });
 
 test('the catch-up release only updates reviewed compatible installations', () => {
-  const compatible =
-    '1.0.0-480616ea72c72bce3027fcb7600f0ea5da89fb0b1bd7e576f7fbcc046f442bb5';
-  expect(previousLanes(compatible)).toHaveLength(8);
   expect(previousLanes('1.0.0-' + 'f'.repeat(64))).toEqual([]);
+});
+
+// regression: native-change-stopped-updates-of-installed-apps
+test('a native change cannot quietly stop the updates of apps already installed', () => {
+  const earlier = previousLanes(installedLane());
+  expect(
+    earlier,
+    'The native code changed: review previousLanes in publish-mobile-update.ts'
+  ).not.toEqual([]);
+  expect(new Set(earlier).size).toBe(earlier.length);
+  for (const today of [undefined, 'ios', 'android'] as const)
+    expect(earlier).not.toContain(installedLane(today));
+  for (const before of [
+    '480616ea',
+    '9f33da3e',
+    '377758c1',
+    'ebff345a',
+    '0a79ccc9',
+  ])
+    expect(earlier.some((lane) => lane.startsWith('1.0.0-' + before))).toBe(
+      true
+    );
 });
 
 test('launcher paint cannot strand installed clients, while Android runtime edits still isolate them', () => {

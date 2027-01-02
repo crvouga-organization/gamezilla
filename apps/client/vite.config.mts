@@ -13,6 +13,7 @@ import {
   sqliteTransactionProgram,
   sqliteWebAssets,
 } from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
+import { awaitGenerated } from '@platform/vite-exports-server/await-generated';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import {
   CLIENT_BOOT_ENTRIES,
@@ -82,6 +83,7 @@ function productPlugins(
 ): PluginOption[] {
   const bootEntries = installed ? mobileBootEntries : CLIENT_BOOT_ENTRIES;
   const plugins: PluginOption[] = [
+    awaitGenerated(/\/locales\/en\/messages$/, process.env['MESSAGES_OUTCOME']),
     compactDesignTokens(),
     openingAssets(),
     ...designSystem.plugins,
