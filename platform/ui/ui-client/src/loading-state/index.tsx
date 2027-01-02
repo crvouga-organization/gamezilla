@@ -1,6 +1,7 @@
 // @io-wall-ok build
 import { hotAssert } from '@platform/assert-shared/hot-asserts';
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import {
   LOADING_CAPTION_MS,
   LOADING_REVEAL_MS,
@@ -16,6 +17,7 @@ import {
 } from '../spinner-context/index';
 import type { StateBlockVariant } from '../state-block/index';
 import { StateBlock } from '../state-block/index';
+import { useArrivalHold } from '../steady-arrival/arrival-scope';
 import { SwapText } from '../text/index';
 
 const MAX_DEPTH = 128;
@@ -136,6 +138,8 @@ export function LoadingState(props: LoadingStateProps): JSX.Element {
   const caption = () => props.caption ?? (quiet ? t`Loading…` : undefined);
   const wait = useContinuousWait();
   const fills = () => (props.variant ?? 'fill') === 'fill';
+  const active = useScreenActive();
+  useArrivalHold(() => fills() && active());
   let content: HTMLDivElement | undefined;
   onSettled(() => {
     const block = content?.parentElement?.parentElement;

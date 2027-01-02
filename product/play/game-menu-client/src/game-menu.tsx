@@ -2,6 +2,7 @@ import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
+import { useStillArriving } from '@platform/ui-semantic-client/semantic-arrival';
 import {
   useLocalSearchParams,
   useNavigationState,
@@ -451,6 +452,12 @@ function useGameMenuNavigation(game: () => GameClient) {
     startsOnceShown,
     navigation,
   });
+  useStillArriving(
+    () =>
+      quickStart.wants('computer') ||
+      quickStart.wants('puzzle') ||
+      quickStart.wants('person')
+  );
   useOpenLinkedPuzzlePackDaily(game, navigation);
   const { opening, openAfterShowing } = useOpeningChoice(navigation.screen);
   const presets = useSetupPresets({
