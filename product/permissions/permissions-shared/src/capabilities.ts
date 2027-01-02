@@ -28,6 +28,7 @@ export const CAPABILITY_KEYS = {
   'see the subscription offer': PERMISSION.billingView,
   subscribe: PERMISSION.billingSubscribe,
   'use the billing portal': PERMISSION.billingManage,
+  'use the test payment provider': PERMISSION.billingUseTestProvider,
   'wait for a match': PERMISSION.matchmakingUse,
   'see their matchmaking wait': PERMISSION.matchmakingView,
   'stop waiting for a match': PERMISSION.matchmakingStop,

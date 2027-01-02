@@ -6,6 +6,7 @@ import { removeTree } from '@platform/fs-server/remove-tree';
 import { stubFileName, stubSource } from '@platform/gherkin-shared/extract';
 import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/check';
 import { slashPath } from '@platform/os-shared/slash-path';
+import { liveJourneyVideosDir } from '../src/live-journey-video';
 import type { Environment } from './health-hosts';
 import { hostSkips } from './health-hosts';
 import {
@@ -21,6 +22,12 @@ export function freshDirs(dirs: RunDirs): void {
     removeTree(dir);
     mkdirSync(dir, { recursive: true });
   }
+}
+
+export function resetLiveJourneyVideosDir(): void {
+  const videosDir = liveJourneyVideosDir();
+  removeTree(videosDir);
+  mkdirSync(videosDir, { recursive: true });
 }
 
 export function writeFeatureStubs(

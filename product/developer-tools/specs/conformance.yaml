@@ -65,6 +65,7 @@ product:
     - { id: see the subscription offer, context: billing, decided by: access }
     - { id: subscribe, context: billing, decided by: access }
     - { id: use the billing portal, context: billing, decided by: access }
+    - { id: use the test payment provider, context: billing, decided by: test-billing-provider-access }
     - { id: submit a bug report, context: feedback, decided by: daily-bug-report-limit }
     - { id: wait for a match, context: matchmaking, decided by: access }
     - { id: see their matchmaking wait, context: matchmaking, decided by: access }

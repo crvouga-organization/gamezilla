@@ -28,6 +28,7 @@ export type ApiWorkerEnv = {
   API_URL?: string;
   DATABASE_URL?: string;
   BILLING_PROVIDER?: string;
+  BILLING_TEST_PROVIDER?: string;
   S3_ACCESS_KEY_ID?: string;
   S3_SECRET_ACCESS_KEY?: string;
   S3_BUCKET?: string;
@@ -149,9 +150,36 @@ export function readAdminAccountIds(
 }
 
 export const BILLING_PROVIDER_BINDING = 'BILLING_PROVIDER';
+export const BILLING_TEST_PROVIDER_BINDING = 'BILLING_TEST_PROVIDER';
 
 export function readBillingProviderBinding(env: ApiWorkerEnv): string | null {
   return readOptionalBinding(env.BILLING_PROVIDER)?.toLowerCase() ?? null;
+}
+
+export function readBillingTestProviderBinding(
+  env: ApiWorkerEnv
+): string | null {
+  return readOptionalBinding(env.BILLING_TEST_PROVIDER)?.toLowerCase() ?? null;
+}
+
+export function resolveTestCheckoutProvider(
+  binding: string | null,
+  configured: readonly string[]
+): string | null {
+  if (binding !== null) {
+    if (!configured.includes(binding)) {
+      throw new ConfigurationError(
+        `${BILLING_TEST_PROVIDER_BINDING}=${binding}, but ${binding} is not configured (configured test providers: ${configured.join(', ') || 'none'})`
+      );
+    }
+    return binding;
+  }
+  if (configured.length > 1) {
+    throw new ConfigurationError(
+      `several test billing providers are configured (${configured.join(', ')}); set ${BILLING_TEST_PROVIDER_BINDING} to the one synthetic checkouts go to`
+    );
+  }
+  return configured[0] ?? null;
 }
 
 const STORE_ONLY_PROVIDERS: ReadonlySet<string> = new Set(['apple', 'google']);

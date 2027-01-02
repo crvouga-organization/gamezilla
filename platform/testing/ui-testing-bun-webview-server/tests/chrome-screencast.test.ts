@@ -64,3 +64,52 @@ test('Chrome can present a recorded frame while processing a navigation command'
     'Page.stopScreencast',
   ]);
 });
+
+test('screencast supports dropOldest ring-buffer mode and allowEmpty for long journeys', async () => {
+  const events = new EventTarget();
+  const params: unknown[] = [];
+  const view = Object.assign(events, {
+    async cdp(method: string, args?: unknown): Promise<unknown> {
+      if (method === 'Page.startScreencast') params.push(args);
+      return {};
+    },
+  });
+  const screencast = chromeScreencast(view);
+  await screencast.start({
+    quality: 65,
+    maxWidth: 960,
+    maxHeight: 720,
+    everyNthFrame: 3,
+    maxBytes: 10,
+    dropOldest: true,
+    allowEmpty: true,
+  });
+  expect(params).toEqual([
+    {
+      format: 'jpeg',
+      quality: 65,
+      everyNthFrame: 3,
+      maxWidth: 960,
+      maxHeight: 720,
+    },
+  ]);
+  for (const [index, data] of ['12345', '67890', 'abcde'].entries()) {
+    events.dispatchEvent(
+      new MessageEvent('Page.screencastFrame', {
+        data: {
+          sessionId: index + 1,
+          metadata: { timestamp: index + 1 },
+          data,
+        },
+      })
+    );
+  }
+  const frames = await screencast.stop();
+  expect(frames).toEqual([
+    { timestamp: 2, jpeg: '67890' },
+    { timestamp: 3, jpeg: 'abcde' },
+  ]);
+
+  await screencast.start({ allowEmpty: true });
+  expect(await screencast.stop()).toEqual([]);
+});

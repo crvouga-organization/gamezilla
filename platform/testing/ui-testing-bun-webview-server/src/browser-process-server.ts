@@ -5,7 +5,11 @@ import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 import type { TraceBrowserCall } from './browser-call-diagnostics';
 import { type FrameWatch, throwFrameProblems } from './chrome-frame-watch';
 import { type LayoutWatch, throwLayoutProblems } from './chrome-layout-watch';
-import type { CdpCommands, Screencast } from './chrome-screencast';
+import type {
+  CdpCommands,
+  Screencast,
+  ScreencastStartOptions,
+} from './chrome-screencast';
 import {
   documentMarker,
   type RegionMarkers,
@@ -160,12 +164,46 @@ async function readNativeView(
   return readExposedControl(device, call.args);
 }
 
+function readScreencastStartOptions(
+  raw: unknown
+): ScreencastStartOptions | undefined {
+  if (!isRecord(raw)) return undefined;
+  const num = (key: string): number | undefined => {
+    const value = Reflect.get(raw, key);
+    return typeof value === 'number' && Number.isFinite(value)
+      ? value
+      : undefined;
+  };
+  const bool = (key: string): boolean | undefined => {
+    const value = Reflect.get(raw, key);
+    return typeof value === 'boolean' ? value : undefined;
+  };
+  const quality = num('quality');
+  const maxWidth = num('maxWidth');
+  const maxHeight = num('maxHeight');
+  const everyNthFrame = num('everyNthFrame');
+  const maxBytes = num('maxBytes');
+  const dropOldest = bool('dropOldest');
+  const allowEmpty = bool('allowEmpty');
+  return {
+    ...(quality === undefined ? {} : { quality }),
+    ...(maxWidth === undefined ? {} : { maxWidth }),
+    ...(maxHeight === undefined ? {} : { maxHeight }),
+    ...(everyNthFrame === undefined ? {} : { everyNthFrame }),
+    ...(maxBytes === undefined ? {} : { maxBytes }),
+    ...(dropOldest === undefined ? {} : { dropOldest }),
+    ...(allowEmpty === undefined ? {} : { allowEmpty }),
+  };
+}
+
 function invokeScreencast(
   screencast: (Screencast & CdpCommands) | undefined,
-  method: string
+  method: string,
+  args: readonly unknown[]
 ) {
   if (!screencast) throw new Error('This device cannot record a screencast');
-  if (method === 'start') return screencast.start();
+  if (method === 'start')
+    return screencast.start(readScreencastStartOptions(args[0]));
   if (method === 'stop') return screencast.stop();
   throw new Error('Unknown screencast operation');
 }
@@ -256,7 +294,7 @@ async function invoke(
   call: BrowserCall
 ): Promise<unknown> {
   if (call.target === 'screencast')
-    return invokeScreencast(device.screencast, call.method);
+    return invokeScreencast(device.screencast, call.method, call.args);
   if (call.target === 'view') return invokeView(device, call);
   if (call.target === 'driver' && call.method === 'close')
     return closeDevice(device);

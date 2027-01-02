@@ -8,7 +8,7 @@ import { quotasOf } from '@platform/policy-shared/resolve';
 import { createSubject } from '@platform/policy-shared/subject';
 import type { AccessConfiguration } from '@product/product-identity-shared/access-content';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
-import { ENTITLEMENT, PURCHASE } from './access-facts';
+import { ENTITLEMENT, PURCHASE, SYNTHETIC } from './access-facts';
 import type {
   AppLimit,
   AppPermission,
@@ -31,7 +31,7 @@ import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
 export { DEFAULT_USAGE_LIMITS, type UsageLimitsConfig };
 
-export const PERMISSION_POLICY_VERSION = '2026-12-29.5';
+export const PERMISSION_POLICY_VERSION = '2027-01-01.1';
 
 const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -96,6 +96,7 @@ const BILLING_OFFER: readonly AppPermission[] = [
   PERMISSION.billingView,
   PERMISSION.billingSubscribe,
   PERMISSION.billingManage,
+  PERMISSION.billingUseTestProvider,
 ];
 
 const TEAM_PAGES = ADMIN_PERMISSIONS.filter(
@@ -374,6 +375,13 @@ function buildRoles(
       },
       permissions: [...ADMIN_PERMISSIONS],
       quotas: ADMIN_QUOTAS,
+    },
+    [ROLE.synthetic]: {
+      when: {
+        auth: 'verified',
+        [SYNTHETIC]: true,
+      },
+      permissions: [PERMISSION.billingUseTestProvider],
     },
     [ROLE.spaceMember]: { permissions: SPACE_MEMBER_PERMISSIONS },
     [ROLE.spaceHost]: {

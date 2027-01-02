@@ -159,6 +159,7 @@ export const RELEASE_JOURNEYS: readonly string[] = [
   'product/journeys/specs/first-opening.feature',
   'product/journeys/specs/reopening.feature',
   'product/journeys/specs/critical-journeys.feature',
+  'product/journeys/specs/subscribe-and-manage.feature',
 ];
 
 const RELEASE_PROBES = [

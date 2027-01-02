@@ -55,6 +55,19 @@ describe('the evidence-freshness rules', () => {
   test('carry everything a rule needs to be acted on', () => {
     expect(ruleIssues(rules())).toEqual([]);
   });
+
+  test('watch live journeys separately from Health objectives with tighter freshness bounds', () => {
+    const live = EVIDENCE_SOURCES.find((s) => s.key === 'health-checks');
+    const objectives = EVIDENCE_SOURCES.find(
+      (s) => s.key === 'health-objectives'
+    );
+    expect(live?.firstLook).toContain('verify-live-journeys.yml');
+    expect(live?.push).toBe('4h');
+    expect(live?.page).toBe('8h');
+    expect(objectives?.firstLook).toContain('verify-health.yml');
+    expect(objectives?.push).toBe('8h');
+    expect(objectives?.page).toBe('16h');
+  });
 });
 
 describe('the evidence-freshness rules over the archive', () => {

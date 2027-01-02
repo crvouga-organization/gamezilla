@@ -21,6 +21,8 @@ import { ExternalAccountRepository } from '@product/auth-shared/external-account
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { BillingApp } from '@product/billing-server/billing-app';
 import { checkoutExecutor } from '@product/billing-server/checkout-executor';
+import { portalExecutor } from '@product/billing-server/portal-executor';
+import { confirmReturnExecutor } from '@product/billing-server/subscription-sync-executors';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { Hono } from 'hono';
@@ -342,4 +344,145 @@ describe('deliveries reach only their own provider', () => {
     expect(await two.announce('paddle', 'sub_collide')).toBe(200);
     expect(await two.subscriptionRows('ada')).toBe(0);
   });
+});
+
+function makeRoutingCtx(
+  db: SqlClientImplEmulatesSqlite,
+  accountId: string,
+  opId: string
+) {
+  return {
+    db,
+    sql: db,
+    blobs: {
+      open: () => Promise.reject(new Error('no blobs')),
+      bytes: () => Promise.reject(new Error('no blobs')),
+    },
+    env: {
+      actorId: accountId,
+      deviceId: `dev-${accountId}`,
+      accountId,
+      isAnon: false,
+      now: () => new Date(NOW),
+    },
+    operation: {
+      id: opId,
+      attempt: 1,
+      idempotencyKey: opId,
+      step: <T>(key: string, effect: { run: (k: string) => Promise<T> }) =>
+        effect.run(`${opId}:${key}`),
+    },
+  };
+}
+
+async function setupMultiStripeRoutingWorld() {
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  await reconcileSqliteSchema(
+    db,
+    registerTables([
+      ...AUTH_TABLES,
+      ...BILLING_TABLES,
+      ...OUTBOX_TABLES,
+      syncEngineExternalEvents,
+      clientConfigFixture,
+    ])
+  );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
+  await enableBilling(db);
+  const nowIso = new Date(NOW).toISOString();
+  await db.run(sql`
+    INSERT INTO auth_users (id, is_anon, synthetic_at, created_at, updated_at, deleted_at)
+    VALUES
+      (${'human'}, ${0}, ${null}, ${nowIso}, ${nowIso}, ${null}),
+      (${'synthetic-bot'}, ${0}, ${nowIso}, ${nowIso}, ${nowIso}, ${null})
+  `);
+  const liveStripe = new StripeTestMode({ nowMs: NOW });
+  const testStripe = new StripeTestMode({ nowMs: NOW });
+  const lookupKeys = Object.values(SUBSCRIPTION_OFFER.prices).map(
+    (s) => s.catalogPriceId
+  );
+  await liveStripe.seedPrices(lookupKeys);
+  await testStripe.seedPrices(lookupKeys);
+  const adapterFor = (provider: string, stripe: StripeTestMode) =>
+    createStripeSubscriptionBilling({
+      provider,
+      secretKey: stripe.secretKey,
+      webhookSecret: stripe.webhookSecret,
+      offer: SUBSCRIPTION_OFFER,
+      now: () => NOW,
+      transport: { origin: stripe.origin, fetch: stripe.fetch },
+    });
+  const services = {
+    billing: createSubscriptionProviders({
+      all: [
+        adapterFor('stripe', liveStripe),
+        adapterFor('stripe-test', testStripe),
+      ],
+      checkout: 'stripe',
+      testCheckout: 'stripe-test',
+      requireTestCheckoutForSynthetic: true,
+    }),
+    notifier: () => () => Promise.resolve(),
+  };
+  return {
+    db,
+    liveStripe,
+    testStripe,
+    services,
+    makeCtx: (accountId: string, opId: string) =>
+      makeRoutingCtx(db, accountId, opId),
+  };
+}
+
+test('permission-based routing across multiple Stripe instances routes synthetic accounts to stripe-test and regular accounts to live stripe', async () => {
+  const { db, liveStripe, testStripe, services, makeCtx } =
+    await setupMultiStripeRoutingWorld();
+  try {
+    const synOut = await checkoutExecutor(services).execute(
+      makeCtx('synthetic-bot', 'op-syn-checkout'),
+      { returnUrl: RETURN }
+    );
+    expect('requiresAction' in synOut && synOut.result.provider).toBe(
+      'stripe-test'
+    );
+    expect((await liveStripe.stripe.customers.list()).data).toHaveLength(0);
+    expect((await testStripe.stripe.customers.list()).data).toHaveLength(1);
+
+    const synSession = (await testStripe.stripe.checkout.sessions.list())
+      .data[0];
+    if (!synSession) throw new Error('expected test stripe checkout session');
+    await testStripe.completeCheckout(synSession.id);
+    const synConfirm = await confirmReturnExecutor(services).execute(
+      makeCtx('synthetic-bot', 'op-syn-confirm'),
+      { sessionId: synSession.id }
+    );
+    expect(synConfirm).toEqual({ confirmed: true });
+
+    const synPortal = await portalExecutor(services).execute(
+      makeCtx('synthetic-bot', 'op-syn-portal'),
+      { returnUrl: RETURN }
+    );
+    expect('requiresAction' in synPortal && synPortal.result.provider).toBe(
+      'stripe-test'
+    );
+
+    const humanOut = await checkoutExecutor(services).execute(
+      makeCtx('human', 'op-human-checkout'),
+      { returnUrl: RETURN }
+    );
+    expect('requiresAction' in humanOut && humanOut.result.provider).toBe(
+      'stripe'
+    );
+    expect((await liveStripe.stripe.customers.list()).data).toHaveLength(1);
+
+    await expect(
+      confirmReturnExecutor(services).execute(
+        makeCtx('human', 'op-human-spoof'),
+        { sessionId: synSession.id, provider: 'stripe-test' }
+      )
+    ).rejects.toThrow();
+  } finally {
+    await db.disconnect();
+  }
 });

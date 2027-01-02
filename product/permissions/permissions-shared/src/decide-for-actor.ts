@@ -247,6 +247,9 @@ export function mightAllowDefaultGrant(args: {
   const facts = resolveAccessFacts({
     signedIn,
     accountId: args.identity.accountId,
+    ...(args.identity.synthetic === undefined
+      ? {}
+      : { synthetic: args.identity.synthetic }),
     subscription: null,
     nowMs: args.nowMs,
     graceMs: 0,

@@ -15,6 +15,7 @@ export type ExecuteEnv = {
   readonly deviceId: string;
   readonly accountId: string | null;
   readonly isAnon: boolean;
+  readonly synthetic?: boolean;
   readonly now: () => Date;
 };
 

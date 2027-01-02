@@ -45,6 +45,7 @@ const TAG = 'stripe reconcile offer';
 
 export type OfferReconcileContext = {
   readonly callbackUrl: string;
+  readonly skipWebhookEndpoint?: boolean;
 };
 
 export type OfferReconcileResult = {
@@ -505,12 +506,15 @@ export async function reconcileStripeOffer(
     priceIdsByKey,
     log,
   });
-  const webhook = await reconcileWebhookEndpoint({
-    stripe,
-    ctx,
-    description: offer.callbackDescription,
-    log,
-  });
+  const webhook =
+    ctx.skipWebhookEndpoint === true
+      ? { id: '', secret: null }
+      : await reconcileWebhookEndpoint({
+          stripe,
+          ctx,
+          description: offer.callbackDescription,
+          log,
+        });
   if (webhook.secret !== null) {
     log.warn(
       `[${TAG}] new webhook endpoint: store its signing secret as STRIPE_WEBHOOK_SECRET`

@@ -2,7 +2,10 @@ import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createIsolatedProcess } from '@platform/os-server/wall-isolated-process';
 import type { IsolatedWorker } from '@platform/os-server/wall-isolated-worker';
 import { browserProcessChannel } from './browser-process-channel';
-import type { ScreencastFrame } from './chrome-screencast';
+import type {
+  ScreencastFrame,
+  ScreencastStartOptions,
+} from './chrome-screencast';
 import {
   acknowledged,
   type BrowserCall,
@@ -24,12 +27,20 @@ export type BrowserDeviceOptions = {
 type Rpc = <T = unknown>(call: BrowserCall, timeoutMs?: number) => Promise<T>;
 
 function remoteScreencast(rpc: Rpc) {
-  const call = (method: 'start' | 'stop') =>
-    rpc({ target: 'screencast', path: [], method, args: [] });
   return {
-    start: () => acknowledged(call('start')),
+    start: (options?: ScreencastStartOptions) =>
+      acknowledged(
+        rpc({
+          target: 'screencast',
+          path: [],
+          method: 'start',
+          args: options === undefined ? [] : [options],
+        })
+      ),
     stop: (): Promise<readonly ScreencastFrame[]> =>
-      call('stop').then(replyFrames),
+      rpc({ target: 'screencast', path: [], method: 'stop', args: [] }).then(
+        replyFrames
+      ),
   };
 }
 

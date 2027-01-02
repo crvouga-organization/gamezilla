@@ -1,5 +1,12 @@
 import { drainOutboxOnCron } from '@product/app-root-server/outbox-cron';
 import {
+  createSubscriptionBilling,
+  EMBEDDED_TEST_STRIPE_PREFIX,
+  EMBEDDED_TEST_STRIPE_PROVIDER,
+  type EmbeddedStripeHandler,
+  openEmbeddedTestStripeSlot,
+} from './billing-boot';
+import {
   createBootAfterResponse,
   createBootStore,
   createLazyObjectStore,
@@ -38,7 +45,7 @@ import { wallClock } from '@platform/clock-shared/wall';
 import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
-import { createLogger, type Logger } from '@platform/logger-shared/logger';
+import { createLogger } from '@platform/logger-shared/logger';
 import { observedWaitUntil } from '@platform/observability-server/observe-background-work';
 import {
   extractRequestContext,
@@ -46,11 +53,6 @@ import {
 } from '@platform/observability-server/worker-worker';
 import { ATTR } from '@platform/observability-shared/attributes';
 import { withSpan } from '@platform/observability-shared/span';
-import {
-  createConfiguredSubscriptionProviders,
-  SubscriptionProviderConfigError,
-  subscriptionSecretReader,
-} from '@platform/payments-providers-server/billing-providers';
 import type { SubscriptionProviders } from '@platform/payments-shared/providers';
 import { isSecretStoreError } from '@platform/secret-store-shared/is-secret-store-error';
 import { AuthProviderConfigError } from '@platform/sign-in-shared/auth-provider-module';
@@ -68,11 +70,9 @@ import {
   assertSecretsEnvBinding,
   ConfigurationError,
   readAdminAccountIds,
-  readBillingProviderBinding,
   readDeploymentProtection,
   readOptionalApiUrlOverride,
   readOptionalDatabaseUrlOverride,
-  resolveCheckoutProvider,
   workerEnvToSecretRecord,
 } from '@product/app-root-shared/env';
 import { readFeatureFlagOverrides } from '@product/app-root-shared/feature-flags';
@@ -84,7 +84,6 @@ import type {
   ScheduledController,
 } from '@product/app-root-shared/worker-handler';
 import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
-import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 
@@ -109,50 +108,12 @@ type BootedApp = {
   readonly app: App;
   readonly hosts: ServerHosts;
   readonly telemetryEnv: BrowserTelemetryEnv;
+  readonly handleEmbeddedTestStripe: EmbeddedStripeHandler | null;
 };
 
 const bootStore = createBootStore<BootedApp>(mintWallSeed);
 
-export async function createSubscriptionBilling(args: {
-  readonly env: ApiWorkerEnv;
-  readonly secretStore: ReturnType<typeof createApiSecretStore>;
-  readonly now: () => number;
-  readonly fetch: (
-    input: RequestInfo | URL,
-    init?: RequestInit
-  ) => Promise<Response>;
-  readonly log: Logger;
-}): Promise<SubscriptionProviders | null> {
-  try {
-    return await createConfiguredSubscriptionProviders({
-      env: {
-        readSecret: subscriptionSecretReader(args.secretStore),
-        offer: SUBSCRIPTION_OFFER,
-        now: args.now,
-        fetch: args.fetch,
-      },
-      chooseCheckout: (configured) =>
-        resolveCheckoutProvider(
-          readBillingProviderBinding(args.env),
-          configured
-        ),
-      log: args.log,
-    });
-  } catch (error) {
-    if (
-      error instanceof SubscriptionProviderConfigError ||
-      error instanceof ConfigurationError
-    ) {
-      args.log.error('Invalid billing configuration. Purchases are disabled.', {
-        kind: error.name,
-        message: error.message,
-        configuredProvider: readBillingProviderBinding(args.env),
-      });
-      return null;
-    }
-    throw error;
-  }
-}
+export { createSubscriptionBilling };
 
 function observedFetch(
   input: RequestInfo | URL,
@@ -182,27 +143,17 @@ function buildServerEnv(args: {
   readonly objectStore: Awaited<ReturnType<typeof createApiObjectStore>>;
   readonly edgeCache: EdgeCache;
   readonly billing: SubscriptionProviders | null;
-  readonly dbScope: ReturnType<typeof appPostgresDbScope>;
+  readonly openSqlClient: ServerEnv['openSqlClient'];
   readonly serverUrl: ReturnType<typeof readOptionalApiUrlOverride>;
-  readonly databaseUrlOverride: ReturnType<
-    typeof readOptionalDatabaseUrlOverride
-  >;
 }): ServerEnv {
-  const { env, secretStore, dbScope, databaseUrlOverride } = args;
+  const { env, secretStore } = args;
   return {
     clock: wallClock,
     timers: wallTimers,
     createId: () => crypto.randomUUID(),
     random: () => Math.random(),
     seed: bootStore.getWallSeed(),
-    openSqlClient: createRequestSqlOpener({
-      env,
-      secretStore,
-      databaseUrlOverride,
-      dbScope,
-      timers: wallTimers,
-      now: wallClock.now,
-    }),
+    openSqlClient: args.openSqlClient,
     events: hubPublisher(env.PUBSUB_HUB, wallTimers),
     kv: null,
     edgeCache: args.edgeCache,
@@ -224,7 +175,7 @@ function buildServerEnv(args: {
   };
 }
 
-async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
+function openBootCore(env: ApiWorkerEnv) {
   const secretsEnv = assertSecretsEnvBinding(env);
   const secretStore = createApiSecretStore(
     workerEnvToSecretRecord(env),
@@ -237,15 +188,40 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
       http: workerHttp,
     })
   );
-  const dbScope = appPostgresDbScope();
   const serverUrl = readOptionalApiUrlOverride(env);
-  const databaseUrlOverride = readOptionalDatabaseUrlOverride(env);
+  const openSqlClient = createRequestSqlOpener({
+    env,
+    secretStore,
+    databaseUrlOverride: readOptionalDatabaseUrlOverride(env),
+    dbScope: appPostgresDbScope(),
+    timers: wallTimers,
+    now: wallClock.now,
+  });
+  return { secretStore, objectStore, serverUrl, openSqlClient };
+}
+
+async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
+  const { secretStore, objectStore, serverUrl, openSqlClient } =
+    openBootCore(env);
+  let bootedAppRef: App | null = null;
+  const embeddedSlot = await openEmbeddedTestStripeSlot({
+    env,
+    apiOrigin: serverUrl,
+    secretStore,
+    openSqlClient,
+    now: wallClock.now,
+    log,
+    getApp: () => bootedAppRef,
+  });
   const billingSetup = createSubscriptionBilling({
     env,
     secretStore,
     now: wallClock.now,
     fetch: observedFetch,
     log,
+    ...(embeddedSlot === null
+      ? {}
+      : { extraModules: [embeddedSlot.providerModule] }),
   });
   const [billing, cache, { bootProductServer }] = await Promise.all([
     billingSetup,
@@ -255,16 +231,14 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
   if (billing === null) {
     log.warn('no billing provider configured; billing routes will return 503');
   }
-
   const serverEnv = buildServerEnv({
     env,
     secretStore,
     objectStore,
     edgeCache: cache.workerEdgeCache(),
     billing,
-    dbScope,
+    openSqlClient,
     serverUrl,
-    databaseUrlOverride,
   });
   const rooms = createWorkerRoomService({
     env,
@@ -273,7 +247,16 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     observeAuthority: observeRoomAuthority,
   });
   const booted = await bootProductServer({ serverEnv, billing, rooms });
-  return { ...booted, telemetryEnv: buildTelemetryEnv(serverEnv) };
+  bootedAppRef = booted.app;
+  return {
+    ...booted,
+    telemetryEnv: buildTelemetryEnv(serverEnv),
+    handleEmbeddedTestStripe:
+      embeddedSlot !== null &&
+      billing?.testCheckout?.provider === EMBEDDED_TEST_STRIPE_PROVIDER
+        ? embeddedSlot.handleRequest
+        : null,
+  };
 }
 
 function buildTelemetryEnv(serverEnv: ServerEnv): BrowserTelemetryEnv {
@@ -350,6 +333,12 @@ async function handleWorkerFetch(
 
   const booted = await ensureApp(env);
   if (booted === null) return fatalConfigResponse(request, env);
+  if (url.pathname.startsWith(EMBEDDED_TEST_STRIPE_PREFIX)) {
+    if (booted.handleEmbeddedTestStripe === null) {
+      return new Response('Not found', { status: 404 });
+    }
+    return booted.handleEmbeddedTestStripe(request, env, ctx);
+  }
   return booted.app.fetch(request, env, toHonoExecutionContext(ctx));
 }
 

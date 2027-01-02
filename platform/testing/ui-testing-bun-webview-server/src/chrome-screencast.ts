@@ -3,8 +3,18 @@ export type ScreencastFrame = {
   readonly jpeg: string;
 };
 
+export type ScreencastStartOptions = {
+  readonly quality?: number;
+  readonly maxWidth?: number;
+  readonly maxHeight?: number;
+  readonly everyNthFrame?: number;
+  readonly maxBytes?: number;
+  readonly dropOldest?: boolean;
+  readonly allowEmpty?: boolean;
+};
+
 export type Screencast = {
-  start(): Promise<void>;
+  start(options?: ScreencastStartOptions): Promise<void>;
   stop(): Promise<readonly ScreencastFrame[]>;
 };
 
@@ -52,10 +62,32 @@ function serializeCommands(view: CdpCommands): CdpCommands['cdp'] {
   return (method, params) => enqueue(() => view.cdp(method, params));
 }
 
+function dropOldestToFit(
+  frames: ScreencastFrame[],
+  currentBytes: number,
+  incomingBytes: number,
+  maxBytes: number
+): number {
+  let bytes = currentBytes;
+  const maxDrops = frames.length;
+  for (
+    let step = 0;
+    step < maxDrops && bytes + incomingBytes > maxBytes;
+    step += 1
+  ) {
+    const dropped = frames.shift();
+    if (dropped !== undefined) bytes -= dropped.jpeg.length;
+  }
+  return bytes;
+}
+
 function createRecording(cdp: CdpCommands['cdp']) {
   let frames: ScreencastFrame[] = [];
   let bytes = 0;
   let error: Error | null = null;
+  let maxBytes = MAX_RECORDING_BYTES;
+  let dropOldest = false;
+  let allowEmpty = false;
 
   const acknowledge = (sessionId: number): void => {
     void cdp('Page.screencastFrameAck', { sessionId }).catch(
@@ -68,18 +100,27 @@ function createRecording(cdp: CdpCommands['cdp']) {
   };
 
   const keep = (frame: FrameEvent): void => {
-    bytes += frame.data.length;
-    if (bytes > MAX_RECORDING_BYTES)
+    const frameBytes = frame.data.length;
+    if (dropOldest) {
+      bytes = dropOldestToFit(frames, bytes, frameBytes, maxBytes);
+      if (bytes + frameBytes > maxBytes) return;
+    } else if (bytes + frameBytes > maxBytes) {
       error ??= new Error('Browser recording exceeded 16 MiB');
-    if (error === null)
+    }
+    if (error === null) {
+      bytes += frameBytes;
       frames.push({ timestamp: frame.metadata.timestamp, jpeg: frame.data });
+    }
   };
 
   return {
-    reset(): void {
+    reset(options?: ScreencastStartOptions): void {
       frames = [];
       bytes = 0;
       error = null;
+      maxBytes = options?.maxBytes ?? MAX_RECORDING_BYTES;
+      dropOldest = options?.dropOldest === true;
+      allowEmpty = options?.allowEmpty === true;
     },
     receive(data: unknown): void {
       const frame = parseFrameEvent(data);
@@ -92,11 +133,13 @@ function createRecording(cdp: CdpCommands['cdp']) {
     },
     finish(): readonly ScreencastFrame[] {
       if (error !== null) throw error;
-      if (!frames.length) throw new Error('Chrome captured no browser frames');
+      if (!frames.length && !allowEmpty)
+        throw new Error('Chrome captured no browser frames');
       return frames;
     },
     discard(): void {
       frames = [];
+      bytes = 0;
     },
   };
 }
@@ -109,8 +152,8 @@ export function chromeScreencast(
   let subscription: AbortController | undefined;
   return {
     cdp,
-    async start() {
-      recording.reset();
+    async start(options) {
+      recording.reset(options);
       subscription = new AbortController();
       view.addEventListener(
         'Page.screencastFrame',
@@ -122,8 +165,14 @@ export function chromeScreencast(
       try {
         await cdp('Page.startScreencast', {
           format: 'jpeg',
-          quality: 90,
-          everyNthFrame: 1,
+          quality: options?.quality ?? 90,
+          everyNthFrame: options?.everyNthFrame ?? 1,
+          ...(options?.maxWidth === undefined
+            ? {}
+            : { maxWidth: options.maxWidth }),
+          ...(options?.maxHeight === undefined
+            ? {}
+            : { maxHeight: options.maxHeight }),
         });
       } catch (cause) {
         subscription?.abort();

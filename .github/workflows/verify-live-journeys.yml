@@ -2,17 +2,8 @@ name: Verify Live Journeys
 
 on:
   schedule:
-    - cron: '33 * * * *'
+    - cron: '3,33 * * * *'
   workflow_dispatch:
-    inputs:
-      spec:
-        description: Optional live feature path to investigate (empty runs every feature)
-        type: string
-        default: ''
-      capture_steps:
-        description: Save browser screenshots after each step of the selected feature
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -22,7 +13,7 @@ defaults:
     shell: bash
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
@@ -32,11 +23,9 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-    timeout-minutes: 40
+    timeout-minutes: 45
     environment: ${{ github.ref == 'refs/heads/main' && 'production' || '' }}
     env:
-      HEALTH_SPEC: ${{ inputs.spec || '' }}
-      JOURNEY_CAPTURE_STEPS: ${{ inputs.spec && inputs.capture_steps && '1' || '0' }}
       SECRETS_ENV: prd
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -82,24 +71,40 @@ jobs:
       - id: setup
         uses: ./.github/actions/setup
         with:
+          tools: bun node gh opentofu conftest
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
           tofu-providers: 'true'
 
+      - uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
+
+      - name: Prepare video encoder
+        timeout-minutes: 2
+        run: bun run apps/stack/src/ensure-ffmpeg.ts
+
       - name: health:prd
         timeout-minutes: 33
         env:
+          JOURNEY_RECORD_VIDEO: '1'
           TURBO_LOG_ORDER: stream
           TURBO_OUTPUT_LOGS: full
         run: bun run health:local
 
-      - name: Upload critical journey evidence
-        if: ${{ failure() || (!cancelled() && inputs.spec && inputs.capture_steps) }}
+      - name: Publish live journey video report
+        if: ${{ always() && !cancelled() }}
+        timeout-minutes: 5
+        run: bun run apps/stack/scripts/publish-live-journey-report.ts
+
+      - name: Upload live journey report
+        if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: critical-journeys-${{ github.run_id }}-${{ env.SECRETS_ENV }}
-          path: apps/stack/.cache/critical-journeys
-          retention-days: 3
+          name: live-journey-report-${{ github.run_id }}-${{ env.SECRETS_ENV }}
+          path: |
+            apps/stack/.cache/live-journey-report
+            apps/stack/.cache/critical-journeys
+          retention-days: 7
           overwrite: true
           include-hidden-files: true
           if-no-files-found: ignore

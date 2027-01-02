@@ -77,6 +77,7 @@ const EXPECTED: ReadonlyArray<readonly [string, string, string, string]> = [
   [PERMISSION.billingView, 'allow', 'allow', 'allow'],
   [PERMISSION.billingSubscribe, 'deny', 'allow', 'allow'],
   [PERMISSION.billingManage, 'deny', 'allow', 'allow'],
+  [PERMISSION.billingUseTestProvider, 'deny', 'deny', 'deny'],
   [PERMISSION.matchmakingUse, 'allow', 'allow', 'allow'],
   [PERMISSION.matchmakingView, 'allow', 'allow', 'allow'],
   [PERMISSION.matchmakingStop, 'allow', 'allow', 'allow'],
@@ -252,5 +253,27 @@ describe('shipped policy matrix', () => {
         unlockRef: `${key}#requires_account`,
       });
     }
+  });
+
+  test('only verified synthetic accounts with billing enabled may use the test billing provider', () => {
+    const allowed = (facts: Facts): boolean =>
+      decide(
+        DEFAULT_PERMISSION_POLICY,
+        resolveSubject(DEFAULT_PERMISSION_POLICY, facts),
+        PERMISSION.billingUseTestProvider
+      ).allowed;
+    expect(allowed({ auth: 'verified', synthetic: true, billing: 'on' })).toBe(
+      true
+    );
+    expect(allowed({ auth: 'verified', synthetic: true, billing: 'off' })).toBe(
+      false
+    );
+    expect(allowed({ auth: 'anonymous', synthetic: true, billing: 'on' })).toBe(
+      false
+    );
+    expect(allowed({ auth: 'verified', synthetic: false, billing: 'on' })).toBe(
+      false
+    );
+    expect(allowed({ auth: 'verified', billing: 'on' })).toBe(false);
   });
 });

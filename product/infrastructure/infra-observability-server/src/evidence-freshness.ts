@@ -1,7 +1,4 @@
-import {
-  is,
-  not,
-} from '@platform/observability-archive-shared/metric-selector';
+import { is } from '@platform/observability-archive-shared/metric-selector';
 import {
   RECONCILIATION_OLDEST_AGE_METRIC,
   RECONCILIATION_ROUNDS_METRIC,
@@ -27,11 +24,17 @@ import {
   REPOSITORY_URL,
 } from './slo-alerts';
 import type { Matcher, MetricIndicator } from './slo-indicators';
-import { DATABASE_PERFORMANCE_CHECK, metricIndicators } from './slo-indicators';
+import {
+  COST_EFFICIENCY_CHECK,
+  DATABASE_HYGIENE_CHECK,
+  DATABASE_PERFORMANCE_CHECK,
+  metricIndicators,
+} from './slo-indicators';
 import {
   RESTORE_DRILL_CHECK,
   SYNTHETIC_CHECK_DIMENSION,
   SYNTHETIC_CHECK_METRIC,
+  SYNTHETIC_CHECKS,
 } from './synthetic-checks';
 
 const SEEN_WITHIN = '3d';
@@ -60,17 +63,37 @@ const probes = (...values: string[]): readonly Matcher[] => [
 export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
   {
     key: 'health-checks',
-    what: "The Health workflow's checks of every live feature",
+    what: "The Verify Live Journeys workflow's checks of every live feature",
     metric: SYNTHETIC_CHECK_METRIC.name,
     alsoWrites: [],
-    scope: [not(SYNTHETIC_CHECK_DIMENSION, RESTORE_DRILL_CHECK)],
+    scope: [is(SYNTHETIC_CHECK_DIMENSION, ...SYNTHETIC_CHECKS)],
     sliceBy: SYNTHETIC_CHECK_DIMENSION,
-    push: '26h',
-    page: '50h',
+    push: '4h',
+    page: '8h',
     owner: 'runtime',
     firstLook:
-      "the Health workflow's latest runs on main (`gh run list --workflow verify-health.yml --branch main`): an Actions budget, a disabled schedule, a run that never reached its record step",
-    investigate: 'bun obs last --window 2d --source prod',
+      "the Verify Live Journeys workflow's latest runs on main (`gh run list --workflow verify-live-journeys.yml --branch main`): an Actions budget, a disabled schedule, or a run that never reached its record step",
+    investigate: 'bun obs last --window 12h --source prod',
+  },
+  {
+    key: 'health-objectives',
+    what: "The Health workflow's checks of database hygiene and cost efficiency",
+    metric: SYNTHETIC_CHECK_METRIC.name,
+    alsoWrites: [],
+    scope: [
+      is(
+        SYNTHETIC_CHECK_DIMENSION,
+        DATABASE_HYGIENE_CHECK,
+        COST_EFFICIENCY_CHECK
+      ),
+    ],
+    sliceBy: SYNTHETIC_CHECK_DIMENSION,
+    push: '8h',
+    page: '16h',
+    owner: 'runtime',
+    firstLook:
+      "the Health workflow's latest runs on main (`gh run list --workflow verify-health.yml --branch main`): an Actions budget, a disabled schedule, or a run that never reached its record step",
+    investigate: 'bun obs last --window 1d --source prod',
   },
   {
     key: 'database-performance',

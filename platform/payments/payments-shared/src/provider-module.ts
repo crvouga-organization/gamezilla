@@ -27,6 +27,7 @@ export type SubscriptionProviderEnv = {
 
 export type SubscriptionProviderModule = {
   readonly provider: string;
+  readonly mode?: 'live' | 'test';
   readonly secrets: readonly SubscriptionProviderSecretDef[];
   create(env: SubscriptionProviderEnv): Promise<SubscriptionBilling | null>;
   reconcile?(

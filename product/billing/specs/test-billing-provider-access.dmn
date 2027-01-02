@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" id="test-billing-provider-access-decisions" name="Test payment provider access" namespace="urn:product:decisions">
+  <decision id="test-billing-provider-access" name="May this person use the test payment provider?">
+    <description>Only verified synthetic accounts route to the embedded test payment provider, and only while payments are offered.</description>
+    <decisionTable id="test-billing-provider-access-table" hitPolicy="UNIQUE">
+      <input id="account-kind" label="account kind">
+        <inputExpression id="account-kind-expression" typeRef="string"><text>account kind</text></inputExpression>
+        <inputValues id="account-kind-values"><text>"guest","account","synthetic account"</text></inputValues>
+      </input>
+      <input id="payments" label="payments are offered">
+        <inputExpression id="payments-expression" typeRef="string"><text>payments are offered</text></inputExpression>
+        <inputValues id="payments-values"><text>"yes","no"</text></inputValues>
+      </input>
+      <input id="capability" label="what they want to do">
+        <inputExpression id="capability-expression" typeRef="string"><text>what they want to do</text></inputExpression>
+        <inputValues id="capability-values"><text>"use the test payment provider"</text></inputValues>
+      </input>
+      <output id="answer" name="answer" typeRef="string"><outputValues id="answer-values"><text>"yes","no"</text></outputValues></output>
+      <output id="reason" name="reason" typeRef="string"><outputValues id="reason-values"><text>"none","permission required"</text></outputValues></output>
+      <rule id="synthetic-with-payments">
+        <description>A verified synthetic account uses the test payment provider while payments are offered.</description>
+        <inputEntry id="synthetic-with-payments-in-1"><text>"synthetic account"</text></inputEntry>
+        <inputEntry id="synthetic-with-payments-in-2"><text>"yes"</text></inputEntry>
+        <inputEntry id="synthetic-with-payments-in-3"><text>"use the test payment provider"</text></inputEntry>
+        <outputEntry id="synthetic-with-payments-out-1"><text>"yes"</text></outputEntry>
+        <outputEntry id="synthetic-with-payments-out-2"><text>"none"</text></outputEntry>
+      </rule>
+      <rule id="synthetic-without-payments">
+        <description>Nobody uses the test payment provider while payments are not offered.</description>
+        <inputEntry id="synthetic-without-payments-in-1"><text>"synthetic account"</text></inputEntry>
+        <inputEntry id="synthetic-without-payments-in-2"><text>"no"</text></inputEntry>
+        <inputEntry id="synthetic-without-payments-in-3"><text>"use the test payment provider"</text></inputEntry>
+        <outputEntry id="synthetic-without-payments-out-1"><text>"no"</text></outputEntry>
+        <outputEntry id="synthetic-without-payments-out-2"><text>"permission required"</text></outputEntry>
+      </rule>
+      <rule id="non-synthetic-denied">
+        <description>Guests and regular accounts never route to the test payment provider.</description>
+        <inputEntry id="non-synthetic-denied-in-1"><text>"guest","account"</text></inputEntry>
+        <inputEntry id="non-synthetic-denied-in-2"><text>-</text></inputEntry>
+        <inputEntry id="non-synthetic-denied-in-3"><text>"use the test payment provider"</text></inputEntry>
+        <outputEntry id="non-synthetic-denied-out-1"><text>"no"</text></outputEntry>
+        <outputEntry id="non-synthetic-denied-out-2"><text>"permission required"</text></outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+</definitions>

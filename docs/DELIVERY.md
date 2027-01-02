@@ -95,6 +95,16 @@ Without a usable checkpoint, secrets scan the full history and schema checks
 start just before the schema workflow was introduced.
 
 Live probes and randomized discovery keep sampling even when source is unchanged.
+[Verify Live Journeys](../.github/workflows/verify-live-journeys.yml) exercises
+every live critical flow (including sign-ups, synthetic test-Stripe
+subscribing, multiplayer, and matchmaking) and service check against production
+every 30 minutes, records videos of the journeys into a single consolidated
+report published to the workflow summary (`$GITHUB_STEP_SUMMARY`) and artifact,
+and is automatically resumed by
+[Resume Verification](../.github/workflows/ops-resume-verification.yml)
+when GitHub drops schedules. Use
+[Verify Live Journey Diagnostics](../.github/workflows/verify-live-journey-diagnostics.yml)
+to investigate one live feature or capture step screenshots manually.
 Each [Verify Availability](../.github/workflows/verify-availability.yml) run
 starts the next one after the five-minute `factory-clock` wait, because GitHub
 drops scheduled runs. Dispatch it once if the chain ever breaks.

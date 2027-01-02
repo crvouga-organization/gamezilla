@@ -50,7 +50,12 @@ function expectSetupCallers(name: string): void {
       expect(at(step, ['with', 'product-identity-json']), name).toBe(
         '${{ vars.PRODUCT_IDENTITY_JSON }}'
       );
-      if (name === 'deploy-web' || name === 'verify-health')
+      if (
+        name === 'deploy-web' ||
+        name === 'verify-health' ||
+        name === 'verify-live-journeys' ||
+        name === 'verify-live-journey-diagnostics'
+      )
         expect(at(step, ['with', 'product-identity-mode']), name).toBe(
           'configured'
         );
@@ -85,7 +90,12 @@ test('composite identity configuration travels through declared inputs (regressi
   expect(at(configuredStep, ['if'])).toBe(
     "inputs.product-identity-mode == 'configured'"
   );
-  for (const name of ['verify-live-journeys', 'deploy-web', 'verify-health']) {
+  for (const name of [
+    'verify-live-journeys',
+    'verify-live-journey-diagnostics',
+    'deploy-web',
+    'verify-health',
+  ]) {
     expectSetupCallers(name);
   }
 });

@@ -1,11 +1,4 @@
-// @io-wall-ok clock timers network
-import {
-  BROWSER_FAILURE_LAYOUT,
-  browserFailureLog,
-  browserFailureSummary,
-  readBrowserStorageEvidence,
-} from '@apps/stack/browser-failure-summary';
-import { readSyncResponseEvidence } from '@apps/stack/browser-network-evidence';
+// @io-wall-ok clock network
 import type { Device, LiveTarget } from '@apps/stack/live-browser';
 import {
   EVIDENCE_DIR,
@@ -26,13 +19,16 @@ import {
   createJourneyStepRecorder,
   type JourneyStepRecorder,
 } from '@apps/stack/live-journey-step-evidence';
+import {
+  createJourneyVideoRecorder,
+  type JourneyVideoRecorder,
+} from '@apps/stack/live-journey-video';
 import { liveScreenPaths } from '@apps/stack/live-screen-paths';
 import { markLiveDeviceSynthetic } from '@apps/stack/live-synthetic-device';
 import { measureAppOpening } from '@apps/stack/measure-app-opening';
 import { measureScreenOpenings } from '@apps/stack/measure-screen-openings';
 import { prepareCriticalJourneyAccess } from '@apps/stack/prepare-critical-journey-access';
 import { wallClock } from '@platform/clock-shared/wall';
-import { wallTimers } from '@platform/clock-shared/wall-timers';
 import type { ScenarioContext } from '@platform/gherkin-shared/registry';
 import { setWorld } from '@platform/gherkin-shared/registry';
 import { withFreshConnections } from '@platform/http-client-shared/fresh-connection';
@@ -63,6 +59,7 @@ import {
   type SecretsEnv,
   secretsEnv,
 } from '@product/infra-shared/envs';
+import { printBrowserState } from './live-browser-failure-report';
 import {
   journeyNavigation,
   withClipboardPermission,
@@ -146,11 +143,13 @@ type FailureFlag = { failed: boolean };
 async function openLiveDevice(
   target: LiveTarget,
   devices: LiveDevices,
-  access: JourneyAccess
+  access: JourneyAccess,
+  onHostOpen?: (device: Device) => Promise<void>
 ): Promise<void> {
   const opened = await openDevice(target);
   devices.host = opened;
   devices.shown = opened;
+  if (onHostOpen !== undefined) await onHostOpen(opened);
   await prepareCriticalJourneyAccess({
     access,
     launch: () => opened.driver.launch(),
@@ -164,9 +163,12 @@ async function openLiveDevice(
 
 async function ensureHost(
   target: LiveTarget,
-  devices: LiveDevices
+  devices: LiveDevices,
+  onHostOpen?: (device: Device) => Promise<void>
 ): Promise<Device> {
-  if (devices.host === null) await openLiveDevice(target, devices, 'anonymous');
+  if (devices.host === null) {
+    await openLiveDevice(target, devices, 'anonymous', onHostOpen);
+  }
   return requireDevice(devices.host, 'device');
 }
 
@@ -193,11 +195,12 @@ async function timedAct(
 function journeyActions(
   target: LiveTarget,
   devices: LiveDevices,
-  captureBoard?: ReturnType<typeof createJourneyBoardCapture>
+  captureBoard?: ReturnType<typeof createJourneyBoardCapture>,
+  onHostOpen?: (device: Device) => Promise<void>
 ): Pick<JourneyHost, 'act' | 'actAsGuest'> {
   return {
     act: async (name, gestures) => {
-      const current = await ensureHost(target, devices);
+      const current = await ensureHost(target, devices, onHostOpen);
       const act = () => timedAct(devices, current, gestures, name);
       if (name === 'showPeopleSharing')
         await withClipboardPermission(target, current, 'clipboard-write', act);
@@ -233,11 +236,16 @@ function journeyNetwork(
   };
 }
 
+type LiveHostOptions = {
+  readonly captureBoard?: ReturnType<typeof createJourneyBoardCapture>;
+  readonly onHostOpen?: (device: Device) => Promise<void>;
+};
+
 function liveJourneyHost(
   target: LiveTarget,
   devices: LiveDevices,
   cleanups: Map<string, JourneyGestures>,
-  captureBoard?: ReturnType<typeof createJourneyBoardCapture>
+  options: LiveHostOptions = {}
 ): JourneyHost {
   const peer = liveJourneyPeerDevice(
     target,
@@ -259,17 +267,24 @@ function liveJourneyHost(
         : journeyBrowser(devices.host, target);
     },
     showsPuzzleAnswers: false,
-    open: (access) => openLiveDevice(target, devices, access),
-    openAndChooseSettings: () => measureAppOpening(target, devices),
+    open: (access) =>
+      openLiveDevice(target, devices, access, options.onHostOpen),
+    openAndChooseSettings: () =>
+      measureAppOpening(target, devices, options.onHostOpen),
     reopenEachScreen: async () =>
       measureScreenOpenings(
-        await ensureHost(target, devices),
+        await ensureHost(target, devices, options.onHostOpen),
         target.webOrigin,
         await liveScreenPaths()
       ),
     peerDevice: peer,
     openPeer: peer.open,
-    ...journeyActions(target, devices, captureBoard),
+    ...journeyActions(
+      target,
+      devices,
+      options.captureBoard,
+      options.onHostOpen
+    ),
     ...journeyNavigation(target, devices),
     ...journeyNetwork(devices),
     defer: (key, cleanup) => {
@@ -281,63 +296,11 @@ function liveJourneyHost(
   };
 }
 
-async function printBrowserState(devices: LiveDevices): Promise<void> {
-  const details: string[] = [];
-  const summaries: string[] = [];
-  for (const [name, current] of [
-    ['host', devices.host],
-    ['peer', devices.guest],
-    ...devices.previousPeers.map(
-      (device, index) => [`earlier peer ${index + 1}`, device] as const
-    ),
-  ] as const) {
-    if (current !== null) {
-      const storage = await readBrowserStorageEvidence(
-        (script) => current.view.evaluate(script),
-        wallTimers
-      );
-      summaries.push(`browser failure storage (${name}): ${String(storage)}`);
-    }
-    const layout = await current?.view
-      .evaluate(BROWSER_FAILURE_LAYOUT)
-      .catch((error: unknown) => {
-        summaries.push(
-          `browser failure geometry error (${name}): ${String(error)}`
-        );
-        return null;
-      });
-    if (layout !== null && layout !== undefined)
-      summaries.push(`browser failure geometry (${name}): ${String(layout)}`);
-    const html = await current?.driver
-      .snapshotHtml()
-      .catch((error: unknown) => {
-        summaries.push(
-          `browser failure snapshot error (${name}): ${String(error)}`
-        );
-        return null;
-      });
-    if (typeof html === 'string')
-      summaries.push(
-        `browser failure state (${name}): ${browserFailureSummary(html)}`
-      );
-    if (current !== null) {
-      const transport = [...current.network];
-      const responses = await readSyncResponseEvidence(current.view, transport);
-      details.push(
-        `browser failure transport (${name}): ${[...transport, ...responses].join('\n')}`
-      );
-      details.push(
-        `browser failure console (${name}): ${current.console.slice(-40).join('\n')}`
-      );
-    }
-  }
-  console.error(browserFailureLog(details, summaries));
-}
-
 async function closeBrowsing(
   devices: LiveDevices,
   cleanups: Map<string, JourneyGestures>,
-  failureFlag: FailureFlag
+  failureFlag: FailureFlag,
+  video?: JourneyVideoRecorder
 ): Promise<void> {
   const previous = await Promise.allSettled(
     devices.previousPeers.map((device) => device.close())
@@ -346,6 +309,7 @@ async function closeBrowsing(
   try {
     const host = devices.host;
     if (host !== null) {
+      await video?.finish(failureFlag.failed ? 'fail' : 'pass');
       failure = await runLiveCleanups(devices, cleanups, async (key, error) => {
         console.error(`cleanup ${key} failed: ${String(error)}`);
         if (!failureFlag.failed)
@@ -367,8 +331,9 @@ async function closeBrowsing(
 
 function browsing(
   target: LiveTarget,
-  scenarioId: string,
-  store: ObjectStore | null
+  ctx: ScenarioContext,
+  store: ObjectStore | null,
+  recordVideo: boolean
 ): Browsing {
   const devices: LiveDevices = {
     host: null,
@@ -378,18 +343,28 @@ function browsing(
   };
   const cleanups = new Map<string, JourneyGestures>();
   const failureFlag: FailureFlag = { failed: false };
+  const video = recordVideo
+    ? createJourneyVideoRecorder({
+        testId: ctx.testId,
+        featureUri: ctx.featureUri,
+        featureName: ctx.featureName,
+        scenarioName: ctx.scenarioName,
+        tags: ctx.tags,
+      })
+    : undefined;
+  const hostOptions: LiveHostOptions = {
+    ...(process.env['JOURNEY_CAPTURE_VIEWPORT'] && store
+      ? { captureBoard: createJourneyBoardCapture(ctx.testId, store) }
+      : {}),
+    ...(video === undefined
+      ? {}
+      : { onHostOpen: (device: Device) => video.start(device) }),
+  };
   return {
     hostView: () => requireDevice(devices.host, 'device').view,
-    host: liveJourneyHost(
-      target,
-      devices,
-      cleanups,
-      process.env['JOURNEY_CAPTURE_VIEWPORT'] && store
-        ? createJourneyBoardCapture(scenarioId, store)
-        : undefined
-    ),
+    host: liveJourneyHost(target, devices, cleanups, hostOptions),
     record: createJourneyStepRecorder(
-      scenarioId,
+      ctx.testId,
       store,
       () => (devices.shown ?? devices.host)?.view ?? null
     ),
@@ -401,7 +376,7 @@ function browsing(
         ? Promise.resolve(null)
         : saveEvidence(id, device, cause, target.http);
     },
-    close: () => closeBrowsing(devices, cleanups, failureFlag),
+    close: () => closeBrowsing(devices, cleanups, failureFlag, video),
   };
 }
 
@@ -447,6 +422,54 @@ function liveOrigins(env: SecretsEnv, target?: LiveTarget): EnvOrigins {
   return { ...deployed, web: target.webOrigin, api: target.apiOrigin };
 }
 
+function createLiveScenario(args: {
+  readonly ctx: ScenarioContext;
+  readonly env: SecretsEnv;
+  readonly http: HttpClient;
+  readonly store: ObjectStore | null;
+  readonly target?: LiveTarget | undefined;
+}): LiveScenario {
+  const { ctx, env, http, store, target } = args;
+  const origins = liveOrigins(env, target);
+  const endpoint = target ?? {
+    webOrigin: origins.web,
+    apiOrigin: origins.api,
+    googleAuthorizationOrigin: 'https://accounts.google.com',
+    oauthCallbackOrigin: env.oauthCallbackOrigin,
+    http,
+  };
+  const scenario = browsing(
+    endpoint,
+    ctx,
+    store,
+    process.env['JOURNEY_RECORD_VIDEO'] === '1'
+  );
+  const cleanups: (() => Promise<void>)[] = [];
+  return {
+    ctx,
+    anotherPlayer: () => {
+      const player = browsing(endpoint, ctx, null, false);
+      cleanups.push(player.close);
+      return player.host;
+    },
+    hostView: scenario.hostView,
+    env,
+    deployed: () => envFile(env.env),
+    origins,
+    http,
+    memo: new Map(),
+    cleanups,
+    afterwards: (cleanup) => {
+      cleanups.push(cleanup);
+    },
+    journey:
+      process.env['LIVE_BROWSER'] === '0'
+        ? browserFreeJourney()
+        : scenario.host,
+    browsing: scenario,
+  };
+}
+
 export function useLiveWorld(target?: LiveTarget): void {
   const env = secretsEnv(
     process.env['SECRETS_ENV']?.trim() || LOCAL_SECRETS_ENV
@@ -461,41 +484,8 @@ export function useLiveWorld(target?: LiveTarget): void {
         })
       : null;
   setWorld<LiveScenario>({
-    create: (ctx) => {
-      const origins = liveOrigins(env, target);
-      const endpoint = target ?? {
-        webOrigin: origins.web,
-        apiOrigin: origins.api,
-        googleAuthorizationOrigin: 'https://accounts.google.com',
-        oauthCallbackOrigin: env.oauthCallbackOrigin,
-        http,
-      };
-      const scenario = browsing(endpoint, ctx.testId, store);
-      const cleanups: (() => Promise<void>)[] = [];
-      return Promise.resolve({
-        ctx,
-        anotherPlayer: () => {
-          const player = browsing(endpoint, ctx.testId, null);
-          cleanups.push(player.close);
-          return player.host;
-        },
-        hostView: scenario.hostView,
-        env,
-        deployed: () => envFile(env.env),
-        origins,
-        http,
-        memo: new Map(),
-        cleanups,
-        afterwards: (cleanup) => {
-          cleanups.push(cleanup);
-        },
-        journey:
-          process.env['LIVE_BROWSER'] === '0'
-            ? browserFreeJourney()
-            : scenario.host,
-        browsing: scenario,
-      });
-    },
+    create: (ctx) =>
+      Promise.resolve(createLiveScenario({ ctx, env, http, store, target })),
     failed: async (w, cause) => {
       const dir = await w.browsing.evidence(w.ctx.testId, cause);
       if (dir !== null) console.error(`evidence: ${dir}`);

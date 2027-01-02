@@ -101,6 +101,7 @@ const scheduledChecks = [
   'verify-dependency-security.yml',
   'verify-exploratory-health.yml',
   'verify-health.yml',
+  'verify-live-journeys.yml',
   'verify-mobile-tests.yml',
   'verify-performance.yml',
   'verify-regression-testing.yml',
