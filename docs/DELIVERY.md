@@ -82,6 +82,11 @@ artifact, SBOM, provenance and bundle. [Verify Production Smoke](../.github/work
 records unhealthy deployments; Repair Production acts only while the candidate
 owns traffic, and only on an exact HTML digest match for broken opening controls.
 
+[Verify Live Play](../.github/workflows/verify-live-play.yml) opens the live app
+after each release on a phone and a desktop size, visits every place and starts
+every game against a bot. The app reports its own crashes as issues. Anything
+else that breaks gets one at once. It never blocks or undoes a release.
+
 For manual recovery, dispatch Repair Rollback on main, optionally with a Worker
 version ID. Provision Worker renames and Durable Object migrations first.
 
