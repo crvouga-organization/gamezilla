@@ -101,3 +101,11 @@ test('wide space cards announce the host and visible action with the destination
     'Join space robin_42’s space R robin_42’s space Join Hosted by robin_42 No one else here'
   );
 });
+
+test('spaces grid collapses to a single column on mobile and expands on wider screens', () => {
+  const container = mountWide([HOSTED_SPACE, FRIEND_SPACE], 1);
+  const grid = container.querySelector('[data-component="Grid"]');
+  expect(grid?.className).toContain('grid-cols-1');
+  expect(grid?.className).toContain('md:grid-cols-2');
+  expect(grid?.className).toContain('lg:grid-cols-3');
+});

@@ -1,6 +1,7 @@
 import type { Kv } from '@platform/kv-shared/interface';
 import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
 import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
+import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
 import { SpaceDeviceCommand } from '@product/spaces-shared/space-device-control';
 
 export function freeSpaceForSpaceRoom(kv: Kv, spaceId: string): Promise<void> {
@@ -13,7 +14,8 @@ export async function createSpaceRoomStorage(
   spaceId: string,
   clientId: string | undefined
 ): Promise<KeyValueClientRoomStorage> {
-  const viewingId = clientId?.replace(/^away:/, '');
+  const viewingId =
+    clientId === undefined ? undefined : spaceDeviceClientId(clientId);
   const keys = keyValueRoomClientKeywords(spaceId, viewingId);
   const storage = new KeyValueClientRoomStorage(kv, keys.committed, keys.queue);
   if (viewingId === undefined || (await kv.get(keys.queue)) !== null)

@@ -20,6 +20,7 @@ import {
   initialSpaceDeviceToken,
   SpaceDeviceControlAttr,
 } from '@product/spaces-device-shared/space-device-state';
+import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
 import {
   seatedSpaceModule,
   withHostSeat,
@@ -151,8 +152,9 @@ function initialDeviceState(
   memberId: string,
   clientId: string | undefined
 ): RoomState {
-  if (clientId === undefined) return state;
-  const viewingId = clientId.replace(/^away:/, '');
+  if (clientId === undefined || clientId.length === 0) return state;
+  const viewingId = spaceDeviceClientId(clientId);
+  if (viewingId.length === 0) return state;
   return {
     ...state,
     ...SpaceDeviceControlAttr.controls({

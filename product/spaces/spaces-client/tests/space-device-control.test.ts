@@ -2,17 +2,24 @@ import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
+import { OFFLINE_STATUS } from '@platform/room-client/room-client';
 import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
 import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import { assertRoomModuleName } from '@platform/room-shared/types';
 import { SpaceRoomFactory } from '@product/spaces-client/create-space-room';
 import {
+  prepareSpaceDeviceCommand,
+  spaceDeviceCanControl,
+} from '@product/spaces-client/space-device-command';
+import {
   SpaceDeviceControlChanged,
   SpaceDeviceRosterChanged,
 } from '@product/spaces-device-shared/space-device-state';
+import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import { CounterRoomAttr, Increment } from '@product/spaces-shared/counter';
 import {
+  ReleaseSpaceDevice,
   SpaceDeviceCommand,
   UseSpaceDevice,
 } from '@product/spaces-shared/space-device-control';
@@ -206,6 +213,44 @@ test('an open room checks the current device on each command without replaying w
     expect(await storage.loadQueued()).toHaveLength(1);
   } finally {
     dispose();
+    room.close();
+  }
+});
+
+test('ReleaseSpaceDevice is sent unwrapped when online and dropped when offline', () => {
+  const payload = ReleaseSpaceDevice({
+    clientId: 'phone',
+    expectedToken: 'first',
+  });
+  expect(
+    prepareSpaceDeviceCommand({}, payload, {
+      memberId: 'alice',
+      clientId: 'phone',
+      status: { ...OFFLINE_STATUS, isConnected: true, isSynced: true },
+    })
+  ).toEqual(payload);
+  expect(
+    prepareSpaceDeviceCommand({}, payload, {
+      memberId: 'alice',
+      clientId: 'phone',
+      status: OFFLINE_STATUS,
+    })
+  ).toBeNull();
+});
+
+test('a local room opened with a lobby preview prefix stays controllable once viewed', async () => {
+  const [currentDevice, setDevice] = createSignal('lobby:phone');
+  const { room } = await device('phone', false, currentDevice);
+  try {
+    expect(isViewingSpaceClient('')).toBe(false);
+    expect(spaceDeviceCanControl(room.state.read(), 'alice', 'phone')).toBe(
+      true
+    );
+    setDevice('phone');
+    flush();
+    expect(room.command(Increment({})).id).not.toBeNull();
+    expect(CounterRoomAttr.count.from(room.state.read())).toBe(1);
+  } finally {
     room.close();
   }
 });

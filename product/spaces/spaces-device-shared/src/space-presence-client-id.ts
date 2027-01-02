@@ -31,7 +31,9 @@ export function spaceDeviceClientId(presenceClientId: string): string {
 
 export function isViewingSpaceClient(clientId: string): boolean {
   return (
-    !clientId.startsWith(AWAY_PREFIX) && !clientId.startsWith(LOBBY_PREFIX)
+    clientId.length > 0 &&
+    !clientId.startsWith(AWAY_PREFIX) &&
+    !clientId.startsWith(LOBBY_PREFIX)
   );
 }
 

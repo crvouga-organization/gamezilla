@@ -6,6 +6,7 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { useMyDeviceId } from '@product/auth-client/use-current-user';
 import { changeWhereItLives } from '@product/solo-spaces-client/solo-space-list';
+import { spaceDeviceClientId } from '@product/spaces-device-shared/space-presence-client-id';
 import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 import { untrack } from 'solid-js';
 import {
@@ -40,7 +41,8 @@ export function useStopSpace() {
           kv,
           spaceId,
           localDevice: untrack(deviceId),
-          viewingId: entry?.clientId.replace(/^away:/, ''),
+          viewingId:
+            entry === null ? undefined : spaceDeviceClientId(entry.clientId),
           now: new Date(clock.now()).toISOString(),
         });
       },

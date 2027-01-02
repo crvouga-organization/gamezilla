@@ -143,10 +143,12 @@ export class GuestAccount {
     const { introducedGuestRef, log, mintedIdRef, store } = this.deps;
     const isNew = mintedIdRef.current === localId;
     mintedIdRef.current = null;
-    introducedGuestRef.current = isNew ? userId : localId;
+    introducedGuestRef.current = userId;
     if (userId === localId) return;
-    if (isNew) await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, userId);
-    else log.info('anon ensure kept local account id', { localId, userId });
+    if (!isNew) {
+      log.warn('anon ensure adopted server account id', { localId, userId });
+    }
+    await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, userId);
   }
 
   private async askWhichGuest(localId: string): Promise<string | null> {

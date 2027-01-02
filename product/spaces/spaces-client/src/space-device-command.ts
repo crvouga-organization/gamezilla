@@ -6,6 +6,7 @@ import type {
 import { initialSpaceDeviceToken } from '@product/spaces-device-shared/space-device-state';
 import {
   isSpaceDevicePassiveCommand,
+  ReleaseSpaceDevice,
   SpaceDeviceCommand,
   spaceDeviceControlFor,
   UseSpaceDevice,
@@ -22,7 +23,7 @@ export function prepareSpaceDeviceCommand(
     status,
   }: { memberId: string; clientId: string; status: RoomStatus }
 ): RoomCommandPayload | null {
-  if (UseSpaceDevice.is(payload)) {
+  if (UseSpaceDevice.is(payload) || ReleaseSpaceDevice.is(payload)) {
     return status.isConnected && status.isSynced ? payload : null;
   }
   if (isSpaceDevicePassiveCommand(payload) || SpaceDeviceCommand.is(payload))

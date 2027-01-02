@@ -156,6 +156,7 @@ function useWatchIdleRooms(
 function findNextIdleClose(args: {
   readonly entries: ReadonlyMap<string, SpaceOpenRoomEntry>;
   readonly previews: ReadonlySet<string>;
+  readonly viewing: ReadonlySet<string>;
   readonly viewerId: string;
   readonly nowMs: number;
   readonly thresholdMs: number;
@@ -172,7 +173,8 @@ function findNextIdleClose(args: {
       viewerId: args.viewerId,
       nowMs: args.nowMs,
       thresholdMs: args.thresholdMs,
-      previewSubscribed: args.previews.has(spaceId),
+      previewSubscribed:
+        args.previews.has(spaceId) || args.viewing.has(spaceId),
       lastActivityMs: args.lastActivity.get(spaceId) ?? args.nowMs,
       heldGameOf: args.heldGameOf,
       closing: args.closing,
@@ -225,16 +227,18 @@ export function SpaceIdleAutoCloseManager(
     () => ({
       entries: entries(),
       previews: rooms.previewIds(),
+      viewing: rooms.viewingIds(),
       viewerId: myId(),
       thresholdMs: props.idleThresholdMs ?? DEFAULT_IDLE_AUTO_CLOSE_MS,
       revision: tick(),
     }),
-    ({ entries: map, previews, viewerId, thresholdMs }) => {
+    ({ entries: map, previews, viewing, viewerId, thresholdMs }) => {
       clearTimer();
       const nowMs = clock.now();
       const earliestNext = findNextIdleClose({
         entries: map,
         previews,
+        viewing,
         viewerId,
         nowMs,
         thresholdMs,

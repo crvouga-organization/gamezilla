@@ -282,7 +282,7 @@ const relationships = {
   address: { columns: 2, gap: 'sm' },
   presets: { columns: 3, gap: 'sm' },
   author: { columns: { base: 1, md: 2 }, align: 'start', gap: 'lg' },
-  spaces: { columns: { base: 2, lg: 3 }, gap: 'md' },
+  spaces: { columns: { base: 1, md: 2, lg: 3 }, gap: 'md' },
 } as const satisfies Record<string, GridProps>;
 
 export type Relationship =

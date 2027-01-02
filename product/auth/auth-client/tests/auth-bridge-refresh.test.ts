@@ -359,7 +359,8 @@ test('AuthBridgeRefresh local-first account bind: network failure still binds a 
   expect(store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBe(LOCAL_ID);
 });
 
-test('AuthBridgeRefresh local-first account bind: existing local id is kept when ensure returns a different user', async () => {
+// regression: anon-ensure-split-brain-account-id
+test('AuthBridgeRefresh local-first account bind: existing stale local id adopts server anon user when ensure returns a different user', async () => {
   const store = createSecureStorageStore(createInMemorySecureStorage());
   await store.setValue(LAST_LOCAL_ACCOUNT_ID_KEY, LOCAL_ID);
   const deps = makeDeps(store, async (input) => {
@@ -376,7 +377,7 @@ test('AuthBridgeRefresh local-first account bind: existing local id is kept when
 
   await new AuthBridgeRefresh(deps).bindLocalAccountThenEnsure();
 
-  expect(store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBe(LOCAL_ID);
+  expect(store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY)).toBe(SERVER_ID);
 });
 
 test('AuthBridgeRefresh local-first account bind: first bind adopts server id when ensure returns a different user', async () => {
