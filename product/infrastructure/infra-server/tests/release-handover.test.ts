@@ -51,17 +51,21 @@ test('the uploaded version id reaches promotion as an artifact, never as a job o
   expect(handOver?.uses).toMatch(/^actions\/upload-artifact@/);
   const promote = present(jobs['release-promote'], "jobs['release-promote']");
   const fetched = promote.steps.findIndex((step) =>
-    step.uses?.startsWith('actions/download-artifact@')
+    step.run?.includes('/actions/artifacts/$ARTIFACT_ID/zip')
   );
   const switched = promote.steps.findIndex((step) =>
     step.name?.startsWith('Switch traffic')
   );
   expect(fetched).toBeGreaterThanOrEqual(0);
   expect(fetched).toBeLessThan(switched);
-  expect(promote.steps[fetched]?.with).toMatchObject({
-    'artifact-ids': '${{ steps.built.outputs.artifact_id }}',
-    'digest-mismatch': 'error',
+  expect(promote.steps[fetched]?.env).toMatchObject({
+    ARTIFACT_ID: '${{ steps.built.outputs.artifact_id }}',
+    ARTIFACT_SHA256: '${{ steps.built.outputs.artifact_sha256 }}',
   });
+  const download = present(promote.steps[fetched]?.run, 'download');
+  expect(download.indexOf('sha256sum --check --strict')).toBeLessThan(
+    download.indexOf('unzip')
+  );
   expect(promote.steps[switched]?.env?.['VERSION_ID']).toBeUndefined();
   expect(promote.steps[switched]?.env?.['RELEASE_RECORD_SHA256']).toBe(
     '${{ steps.record.outputs.sha256 }}'

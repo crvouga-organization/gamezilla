@@ -68,6 +68,22 @@ build in flight, usually under a minute. It lets go at once when the build fails
 or a newer commit replaces it. To roll back sooner, cancel the running Deploy
 Web.
 
+### The build reuses what the last release left
+
+The first release of a day fetches all the code and saves it. Later ones fetch
+only what changed since. Bun and Node download at the same time, pinned by
+version and checksum in the workflow, and
+[a test](../platform/build/workspace-cli-harness/scripts/release-setup.test.ts)
+fails when they differ from `mise.toml`.
+[The release setup](../.github/actions/release-setup/action.yml) then generates
+only what the web and phone builds read. It keeps unchanged artwork, translated
+files and styles from earlier releases, and saves caches after the handoff so
+nobody waits for them. A lost cache makes one release slower, never wrong.
+
+Tried without gain: caching `node_modules` or the Bun download cache (restoring
+takes longer than installing), filtered installs, partial clones, source
+archives and more parallel uploads to Cloudflare.
+
 [Verify Release Integrity](../.github/workflows/verify-release-integrity.yml) checks the specific
 artifact, SBOM, provenance and web bundle. [Verify Production Smoke](../.github/workflows/verify-production-smoke.yml)
 records unhealthy deployments. Repair Production acts only while the candidate

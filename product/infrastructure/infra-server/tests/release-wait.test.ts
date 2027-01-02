@@ -10,6 +10,7 @@ import {
 } from '@product/infra-server/release-wait';
 import { workflowJobs } from './workflow-jobs.ts';
 
+const DIGEST = 'a'.repeat(64);
 const START = Date.parse('2027-01-02T00:00:00Z');
 
 function github(options: {
@@ -45,7 +46,9 @@ function github(options: {
     readArtifacts: (name) =>
       answer(name, {
         artifacts:
-          elapsed >= uploadedAtMs ? [{ id: 7, name, expired: false }] : [],
+          elapsed >= uploadedAtMs
+            ? [{ id: 7, name, expired: false, digest: `sha256:${DIGEST}` }]
+            : [],
       }),
     isSuperseded: () =>
       Promise.resolve(elapsed >= (options.supersededAtMs ?? Infinity)),
@@ -58,14 +61,15 @@ function github(options: {
   return { ports, asked, elapsed: () => elapsed };
 }
 
-test('promotion starts within two seconds of the handoff, without waiting for the rest of the build', async () => {
-  const world = github({ uploadedAtMs: 45_000 });
+test('promotion starts within one second of the handoff, without waiting for the rest of the build', async () => {
+  const world = github({ uploadedAtMs: 35_000 });
   expect(await waitForRelease(world.ports)).toEqual({
     kind: 'ready',
     artifactId: '7',
+    sha256: DIGEST,
   });
-  expect(world.elapsed()).toBeLessThanOrEqual(47_000);
-  expect(world.asked.length).toBeLessThan(15);
+  expect(world.elapsed()).toBeLessThanOrEqual(36_000);
+  expect(world.asked.length).toBeLessThan(20);
   expect(world.asked[1]).toBe(
     `release-version-1 @${String(QUICKEST_BUILD_MS)}`
   );
@@ -104,7 +108,7 @@ test('refused reads are retried, and a build that never ends is an error', async
 
 test('only an exact, unexpired handoff counts', () => {
   const listing = (name: string, expired: boolean) => ({
-    artifacts: [{ id: 1, name, expired }],
+    artifacts: [{ id: 1, name, expired, digest: `sha256:${DIGEST}` }],
   });
   expect(
     handoffOf(listing('release-version-1', true), 'release-version-1')
@@ -112,6 +116,16 @@ test('only an exact, unexpired handoff counts', () => {
   expect(
     handoffOf(listing('release-version-11', false), 'release-version-1')
   ).toBeUndefined();
+  expect(
+    handoffOf(listing('release-version-1', false), 'release-version-1')
+  ).toEqual({ artifactId: '1', sha256: DIGEST });
+  for (const digest of [undefined, '', 'sha256:', `md5:${DIGEST}`])
+    expect(() =>
+      handoffOf(
+        { artifacts: [{ id: 1, name: 'x', expired: false, digest }] },
+        'x'
+      )
+    ).toThrow('Unreadable artifact');
   expect(buildJobOf({ jobs: [] })).toBeUndefined();
 });
 

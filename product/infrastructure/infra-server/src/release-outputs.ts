@@ -1,5 +1,3 @@
-import { fieldOf } from './wire-shape.ts';
-
 export type DataOutcome = 'applied' | 'superseded';
 
 const WEB_DEPLOY_EPOCH = 1_000_000_000_000;
@@ -24,12 +22,18 @@ export function dataOutputLines(
   return [`data=${outcome}`, `sequence=${String(sequence)}`];
 }
 
-export function parseClaimRecord(text: string, expected: number): DataOutcome {
-  const data: unknown = JSON.parse(text);
-  if (fieldOf(data, 'sequence') !== expected)
-    throw new Error('Release claim belongs to another deployment');
-  const outcome = fieldOf(data, 'outcome');
-  if (outcome === 'claimed') return 'applied';
-  if (outcome === 'superseded') return outcome;
-  throw new Error('Release data claim has no outcome');
+export type ReleaseDataPorts = {
+  readonly claim: (sequence: number) => Promise<'claimed' | 'superseded'>;
+  readonly migrate: () => Promise<void>;
+  readonly publishPolicy: () => Promise<void>;
+};
+
+export async function writeReleaseData(
+  ports: ReleaseDataPorts,
+  sequence: number
+): Promise<DataOutcome> {
+  if ((await ports.claim(sequence)) === 'superseded') return 'superseded';
+  await ports.migrate();
+  await ports.publishPolicy();
+  return 'applied';
 }

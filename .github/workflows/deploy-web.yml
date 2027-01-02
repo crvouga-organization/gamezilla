@@ -59,22 +59,54 @@ jobs:
       SHARED_DATA_ENDPOINT: ${{ vars.SHARED_DATA_ENDPOINT }}
       SHARED_DATA_REGION: ${{ vars.SHARED_DATA_REGION }}
     steps:
+      - name: Fetch the pinned tools while the code arrives
+        id: start
+        env:
+          BUN_VERSION: 1.5.0
+          BUN_SHA256: a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e
+          NODE_VERSION: 26.12.0
+          NODE_SHA256: d9f88af72ad34f7ddf8e67289829f1698f54b6254f7d4f54b7453117ff1a3d2c
+        run: |
+          echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          mkdir "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          fetch() {
+            curl -fsSL --retry 3 --retry-all-errors --connect-timeout 10 --max-time 60 "$2" -o "$1"
+            echo "$3  $1" | sha256sum --check --strict
+          }
+          {
+            fetch bun.zip "https://github.com/oven-sh/bun/releases/download/bun-v$BUN_VERSION/bun-linux-x64.zip" "$BUN_SHA256" \
+              && unzip -q bun.zip && mv bun-linux-x64 bun && ln -s bun bun/bunx && echo ok > bun.done || echo failed > bun.done
+          } > bun.log 2>&1 &
+          {
+            fetch node.tar.gz "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.gz" "$NODE_SHA256" \
+              && mkdir node && tar -xzf node.tar.gz -C node --strip-components=1 && echo ok > node.done || echo failed > node.done
+          } > node.log 2>&1 &
+      - name: Restore the source already fetched today
+        id: source
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git
+          key: release-source-v1-${{ steps.start.outputs.day }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup
+          clean: false
+      - name: Use the pinned tools
+        run: |
+          cd "$RUNNER_TEMP/tools"
+          for _ in $(seq 1200); do
+            [[ -f bun.done && -f node.done ]] && break
+            sleep 0.1
+          done
+          cat bun.log node.log
+          [[ "$(cat bun.done node.done)" == $'ok\nok' ]]
+          printf '%s\n' "$PWD/bun" "$PWD/node/bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/release-setup
+        id: setup
         with:
-          tools: bun node
-          generate: release
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
-      - name: Cache Lingui macro transforms
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .cache/release-lingui-macro
-          key: release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.config.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/client/scripts/cached-lingui-macro.ts') }}-${{ github.sha }}
-          restore-keys: |
-            release-lingui-macro-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'lingui.config.ts', 'product/app-shell/app-shell-vite-server/src/lingui-macro.ts', 'apps/client/scripts/cached-lingui-macro.ts') }}-
       - name: Build and upload the version
         id: build
         env:
@@ -100,7 +132,6 @@ jobs:
           S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
           SHARED_DATA_ACCESS_KEY_ID: ${{ secrets.SHARED_DATA_ACCESS_KEY_ID }}
           SHARED_DATA_SECRET_ACCESS_KEY: ${{ secrets.SHARED_DATA_SECRET_ACCESS_KEY }}
-          LINGUI_MACRO_CACHE_DIR: ${{ github.workspace }}/.cache/release-lingui-macro
           VITE_COMMIT_HASH: ${{ github.sha }}
         run: bun run apps/stack/scripts/release.ts build
       - name: Package the immutable release handoff
@@ -109,8 +140,7 @@ jobs:
           cp apps/stack/.cache/release-upload.json "$RUNNER_TEMP/release-version/"
           sha256sum apps/stack/dist/index.html | cut -d' ' -f1 > "$RUNNER_TEMP/release-version/opening.sha256"
           bun build --target=bun --splitting --outdir="$RUNNER_TEMP/data" \
-            apps/stack/scripts/release.ts apps/api/scripts/publish-policy.ts \
-            product/app-shell/app-shell-server/scripts/{release-claim,migrate-cli}.ts
+            --root=. apps/stack/scripts/release.ts
           tar -C "$RUNNER_TEMP/data" -cf - . | zstd -1 -T0 -o "$RUNNER_TEMP/release-version/data.tar.zst"
       - name: Hand the uploaded version to promotion
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -121,6 +151,20 @@ jobs:
           compression-level: 0
           overwrite: true
           retention-days: 2
+
+      - name: Forget generation artifacts nothing has rebuilt for a week
+        run: find .cache/release-generation -maxdepth 1 -type f -mtime +7 -delete
+      - name: Save generation artifacts
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/release-generation
+          key: ${{ steps.setup.outputs.cache-key }}
+      - name: Save the source for the other releases of today
+        if: steps.source.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .git
+          key: release-source-v1-${{ steps.start.outputs.day }}
 
       - name: Archive public assets for independent inspection
         run: tar -C apps/stack -cf - dist | zstd -1 -T0 -o "$RUNNER_TEMP/web.tar.zst"
@@ -180,12 +224,17 @@ jobs:
         run: bun product/infrastructure/infra-server/scripts/await-release.ts
       - name: Fetch this run's Worker version
         if: steps.built.outputs.artifact_id != ''
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          artifact-ids: ${{ steps.built.outputs.artifact_id }}
-          merge-multiple: true
-          digest-mismatch: error
-          path: ${{ runner.temp }}/release-version
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.built.outputs.artifact_id }}
+          ARTIFACT_SHA256: ${{ steps.built.outputs.artifact_sha256 }}
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 --retry-all-errors --connect-timeout 10 --max-time 60 \
+            -H @<(printf 'authorization: Bearer %s' "$GITHUB_TOKEN") -o release-version.zip \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip"
+          echo "$ARTIFACT_SHA256  release-version.zip" | sha256sum --check --strict
+          unzip -q release-version.zip -d release-version
       - name: Name the exact files of the build
         if: steps.built.outputs.artifact_id != ''
         id: record

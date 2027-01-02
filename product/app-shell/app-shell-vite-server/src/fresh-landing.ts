@@ -1,8 +1,9 @@
 // @io-wall-ok filesystem process
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { compileOpening } from '@platform/ui-shared/document-build';
 import {
@@ -10,7 +11,9 @@ import {
   printedPageStyles,
   takeFontFaces,
 } from '@platform/vite-exports-server/printed-page-styles';
-import type { HtmlTagDescriptor, Plugin } from 'vite';
+import type { HtmlTagDescriptor, Plugin, Rollup } from 'vite';
+
+const run = promisify(execFile);
 
 const FRESH_LANDING_STYLE =
   'html[data-app-shell] [data-fresh-landing-shell]{display:flex;flex-direction:column;height:100%;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}' +
@@ -346,7 +349,7 @@ function parseDocuments(parsed: object): Record<string, string> {
   return documents;
 }
 
-function renderFreshLandingMarkup(args: {
+async function renderFreshLandingMarkup(args: {
   readonly repoRoot: string;
   readonly preload: string;
   readonly entry: string;
@@ -354,12 +357,12 @@ function renderFreshLandingMarkup(args: {
   readonly cssModules: Readonly<
     Record<string, Readonly<Record<string, string>>>
   >;
-}): PrerenderedSite {
+}): Promise<PrerenderedSite> {
   const dir = mkdtempSync(join(tmpdir(), 'fresh-landing-css-'));
   const mapPath = join(dir, 'css-modules.json');
   try {
     writeFileSync(mapPath, JSON.stringify(args.cssModules));
-    const result = spawnSync(
+    const { stdout } = await run(
       'bun',
       [
         '--tsconfig-override',
@@ -379,12 +382,9 @@ function renderFreshLandingMarkup(args: {
         env: { ...args.env, FRESH_LANDING_CSS_MODULES: mapPath },
       }
     );
-    if (result.status !== 0) {
-      throw new Error(
-        `fresh-landing prerender failed (${String(result.status)}): ${result.stderr}`
-      );
-    }
-    return parseLandingMarkup(result.stdout);
+    return parseLandingMarkup(stdout);
+  } catch (error) {
+    throw new Error('fresh-landing prerender failed', { cause: error });
   } finally {
     removeTree(dir, { whenLocked: 'leave' });
   }
@@ -442,6 +442,19 @@ export function transformBuiltDocument(
   return page;
 }
 
+function swapBundledFonts(bundle: Rollup.OutputBundle): void {
+  for (const item of Object.values(bundle)) {
+    if (
+      item.type === 'asset' &&
+      item.fileName.endsWith('.css') &&
+      typeof item.source === 'string' &&
+      item.source.includes('@font-face')
+    ) {
+      item.source = rewriteSwapFontDisplay(item.source);
+    }
+  }
+}
+
 export function freshLandingHtml(options: {
   readonly repoRoot: string;
   readonly preload: string;
@@ -450,7 +463,11 @@ export function freshLandingHtml(options: {
 }): Plugin {
   const cssModules: Record<string, Record<string, string>> = {};
   let base = '/';
-  let rendered: PrerenderedSite;
+  let rendering: Promise<PrerenderedSite> | undefined;
+  const rendered = (): Promise<PrerenderedSite> => {
+    if (rendering === undefined) throw new Error('Missing opening page');
+    return rendering;
+  };
   return {
     name: 'fresh-landing-html',
     apply: 'build',
@@ -468,27 +485,23 @@ export function freshLandingHtml(options: {
       return null;
     },
     renderStart() {
-      rendered = renderFreshLandingMarkup({ ...options, cssModules });
-      for (const [fileName, source] of Object.entries(rendered.documents))
-        this.emitFile({ type: 'asset', fileName, source });
+      rendering = renderFreshLandingMarkup({ ...options, cssModules });
+      rendering.catch(() => undefined);
     },
-    generateBundle(_options, bundle) {
-      for (const item of Object.values(bundle)) {
-        if (
-          item.type === 'asset' &&
-          item.fileName.endsWith('.css') &&
-          typeof item.source === 'string' &&
-          item.source.includes('@font-face')
-        ) {
-          item.source = rewriteSwapFontDisplay(item.source);
-        }
-      }
+    generateBundle: {
+      order: 'pre',
+      async handler(_options, bundle) {
+        const { documents } = await rendered();
+        for (const [fileName, source] of Object.entries(documents))
+          this.emitFile({ type: 'asset', fileName, source });
+        swapBundledFonts(bundle);
+      },
     },
     transformIndexHtml: {
       order: 'post',
-      handler: (html, ctx) =>
+      handler: async (html, ctx) =>
         transformBuiltDocument(html, {
-          rendered,
+          rendered: await rendered(),
           bundle: ctx.bundle ?? {},
           base,
         }),

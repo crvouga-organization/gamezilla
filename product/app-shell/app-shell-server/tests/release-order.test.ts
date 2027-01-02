@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 import {
   claimDataRelease,
-  parseSequence,
   recordedSequence,
   type SequenceStore,
 } from '@product/app-shell-server/release-order';
@@ -83,23 +82,6 @@ test('the recorded sequence starts at zero and follows the newest claim', async 
   await claimDataRelease(store, 7);
   await claimDataRelease(store, 3);
   expect(await recordedSequence(store)).toBe(7);
-});
-
-test('only a positive integer run number is a release sequence', () => {
-  expect(parseSequence(' 42 ')).toBe(42);
-  for (const raw of [
-    undefined,
-    '',
-    '0',
-    '-1',
-    '1.5',
-    'abc',
-    '1e3',
-    '0x10',
-    '9007199254740992',
-  ]) {
-    expect(() => parseSequence(raw)).toThrow('positive integer');
-  }
 });
 
 test('an invalid claim or damaged sequence cannot reset the release order', async () => {

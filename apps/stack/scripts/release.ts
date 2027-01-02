@@ -1,15 +1,9 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process environment
-import { appendFileSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// @io-wall-ok process environment
 import { REPO_ROOT } from '@product/infra-secrets-server/paths';
 import { runAsync } from '@product/infra-secrets-server/subprocess';
 import { requireReleaseWorkflow } from '@product/infra-server/release-context';
-import {
-  dataOutputLines,
-  parseClaimRecord,
-  webDeploySequence,
-} from '@product/infra-server/release-outputs';
+import { webDeploySequence } from '@product/infra-server/release-outputs';
 import {
   identityInput,
   requireConfiguredIdentity,
@@ -35,41 +29,6 @@ export function preparedConfiguredReleaseEnv(
   };
 }
 
-const dataRoot = join(import.meta.dirname, '../../..');
-const database = 'product/app-shell/app-shell-server';
-
-function writeDataOutcome(
-  outcome: 'applied' | 'superseded',
-  sequence: number
-): void {
-  const lines = dataOutputLines(outcome, sequence);
-  if (outcome === 'applied') {
-    process.stdout.write(`${lines.join('\n')}\n`);
-  }
-  const output = process.env['GITHUB_OUTPUT'];
-  if (output) appendFileSync(output, `${lines.join('\n')}\n`);
-}
-
-async function publishPreparedData(env: NodeJS.ProcessEnv): Promise<void> {
-  const sequence = webDeploySequence(env['GITHUB_RUN_NUMBER']);
-  const run = (script: string, ...args: string[]) =>
-    runAsync('bun', [join(dataRoot, script), ...args], {
-      cwd: dataRoot,
-      env: { ...env, RELEASE_SEQUENCE: String(sequence) },
-      label: script,
-    });
-  await run(`${database}/scripts/release-claim.js`);
-  const outcome = parseClaimRecord(
-    readFileSync(join(dataRoot, database, '.cache/release-data.json'), 'utf8'),
-    sequence
-  );
-  if (outcome === 'applied') {
-    await run(`${database}/scripts/migrate-cli.js`, '--phase=schema');
-    await run('apps/api/scripts/publish-policy.js');
-  }
-  writeDataOutcome(outcome, sequence);
-}
-
 if (import.meta.main) {
   requireReleaseWorkflow(process.env);
   const env = preparedConfiguredReleaseEnv();
@@ -82,6 +41,9 @@ if (import.meta.main) {
       env,
       label: 'Release build',
     });
-  } else if (phase === 'data') await publishPreparedData(env);
-  else throw new Error('release.ts takes build or data');
+  } else if (phase === 'data') {
+    Object.assign(process.env, env);
+    const { publishReleaseData } = await import('./release-data');
+    await publishReleaseData(webDeploySequence(env['GITHUB_RUN_NUMBER']));
+  } else throw new Error('release.ts takes build or data');
 }

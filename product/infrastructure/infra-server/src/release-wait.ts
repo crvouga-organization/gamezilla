@@ -1,10 +1,10 @@
 import { fieldOf } from './wire-shape.ts';
 
 export const BUILD_JOB = 'Build and upload release';
-export const QUICKEST_BUILD_MS = 30_000;
-export const POLL_MS = 2_000;
+export const QUICKEST_BUILD_MS = 20_000;
+export const POLL_MS = 1_000;
 export const REFUSED_POLL_MS = 5_000;
-export const BUILD_CHECK_EVERY = 5;
+export const BUILD_CHECK_EVERY = 10;
 export const LONGEST_WAIT_MS = 13 * 60_000;
 
 export type ReleaseWaitPorts = {
@@ -15,8 +15,13 @@ export type ReleaseWaitPorts = {
   readonly sleep: (ms: number) => Promise<void>;
 };
 
+export type Handoff = {
+  readonly artifactId: string;
+  readonly sha256: string;
+};
+
 export type ReleaseWait =
-  | { readonly kind: 'ready'; readonly artifactId: string }
+  | ({ readonly kind: 'ready' } & Handoff)
   | { readonly kind: 'skipped'; readonly reason: string };
 
 type BuildJob = {
@@ -42,15 +47,23 @@ export function buildJobOf(listing: unknown): BuildJob | undefined {
   };
 }
 
-export function handoffOf(listing: unknown, name: string): string | undefined {
+export function handoffOf(listing: unknown, name: string): Handoff | undefined {
   const artifacts = fieldOf(listing, 'artifacts');
   if (!Array.isArray(artifacts)) throw new Error('Unreadable artifact listing');
   const match: unknown = artifacts.find(
     (entry) =>
       fieldOf(entry, 'name') === name && fieldOf(entry, 'expired') === false
   );
+  if (match === undefined) return undefined;
   const id = fieldOf(match, 'id');
-  return typeof id === 'number' ? String(id) : undefined;
+  const digest = fieldOf(match, 'digest');
+  const sha256 =
+    typeof digest === 'string'
+      ? /^sha256:([0-9a-f]{64})$/.exec(digest)?.[1]
+      : undefined;
+  if (typeof id !== 'number' || sha256 === undefined)
+    throw new Error('Unreadable artifact');
+  return { artifactId: String(id), sha256 };
 }
 
 async function lookAtBuild(
@@ -60,8 +73,8 @@ async function lookAtBuild(
   const early = build.startedAtMs + QUICKEST_BUILD_MS - ports.now();
   if (early > 0 && !build.isOver) await ports.sleep(early);
   const name = `release-version-${String(build.attempt)}`;
-  const artifactId = handoffOf(await ports.readArtifacts(name), name);
-  if (artifactId !== undefined) return { kind: 'ready', artifactId };
+  const handoff = handoffOf(await ports.readArtifacts(name), name);
+  if (handoff !== undefined) return { kind: 'ready', ...handoff };
   return build.isOver
     ? { kind: 'skipped', reason: 'the build made no release' }
     : undefined;

@@ -8,17 +8,6 @@ export type SequenceStore = Pick<KvImplPostgres, 'get' | 'put'>;
 const SEQUENCE_KEY = releaseKvKey('release/data-sequence');
 const SEQUENCE_FIELD = releaseKvKey('release/sequence');
 
-export function parseSequence(raw: string | undefined): number {
-  const decimal = raw?.trim() ?? '';
-  const value = Number(decimal);
-  if (!/^\d+$/.test(decimal) || !Number.isSafeInteger(value) || value <= 0) {
-    throw new Error(
-      `release sequence must be a positive integer, got '${raw ?? ''}'`
-    );
-  }
-  return value;
-}
-
 export async function recordedSequence(store: SequenceStore): Promise<number> {
   const record = await store.get(SEQUENCE_KEY);
   if (record === null) return 0;

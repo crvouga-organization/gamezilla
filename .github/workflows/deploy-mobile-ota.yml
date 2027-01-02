@@ -39,7 +39,9 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           tools: bun node
-          generate: release
+          workspace: 'false'
+      - uses: ./.github/actions/release-setup
+        with:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
       - name: Build installed client
