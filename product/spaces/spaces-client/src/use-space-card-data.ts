@@ -11,7 +11,7 @@ import { GAME_HOME_SCREEN } from '@product/spaces-shared/games-room-attributes';
 import { type Accessor, createMemo } from 'solid-js';
 import { useGamesRegistry } from './games-registry-context';
 import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
-import { useOpenSpacePeople } from './use-open-space-presence';
+import { useOpenSpacePeople } from './use-open-space-people';
 import { useSpaceAccess } from './use-space-can';
 import { SpaceField } from './use-space-column';
 import { useSpaceIdentity } from './use-space-display-title';

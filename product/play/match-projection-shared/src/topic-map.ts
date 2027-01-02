@@ -7,12 +7,6 @@ import {
   type TopicMapEntry,
 } from '@platform/sync-engine-shared/topic-map';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
-import { getLoadedChessHistoryCodec } from '@product/match-history-shared/match-history-codec-registry';
-import {
-  hasMatchHistoryBinaryFlag,
-  MATCH_HISTORY_META,
-} from '@product/match-history-shared/match-history-meta';
-import { decodeUnionSessionGameRow } from '@product/match-history-shared/match-history-sql';
 import {
   hasErasedMatchHistorySeat,
   MATCH_HISTORY_TOPIC_MAP,
@@ -24,6 +18,7 @@ import {
   multiplayerTopicsForGameId,
   profileMatchPeerTopicsByRow,
 } from './multiplayer-topics';
+import type { projectSettledGameRow } from './settled-game-projection';
 
 const PLAYER_KEYS = ['white_id', 'black_id', 'red_id', 'blue_id'] as const;
 
@@ -88,36 +83,14 @@ function nonEmptyText(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
 
-function projectSettledGameRow(
-  row: QueryRow,
-  matchId: string,
-  mhRow: QueryRow
-): QueryRow | null {
-  const meta = mhRow['meta'];
-  if (MATCH_HISTORY_META.unpack(meta) === null) return null;
-  const needsChess = hasMatchHistoryBinaryFlag(meta);
-  const codec = needsChess ? getLoadedChessHistoryCodec() : undefined;
-  if (needsChess && codec === undefined) return null;
-  return decodeUnionSessionGameRow(
-    {
-      ...row,
-      match_id: matchId,
-      white_id: mhRow['white_id'] ?? row['white_id'],
-      black_id: mhRow['black_id'] ?? row['black_id'],
-      fen: row['fen'] ?? '',
-      pgn: row['pgn'] ?? '',
-      revision: row['revision'] ?? 0,
-      turn: row['turn'] ?? '',
-      reason: row['reason'] ?? '',
-      draw_offer_by: row['draw_offer_by'] ?? '',
-      rematch_offer_by: row['rematch_offer_by'] ?? '',
-      mh_m: meta,
-      mh_r: mhRow['ratings'] ?? null,
-      mh_p: mhRow['payload'] ?? null,
-      mh_begun: 1,
-    },
-    codec
-  );
+const SETTLED_GAME_PROJECTION: {
+  current?: typeof projectSettledGameRow | undefined;
+} = {};
+
+export function registerSettledGameProjection(
+  project: typeof projectSettledGameRow
+): void {
+  SETTLED_GAME_PROJECTION.current = project;
 }
 
 function projectChessMultiplayerGameRow(
@@ -133,9 +106,10 @@ function projectChessMultiplayerGameRow(
     return row['match_id'] === matchId ? row : { ...row, match_id: matchId };
   }
   const mhRow = allRows['match_history']?.find((mh) => mh['id'] === id);
-  return mhRow === undefined
+  const projectSettled = SETTLED_GAME_PROJECTION.current;
+  return mhRow === undefined || projectSettled === undefined
     ? null
-    : projectSettledGameRow(row, matchId, mhRow);
+    : projectSettled(row, matchId, mhRow);
 }
 
 export const MULTIPLAYER_TOPIC_MAP = {

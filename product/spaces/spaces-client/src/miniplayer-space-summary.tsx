@@ -8,7 +8,7 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { SpaceHostNameText } from './space-host-name-text';
-import { useOpenSpacePeople } from './use-open-space-presence';
+import { useOpenSpacePeople } from './use-open-space-people';
 
 export type MiniplayerSpaceSummaryProps = {
   spaceId: string;

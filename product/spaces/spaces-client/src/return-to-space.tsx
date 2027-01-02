@@ -5,7 +5,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { openSpaceDetail } from './space-routes';
-import { useOpenSpacePeople } from './use-open-space-presence';
+import { useOpenSpacePeople } from './use-open-space-people';
 import { SpaceField, useSpaceColumn } from './use-space-column';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 
