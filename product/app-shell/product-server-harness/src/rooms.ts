@@ -82,13 +82,23 @@ function peopleIn({ people }: Building, topic: string): readonly Seat[] {
     .map(({ seat }) => seat);
 }
 
+// A room somebody opened before anything was saved in it. A match room is one
+// until its first player brings the opening position.
+const NOTHING_SAVED: Topic = {
+  liveState: null,
+  lastSeq: 0,
+  entries: [],
+  dedupSize: 0,
+  dedup: {},
+};
+
 function imageOf(building: Building): RoomImage {
   const { node } = building;
   return new Map(
     node.listTopics().map((topic) => [
       topic,
       {
-        ...present(node.exportTopic(topic), `the room ${topic}`),
+        ...(node.exportTopic(topic) ?? NOTHING_SAVED),
         state: node.inspect(topic)?.committedState ?? {},
         people: peopleIn(building, topic),
       },
