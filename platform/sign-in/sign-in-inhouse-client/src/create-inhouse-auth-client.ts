@@ -188,21 +188,44 @@ async function completeRedirect(ctx: SignInCtx, href: string): Promise<void> {
 async function completeHostedRedirect(
   ctx: SignInCtx,
   session: InhouseSessionStore,
-  href?: string
+  target: string
 ): Promise<void> {
-  const target =
-    href ??
-    (typeof globalThis.location !== 'undefined'
-      ? globalThis.location.href
-      : undefined);
-  if (target === undefined) return;
   try {
     await completeRedirect(ctx, target);
   } catch (err) {
     const error = err instanceof Error ? err : new Error(String(err));
-    session.reset(error);
+    if ((await ctx.bearerStore.read()) === null) session.reset(error);
+    else await session.refresh();
     throw error;
   }
+}
+
+/**
+ * Signing in remounts the app, and with it the callback screen, while the
+ * address still holds the code. The code works once, so both wait for one answer.
+ */
+function createHostedRedirects(
+  ctx: SignInCtx,
+  session: InhouseSessionStore
+): (href?: string) => Promise<void> {
+  const answers = new Map<string, Promise<void>>();
+  return async (href) => {
+    const target =
+      href ??
+      (typeof globalThis.location !== 'undefined'
+        ? globalThis.location.href
+        : undefined);
+    if (target === undefined) return;
+    const answer =
+      answers.get(target) ?? completeHostedRedirect(ctx, session, target);
+    answers.set(target, answer);
+    try {
+      await answer;
+    } catch (error) {
+      answers.delete(target);
+      throw error;
+    }
+  };
 }
 
 function lazyLinkingOps(ctx: SignInCtx): () => Promise<LinkingOps> {
@@ -264,7 +287,6 @@ export function createInhouseAuthClient(
       if (options?.skipCache === true) await session.refresh();
       return bearerStore.read();
     },
-    completeHostedAuthRedirect: (href) =>
-      completeHostedRedirect(ctx, session, href),
+    completeHostedAuthRedirect: createHostedRedirects(ctx, session),
   };
 }
