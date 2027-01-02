@@ -76,6 +76,7 @@ export type ReplayMutationDeps = {
   readonly rewind: (auth?: ReplayAuth) => Promise<unknown>;
   readonly rejectOutsideTransaction?: boolean;
   readonly holdRecord?: (write: Promise<void>) => void;
+  readonly deferRecord?: (start: () => Promise<void>) => void;
   readonly registry: MutationRegistry;
   readonly auth: ReplayAuth | Promise<ReplayAuth>;
   readonly authHint?: ReplayAuth | undefined;

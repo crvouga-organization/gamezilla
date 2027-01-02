@@ -15,12 +15,14 @@ import {
   multiplayerSpaceControl,
   readStandaloneDeviceControl,
 } from './multiplayer-device-control';
+import { readActiveGameSpaces } from './multiplayer-space-access';
 import {
   beginOpponentSearch,
   readAlreadyLooking,
   readSearchGates,
   readSearchRatingAhead,
 } from './opponent-search';
+import { readSearchGateGames, utcDayStartMs } from './reconcile-live-games';
 
 type SearchReadArgs = {
   readonly spaceId?: string | undefined;
@@ -31,7 +33,8 @@ type SearchReadArgs = {
 export function readOpponentSearchAhead(
   tx: MutationDb,
   args: SearchReadArgs,
-  auth?: MutationReadAheadAuth
+  auth?: MutationReadAheadAuth,
+  now?: () => number
 ) {
   if (auth === undefined) return;
   const ownerId = auth.actorId;
@@ -44,6 +47,12 @@ export function readOpponentSearchAhead(
   void readAlreadyLooking(tx, ownerId).catch(() => undefined);
   if (args.spaceId === undefined && args.phase === undefined)
     void readStandaloneDeviceControl(tx, ownerId).catch(() => undefined);
+  if (args.phase !== 'prepare' && now !== undefined) {
+    void readSearchGateGames(tx, ownerId, utcDayStartMs(now())).catch(
+      () => undefined
+    );
+    void readActiveGameSpaces(tx, ownerId).catch(() => undefined);
+  }
   const rating = (timeControl: string) => {
     if (args.phase === 'prepare') return;
     const pool = matchChoiceOf(timeControl)?.ratingPool;
@@ -83,7 +92,8 @@ export const findOpponentMutation = defineMutation({
     timeControl: z.string().min(1).max(32),
     stakes: z.enum(PLAY_STAKES).optional(),
   }),
-  readAhead: (tx, args, auth) => readOpponentSearchAhead(tx, args, auth),
+  readAhead: (tx, args, auth, now) =>
+    readOpponentSearchAhead(tx, args, auth, now),
   prefetchTopics: (args, auth) => opponentSearchTopics(args, auth),
   run: (ctx, args) => beginOpponentSearch(ctx, args),
 });

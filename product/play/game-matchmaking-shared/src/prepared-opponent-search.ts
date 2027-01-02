@@ -121,10 +121,11 @@ async function requireFinalAuthority(
 
 export const preparedOpponentSearchMutation = defineMutation({
   name: 'preparedOpponentSearch@v1',
+  sealsAtWrite: true,
   requiresOnline: true,
   pendingUx: 'pending',
   args: preparedSearchArgs,
-  readAhead(tx, args, auth) {
+  readAhead(tx, args, auth, now) {
     if (auth === undefined) return;
     void readReservation(tx, auth.actorId, args.requestId).catch(
       () => undefined
@@ -133,7 +134,7 @@ export const preparedOpponentSearchMutation = defineMutation({
       void readPreparedSearchControl(tx, auth.actorId, args).catch(
         () => undefined
       );
-    readOpponentSearchAhead(tx, args, auth);
+    readOpponentSearchAhead(tx, args, auth, now);
   },
   prefetchTopics: (args, auth) => opponentSearchTopics(args, auth),
   async run(ctx, args) {

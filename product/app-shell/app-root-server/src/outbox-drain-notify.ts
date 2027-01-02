@@ -22,6 +22,13 @@ import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
 import { outboxNotificationPlan } from './outbox-notification-plan';
 import { topicMapForRegistry } from './outbox-registry';
 
+export function withComposedTopicMap<
+  T extends { readonly topicMap?: TopicMap },
+>(args: T, consumers: OutboxConsumerRegistry): T {
+  const topicMap = args.topicMap ?? topicMapForRegistry(consumers);
+  return topicMap === undefined ? args : { ...args, topicMap };
+}
+
 export type PublishQueue = {
   readonly later: (publish: () => Promise<void>) => void;
   readonly sent: () => Promise<void>;
@@ -143,6 +150,7 @@ export async function raiseDeliveredChanges(
     readonly transaction: SqlTx;
     readonly capture: WriteCaptureSnapshot;
     readonly notifyUserIds: readonly string[];
+    readonly onBeforeFinalWrite?: (() => void) | undefined;
   }
 ): Promise<RaisedChanges> {
   const { transaction, capture, notifyUserIds } = delivery;
@@ -155,6 +163,7 @@ export async function raiseDeliveredChanges(
       accountMutationEnv(notifyUserIds[0] ?? 'system', args)
     ),
   });
+  delivery.onBeforeFinalWrite?.();
   return {
     numbers: await allocateTopicPushSeqs(
       transaction,

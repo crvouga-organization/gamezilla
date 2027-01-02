@@ -202,6 +202,12 @@ async function finishAppliedMutation(args: {
   }
   const capture = await applyOrAccept(args);
   if (observability === undefined) {
+    if (args.deps.deferRecord !== undefined) {
+      args.deps.deferRecord(() =>
+        args.hooks.rememberPersisted(args.txc, args.deps, args.m)
+      );
+      return { status: 'applied', capture };
+    }
     observability = args.hooks.rememberPersisted(args.txc, args.deps, args.m);
   }
   if (args.deps.holdRecord === undefined) await observability;

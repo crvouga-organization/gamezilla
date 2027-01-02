@@ -32,6 +32,7 @@ import {
 } from './game-row-updates';
 import {
   ownedGameWhere,
+  readOwnedGameAhead,
   readOwnedTimeControl,
   readPreparedSearchLimits,
   readSearchLimits,
@@ -202,7 +203,15 @@ export class MultiplayerGameRepository {
   }
 
   async ownedWithRatings(gameId: string, ownerId: string, lockAt: number) {
-    let game = await this.readOwned(gameId, ownerId);
+    const [prefetched] = await readOwnedGameAhead(this.tx, gameId, ownerId);
+    let game = requireOwnedGame(
+      prefetched === undefined
+        ? null
+        : await hydrateSettledGamePgn(
+            this.tx,
+            takeLoadedTurnTimes({ ...prefetched })
+          )
+    );
     const pool =
       game.outcome === 'ongoing' && stakesOf(game) === 'rated'
         ? matchChoiceOf(game.time_control)?.ratingPool

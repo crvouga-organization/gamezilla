@@ -1,10 +1,12 @@
 import type { SqlTx } from '@platform/sql-client-shared/interface';
-import sql from '@platform/sql-shared/sql';
+import sql, { idents } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
-import type { MultiplayerGame } from './game-state';
+import { MULTIPLAYER_GAME_COLUMNS, type MultiplayerGame } from './game-state';
 import { computerPlays } from './match-turn-limit';
+
+const GAME_COLUMNS = idents(MULTIPLAYER_GAME_COLUMNS);
 
 export type SeatedGame = Pick<
   MultiplayerGame,
@@ -22,6 +24,22 @@ export function requireOwnedGame<T>(game: T | null | undefined): T {
       'No multiplayer game is available to you.'
     );
   return game;
+}
+
+export function readOwnedGameAhead(
+  tx: SqlTx,
+  gameId: string,
+  ownerId: string
+): Promise<readonly MultiplayerGame[]> {
+  return rememberRead(
+    tx,
+    `mp:owned-game:${gameId}:${ownerId}`,
+    () =>
+      tx.query(
+        sql<MultiplayerGame>`SELECT ${GAME_COLUMNS}, turn_times FROM chess_multiplayer_games WHERE ${ownedGameWhere(gameId, ownerId)}`
+      ),
+    (value): value is readonly MultiplayerGame[] => Array.isArray(value)
+  );
 }
 
 export function readOwnedTimeControl(

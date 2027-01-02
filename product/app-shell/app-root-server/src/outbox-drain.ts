@@ -38,6 +38,7 @@ import {
   type RaisedChanges,
   raiseDeliveredChanges,
   settleDrainWithPostCommits,
+  withComposedTopicMap,
   wrapConsumerTxWith,
 } from './outbox-drain-notify';
 import {
@@ -56,7 +57,6 @@ import {
   requestOutboxRegistry,
   setOutboxConsumerRegistry,
   setOutboxDrainPreparation,
-  topicMapForRegistry,
 } from './outbox-registry';
 import {
   type OutboxServiceTargets,
@@ -357,14 +357,6 @@ function drainServiceTargets(args: DrainAndNotifyArgs): OutboxServiceTargets {
   );
 }
 
-function withComposedTopicMap(
-  args: DrainAndNotifyArgs,
-  consumers: OutboxConsumerRegistry
-): DrainAndNotifyArgs {
-  const topicMap = args.topicMap ?? topicMapForRegistry(consumers);
-  return topicMap === undefined ? args : { ...args, topicMap };
-}
-
 export function kickRequestPassOns(args: {
   readonly db: SqlClient;
   readonly clock: Clock;
@@ -494,18 +486,19 @@ function capturedPass(input: {
       reportReadyAge(ms === null ? 0 : args.clock.now() - ms),
     observeClaimed: targets.claimed,
     ...(args.shouldYield ? { shouldYield: args.shouldYield } : {}),
-    ...(args.onLeaseReleaseFailed === undefined
-      ? {}
-      : { onLeaseReleaseFailed: args.onLeaseReleaseFailed }),
+    ...(args.onLeaseReleaseFailed && {
+      onLeaseReleaseFailed: args.onLeaseReleaseFailed,
+    }),
     afterDelivery: afterDeliveryFor(context, tracker, drainChildren),
     scheduleAfterCommit,
     observeDelivery: observeDeliveryFor(tracker),
-    beforeDelivered: async ({ notifyUserIds }) => {
-      const captured = present(tracker.running, 'the delivery being handled');
+    beforeDelivered: async ({ notifyUserIds, markProcessed }) => {
+      const running = present(tracker.running, 'the delivery being handled');
       tracker.raised = await raiseDeliveredChanges(args, registry, {
-        transaction: captured.transaction,
-        capture: captured.getCapture(),
+        transaction: running.transaction,
+        capture: running.getCapture(),
         notifyUserIds,
+        onBeforeFinalWrite: markProcessed,
       });
     },
     ...optionalDrainBounds(args, eventIds),
