@@ -251,6 +251,41 @@ test('useOwnProfile transitions to failed when bootstrap fails and firstSyncErro
   ).toBe(true);
 });
 
+// regression: profile-bootstrap-without-error-handler-crashed-the-app
+test('useOwnProfile transitions to failed when bootstrap fails and no error handler is supplied', async () => {
+  const store = memoryStore({ [LAST_LOCAL_ACCOUNT_ID_KEY]: PROFILE_ID });
+  await store.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);
+  const { engine } = createProfileTestEngine(true);
+  const { client, resolveMutate } = deferredMutate();
+
+  renderInTime(() => (
+    <ModerationProvider rules={shippedModerationRules()}>
+      <SecureStorageStoreProvider value={store}>
+        <AuthClientProvider port={stubAuthClient()}>
+          <SyncEngineProvider value={engine}>
+            <MutationClientContext value={client}>
+              <ProfileProvider>
+                <OwnProfileProbe />
+              </ProfileProvider>
+            </MutationClientContext>
+          </SyncEngineProvider>
+        </AuthClientProvider>
+      </SecureStorageStoreProvider>
+    </ModerationProvider>
+  ));
+
+  expect(screen.getByTestId('status').textContent).toBe('loading');
+
+  resolveMutate({
+    ok: false,
+    failures: [{ rule: 'ensureProfile', code: 'FAILED', message: 'boom' }],
+  });
+
+  await waitFor(() =>
+    expect(screen.getByTestId('status').textContent).toBe('failed')
+  );
+});
+
 test('ProfileProvider skips bootstrap work and errors after unmount', async () => {
   const store = memoryStore({ [LAST_LOCAL_ACCOUNT_ID_KEY]: PROFILE_ID });
   await store.hydrate(LAST_LOCAL_ACCOUNT_ID_KEY);

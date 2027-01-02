@@ -1,0 +1,4 @@
+{
+  "summary": "A profile bootstrap failure with no onBootstrapError handler threw an unhandled 'Profile bootstrap failed' rejection from the retry loop, reported as an automatic crash. The settled state already reports the failure, so the error is now only handed to a supplied handler.",
+  "regressionTest": "product/profile/profile-client/tests/use-own-profile.test.tsx"
+}
