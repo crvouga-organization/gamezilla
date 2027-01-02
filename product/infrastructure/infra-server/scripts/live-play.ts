@@ -1,4 +1,5 @@
 // @io-wall-ok environment network process
+import { scriptLiteral } from '@platform/ui-shared/document-palette';
 import {
   type LiveApp,
   type Problem,
@@ -105,7 +106,7 @@ async function openBrowser(origin: string, size: keyof typeof SIZES) {
     crashes: async () => texts(await view.evaluate(CRASHES)),
     choose: async (testId) =>
       (await view.evaluate(
-        `(() => { const e = ${USABLE}.find((e) => e.dataset.testid === ${JSON.stringify(testId)}); e?.click(); return e !== undefined; })()`
+        `(() => { const e = ${USABLE}.find((e) => e.dataset.testid === ${scriptLiteral(testId)}); e?.click(); return e !== undefined; })()`
       )) === true,
   };
   return { app, reports: () => reported, close: () => view.close() };
