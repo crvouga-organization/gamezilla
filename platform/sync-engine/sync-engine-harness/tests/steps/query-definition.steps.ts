@@ -1,22 +1,31 @@
 import { expect } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type {
   QueryCtx,
   QueryDef,
   QueryTables,
 } from '@platform/sync-engine-shared/queries-types';
-import type { SyncWorld } from './world';
-import { Given, Then, When } from './world';
 
 type Definition = Readonly<Record<string, unknown>>;
 
 type QueryCase = {
-  readonly base: Definition;
-  outcome?: Promise<unknown>;
+  base: Definition | null;
+  outcome: Promise<unknown> | null;
 };
 
-const cases = new WeakMap<SyncWorld, QueryCase>();
+const { Given, When, Then } = stepsFor<QueryCase>();
+
+/**
+ * These rules are about refused definitions and run no sync system. A sync
+ * world would rightly report each refusal as a failure nobody handled.
+ */
+setWorld<QueryCase>({
+  matches: (ctx) => ctx.featureUri.endsWith('/query-definition.feature'),
+  create: async () => ({ base: null, outcome: null }),
+  dispose: async () => undefined,
+});
 
 const ctx: QueryCtx = {
   db: { query: async () => [] },
@@ -40,7 +49,7 @@ function define(input: Definition): QueryDef<unknown> {
   return Reflect.apply(defineQuery, undefined, [input]);
 }
 
-function start(w: SyncWorld, extra: Definition): void {
+function start(w: QueryCase, extra: Definition): void {
   const base = {
     name: 'notesUnderTest',
     hydrates: ['notes'],
@@ -48,15 +57,15 @@ function start(w: SyncWorld, extra: Definition): void {
     ...extra,
   };
   expect(() => define(base)).not.toThrow();
-  cases.set(w, { base });
+  w.base = base;
 }
 
-function current(w: SyncWorld): QueryCase {
-  return present(cases.get(w), 'query case');
+function baseOf(w: QueryCase): Definition {
+  return present(w.base, 'query definition');
 }
 
-function rejects(w: SyncWorld, extra: Definition, reason: string): void {
-  expect(() => define({ ...current(w).base, ...extra })).toThrow(reason);
+function rejects(w: QueryCase, extra: Definition, reason: string): void {
+  expect(() => define({ ...baseOf(w), ...extra })).toThrow(reason);
 }
 
 Given('a query with a bookmark', (w) => start(w, { bookmark: BOOKMARK }));
@@ -104,22 +113,22 @@ Then('its changesWith is the owner', (w) => {
 
 When('its run returns different table keys', (w) => {
   const q = define({
-    ...current(w).base,
+    ...baseOf(w),
     run: async (): Promise<QueryTables> => ({ other: [] }),
   });
-  current(w).outcome = q.run(ctx, {});
+  w.outcome = q.run(ctx, {});
 });
 
 When('runMany returns fewer results than requested', (w) => {
   const q = define({
-    ...current(w).base,
+    ...baseOf(w),
     runMany: async (): Promise<QueryTables[]> => [],
   });
-  current(w).outcome = present(q.runMany, 'runMany')(ctx, [{}]);
+  w.outcome = present(q.runMany, 'runMany')(ctx, [{}]);
 });
 
 Then('the query is rejected', async (w) => {
-  await expect(present(current(w).outcome, 'query outcome')).rejects.toThrow(
+  await expect(present(w.outcome, 'query outcome')).rejects.toThrow(
     /run keys|runMany must answer every request/
   );
 });

@@ -9,7 +9,6 @@ import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
 import { createGameSessionSub } from '@product/game-session-app-module-shared/sub';
 import { NOTIFICATIONS_HARNESS_SLICE } from '@product/notifications-harness/notifications-harness-slice';
 import { PROFILE_HARNESS_SLICE } from '@product/profile-harness/profile-harness-slice';
-import { SEARCH_HARNESS_SLICE } from '@product/search-harness/search-harness-slice';
 import { spacesHarnessSlice } from '@product/spaces-harness/spaces-harness-slice';
 import { defineProductSystem } from '@product/test-world-harness/define-product-system';
 import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
@@ -19,6 +18,7 @@ import {
   composeHarnessSlices,
   type HarnessSlice,
 } from '@product/test-world-harness/slices';
+import { SEARCH_WITH_SPACES_SLICE } from './search-with-spaces';
 
 export function friendsSystem(notifications: HarnessSlice) {
   return defineProductSystem(
@@ -34,7 +34,7 @@ export function friendsSystem(notifications: HarnessSlice) {
       { name: 'game-session', sub: privacyStore(createGameSessionSub([])) },
       { name: 'game-puzzle', sub: privacyStore(GAME_PUZZLE_SUB) },
       notifications,
-      SEARCH_HARNESS_SLICE,
+      SEARCH_WITH_SPACES_SLICE,
       BILLING_HARNESS_SLICE,
     ])
   );

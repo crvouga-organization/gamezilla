@@ -92,7 +92,7 @@ export function useQuickStartVisit(args: QuickStartVisit): QuickStart {
     if (match) {
       setForwarded(true);
       visit?.arrive(match);
-    } else if (!args.startsOnceShown(screen)) settle();
+    } else if (!untrack(() => args.startsOnceShown(screen))) settle();
   });
   return { wants: (kind) => asked() === kind, settle };
 }

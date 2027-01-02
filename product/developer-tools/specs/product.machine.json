@@ -644,7 +644,7 @@
       "Opens a stopped space link": "user",
       "Opens an open space link": "user",
       "Opens an unknown space link": "user",
-      "Opens chess choices": "user",
+      "Opens modes in space": "user",
       "PersonJoined": "system",
       "PersonLeft": "system",
       "Renames the space": "user",
@@ -1425,8 +1425,8 @@
                         "The host loses connection": {
                           "target": "#Spaces: Offline host"
                         },
-                        "Opens chess choices": {
-                          "target": "#Games: Chess choices"
+                        "Opens modes in space": {
+                          "target": "#Spaces: Modes"
                         },
                         "AccountDeletionConfirmed": {
                           "target": "#Spaces: Stopped space"
@@ -1477,8 +1477,8 @@
                         "Leaves a space with nothing to lose": {
                           "target": "#Spaces: Leaving a space"
                         },
-                        "Opens chess choices": {
-                          "target": "#Games: Chess choices"
+                        "Opens modes in space": {
+                          "target": "#Spaces: Modes"
                         },
                         "SpaceEnded": {
                           "target": "#Spaces: Stopped space"
@@ -4595,11 +4595,11 @@
                   },
                   "initial": "Games: Choose a game",
                   "states": {
-                    "Games: Chess choices": {
-                      "id": "Games: Chess choices",
+                    "Spaces: Modes": {
+                      "id": "Spaces: Modes",
                       "meta": {
-                        "description": "The space offers chess puzzles and the choices every game offers, according to the person’s role and permission.",
-                        "snapshot": "The space offers chess puzzles and the choices every game offers, according to the person’s role and permission.",
+                        "description": "The space lists its ways to play, puzzles and tools, according to the person’s role and permission.",
+                        "snapshot": "The space lists its ways to play, puzzles and tools, according to the person’s role and permission.",
                         "confidence": "assumed",
                         "source": [
                           "product/play/specs/space-follows-the-host.feature",
@@ -4644,7 +4644,7 @@
                       },
                       "on": {
                         "Returns to chess choices": {
-                          "target": "#Games: Chess choices"
+                          "target": "#Spaces: Modes"
                         }
                       }
                     },
@@ -4662,7 +4662,7 @@
                       },
                       "on": {
                         "Chooses Chess": {
-                          "target": "#Games: Chess choices"
+                          "target": "#Spaces: Modes"
                         },
                         "Chooses Connect Four": {
                           "target": "#Games: Connect Four choices"

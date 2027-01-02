@@ -5,7 +5,7 @@ journeys:
     events:
     - SignedIn
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens multiplayer chess
     - Returns to a multiplayer game with a waiting draw offer
     - The offering participant plays a legal multiplayer move
@@ -20,7 +20,7 @@ journeys:
     events:
     - SignedIn
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens multiplayer chess
     - Returns to a multiplayer game with a waiting draw offer
     - Offers the multiplayer draw back
@@ -33,7 +33,7 @@ journeys:
     description: A declined offer cannot be repeated until its sender makes the next legal move.
     events:
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens a Game Session
     - Returns to an active Game Session
     - Offers a Game Session draw
@@ -50,7 +50,7 @@ journeys:
     description: A waiting draw offer does not stop the clock; expiration against a side unable to mate produces a draw.
     events:
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens a Game Session
     - Returns to an active Game Session
     - Offers a Game Session draw
@@ -65,14 +65,14 @@ journeys:
     description: Leaving for Profile and returning opens the saved attempt; retry remains an explicit choice.
     events:
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - The puzzle becomes ready
     - Plays a legal wrong move
     - Opens Profile
     - Opens Spaces
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - The saved attempt has a wrong-move result
     endsIn:
@@ -238,7 +238,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - The puzzle becomes ready
     - Solves the puzzle
@@ -257,7 +257,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - The puzzle becomes ready
     - Plays a legal wrong move
@@ -281,7 +281,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - The puzzle becomes ready
     - Solves the puzzle
@@ -301,7 +301,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - Joins to watch the host’s puzzle
     - The watcher loses connection
@@ -327,7 +327,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - The puzzle becomes ready
     - Opens puzzle feed choices
@@ -350,7 +350,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens a shared puzzle link
     - The linked puzzle opens for practice
     - Practices the linked puzzle
@@ -366,7 +366,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - The puzzle becomes ready
     - Solves the puzzle
@@ -519,7 +519,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens multiplayer chess
     - Finds an opponent as a guest
     endsIn:
@@ -541,7 +541,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens multiplayer chess
     - Finds an opponent with an account online
     - MatchFormed
@@ -568,7 +568,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens multiplayer chess
     - Finds an opponent with an account online
     - MatchFormed
@@ -589,7 +589,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens a Game Session
     - The host creates a Game Session
     - Assigns a permitted person or bot to a side
@@ -614,7 +614,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens a Game Session
     - The host creates a Game Session
     - Invites a permitted person to an open side
@@ -636,7 +636,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens a Game Session
     - The host creates a Game Session
     - Assigns a permitted person or bot to a side
@@ -922,7 +922,7 @@ journeys:
     - Opens Spaces
     - Creates a space online
     - SpaceOpened
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - The puzzle becomes ready
     - Solves the puzzle
@@ -931,7 +931,7 @@ journeys:
     - Returns to puzzle results
     - Opens Spaces
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens chess puzzles
     - The puzzle becomes ready
     - Opens puzzle feed choices
@@ -941,13 +941,13 @@ journeys:
     - The puzzle becomes ready
     - Opens Spaces
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens a shared puzzle link
     - The linked puzzle opens for practice
     - Practices the linked puzzle
     - Opens Spaces
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens a Game Session
     - The host creates a Game Session
     - Assigns a permitted person or bot to a side
@@ -957,7 +957,7 @@ journeys:
     - A participant resigns the Game Session
     - Opens Spaces
     - Returns to a hosted open space
-    - Opens chess choices
+    - Opens modes in space
     - Opens multiplayer chess
     - Finds an opponent with an account online
     - MatchFormed

@@ -17,6 +17,7 @@ import { Handles as H } from '@product/test-ids-shared/handles';
 import { chess, type Device, device, newSpace } from './journey-app';
 import type { AppWorld, Path, Transition } from './journey-route';
 import { via } from './journey-route';
+import { selectSpaceGameInMode } from './space-mode-gestures';
 
 export function openPuzzles(d: Device): Transition {
   return [
@@ -80,7 +81,8 @@ export function multiplayer(d: Device): Transition {
     'Opens multiplayer chess',
     ['App: Multiplayer'],
     async () => {
-      await d.hit(H.gameChoice('multiplayer'));
+      await d.hit(H.spaceMode('multiplayer'));
+      await selectSpaceGameInMode(d.ui, 'chess');
       await d.ui.get('multiplayer-find').wait('visible', {
         timeoutMs: JOURNEY_WAIT_MS,
         visibleOr: ['multiplayer-waiting'],
