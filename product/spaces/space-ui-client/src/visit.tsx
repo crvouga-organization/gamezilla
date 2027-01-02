@@ -117,6 +117,7 @@ export function SpaceVisit(
             title={active()?.title ?? props.visit.title}
             onBack={props.visit.onBack}
             backLabel={props.visit.backLabel}
+            backTarget={props.visit.backTarget}
             backDisabled={props.visit.backDisabled}
             onMembers={props.visit.onMembers}
             presentCount={props.visit.presentCount}
@@ -126,7 +127,6 @@ export function SpaceVisit(
             activity={props.visit.activity}
             onSettings={props.visit.onSettings}
             onMinimize={props.visit.onMinimize}
-            tabStrip={props.visit.tabStrip}
             onLeave={props.visit.onLeave}
             onStop={props.visit.onStop}
             endActionPending={props.visit.endActionPending}
@@ -280,6 +280,7 @@ function StandaloneGather(props: Gathering): JSX.Element {
       title={props.visit.spaceName}
       onBack={props.visit.onBack}
       backLabel={props.visit.backLabel}
+      backTarget={props.visit.backTarget}
       backDisabled={props.visit.backDisabled}
       onMembers={props.visit.onMembers}
       presentCount={props.visit.presentCount}

@@ -20,6 +20,7 @@ export type DeviceControlProps = {
   readonly checking?: boolean;
   readonly following: boolean;
   readonly controlReleased?: boolean;
+  readonly multiDevice?: boolean;
   readonly online: boolean;
   readonly controllerAbsent?: boolean;
   readonly offlineGuests?: string;

@@ -30,6 +30,8 @@ export type SpaceManagementViewProps = {
   readonly presenceOnly?: boolean | undefined;
   readonly spaceName: string;
   readonly onRename?: (() => void) | undefined;
+  readonly onStop?: (() => void) | undefined;
+  readonly onLeave?: (() => void) | undefined;
   /** Shows the General tab in Settings; everyone else sees Sound onward. */
   readonly canManage?: boolean | undefined;
 };
@@ -124,6 +126,50 @@ function PeoplePanel(props: {
   );
 }
 
+function SpaceEndSettingsAction(props: {
+  readonly view: SpaceManagementViewProps;
+}): JSX.Element {
+  return (
+    <Show when={props.view.onStop ?? props.view.onLeave}>
+      <Section purpose="control">
+        <Show
+          when={props.view.onStop}
+          keyed
+          fallback={
+            <Show when={props.view.onLeave} keyed>
+              {(leave) => (
+                <Action
+                  purpose="request-removal"
+                  task="leave"
+                  label={<Trans>Leave space</Trans>}
+                  run={() => {
+                    props.view.onClose();
+                    leave();
+                  }}
+                  dataSet={{ testid: Handles.spaceLeave }}
+                />
+              )}
+            </Show>
+          }
+        >
+          {(stop) => (
+            <Action
+              purpose="request-removal"
+              task="stop"
+              label={<Trans>Stop space</Trans>}
+              run={() => {
+                props.view.onClose();
+                stop();
+              }}
+              dataSet={{ testid: Handles.spaceStop }}
+            />
+          )}
+        </Show>
+      </Section>
+    </Show>
+  );
+}
+
 function Settings(props: {
   readonly view: SpaceManagementViewProps;
   readonly onInvite?: (() => void) | undefined;
@@ -137,39 +183,45 @@ function Settings(props: {
     { value: 'people' as const, label: t`People` },
   ];
   return (
-    <Topics
-      purpose="sections"
-      label={t`Space settings`}
-      testId={Handles.spaceManagementTabs}
-      topics={tabs()}
-      current={props.view.page.tab}
-      choose={(tab) => props.view.onNavigate({ area: 'settings', tab })}
-      keepMounted
-    >
-      {(tab) => (
-        <Switch>
-          <Match when={tab === 'general' && props.view.canManage}>
-            <Section purpose="members">
-              <GeneralSettings
-                spaceName={props.view.spaceName}
-                onRename={props.view.onRename}
+    <Section purpose="members">
+      <Topics
+        purpose="sections"
+        label={t`Space settings`}
+        testId={Handles.spaceManagementTabs}
+        topics={tabs()}
+        current={props.view.page.tab}
+        choose={(tab) => props.view.onNavigate({ area: 'settings', tab })}
+        keepMounted
+      >
+        {(tab) => (
+          <Switch>
+            <Match when={tab === 'general' && props.view.canManage}>
+              <Section purpose="members">
+                <GeneralSettings
+                  spaceName={props.view.spaceName}
+                  onRename={props.view.onRename}
+                />
+                <Show when={!props.view.presenceOnly && props.view.discovery}>
+                  {(discovery) => <Discoverability discovery={discovery()} />}
+                </Show>
+              </Section>
+            </Match>
+            <Match when={tab === 'sound'}>
+              <Section purpose="members">
+                <Preferences scope="space" />
+              </Section>
+            </Match>
+            <Match when={tab === 'people'}>
+              <PeoplePanel
+                people={props.view.people}
+                onInvite={props.onInvite}
               />
-              <Show when={!props.view.presenceOnly && props.view.discovery}>
-                {(discovery) => <Discoverability discovery={discovery()} />}
-              </Show>
-            </Section>
-          </Match>
-          <Match when={tab === 'sound'}>
-            <Section purpose="members">
-              <Preferences scope="space" />
-            </Section>
-          </Match>
-          <Match when={tab === 'people'}>
-            <PeoplePanel people={props.view.people} onInvite={props.onInvite} />
-          </Match>
-        </Switch>
-      )}
-    </Topics>
+            </Match>
+          </Switch>
+        )}
+      </Topics>
+      <SpaceEndSettingsAction view={props.view} />
+    </Section>
   );
 }
 

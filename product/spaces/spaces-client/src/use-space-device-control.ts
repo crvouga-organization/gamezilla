@@ -148,6 +148,7 @@ export function useSpaceDeviceControl() {
   return {
     control,
     controlReleased,
+    multiDevice: () => devices().size > 1,
     pending: takeover.pending,
     failed: takeover.failed,
     following,

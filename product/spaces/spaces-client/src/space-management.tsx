@@ -31,6 +31,8 @@ type Props = Pick<
   | 'onNavigate'
   | 'onClose'
   | 'onRename'
+  | 'onStop'
+  | 'onLeave'
   | 'onActivity'
   | 'canManage'
 > & { readonly spaceId: string };
@@ -145,6 +147,8 @@ export function SpaceManagement(props: Props): JSX.Element {
         onClose={props.onClose}
         spaceName={props.spaceName}
         onRename={props.onRename}
+        onStop={props.onStop}
+        onLeave={props.onLeave}
         onActivity={props.onActivity}
         canManage={props.canManage}
         discovery={props.canManage ? discovery() : undefined}

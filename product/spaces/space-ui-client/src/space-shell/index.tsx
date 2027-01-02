@@ -12,14 +12,11 @@ import type { IconComponent } from '@platform/ui-client/create-icon';
 import { FullscreenModalScreen } from '@platform/ui-client/fullscreen-modal-screen';
 import { IconButton } from '@platform/ui-client/icon-button';
 import {
+  ArrowLeftIcon,
   ArrowRightIcon,
-  ChevronLeftIcon,
   EyeIcon,
-  LogOutIcon,
   Minimize2Icon,
-  PowerIcon,
   SettingsIcon,
-  UserPlusIcon,
   UsersIcon,
 } from '@platform/ui-client/icons';
 import { useWithinMain } from '@platform/ui-client/landmarks';
@@ -212,7 +209,6 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
       }}
       dataSet={{ component: 'SpaceShell', ...props.dataSet }}
     >
-      <Show when={props.tabStrip}>{props.tabStrip}</Show>
       <SpaceBar {...props} banner={banner()} bannerInBar={place.inBar()} />
       <SpaceSessionToasts
         session={session}
@@ -263,6 +259,8 @@ export type SpaceShellChrome = {
    * goes back inside the space names that place instead (`Back to Chess`).
    */
   backLabel?: string | undefined;
+  /** Short visible destination shown beside the left arrow (e.g. `Spaces`, `Chess`). */
+  backTarget?: string | undefined;
   /**
    * Back is out of reach: a person following another device cannot move
    * the room, so its Back is shown disabled instead of doing nothing.
@@ -280,18 +278,15 @@ export type SpaceShellChrome = {
   onActivity?: (() => void) | undefined;
   activity?: SpaceUpdate | null | undefined;
   onSettings?: (() => void) | undefined;
-  /** A guest's way out. Ignored when `onStop` is set: a host stops instead. */
+  /** A guest's way out (hosted inside Space Settings). */
   onLeave?: (() => void) | undefined;
+  /** Host stop action (hosted inside Space Settings). */
   onStop?: (() => void) | undefined;
   /**
-   * Space membership permissions are still loading: hold the end-action slot
-   * width so `SpaceTools` and `#space-device-control-status` do not shift once
-   * `onStop` or `onLeave` arrives.
+   * Space membership permissions are still loading.
    */
   endActionPending?: boolean | undefined;
   onMinimize?: (() => void) | undefined;
-  /** Optional browser-style strip of open space tabs rendered above the bar. */
-  tabStrip?: JSX.Element | undefined;
   /**
    * Under row 1: a refused change, the host gone offline. Rendered once;
    * nothing shows while it renders nothing.
@@ -411,71 +406,94 @@ function BarButton(props: BarButtonProps): JSX.Element {
   );
 }
 
-function EndAction(props: SpaceBarProps & { following: boolean }) {
+function resolveBackTarget(
+  backTarget: string | undefined,
+  backLabel: string | undefined,
+  fallback: string
+): string {
+  if (backTarget !== undefined && backTarget.trim().length > 0) {
+    return backTarget;
+  }
+  if (backLabel !== undefined && backLabel.trim().length > 0) {
+    return backLabel.replace(/^Back to\s+/i, '').trim() || fallback;
+  }
+  return fallback;
+}
+
+function BackBarButton(props: {
+  readonly label: string;
+  readonly target: string;
+  readonly disabled?: boolean | undefined;
+  readonly testId?: string | undefined;
+  readonly onPress: () => void;
+}): JSX.Element {
+  const { opening, openAfterShowing } = useShownChoice();
+  return (
+    <Button
+      class={styles['backButton']}
+      title={<span class={styles['backButtonLabel']}>{props.target}</span>}
+      aria-label={props.label}
+      size="sm"
+      icon={ArrowLeftIcon}
+      intent="neutral"
+      variant="ghost"
+      cue="back"
+      onClick={() => openAfterShowing('back', props.onPress)}
+      pressed={opening() !== undefined}
+      disabled={props.disabled}
+      dataSet={spaceDataSet({ action: 'back' }, props.testId)}
+    />
+  );
+}
+
+function ControlToggleTool(): JSX.Element {
   const { t } = useLingui();
   const session = useSpaceSessionStatus();
+  const toggle = () => session?.controlToggle;
   return (
-    <Show
-      when={props.onStop ?? props.onLeave}
-      fallback={
-        <Show when={props.endActionPending}>
-          <span
-            class={styles['endActionReserve']}
-            data-space-row="end-reserve"
-            aria-hidden="true"
-          />
-        </Show>
-      }
-    >
-      <span
-        class={styles['toolsDivider']}
-        data-space-row="divider"
-        aria-hidden="true"
-      />
-      <BarButton
-        action="leave"
-        label={t`Leave space`}
-        shortLabel={t`Leave`}
-        icon={LogOutIcon}
-        destructive
-        onPress={props.onStop ? undefined : props.onLeave}
-        disabled={props.following && !session?.paused}
-        testId={props.testIds?.leave}
-      />
-      <BarButton
-        action="end"
-        label={t`Stop space`}
-        shortLabel={t`Stop`}
-        icon={PowerIcon}
-        destructive
-        onPress={props.onStop}
-        disabled={props.following}
-        testId={props.testIds?.stop}
-      />
+    <Show when={toggle()} keyed>
+      {(item) => (
+        <BarButton
+          action="control"
+          label={
+            item.spectating
+              ? t`Take control on this device`
+              : t`Release control and spectate`
+          }
+          shortLabel={
+            item.pending
+              ? item.spectating
+                ? t`Switching…`
+                : t`Releasing…`
+              : item.spectating
+                ? item.released
+                  ? t`Take control`
+                  : t`Spectating`
+                : t`Spectate`
+          }
+          icon={EyeIcon}
+          disabled={item.pending}
+          onPress={item.onToggle}
+          testId={
+            item.spectating ? 'space-control-toggle' : 'space-release-control'
+          }
+        />
+      )}
     </Show>
   );
 }
 
-function SpaceTools(
-  props: SpaceBarProps & { following: boolean }
-): JSX.Element {
+function SpaceTools(props: SpaceBarProps): JSX.Element {
   const { t } = useLingui();
-  const people = (): string => {
-    if (props.inviting) return t`Invite people`;
-    return props.presentCount === undefined || props.presentCount < 1
+  const notifications = useAppFrameNotifications();
+  const people = (): string =>
+    props.presentCount === undefined || props.presentCount < 1
       ? t`People in this space`
       : t`People, ${props.presentCount} in this space`;
-  };
   return (
     <div class={styles['spaceBarTools']} data-space-row="tools">
-      <BarButton
-        action="settings"
-        label={t`Space settings`}
-        shortLabel={t`Settings`}
-        icon={SettingsIcon}
-        onPress={props.onSettings}
-        testId={props.testIds?.settings}
-      />
+      <ControlToggleTool />
+      {notifications()}
       <Show when={props.onMembers}>
         <Tooltip
           placement="bottom"
@@ -486,13 +504,8 @@ function SpaceTools(
             action="people"
             label={people()}
             shortLabel={t`People`}
-            icon={props.inviting ? UserPlusIcon : UsersIcon}
-            count={props.inviting ? undefined : props.presentCount}
-            other={
-              props.inviting === undefined
-                ? undefined
-                : { label: t`Invite`, told: props.inviting }
-            }
+            icon={UsersIcon}
+            count={props.presentCount}
             onPress={props.onMembers}
             testId={props.testIds?.people}
           />
@@ -502,6 +515,14 @@ function SpaceTools(
         {props.activity?.text}
       </VisuallyHidden>
       <BarButton
+        action="settings"
+        label={t`Space settings`}
+        shortLabel={t`Settings`}
+        icon={SettingsIcon}
+        onPress={props.onSettings}
+        testId={props.testIds?.settings}
+      />
+      <BarButton
         action="minimize"
         label={t`Minimize space`}
         shortLabel={t`Minimize`}
@@ -509,7 +530,6 @@ function SpaceTools(
         onPress={props.onMinimize}
         testId={props.testIds?.minimize}
       />
-      <EndAction {...props} />
     </div>
   );
 }
@@ -611,9 +631,9 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const mode = useLayoutMode();
   const globalStatus = useAppFrameGlobalStatus();
-  const notifications = useAppFrameNotifications();
-  const following = (): boolean => session?.following === true;
   const watching = useOnlyWatching(session);
+  const backTarget = () =>
+    resolveBackTarget(props.backTarget, props.backLabel, t`Spaces`);
   return (
     <Bar
       as="header"
@@ -623,17 +643,13 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
     >
       <Show when={props.bannerInBar}>{session?.toolbar}</Show>
       <div class={styles['spaceBarContext']}>
-        <BarButton
-          action="back"
-          cue="back"
+        <BackBarButton
           label={props.backLabel ?? t`Back to spaces`}
-          shortLabel={t`Back`}
-          icon={ChevronLeftIcon}
+          target={backTarget()}
           onPress={() => props.onBack()}
           disabled={props.backDisabled}
           testId={props.testIds?.back}
         />
-        {notifications()}
         <span class={styles['statusPlace']} data-space-status="">
           {globalStatus()}
         </span>
@@ -650,9 +666,7 @@ function SpaceBar(props: SpaceBarProps): JSX.Element {
           </div>
         </Show>
       </div>
-      <Show when={following() ? 'following' : 'controlling'} keyed>
-        {(state) => <SpaceTools {...props} following={state === 'following'} />}
-      </Show>
+      <SpaceTools {...props} />
     </Bar>
   );
 }
