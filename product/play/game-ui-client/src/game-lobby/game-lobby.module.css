@@ -100,6 +100,8 @@
 @media (pointer: fine), (pointer: none) {
   .screen > .dock {
     scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-color-outline) transparent;
   }
 }
 .dock[data-inset="true"] {

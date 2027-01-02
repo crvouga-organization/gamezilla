@@ -184,3 +184,16 @@
     }
   }
 }
+
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-screen="game-session-stage-moves"]
+    [data-game-column]:has(
+      > [data-game-fixed]:not(:has([data-game-slot="companion"]))
+        [data-game-players]
+    )
+    > [data-screen-intro]:first-child {
+    flex-basis: calc(3.5rem - var(--ui-space-6));
+  }
+}

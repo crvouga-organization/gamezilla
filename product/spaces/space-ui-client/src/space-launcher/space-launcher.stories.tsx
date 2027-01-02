@@ -104,6 +104,6 @@ export const Screen: Story = {
     else if (viewpoint.can.chooseGame)
       await expectHostPicks(args, canvasElement);
     else await expectGuestWatches(canvasElement);
-    await expectSpaceBarActions(canvasElement, viewpoint);
+    await expectSpaceBarActions(canvasElement);
   },
 };

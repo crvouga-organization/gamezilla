@@ -15,13 +15,16 @@
   margin-inline-start: auto;
 }
 
-@container menu-link (width < 20em) {
+@container menu-link (width < 15em) {
   .link > div {
     padding-inline-start: var(--ui-space-sm);
   }
   .link .leading {
     padding-inline-end: var(--ui-space-xs);
   }
+}
+
+@container menu-link (width < 20em) {
   .link :global(.panelRule) {
     gap: var(--ui-space-xs);
     padding-inline-end: var(--ui-space-sm);

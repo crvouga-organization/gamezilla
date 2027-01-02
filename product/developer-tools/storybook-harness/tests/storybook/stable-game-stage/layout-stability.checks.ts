@@ -151,15 +151,10 @@ for (const [width, height] of [
         'screens-game-sessions-result--play-again',
         '[data-testid="game-session-board"]'
       );
-      await page
-        .getByRole('dialog')
-        .getByTestId('game-session-review-start')
-        .click();
+      await expect(page.getByTestId('game-show-result')).toBeVisible();
+      await page.getByTestId('game-session-review-start').click();
       await page.getByTestId('game-session-back-to-live').click();
-      await page
-        .getByRole('dialog')
-        .getByRole('button', { name: 'Play again' })
-        .click();
+      await page.getByRole('button', { name: 'Play again' }).click();
       await expect(
         page.getByTestId('game-session-board-column-1')
       ).toBeEnabled();

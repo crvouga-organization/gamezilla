@@ -264,13 +264,19 @@ function useStageInformation(props: StageInformationProps) {
       !turn.reserveStatus() &&
       !props.outcome.present()
   );
-  return { turn, history, hasHistory, guidance };
+  const statusRoom = createMemo<boolean>(
+    (before) =>
+      turn.reserveStatus() ||
+      (before === true && props.source.activity !== 'puzzle')
+  );
+  return { turn, history, hasHistory, guidance, statusRoom };
 }
 
 function StageInformation(props: StageInformationProps): JSX.Element {
   const { t } = useLingui();
   const resultTrigger = useResultTrigger(props);
-  const { turn, history, hasHistory, guidance } = useStageInformation(props);
+  const { turn, history, hasHistory, guidance, statusRoom } =
+    useStageInformation(props);
   const { status, showResult, showStatus, reserveStatus } = turn;
   return (
     <div
@@ -278,7 +284,7 @@ function StageInformation(props: StageInformationProps): JSX.Element {
       class={`${styles['information']} ${layoutStyles['band']}`}
       data-game-information
       data-has-history={hasHistory() ? 'true' : undefined}
-      data-has-status={reserveStatus() ? 'true' : undefined}
+      data-has-status={statusRoom() ? 'true' : undefined}
     >
       <HistoryStrip
         history={history.content()}

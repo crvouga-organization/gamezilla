@@ -296,9 +296,13 @@ function BoardTransitions(props: { square: boolean }): JSX.Element {
   return (
     <ExampleRoot bounded>
       <GameScreen
-        screenId="board-transitions"
-        title={props.square ? 'Square grid' : 'Drop four'}
-        facts="Practice"
+        screenId={
+          reviewing() ? 'game-session-stage-moves' : 'board-transitions'
+        }
+        title={
+          reviewing() ? 'Moves' : props.square ? 'Square grid' : 'Drop four'
+        }
+        facts={reviewing() ? undefined : 'Practice'}
       >
         <GameBoardTemplate
           activity="play"

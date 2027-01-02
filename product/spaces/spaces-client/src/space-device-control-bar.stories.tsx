@@ -1,7 +1,10 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { advanceStoryTime } from '@platform/ui-semantic-client/testing/examples';
-import { SPACE_STORY_VIEWPOINT_MATRIX } from '@product/space-ui-client/testing/examples/space-story-globals';
+import {
+  expectSpaceBarActions,
+  SPACE_STORY_VIEWPOINT_MATRIX,
+} from '@product/space-ui-client/testing/examples/space-story-globals';
 import { spaceStoryViewpointOf } from '@product/space-ui-client/testing/examples/space-story-viewpoint';
 import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
@@ -148,9 +151,11 @@ export const ControlMovedElsewhere: Story = {
         'Control moved to another device.'
       )
     ).toBeVisible();
-    await waitFor(() =>
-      expect(canvas.queryByRole('button', { name: 'Stop space' })).toBeNull()
-    );
+    await expect(
+      await canvas.findByRole('button', {
+        name: 'Take control on this device',
+      })
+    ).toBeEnabled();
   },
 };
 
@@ -228,12 +233,7 @@ export const Viewpoint: Story = {
       </StorySpaceViewpoint>
     );
   },
-  play: async ({ canvasElement, globals }) => {
-    const viewpoint = spaceStoryViewpointOf(globals);
-    const stop = within(canvasElement).queryByRole('button', {
-      name: 'Stop space',
-    });
-    if (!viewpoint.runsRoom) await expect(stop).toBeNull();
-    else await expect(stop).toBeEnabled();
+  play: async ({ canvasElement }) => {
+    await expectSpaceBarActions(canvasElement);
   },
 };

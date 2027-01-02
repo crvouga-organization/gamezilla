@@ -68,6 +68,26 @@ test('an automatic match result reserves the Show result row without an empty sc
   expect(trigger.closest('[data-stage-status]')).toBe(row);
 });
 
+// regression: #5293
+test('a cleared status keeps its room so the board stays in place', () => {
+  const [status, setStatus] = createSignal<string | null>('Your turn');
+  renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <GameBoardTemplate activity="play" status={status()}>
+        <GameBoardSurface>
+          <button type="button">Inspect position</button>
+        </GameBoardSurface>
+      </GameBoardTemplate>
+    </ThemeProvider>
+  ));
+  const room = document.querySelector('[data-game-information]');
+  expect(room?.hasAttribute('data-has-status')).toBe(true);
+  setStatus(null);
+  flush();
+  expect(document.querySelector('[data-stage-status]')).toBeNull();
+  expect(room?.hasAttribute('data-has-status')).toBe(true);
+});
+
 test.each(['play', 'match', 'puzzle'] as const)(
   'Escape returns focus to Show result after reopening a %s result',
   (activity) => {

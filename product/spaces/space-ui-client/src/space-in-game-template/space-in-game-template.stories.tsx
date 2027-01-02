@@ -78,8 +78,8 @@ type Story = StoryObj<Args>;
 /**
  * bob's space while the toolbar's game is played, seen from the toolbar's
  * viewpoint: player-color rings and each seat's data line, the game's own
- * actions in the action bar, End for the host and Leave for a guest in row
- * 1, and no Invite while a game runs. Pressing a person opens their menu
+ * actions in the action bar, Stop and Leave inside Space settings, and no
+ * Invite while a game runs. Pressing a person opens their menu
  * against their avatar. Chess is one of the toolbar's games like the
  * others: its board comes from its own package, at one fixed mid-game
  * moment with the viewer to move.
@@ -94,7 +94,7 @@ export const Screen: Story = {
   play: async ({ canvasElement, globals }) => {
     const canvas = within(canvasElement);
     const viewpoint = spaceStoryViewpointOf(globals);
-    await expectSpaceBarActions(canvasElement, viewpoint);
+    await expectSpaceBarActions(canvasElement);
     const actions = within(canvas.getByRole('group', { name: 'Game actions' }));
     if (viewpoint.hostOffline) {
       const body = within(canvasElement.ownerDocument.body);

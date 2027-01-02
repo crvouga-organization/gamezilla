@@ -1,4 +1,7 @@
-import { createFrameResizeObserver } from '@platform/ui-client/observe-element-resize';
+import {
+  createFrameResizeObserver,
+  settleBeforePaint,
+} from '@platform/ui-client/observe-element-resize';
 
 function playingSurface(region: HTMLElement): HTMLElement | undefined {
   const surfaces = region.querySelectorAll<HTMLElement>('[data-game-surface]');
@@ -103,6 +106,14 @@ export function followFeedback(line: HTMLElement, pressed: number | null) {
     : null;
   const place = () => placeFeedback(region, line, pressed, information);
   place();
+  const cancelSettle = settleBeforePaint(
+    view,
+    () => {
+      place();
+      return 0;
+    },
+    { after: true, passes: 1 }
+  );
   const observer = createFrameResizeObserver(view, place);
   observer?.observe(region);
   observer?.observe(line);
@@ -125,6 +136,7 @@ export function followFeedback(line: HTMLElement, pressed: number | null) {
     });
   }
   return () => {
+    cancelSettle();
     observer?.disconnect();
     changes?.disconnect();
   };

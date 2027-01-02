@@ -6,7 +6,6 @@ import { withShippedModeration } from '@product/moderation-client/moderation-sto
 import { Handles } from '@product/test-ids-shared/handles';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { RecommendedSpacesView } from './recommended-spaces-section';
 import { SpacesScreenView } from './spaces-screen-view';
 import {
   FRIEND_SPACE,
@@ -14,7 +13,6 @@ import {
   JOINED_SPACE,
   LOBBY_SPACES,
   LONG_SPACE,
-  RECOMMENDED_SPACES,
   SECOND_HOSTED_SPACE,
 } from './spaces-story.example';
 
@@ -68,7 +66,6 @@ const meta = {
     spaces: STORY_LOBBY_SPACES,
     onStartSpace: fn(() => Promise.resolve()),
     onOpenSpace: fn(),
-    onPlayNow: fn(),
     cardActions: {
       onStop: fn(),
       onLeave: fn(),
@@ -124,41 +121,16 @@ export const Loading: Story = {
 };
 
 /**
- * The lobby has answered with nothing: what a space is for, New space to
- * start one, and Play now for somebody who came to play at once.
+ * The lobby has answered with nothing: what a space is for, and New space to
+ * start one.
  */
 export const Empty: Story = {
   args: { hostedCount: 0, spaces: [] },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Play now' })
-    );
-    await expect(args.onPlayNow).toHaveBeenCalledTimes(1);
-  },
-};
-
-/** Nobody has let strangers find their space: no game is pushed. */
-export const NothingToDiscover: Story = {
-  args: { hostedCount: 0, spaces: [] },
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      onPlayNow={args.onPlayNow}
-      cardActions={args.cardActions}
-      recommended={<RecommendedSpacesView spaces={[]} onJoinSpace={fn()} />}
-    />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(await canvas.findByRole('tab', { name: /Discover/ }));
-    await expect(
-      await canvas.findByText('Nothing to discover yet')
-    ).toBeVisible();
+    await expect(await canvas.findByText('No spaces yet')).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'New space' }));
+    await expect(args.onStartSpace).toHaveBeenCalledTimes(1);
   },
 };
 
@@ -196,10 +168,8 @@ export const WithRefusedChange: Story = {
       status={args.status}
       hostedCount={args.hostedCount}
       spaces={args.spaces}
-      recommended={args.recommended}
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
-      onPlayNow={args.onPlayNow}
       cardActions={args.cardActions}
       notice={
         <Alert severity="error">
@@ -221,56 +191,6 @@ export const OpenAndCreate: Story = {
     await userEvent.click(await canvas.findByTestId(Handles.spaceStart));
     await expect(args.onStartSpace).toHaveBeenCalled();
   },
-};
-
-/**
- * Spaces worth joining below the viewer's own: each says why it is
- * recommended (friends inside, a friend hosts, nearby, shared games,
- * active now) with its own Join.
- */
-export const WithRecommendedSpaces: Story = {
-  args: {
-    hostedCount: 1,
-    spaces: withLobbyActions([HOSTED_SPACE, FRIEND_SPACE]),
-  },
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      notice={args.notice}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      onPlayNow={args.onPlayNow}
-      cardActions={args.cardActions}
-      recommended={
-        <RecommendedSpacesView spaces={RECOMMENDED_SPACES} onJoinSpace={fn()} />
-      }
-    />
-  ),
-};
-
-/** A first visit with nothing of their own: recommendations under "No spaces yet". */
-export const EmptyWithRecommendedSpaces: Story = {
-  args: { hostedCount: 0, spaces: [] },
-  render: (args) => (
-    <SpacesScreenView
-      status={args.status}
-      hostedCount={args.hostedCount}
-      spaces={args.spaces}
-      notice={args.notice}
-      onStartSpace={args.onStartSpace}
-      onOpenSpace={args.onOpenSpace}
-      onPlayNow={args.onPlayNow}
-      cardActions={args.cardActions}
-      recommended={
-        <RecommendedSpacesView
-          spaces={RECOMMENDED_SPACES.slice(0, 3)}
-          onJoinSpace={fn()}
-        />
-      }
-    />
-  ),
 };
 
 async function openCardActions(
@@ -329,11 +249,9 @@ export const CreatingSpace: Story = {
         hostedCount={args.hostedCount}
         spaces={args.spaces}
         notice={args.notice}
-        recommended={args.recommended}
         cardActions={args.cardActions}
         onStartSpace={() => request.promise}
         onOpenSpace={() => request.resolve()}
-        onPlayNow={args.onPlayNow}
       />
     );
   },
@@ -359,21 +277,6 @@ export const WithMinimizedSpace: Story = {
         await expect(getComputedStyle(safeBody).paddingBottom).toBe('0px');
       }
     }
-  },
-};
-
-/**
- * The Discover tab with spaces to find: each says why it is suggested and
- * has its own Join, apart from the viewer's own spaces.
- */
-export const DiscoverSpaces: Story = {
-  ...WithRecommendedSpaces,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const tab = await canvas.findByRole('tab', { name: /Discover/ });
-    await userEvent.click(tab);
-    await expect(tab).toHaveAttribute('aria-selected', 'true');
-    await expect(await canvas.findByText('Hearts on Thursdays')).toBeVisible();
   },
 };
 
@@ -417,7 +320,7 @@ const MANY_SPACES: readonly SpaceCardData[] = [
 ];
 
 /**
- * A regular with many friends' spaces: the list scrolls under the tabs, the
+ * A regular with many friends' spaces: the list scrolls, the
  * viewer's own spaces stay first, and New space stays in reach.
  */
 export const ManySpaces: Story = {

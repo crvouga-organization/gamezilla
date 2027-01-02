@@ -3,7 +3,14 @@ import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selectio
 import { LanguagePreferenceSlot } from '@product/app-module-client/client';
 import type { LanguageChoice } from '@product/app-module-shared/language';
 import { createSignal } from 'solid-js';
-import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
+import {
+  expect,
+  fireEvent,
+  fn,
+  userEvent,
+  waitFor,
+  within,
+} from 'storybook/test';
 import {
   createJSXDecorator,
   type Meta,
@@ -54,14 +61,22 @@ export const ConnectionHelp: Story = {
 /** Billing is offered when the person may view it. */
 export const WithBilling: Story = { args: { canViewBilling: true } };
 
-/** Device preferences give feedback immediately, even while offline. */
+/** Device preferences change and change back immediately, even while offline. */
 export const PreferencesChanged: Story = {
   args: { offline: true, connectivity: 'offline' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const light = await canvas.findByRole('radio', { name: 'Light' });
-    await userEvent.click(light);
-    await expect(light).toHaveAttribute('aria-checked', 'true');
+    const root = canvasElement.ownerDocument.documentElement;
+    const themes =
+      root.dataset['theme'] === 'light' ? ['Dark', 'Light'] : ['Light', 'Dark'];
+    for (const name of themes) {
+      const theme = await canvas.findByRole('radio', { name });
+      await userEvent.click(theme);
+      await expect(theme).toHaveAttribute('aria-checked', 'true');
+      await waitFor(() =>
+        expect(root.dataset['theme']).toBe(name.toLowerCase())
+      );
+    }
     const haptics = canvas.getByRole('switch', { name: 'Haptic feedback' });
     await userEvent.click(haptics);
     await expect(haptics).toHaveAttribute('aria-checked', 'false');

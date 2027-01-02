@@ -314,11 +314,15 @@ function createTabRow<V extends string>(
   createSteadyEffect(
     () =>
       active()
-        ? { row: row(), items: props.items, value: selected() }
+        ? {
+            row: row(),
+            index: props.items.findIndex((item) => item.value === selected()),
+            value: selected(),
+          }
         : undefined,
     (state) => {
       if (!state?.row) return;
-      const index = state.items.findIndex((item) => item.value === state.value);
+      const { index } = state;
       const changed =
         settledValue !== undefined && settledValue !== state.value;
       if (

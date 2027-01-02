@@ -233,7 +233,7 @@ async function expectFinishedRecord(page: Page) {
 }
 
 async function assertAccountRetry(page: Page, width: number) {
-  await open(page, 'screens-account--connect-failed', width);
+  await open(page, 'screens-account--connect-unreachable', width);
   await expectReadableRetryToast(page, "Couldn't reach Apple");
   const connect = page.getByTestId('account-link-provider-apple');
   await expect(connect).toBeVisible();

@@ -103,6 +103,6 @@ export const Screen: Story = {
         })
       ).toBeVisible();
     await expectSetupActions(args, canvasElement, viewpoint);
-    await expectSpaceBarActions(canvasElement, viewpoint);
+    await expectSpaceBarActions(canvasElement);
   },
 };

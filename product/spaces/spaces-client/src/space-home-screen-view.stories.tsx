@@ -129,7 +129,7 @@ export const Viewpoint: Story = {
     await expect(
       await canvas.findByRole('heading', { name: homeHeading(viewpoint) })
     ).toBeVisible();
-    await expectSpaceBarActions(canvasElement, viewpoint);
+    await expectSpaceBarActions(canvasElement);
     const play = within(await canvas.findByRole('region', { name: 'Play' }));
     for (const button of play.getAllByRole('button')) {
       if (viewpoint.can.chooseGame && !viewpoint.readOnly) {

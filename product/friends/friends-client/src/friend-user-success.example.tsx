@@ -1,7 +1,11 @@
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
+import {
+  FriendLiveSpaceJoinView,
+  FriendLiveSpaceStatusView,
+} from '@product/spaces-client/friend-live-space';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createSignal } from 'solid-js';
-import { expect, within } from 'storybook/test';
+import { expect, fn, within } from 'storybook/test';
 import {
   FriendUserScreenView,
   type FriendUserScreenViewProps,
@@ -113,3 +117,13 @@ export function checkFriendsList(state: 'visible' | 'private' | 'empty') {
     if (!hidden) await expect(canvas.queryByText(/mutual friend/i)).toBeNull();
   };
 }
+
+/** The line a friend's profile shows while they host a live space. */
+export const HostingFriendStatus = () => (
+  <FriendLiveSpaceStatusView hosting title="Friday chess" />
+);
+
+/** The button that joins the live space a friend is hosting. */
+export const HostingFriendJoin = () => (
+  <FriendLiveSpaceJoinView action="join" prominent onPress={fn()} />
+);

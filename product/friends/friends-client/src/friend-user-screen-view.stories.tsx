@@ -16,10 +16,6 @@ import {
 import type { ProfileTabKey } from '@product/profile-client/social-profile-tabs-view';
 import { serializeDefaultAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
-import {
-  FriendLiveSpaceJoinView,
-  FriendLiveSpaceStatusView,
-} from '@product/spaces-client/friend-live-space';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import { createSignal, merge } from 'solid-js';
@@ -30,6 +26,8 @@ import {
   checkFriendsList,
   checkLongName,
   FriendUserScenario,
+  HostingFriendJoin,
+  HostingFriendStatus,
 } from './friend-user-success.example';
 
 const MORGAN_ID = '5a1e0000-0000-4000-8000-000000000003';
@@ -485,10 +483,12 @@ export const SocialFriend: Story = {
     <SocialFriendUser
       args={{
         ...args,
-        liveStatus: <FriendLiveSpaceStatusView hosting title="Friday chess" />,
-        liveAction: (
-          <FriendLiveSpaceJoinView action="join" prominent onPress={fn()} />
-        ),
+        get liveStatus() {
+          return <HostingFriendStatus />;
+        },
+        get liveAction() {
+          return <HostingFriendJoin />;
+        },
       }}
       view={MORGAN_VIEW}
     />

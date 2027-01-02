@@ -5,7 +5,6 @@ import type {
 } from './space-example-games';
 import {
   SPACE_STORY_VIEWPOINTS,
-  type SpaceStoryViewpoint,
   type SpaceStoryViewpointId,
 } from './space-story-viewpoint';
 
@@ -57,53 +56,24 @@ export const SPACE_STORY_PLAY_FIXTURE: Readonly<
   'word-tiles': 'wordTiles',
 };
 
-type SpaceStoryBarAction = {
-  readonly name: string | RegExp;
-  readonly enabled: boolean;
-};
-
-function spaceStoryBarActions(
-  viewpoint: SpaceStoryViewpoint
-): readonly SpaceStoryBarAction[] {
-  const end = viewpoint.runsRoom
-    ? [{ name: 'Stop space', enabled: true }]
-    : viewpoint.seat === 'guest'
-      ? [
-          {
-            name: 'Leave space',
-            enabled: !viewpoint.following || viewpoint.paused,
-          },
-        ]
-      : [];
-  return [
-    { name: /^People(?:, \d+)? in this space/, enabled: true },
-    ...(viewpoint.runsRoom
-      ? [{ name: /space settings$/i, enabled: true }]
-      : []),
-    { name: 'Minimize space', enabled: true },
-    ...end,
-  ];
-}
-
+/** Stop and Leave space wait inside Space settings, never in the bar. */
 export async function expectSpaceBarActions(
-  canvasElement: HTMLElement,
-  viewpoint: SpaceStoryViewpoint
+  canvasElement: HTMLElement
 ): Promise<void> {
   const bar = within(within(canvasElement).getByRole('banner'));
-  const actions = spaceStoryBarActions(viewpoint);
-  for (const { name, enabled } of actions) {
+  for (const name of [
+    /^People(?:, \d+)? in this space/,
+    'Space settings',
+    'Minimize space',
+  ]) {
     const button = bar.getByRole('button', { name });
     await expect(button).toBeVisible();
-    if (enabled) await expect(button).toBeEnabled();
-    else await expect(button).toBeDisabled();
+    await expect(button).toBeEnabled();
   }
-  if (!viewpoint.runsRoom)
-    await expect(bar.queryByRole('button', { name: 'Stop space' })).toBeNull();
-  const buttons = bar.getAllByRole('button');
-  const names = actions.map((action) => action.name);
-  const ending = names.slice(names.indexOf('Minimize space'));
-  for (const [offset, name] of ending.entries())
-    await expect(buttons.at(offset - ending.length)).toBe(
-      bar.getByRole('button', { name })
-    );
+  await expect(
+    bar.queryByRole('button', { name: /^(?:Stop|Leave) space$/ })
+  ).toBeNull();
+  await expect(bar.getAllByRole('button').at(-1)).toBe(
+    bar.getByRole('button', { name: 'Minimize space' })
+  );
 }

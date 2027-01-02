@@ -1,3 +1,4 @@
+import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createSignal } from 'solid-js';
@@ -233,6 +234,30 @@ export const ConnectFailed: Story = {
     await expect(
       canvas.queryByTestId(Handles.accountLinkProvider('apple'))
     ).toBeNull();
+  },
+};
+
+/** The provider did not answer: the same connection can be tried again. */
+export const ConnectUnreachable: Story = {
+  args: {
+    onConnectMethod: fn(async () => {
+      throw new HttpNetworkError('offline');
+    }),
+  },
+  play: async ({ args, canvasElement }) => {
+    await userEvent.click(
+      await within(canvasElement).findByTestId(
+        Handles.accountLinkProvider('apple')
+      )
+    );
+    await expect(args.onConnectMethod).toHaveBeenCalledWith('apple');
+    const refusal = await within(canvasElement.ownerDocument.body).findByRole(
+      'alert'
+    );
+    await expect(refusal).toHaveTextContent("Couldn't reach Apple");
+    await expect(
+      within(refusal).getByRole('button', { name: 'Try again' })
+    ).toBeVisible();
   },
 };
 

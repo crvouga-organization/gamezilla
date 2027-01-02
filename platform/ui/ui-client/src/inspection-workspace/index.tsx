@@ -1,7 +1,7 @@
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { Tabs } from '../tabs/index';
 import { useLayoutMode } from '../use-layout-mode';
 
@@ -80,24 +80,25 @@ function InspectionSidebar(props: InspectionSidebarProps) {
 /** A primary surface with inspection tools; compact screens select one pane at a time from the one tab row. */
 export function InspectionWorkspace(props: InspectionWorkspaceProps) {
   const mode = useLayoutMode();
+  const tools = createMemo(() => props.tools);
   const wide = () => mode() === 'wide';
   return (
     <div
       class={['box flex-1 min-h-0 min-w-0 gap-4', { 'flex-row': wide() }]}
       {...dataAttrs({ component: 'InspectionWorkspace', ...props.dataSet })}
     >
-      <Show when={props.tools.length > 0}>
+      <Show when={tools().length > 0}>
         <InspectionSidebar
           wide={wide()}
           primary={props.primary}
           primaryLabel={props.primaryLabel}
-          tools={props.tools}
+          tools={tools()}
           toolsLabel={props.toolsLabel}
           selected={props.selected}
           onSelect={props.onSelect}
         />
       </Show>
-      <Show when={wide() || props.tools.length === 0}>
+      <Show when={wide() || tools().length === 0}>
         <InspectionPane label={props.primaryLabel} content={props.primary} />
       </Show>
     </div>

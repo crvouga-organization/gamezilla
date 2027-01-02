@@ -142,6 +142,7 @@ for (const width of [390, 1440]) {
     page,
   }) => {
     await openGame(page, 'screens-games-light-cycles-stage--finished', width);
+    await page.getByTestId('game-show-result').click();
     await expect(
       page.getByRole('heading', { name: 'jordan_plays won', exact: true })
     ).toBeVisible();
@@ -180,6 +181,7 @@ test('storybook integration: literal finished Light Cycles keeps next steps with
   page,
 }) => {
   await openGame(page, 'screens-games-light-cycles-stage--finished', 390);
+  await page.getByTestId('game-show-result').click();
   await expect(
     page.getByRole('heading', { name: 'jordan_plays won', exact: true })
   ).toBeVisible();

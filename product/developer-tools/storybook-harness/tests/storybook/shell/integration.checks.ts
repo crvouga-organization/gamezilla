@@ -182,14 +182,12 @@ test('storybook integration: a focused Minimize button keeps the choosing headin
 
 type ActionName = string | RegExp;
 
-function spaceActions(end: string): readonly ActionName[] {
-  return [
-    'Space settings',
-    /^People(?:, \d+)? in this space/,
-    'Minimize space',
-    end,
-  ];
-}
+const SPACE_ACTIONS: readonly ActionName[] = [
+  /^(?:\d+ )?Notifications/,
+  /^People(?:, \d+)? in this space/,
+  'Space settings',
+  'Minimize space',
+];
 
 async function expectTarget(
   width: number,
@@ -209,14 +207,12 @@ async function expectTarget(
 async function expectSpaceActions(
   page: Page,
   width: number,
-  story: string,
-  end: string
+  story: string
 ): Promise<void> {
   await open(page, `screens-space-home--${story}`, width);
-  const names = spaceActions(end);
   const bar = page.locator('[data-space-row="actions"]');
   const buttons = bar.locator('[data-space-row="tools"] button');
-  await expect(buttons).toHaveCount(names.length);
+  await expect(buttons).toHaveCount(SPACE_ACTIONS.length);
   const back = await bar.getByRole('button').first().boundingBox();
   if (!back) throw new Error('Missing Back button');
   const backMiddle = back.y + back.height / 2;
@@ -224,7 +220,7 @@ async function expectSpaceActions(
   const icon = bar.getByRole('button').first().locator('svg').first();
   const iconSize = await icon.boundingBox();
   expect(iconSize).toBeTruthy();
-  for (const [index, name] of names.entries()) {
+  for (const [index, name] of SPACE_ACTIONS.entries()) {
     const button = buttons.nth(index);
     await expect(button).toHaveAccessibleName(name);
     const box = await expectTarget(width, button, backMiddle);
@@ -234,9 +230,6 @@ async function expectSpaceActions(
     expect(box.x).toBeGreaterThanOrEqual(previousRight);
     previousRight = box.x + box.width;
   }
-  await expect(
-    bar.locator('[data-space-row="tools"] [data-space-row="divider"]')
-  ).toHaveCount(1);
   await expect(bar.getByTestId('space-title')).toHaveCount(1);
 }
 
@@ -244,14 +237,14 @@ async function expectSpaceActions(
 test('storybook integration: every host space action fits at 320px with a long title', async ({
   page,
 }) => {
-  await expectSpaceActions(page, 320, 'long-name', 'Stop space');
+  await expectSpaceActions(page, 320, 'long-name');
 });
 
 for (const width of [390, 1440]) {
   test(`storybook integration: every host space action fits at ${width}px with a long title`, async ({
     page,
   }) => {
-    await expectSpaceActions(page, width, 'long-name', 'Stop space');
+    await expectSpaceActions(page, width, 'long-name');
   });
 }
 
@@ -259,7 +252,7 @@ for (const width of [320, 390, 1440]) {
   test(`storybook integration: every guest space action fits at ${width}px`, async ({
     page,
   }) => {
-    await expectSpaceActions(page, width, 'guest-waiting', 'Leave space');
+    await expectSpaceActions(page, width, 'guest-waiting');
   });
 }
 

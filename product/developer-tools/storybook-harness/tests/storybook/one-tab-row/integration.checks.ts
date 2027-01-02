@@ -2,9 +2,12 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
 
 const SCREENS = [
-  { story: 'screens-spaces-home--with-recommended-spaces', title: 'Spaces' },
   { story: 'screens-notifications-inbox--populated', title: 'Notifications' },
   { story: 'screens-profile-tab--social', title: undefined },
+] as const;
+const TITLED_SCREENS = [
+  { story: 'screens-spaces-home--populated', title: 'Spaces' },
+  ...SCREENS,
 ] as const;
 
 const SIZES = [
@@ -119,7 +122,7 @@ test('storybook integration: screen titles sit at one height on desktop', async 
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const tops: number[] = [];
-  for (const screen of SCREENS) {
+  for (const screen of TITLED_SCREENS) {
     await open(page, screen.story);
     const heading = page.getByRole('heading', { level: 1 }).first();
     await expect(heading).toBeVisible();

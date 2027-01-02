@@ -236,10 +236,6 @@ function measureConnectFourMobileFit() {
       document
         .querySelector('[data-testid="game-session-resign"] svg path')
         ?.getAttribute('d') ?? '',
-    endPath:
-      document
-        .querySelector('[aria-label="Stop space"] svg path')
-        ?.getAttribute('d') ?? '',
   };
 }
 
@@ -271,7 +267,4 @@ test('storybook integration: connect-four 414x714 light mode fits without cutoff
   expect(fit.promptBottom).toBeLessThanOrEqual(fit.controlsTop + 1);
   expect(fit.resignPath).not.toBe('');
   expect(fit.resignPath).not.toBe(PLAIN_STOP_SQUARE_PATH);
-  expect(fit.endPath).not.toBe('');
-  expect(fit.endPath).not.toBe(PLAIN_STOP_SQUARE_PATH);
-  expect(fit.resignPath).not.toBe(fit.endPath);
 });
