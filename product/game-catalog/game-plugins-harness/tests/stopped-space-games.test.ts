@@ -17,12 +17,12 @@ import { openSpaceMode } from '@product/game-session-harness/game-navigation';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import {
-  closeSpaceMembers,
-  openSpaceMembers,
   returnToLobby,
   startSpace,
   stopSpace,
 } from '@product/spaces-harness/space-actions';
+import { openSpaceShare } from '@product/spaces-harness/space-removal-actions';
+import { Handles } from '@product/test-ids-shared/handles';
 import { restartApp, spawnActor } from '@product/test-world-harness/actions';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
@@ -37,13 +37,23 @@ const startAgainstBot = scenarioAction({
   act: async (s) => (await actorUi(s, 'bob')).get('game-session-start').tap(),
 });
 
+/** A space stays on the device until its invitation is opened. */
+const shareSpace = scenarioAction({
+  name: 'shareSpace',
+  act: async (s) => {
+    await Promise.resolve(openSpaceShare.act(s, 'bob'));
+    const ui = await actorUi(s, 'bob');
+    await ui.get(Handles.spaceShareClose).tap();
+    await ui.get(Handles.spaceShareClose).expect.hidden();
+  },
+});
+
 async function spaceStoppedAfterOneGame() {
   const s = await openConformanceHarness();
   await s.apply(spawnActor, 'bob');
   await s.apply(signInWithGoogle, 'bob');
   await s.apply(startSpace, 'bob');
-  await s.apply(openSpaceMembers, 'bob');
-  await s.apply(closeSpaceMembers, 'bob');
+  await s.apply(shareSpace);
   await s.until(
     ({ harness }) =>
       harness.roomNode.listTopics().find((name) => name.startsWith('space:')) ??
@@ -160,8 +170,7 @@ test('a signed-in solo space stays off Postgres, DO rooms, and R2 across restart
   await expectServerSpaceCount(world, '0');
 
   await startBotChessInSpace(world);
-  await world.apply(openSpaceMembers, 'bob');
-  await world.apply(closeSpaceMembers, 'bob');
+  await world.apply(shareSpace);
   const promotedTopic = await world.until(
     ({ harness }) =>
       harness.roomNode.listTopics().find((name) => name.startsWith('space:')) ??
