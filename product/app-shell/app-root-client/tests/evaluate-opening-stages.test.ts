@@ -15,6 +15,7 @@ function downloads() {
   const asked: string[] = [];
   const arrives = createFileArrivals({
     timers: createHarnessClock().timers,
+    monotonicNow: () => 0,
     isHere: () => false,
     prepare: () => undefined,
     request: async (url) => {

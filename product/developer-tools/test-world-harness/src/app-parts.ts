@@ -28,6 +28,7 @@ export function deliverAppParts(
   let unnamed = 0;
   const arrives = createFileArrivals({
     timers,
+    monotonicNow: () => 0,
     isHere: () => false,
     prepare: () => undefined,
     request: async () => {

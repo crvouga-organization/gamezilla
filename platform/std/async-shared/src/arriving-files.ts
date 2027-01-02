@@ -1,4 +1,5 @@
 import type { Timers } from '@platform/clock-shared/types';
+import { startInTurns } from './start-in-turns';
 import { untilItWorks } from './until-it-works';
 
 type FileResponse = Pick<Response, 'arrayBuffer' | 'ok' | 'status'>;
@@ -7,6 +8,7 @@ export type FileRequests = {
   readonly isHere: (url: string) => boolean;
   readonly request: (url: string, init: RequestInit) => Promise<FileResponse>;
   readonly prepare: (url: string) => void;
+  readonly monotonicNow: () => number;
   readonly timers: Pick<Timers, 'clearTimeout' | 'setTimeout'>;
 };
 
@@ -49,6 +51,7 @@ export function createFileArrivals(
   requests: FileRequests
 ): (url: string) => Promise<void> {
   const arrivals = new Map<string, Promise<void>>();
+  const inTurn = startInTurns(requests);
   let isAnswered = false;
   const ask = async (url: string, tries: number): Promise<boolean> => {
     const answer = await askFor(url, requests);
@@ -61,19 +64,21 @@ export function createFileArrivals(
   const bring = (url: string): Promise<void> =>
     new Promise((arrived) => {
       let tries = 0;
-      untilItWorks({
-        timers: requests.timers,
-        pauseAfter,
-        work: () => {
-          tries += 1;
-          return ask(url, tries);
-        },
-        done: (isHere) => {
-          if (isHere) requests.prepare(url);
-          else arrivals.delete(url);
-          arrived();
-        },
-      });
+      inTurn(() =>
+        untilItWorks({
+          timers: requests.timers,
+          pauseAfter,
+          work: () => {
+            tries += 1;
+            return ask(url, tries);
+          },
+          done: (isHere) => {
+            if (isHere) requests.prepare(url);
+            else arrivals.delete(url);
+            arrived();
+          },
+        })
+      );
     });
   return (url) => {
     const arrival =
