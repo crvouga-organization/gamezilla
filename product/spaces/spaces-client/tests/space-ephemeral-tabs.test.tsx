@@ -1,67 +1,43 @@
-import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
+import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
-import type { RoomActor, RoomState } from '@platform/room-shared/types';
-import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
-import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
-import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
-import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import {
   Observation,
   SampleAction,
 } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
-import { IdProvider } from '@platform/uuid-client/solid';
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
 import {
   preloadSpaceCards,
   SpaceCardTestIds,
 } from '@product/collab-ui-client/testing';
-import { ModerationProvider } from '@product/moderation-client/moderation-context';
-import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { GameVisit } from '@product/space-ui-client/testing';
-import {
-  LeaveSpaceModalProvider,
-  useRequestLeaveSpace,
-} from '@product/spaces-client/leave-space-modal-provider';
+import { useRequestLeaveSpace } from '@product/spaces-client/leave-space-modal-provider';
 import { SpaceControlSession } from '@product/spaces-client/space-device-control-bar';
 import { SpaceIdleAutoCloseManager } from '@product/spaces-client/space-idle-auto-close';
 import { SpaceManagementView } from '@product/spaces-client/space-management-view';
-import type { SpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
-import {
-  SpaceOpenRoomsStoreProvider,
-  useSpaceOpenRooms,
-  useSpaceOpenRoomsRegistry,
-} from '@product/spaces-client/space-open-rooms-store';
+import { useSpaceOpenRooms } from '@product/spaces-client/space-open-rooms-store';
 import { SpacesList } from '@product/spaces-client/spaces-list';
 import { SpacesScreenView } from '@product/spaces-client/spaces-screen-view';
 import {
   FRIEND_SPACE,
   HOSTED_SPACE,
 } from '@product/spaces-client/spaces-story.example';
-import {
-  StopSpaceModalProvider,
-  useRequestStopSpace,
-} from '@product/spaces-client/stop-space-modal-provider';
+import { useRequestStopSpace } from '@product/spaces-client/stop-space-modal-provider';
 import { ClassroomBoard, startLesson } from '@product/spaces-shared/games';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, flush } from 'solid-js';
-import { openSpaceRoom } from './open-space-room';
+import { createSignal, flush } from 'solid-js';
 import {
-  answeredEmpty,
-  settledQuerySubscription,
-  syncEngineDouble,
-  watchRows,
-} from './sync-engine-double';
-
-const HOST_ID = '5a1e0000-0000-4000-8000-000000000001';
-const GUEST_ID = '5a1e0000-0000-4000-8000-000000000002';
-const SPACE_ID = '5bace000-0000-4000-8000-000000000077';
+  GUEST_ID,
+  HOST_ID,
+  makeRoom,
+  mountCloseEnv,
+  SPACE_ID,
+} from './space-close-env';
 
 beforeAll(async () => {
   await preloadSpaceCards();
@@ -255,130 +231,6 @@ test('multi-device controlling session offers Spectate toggle in SpaceBar, and r
   fireEvent.click(screen.getByTestId('space-control-toggle'));
   expect(takes).toBe(1);
 });
-
-async function makeRoom(args: {
-  readonly state: RoomState;
-  readonly roster: readonly RoomActor[];
-}): Promise<SpaceOpenRoomEntry['room']> {
-  return openSpaceRoom(SPACE_ID, {
-    state: readable(
-      () => args.state,
-      () => () => {}
-    ),
-    roster: readable(
-      () => args.roster,
-      () => () => {}
-    ),
-    status: readable(
-      () => ({
-        ...OFFLINE_STATUS,
-        isConnected: true,
-        isSynced: true,
-        hasRoster: true,
-      }),
-      () => () => {}
-    ),
-  });
-}
-
-function createCloseEnvEngine() {
-  return syncEngineDouble({
-    watch: watchRows((query) => ({
-      rows: () =>
-        /\bFROM\s+spaces\b/.test(query.sql)
-          ? [
-              {
-                id: SPACE_ID,
-                title: 'Friday chess',
-                host_id: null,
-                created_at: '2026-12-09T05:00:00.000Z',
-                stopped_at: null,
-                visibility: 'public',
-                host_account_id: null,
-                host_member_id: HOST_ID,
-                is_open: 1,
-                is_member: 1,
-              },
-            ]
-          : [],
-      hydrated: () => true,
-      subscribe: () => () => undefined,
-    })),
-    mutationFeedback: () => answeredEmpty(),
-    subscribeQuery: settledQuerySubscription,
-  });
-}
-
-function RegisterRoom(props: {
-  readonly room: SpaceOpenRoomEntry['room'] | null;
-  readonly clientId: string;
-}): null {
-  const setEntry = useSpaceOpenRoomsRegistry();
-  createEffect(
-    () => props.room,
-    (room) => {
-      if (room === null) return undefined;
-      setEntry(SPACE_ID, {
-        room,
-        admitted: true,
-        clientId: props.clientId,
-        isCurrent: () => true,
-      });
-      return () => setEntry(SPACE_ID, null);
-    }
-  );
-  return null;
-}
-
-function mountCloseEnv(args: {
-  readonly viewerId: string;
-  readonly room: SpaceOpenRoomEntry['room'] | null;
-  readonly clientId?: string;
-  readonly children: () => JSX.Element;
-}) {
-  const { clock, timers } = createHarnessClock({ startMs: 10_000 });
-  const store = new SecureStorageStore({
-    getItem: async () => args.viewerId,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
-  });
-  const engine = createCloseEnvEngine();
-  const mutate = mock(async () => ({ ok: true as const, mutationId: 'mut-1' }));
-  renderWithI18n(() => (
-    <ClockProvider clock={clock} timers={timers}>
-      <TaskContext scope="application" viewport={{ width: 1280, height: 800 }}>
-        <IdProvider createId={() => args.viewerId} random={() => 0.5}>
-          <SecureStorageStoreProvider value={store}>
-            <ModerationProvider rules={shippedModerationRules()}>
-              <SyncEngineProvider value={engine}>
-                <MutationClientContext
-                  value={{
-                    query: engine.db.query,
-                    mutate,
-                    drain: async () => undefined,
-                  }}
-                >
-                  <SpaceOpenRoomsStoreProvider>
-                    <RegisterRoom
-                      room={args.room}
-                      clientId={args.clientId ?? 'host-device'}
-                    />
-                    <StopSpaceModalProvider>
-                      <LeaveSpaceModalProvider>
-                        {args.children()}
-                      </LeaveSpaceModalProvider>
-                    </StopSpaceModalProvider>
-                  </SpaceOpenRoomsStoreProvider>
-                </MutationClientContext>
-              </SyncEngineProvider>
-            </ModerationProvider>
-          </SecureStorageStoreProvider>
-        </IdProvider>
-      </TaskContext>
-    </ClockProvider>
-  ));
-  return { clock, timers, mutate };
-}
 
 function StopTrigger(props: { readonly onSuccess?: () => void }): JSX.Element {
   const stop = useRequestStopSpace();

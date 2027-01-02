@@ -12,7 +12,7 @@ import {
 } from '@product/spaces-shared/space-close-policy';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { createSignal, onCleanup } from 'solid-js';
-import { useHeldGameOf } from './space-module-context';
+import { useHeldGameReader } from './space-module-context';
 import {
   type SpaceOpenRoomEntry,
   useSpaceOpenRoomEntries,
@@ -202,10 +202,8 @@ export function SpaceIdleAutoCloseManager(
   const myId = useMyId();
   const rooms = useSpaceOpenRooms();
   const entries = useSpaceOpenRoomEntries();
-  const heldGameOf = useHeldGameOf();
+  const heldGameReader = useHeldGameReader();
   const stopSpace = useStopSpace();
-  const closeSpace = (spaceId: string) =>
-    props.onAutoClose ? props.onAutoClose(spaceId) : stopSpace(spaceId);
   const lastActivity = new Map<string, number>();
   const closing = new Set<string>();
   const [tick, setTick] = createSignal(0);
@@ -230,9 +228,19 @@ export function SpaceIdleAutoCloseManager(
       viewing: rooms.viewingIds(),
       viewerId: myId(),
       thresholdMs: props.idleThresholdMs ?? DEFAULT_IDLE_AUTO_CLOSE_MS,
+      heldGameOf: heldGameReader(),
+      closeSpace: props.onAutoClose ?? stopSpace,
       revision: tick(),
     }),
-    ({ entries: map, previews, viewing, viewerId, thresholdMs }) => {
+    ({
+      entries: map,
+      previews,
+      viewing,
+      viewerId,
+      thresholdMs,
+      heldGameOf,
+      closeSpace,
+    }) => {
       clearTimer();
       const nowMs = clock.now();
       const earliestNext = findNextIdleClose({
