@@ -281,8 +281,8 @@ test('a line points at the control and cells it names while it plays, then lets 
   for (const element of [hint, cell, elsewhere, redrawn]) element.remove();
 });
 
-// regression: puzzle-commentary-outlives-the-puzzle
-test('leaving the puzzle stops its line, but a game line plays on when its screen goes', async () => {
+// regression: companion-must-be-visible-while-speaking
+test('leaving the screen silences active speech in every scope, including bot games', async () => {
   const lines: { text: string; enabled: boolean }[] = [];
   const [onScreen, setOnScreen] = createSignal(true);
   const [prompt, setPrompt] = createSignal<CompanionPrompt>({
@@ -329,7 +329,79 @@ test('leaving the puzzle stops its line, but a game line plays on when its scree
   expect(speaking()).toBe(true);
   setOnScreen(false);
   advance(10);
+  expect(speaking()).toBe(false);
+});
+
+// regression: companion-must-be-visible-while-speaking
+test('a hidden or detached companion stays silent until visible and silences immediately when hidden', async () => {
+  const lines: { text: string; enabled: boolean }[] = [];
+  const [hidden, setHidden] = createSignal(true);
+  const [attached, setAttached] = createSignal(false);
+  const { clock } = renderUi(() => (
+    <CompanionVoiceProvider
+      createDialogue={createCompanionDialogue}
+      value={(args) => {
+        createEffect(args, (line) => {
+          lines.push(line);
+        });
+        return { isLoading: () => false, isSpeaking: () => args().enabled };
+      }}
+    >
+      <SurfaceStackProvider>
+        <div style={{ display: hidden() ? 'none' : 'block' }}>
+          <SpeakingAvatar
+            message="Hidden companion"
+            prompt={{
+              scope: 'bot',
+              key: 'hidden-end',
+              query: { concept: 'gameEnded', outcome: 'win' },
+            }}
+          />
+        </div>
+        <Show when={attached()}>
+          <SpeakingAvatar
+            message="Attached companion"
+            prompt={{
+              scope: 'bot',
+              key: 'attached-hint',
+              query: { concept: 'hint' },
+            }}
+          />
+        </Show>
+      </SurfaceStackProvider>
+    </CompanionVoiceProvider>
+  ));
+  const advance = async (ms: number) => {
+    flush();
+    await Promise.resolve();
+    flush();
+    clock.advance(ms);
+    flush();
+  };
+  const speaking = () => lines.at(-1)?.enabled === true;
+
+  await advance(1000);
+  expect(speaking()).toBe(false);
+
+  setHidden(false);
+  await advance(1000);
   expect(speaking()).toBe(true);
+  expect(
+    document.querySelectorAll(
+      '[data-component="SpeakingAvatar"][data-speaking="true"]'
+    )
+  ).toHaveLength(1);
+
+  setHidden(true);
+  await advance(10);
+  expect(speaking()).toBe(false);
+
+  setAttached(true);
+  await advance(1000);
+  expect(speaking()).toBe(true);
+  setAttached(false);
+  await advance(10);
+  expect(speaking()).toBe(false);
 });
 
 function mountCompanionScopeHarness() {

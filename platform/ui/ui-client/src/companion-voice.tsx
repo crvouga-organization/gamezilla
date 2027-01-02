@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import {
   useClock,
   useOptionalVisibilityPort,
@@ -69,7 +70,11 @@ const CompanionVoiceContext = defineContext<{
     key: string | undefined
   ) => string | null;
   focus: Accessor<CompanionFocus | null>;
-  show: (owner: object, prompt: CompanionPrompt) => void;
+  show: (
+    owner: object,
+    prompt: CompanionPrompt,
+    isVisible?: () => boolean
+  ) => void;
   leave: (owner: object, unmounted?: boolean) => void;
 }>('CompanionVoice');
 
@@ -170,7 +175,10 @@ function trackSpeechDirector(
   );
 }
 
-function createPlayback(props: CompanionVoiceProps) {
+function createPlayback(
+  props: CompanionVoiceProps,
+  hasVisibleOwner: () => boolean
+) {
   const choose = untrack(() => props.createDialogue());
   const clock = useClock();
   const timers = useTimers();
@@ -186,7 +194,9 @@ function createPlayback(props: CompanionVoiceProps) {
     now: () => clock.now(),
     timers,
     available: () =>
-      !preference.silenced() && visibility?.isVisible() !== false,
+      !preference.silenced() &&
+      visibility?.isVisible() !== false &&
+      hasVisibleOwner(),
     choose: (query, now, preferredText, exactOnly) =>
       preference.ready()
         ? choose(query, now, preferredText, exactOnly)
@@ -197,6 +207,10 @@ function createPlayback(props: CompanionVoiceProps) {
         spot.release();
         return;
       }
+      assert.ok(
+        hasVisibleOwner(),
+        'CompanionVoice: companion must be visible while speaking'
+      );
       if (prompt) setDelivered({ ...prompt, text });
       spot.hold(about);
       setLine({ text, enabled: true, contextKey: String(++sequence) });
@@ -225,20 +239,34 @@ function createPlayback(props: CompanionVoiceProps) {
 type VoiceState = {
   owner: Accessor<object | undefined>;
   setOwner: (owner: object | undefined) => void;
+  setOwnerVisible: (visible: () => boolean) => void;
   getScope: () => string | undefined;
   setScope: (scope: string | undefined) => void;
   getRelease: () => unknown;
   setRelease: (handle: unknown) => void;
 };
 
+const NEVER_VISIBLE = () => false;
+const ALWAYS_VISIBLE = () => true;
+
 function makeShowHandler(
   playback: ReturnType<typeof createPlayback>,
-  state: VoiceState
+  state: VoiceState,
+  leave: (source: object, unmounted?: boolean) => void
 ) {
-  return (source: object, prompt: CompanionPrompt) => {
+  return (
+    source: object,
+    prompt: CompanionPrompt,
+    isVisible: () => boolean = ALWAYS_VISIBLE
+  ) => {
+    if (!isVisible()) {
+      leave(source, true);
+      return;
+    }
     const previousScope = state.getScope();
     playback.timers.clearTimeout(state.getRelease());
     state.setOwner(source);
+    state.setOwnerVisible(isVisible);
     state.setScope(prompt.scope);
     const last = untrack(playback.delivered);
     if (
@@ -266,32 +294,29 @@ function makeLeaveHandler(
   playback: ReturnType<typeof createPlayback>,
   state: VoiceState
 ) {
-  return (source: object, unmounted = false) => {
+  return (source: object, _unmounted = false) => {
     if (untrack(state.owner) !== source) return;
     playback.timers.clearTimeout(state.getRelease());
     const handle = playback.timers.setTimeout(() => {
       if (untrack(state.owner) !== source) return;
       state.setOwner(undefined);
+      state.setOwnerVisible(NEVER_VISIBLE);
       playback.setDelivered(null);
-      const activeScope = state.getScope();
-      if (
-        unmounted &&
-        activeScope !== undefined &&
-        SILENCED_SCOPES.has(activeScope)
-      )
-        playback.director.silence();
-      else playback.director.leave();
+      playback.director.silence();
     }, 0);
     state.setRelease(handle);
   };
 }
 
 function createVoiceProviderContext(
-  playback: ReturnType<typeof createPlayback>
+  props: CompanionVoiceProps
 ): ReturnType<typeof CompanionVoiceContext.use> {
   const [owner, setOwner] = createSignal<object>();
+  let ownerVisible: () => boolean = NEVER_VISIBLE;
   let release: unknown;
   let scope: string | undefined;
+  const hasVisibleOwner = () => untrack(owner) !== undefined && ownerVisible();
+  const playback = createPlayback(props, hasVisibleOwner);
   onCleanup(() => {
     playback.timers.clearTimeout(release);
     playback.director.silence();
@@ -299,6 +324,9 @@ function createVoiceProviderContext(
   const state: VoiceState = {
     owner,
     setOwner,
+    setOwnerVisible: (next) => {
+      ownerVisible = next;
+    },
     getScope: () => scope,
     setScope: (next) => {
       scope = next;
@@ -308,6 +336,7 @@ function createVoiceProviderContext(
       release = next;
     },
   };
+  const leave = makeLeaveHandler(playback, state);
   return {
     preference: playback.preference,
     speech: playback.speech,
@@ -322,14 +351,13 @@ function createVoiceProviderContext(
         : null;
     },
     focus: playback.focus,
-    show: makeShowHandler(playback, state),
-    leave: makeLeaveHandler(playback, state),
+    show: makeShowHandler(playback, state, leave),
+    leave,
   };
 }
 
 export function CompanionVoiceProvider(props: CompanionVoiceProps) {
-  const playback = createPlayback(props);
-  const context = createVoiceProviderContext(playback);
+  const context = createVoiceProviderContext(props);
   return (
     <CompanionVoiceContext.Provider value={context}>
       {props.children}
@@ -351,15 +379,22 @@ export function useCompanionBusy() {
   return useCompanionVoice()?.busy ?? (() => false);
 }
 
-export function useAvatarVoice(prompt: Accessor<CompanionPrompt | undefined>) {
+export function useAvatarVoice(
+  prompt: Accessor<CompanionPrompt | undefined>,
+  visible?: Accessor<boolean>,
+  isVisible?: () => boolean
+) {
   const voice = useCompanionVoice();
   const owner = {};
-  const current = createMemo(prompt, {
-    equals: (a, b) => a?.scope === b?.scope && a?.key === b?.key,
-  });
+  const current = createMemo(
+    () => (visible && !visible() ? undefined : prompt()),
+    {
+      equals: (a, b) => a?.scope === b?.scope && a?.key === b?.key,
+    }
+  );
   if (voice) {
     createSteadyEffect(current, (request) => {
-      if (request) voice.show(owner, request);
+      if (request) voice.show(owner, request, isVisible);
       else voice.leave(owner);
     });
     onCleanup(() => voice.leave(owner, true));
