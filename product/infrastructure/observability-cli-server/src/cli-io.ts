@@ -7,6 +7,7 @@ import { wallTimeoutSignal } from '@platform/clock-shared/wall-timers';
 import { globalHttpFetch } from '@platform/http-client-shared/global';
 import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
 import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
+import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
 import type { ArchiveTraceStore } from '@platform/observability-cli-shared/archive-traces';
 import { parseArgs } from '@platform/observability-cli-shared/args';
 import { runCommand } from '@platform/observability-cli-shared/commands';
@@ -30,6 +31,7 @@ import { platformCommand } from './platform-command';
 import { collectProductionDiagnostics } from './production-diagnostics-io';
 import {
   type ProductionArchive,
+  productionMetricSource,
   productionTraceStore,
   SourceUnavailable,
 } from './production-source';
@@ -189,13 +191,20 @@ function nodeStore(rootDir: string) {
   });
 }
 
-function diagnosticsTraces(deps: ObsCliDeps): ArchiveTraceStore | null {
+function diagnosticsArchive(deps: ObsCliDeps): {
+  readonly traces: ArchiveTraceStore | null;
+  readonly metrics: MetricSource | null;
+} {
   try {
-    return productionTraces(deps);
+    const archive = deps.production?.();
+    return {
+      traces: productionTraceStore(archive, wallClock.now),
+      metrics: productionMetricSource(archive, wallClock.now),
+    };
   } catch (error) {
     if (!(error instanceof SourceUnavailable)) throw error;
     process.stderr.write(`production-diagnostics: ${error.message}\n`);
-    return null;
+    return { traces: null, metrics: null };
   }
 }
 
@@ -204,9 +213,11 @@ export async function runObsCli(deps: ObsCliDeps): Promise<void> {
     process.argv[2] === 'production-diagnostics' &&
     process.argv.length === 3
   ) {
+    const archive = diagnosticsArchive(deps);
     const result = await collectProductionDiagnostics({
       env: process.env,
-      traces: diagnosticsTraces(deps),
+      traces: archive.traces,
+      metrics: archive.metrics,
       fetch: globalHttpFetch,
       now: wallClock.now(),
       signal: wallTimeoutSignal(REQUEST_TIMEOUT_MS),

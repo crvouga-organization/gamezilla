@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { staticMetricSource } from '@platform/observability-archive-shared/metric-archive';
 import {
   diagnosticsEnd,
   planetScaleTarget,
@@ -112,11 +113,34 @@ function planetScaleAnswer(url: URL): Response {
   ]);
 }
 
+function sampleMetrics() {
+  return staticMetricSource([
+    {
+      kind: 'counter',
+      name: 'sync.work.transport',
+      attributes: { 'app.sync.stage': 'write', 'app.outcome': 'socket_ok' },
+      temporality: 'delta',
+      startMs: now - 60_000,
+      atMs: now - 1_000,
+      value: 12,
+    },
+    {
+      kind: 'counter',
+      name: 'room.usage.commands_handled',
+      attributes: { 'app.room.module': 'chess-match' },
+      temporality: 'delta',
+      startMs: now - 60_000,
+      atMs: now - 1_000,
+      value: 30,
+    },
+  ]);
+}
+
 test('diagnostics read save hangs from the archive and isolate sanitized failures', async () => {
   const requests: string[] = [];
-  const traces = await saveHangArchive();
   const result = await collectProductionDiagnostics({
-    traces,
+    traces: await saveHangArchive(),
+    metrics: sampleMetrics(),
     env: {
       DIAGNOSTICS_PRODUCT_IDENTITY: identity,
       DIAGNOSTICS_WINDOW_END: end,
@@ -149,6 +173,11 @@ test('diagnostics read save hangs from the archive and isolate sanitized failure
   expect(result.text).toContain('other_parameter');
   expect(result.text).toContain('Save-hang trace samples');
   expect(result.text).toContain('Slow-storage trace samples');
+  expect(result.text).toContain('Sync transport and room usage (24h)');
+  const transportSection =
+    result.text.split('## Sync transport and room usage (24h)')[1] ?? '';
+  expect(transportSection).toContain('"socketOk": 12');
+  expect(transportSection).toContain('"module": "chess-match"');
   const saveHang = result.text.split('## Save-hang trace samples')[1] ?? '';
   expect(saveHang.split('## ')[0]).toContain(hangId);
   expect(saveHang.split('## ')[0]).not.toContain('34'.repeat(16));
@@ -172,5 +201,8 @@ test('trace sections fail on their own when the archive is not configured', asyn
   );
   expect(result.text).toContain(
     '## Slow-storage trace samples\n\ncollection failed'
+  );
+  expect(result.text).toContain(
+    '## Sync transport and room usage (24h)\n\ncollection failed'
   );
 });
