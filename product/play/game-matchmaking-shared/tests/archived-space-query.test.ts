@@ -185,6 +185,78 @@ test('chessMultiplayerSpace hydrates archived PGN, strips temporary columns, and
   }
 });
 
+async function seedArchiveBranchDb() {
+  const db = await openConformanceDb([
+    ...MULTIPLAYER_TABLES,
+    ...PROFILE_TABLES,
+    ...SPACES_TABLES,
+    ...FRIENDS_TABLES,
+    billing,
+  ]);
+  await db.run(sql`
+    INSERT INTO profile (id, username, username_norm, created_at, updated_at)
+    VALUES ('alice', 'alice', 'alice', ${MATCH_STAMP}, ${MATCH_STAMP}),
+      ('bob', 'bob', 'bob', ${MATCH_STAMP}, ${MATCH_STAMP})
+  `);
+  await db.run(sql`
+    INSERT INTO spaces (id, host_id, host_member_id)
+    VALUES ('space-branches', 'alice', 'alice')
+  `);
+  await db.run(sql`
+    INSERT INTO chess_multiplayer_games
+      (id, match_id, white_id, black_id, fen, pgn, outcome, reason, created_at, updated_at)
+    VALUES
+      ('fen-only', 'fen-only', 'alice', 'bob', '', 'stale-pgn', 'white', 'checkmate', ${MATCH_STAMP}, ${MATCH_STAMP}),
+      ('both-empty', 'both-empty', 'alice', 'bob', '', '', 'white', 'checkmate', ${MATCH_STAMP}, ${MATCH_STAMP})
+  `);
+  await db.run(sql`
+    INSERT INTO chess_multiplayer_players (id, owner_id, game_id, created_at, updated_at)
+    VALUES ('p-fen-only', 'alice', 'fen-only', ${MATCH_STAMP}, ${MATCH_STAMP}),
+      ('p-both-empty', 'alice', 'both-empty', ${MATCH_STAMP}, ${MATCH_STAMP})
+  `);
+  await db.run(sql`
+    INSERT INTO match_history (id, white_id, black_id, meta, payload, created_at, updated_at)
+    VALUES ('fen-only', 'alice', 'bob', ${Number(ARCHIVED_META)}, ${ARCHIVED_PAYLOAD}, ${MATCH_STAMP}, ${MATCH_STAMP}),
+      ('both-empty', 'alice', 'bob', ${Number(ARCHIVED_META)}, ${ARCHIVED_PAYLOAD}, ${MATCH_STAMP}, ${MATCH_STAMP})
+  `);
+  return db;
+}
+
+test('chessMultiplayerSpace hydrates settled games missing only fen, or both fen and pgn', async () => {
+  const db = await seedArchiveBranchDb();
+  let loads = 0;
+  let decodes = 0;
+  registerChessHistoryCodecLoader(async () => {
+    loads += 1;
+    return scholarsCodecPort(() => {
+      decodes += 1;
+    });
+  });
+  try {
+    const games =
+      (
+        await multiplayerSpaceQuery.run(queryCtxFor(db, 'alice'), {
+          spaceId: 'space-branches',
+        })
+      )['chess_multiplayer_games'] ?? [];
+    expect(games).toHaveLength(2);
+    const byId = new Map(games.map((game) => [game['id'], game]));
+    const fenOnly = byId.get('fen-only');
+    expect(fenOnly?.['fen']).toBe(SCHOLARS_FINAL_FEN);
+    expect(fenOnly?.['pgn']).toBe('stale-pgn');
+    expectNoArchiveColumns([fenOnly as Record<string, unknown>]);
+    const bothEmpty = byId.get('both-empty');
+    expect(bothEmpty?.['fen']).toBe(SCHOLARS_FINAL_FEN);
+    expect(String(bothEmpty?.['pgn'] ?? '')).toContain('4. Qxf7# 1-0');
+    expectNoArchiveColumns([bothEmpty as Record<string, unknown>]);
+    expect(loads).toBe(1);
+    expect(decodes).toBe(2);
+  } finally {
+    resetRegisteredChessHistoryCodecForTests();
+    await db.disconnect();
+  }
+});
+
 test('chessMultiplayerSession never emits duplicate archived stubs for bookmark.open or changedBehind erasure', async () => {
   const db = await seedSpaceDb();
   registerChessHistoryCodecLoader(async () => scholarsCodecPort(() => {}));

@@ -3,8 +3,13 @@ import type { MultiplayerGame } from './game-state';
 
 const MATCH_WATCH_LIMIT = 8;
 
-const ARCHIVE_JOIN = sql`LEFT JOIN match_history AS mh ON mh.id = g.id AND g.outcome <> 'ongoing' AND (g.pgn = '' OR g.fen = '')`;
-const ARCHIVE_COLS = sql`mh.meta AS mh_m, mh.ratings AS mh_r, mh.payload AS mh_p, mh.white_id AS mh_w, mh.black_id AS mh_b`;
+// Split by the empty field instead of one cross-column OR, so the
+// indexability check sees only single-column predicates. match_history.id
+// is a primary key, so the two joins match at most one row each and
+// COALESCE picks the branch that matched.
+const ARCHIVE_JOIN = sql`LEFT JOIN match_history AS mh_pgn ON mh_pgn.id = g.id AND g.outcome <> 'ongoing' AND g.pgn = ''
+  LEFT JOIN match_history AS mh_fen ON mh_fen.id = g.id AND g.outcome <> 'ongoing' AND g.fen = ''`;
+const ARCHIVE_COLS = sql`COALESCE(mh_pgn.meta, mh_fen.meta) AS mh_m, COALESCE(mh_pgn.ratings, mh_fen.ratings) AS mh_r, COALESCE(mh_pgn.payload, mh_fen.payload) AS mh_p, COALESCE(mh_pgn.white_id, mh_fen.white_id) AS mh_w, COALESCE(mh_pgn.black_id, mh_fen.black_id) AS mh_b`;
 
 export type ArchivedJoinColumns = {
   readonly mh_m?: unknown;
