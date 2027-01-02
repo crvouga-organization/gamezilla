@@ -4,6 +4,7 @@ import {
   ROOM_ACTOR_CLIENT_ID_HEADER,
   ROOM_ACTOR_GRANTS_HEADER,
   ROOM_ACTOR_ID_HEADER,
+  ROOM_EMPTY_HEADER,
 } from '@product/app-root-server/room-route';
 import { LOADED_GAME_PLUGINS } from '@product/app-shell-shared/game-plugins-loader';
 import type { Table } from '@product/command-contents-harness/database';
@@ -155,11 +156,14 @@ export function roomServiceOver(current: () => Rooms): RoomService {
   };
 }
 
-const whoIsLetIn = ({ headers }: Request): Response =>
-  Response.json({
-    who: headers.get(ROOM_ACTOR_ID_HEADER),
-    grants: (headers.get(ROOM_ACTOR_GRANTS_HEADER) ?? '').split(',').sort(),
-  });
+const whoIsLetIn = ({ headers }: Request, isEmpty: boolean): Response =>
+  Response.json(
+    {
+      who: headers.get(ROOM_ACTOR_ID_HEADER),
+      grants: (headers.get(ROOM_ACTOR_GRANTS_HEADER) ?? '').split(',').sort(),
+    },
+    isEmpty ? { headers: { [ROOM_EMPTY_HEADER]: '1' } } : {}
+  );
 
 async function whoIsSentAway(request: Request): Promise<string> {
   const order: unknown = await request.json();
@@ -195,7 +199,9 @@ export function roomsBehind(current: () => Rooms) {
         }
         const seat = seatFor(topic, request);
         if (seat !== null) await current().enter(seat);
-        return whoIsLetIn(request);
+        const { node } = current();
+        const isEmpty = ((await node()).exportTopic(topic)?.lastSeq ?? 0) === 0;
+        return whoIsLetIn(request, isEmpty);
       },
     }),
   };

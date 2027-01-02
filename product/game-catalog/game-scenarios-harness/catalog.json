@@ -949,11 +949,35 @@
     }
   ],
   "regressions": {
+    "hearts-rematch-after-restart-deals-new-hands": {
+      "target": "games/hearts/table",
+      "invariant": "game.players-see-their-current-hand",
+      "replays": "67a11cafac9e5dae",
+      "minimumSteps": 3
+    },
     "quoridor-options-lost-on-replay": {
       "target": "games/quoridor/table",
       "invariant": "game.move-list-rebuilds-the-position",
       "replays": "7a9a2289ba62436b",
       "minimumSteps": 1
+    },
+    "word-tiles-3-rematch-after-restart-deals-new-hands": {
+      "target": "games/word-tiles-3/table",
+      "invariant": "game.players-see-their-current-hand",
+      "replays": "d3e5d3922d89b9c5",
+      "minimumSteps": 3
+    },
+    "word-tiles-4-rematch-after-restart-deals-new-hands": {
+      "target": "games/word-tiles-4/table",
+      "invariant": "game.players-see-their-current-hand",
+      "replays": "f0f30352e9fc828f",
+      "minimumSteps": 3
+    },
+    "word-tiles-rematch-after-restart-deals-new-hands": {
+      "target": "games/word-tiles/table",
+      "invariant": "game.players-see-their-current-hand",
+      "replays": "71e3b52adedde823",
+      "minimumSteps": 3
     }
   }
 }

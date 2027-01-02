@@ -1,0 +1,49 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "billing-return-keeps-finished-moves",
+  "summary": "A pushed chess_multiplayer_games row replaced the decoded row, so an archived game lost its moves on devices that were open.",
+  "invariant": "apps.show-what-is-true",
+  "issue": 5868,
+  "failedAt": "ceb0060893169d939b01d41639a2cceb061c737b",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "71dd71fcf24d5f33",
+    "scenario": {
+      "target": "apps/everybody",
+      "fidelity": "in-process",
+      "seed": 25,
+      "input": null,
+      "startsAt": 1704067200000,
+      "network": null,
+      "steps": [
+        {
+          "action": "openBillingPortal",
+          "args": [
+            "ben",
+            {
+              "returnUrl": "https://app.example.test/"
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [486]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
