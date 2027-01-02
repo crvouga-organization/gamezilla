@@ -24,11 +24,11 @@ import { createPuzzleCatalogueClient } from '@product/game-puzzle-client/puzzle-
 import { createPuzzleLinkClient } from '@product/game-puzzle-client/puzzle-link-client';
 import { puzzleLinkGamesOf } from '@product/game-puzzle-client/puzzle-link-games';
 import { GAME_PUZZLE_SERVER } from '@product/game-puzzle-shared/puzzle-sub-server';
-import { seedStarterContent } from '@product/game-puzzle-shared/starter-content';
 import {
   gamePuzzleSubs,
   type PuzzleGameOffering,
 } from '@product/game-puzzle-shared/sub';
+import { seedStarterContent } from '@product/game-puzzle-starter-shared/starter-content';
 import { createGameSessionSub } from '@product/game-session-app-module-shared/sub';
 import { createGameSessionServer } from '@product/game-session-server/sub-server';
 import type { PuzzleGameDefinition } from '@product/game-session-shared/game-definition';

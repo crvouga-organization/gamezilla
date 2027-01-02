@@ -53,6 +53,7 @@
     "@product/game-menu-client": "workspace:*",
     "@product/game-puzzle-client": "workspace:*",
     "@product/game-puzzle-shared": "workspace:*",
+    "@product/game-puzzle-starter-shared": "workspace:*",
     "@product/game-session-app-module-shared": "workspace:*",
     "@product/game-session-client": "workspace:*",
     "@product/game-session-server": "workspace:*",

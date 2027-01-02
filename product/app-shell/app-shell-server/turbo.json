@@ -55,6 +55,7 @@
         "@product/game-matchmaking-upkeep-shared#src",
         "@product/game-plugins-shared#src",
         "@product/game-puzzle-shared#src",
+        "@product/game-puzzle-starter-shared#src",
         "@product/game-session-app-module-shared#src",
         "@product/game-session-server#src",
         "@product/infra-database-server#src",

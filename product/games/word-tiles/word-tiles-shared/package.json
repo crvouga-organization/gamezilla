@@ -27,6 +27,7 @@
     "@platform/object-store-node-fs-server": "workspace:*",
     "@platform/property-shared": "workspace:*",
     "@product/game-puzzle-shared": "workspace:*",
+    "@product/game-puzzle-starter-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",

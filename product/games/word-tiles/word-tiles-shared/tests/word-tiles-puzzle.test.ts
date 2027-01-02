@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { starterContentProblems } from '@product/game-puzzle-shared/starter-content';
+import { starterContentProblems } from '@product/game-puzzle-starter-shared/starter-content';
 import { wordTilesGameShared } from '@product/word-tiles-shared/word-tiles-game';
 import { EMPTY_BOARD } from '@product/word-tiles-shared/word-tiles-position';
 import {

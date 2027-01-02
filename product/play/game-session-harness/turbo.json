@@ -42,6 +42,7 @@
         "@product/game-menu-client#src",
         "@product/game-puzzle-client#src",
         "@product/game-puzzle-shared#src",
+        "@product/game-puzzle-starter-shared#src",
         "@product/game-session-app-module-shared#src",
         "@product/game-session-client#src",
         "@product/game-session-server#src",
