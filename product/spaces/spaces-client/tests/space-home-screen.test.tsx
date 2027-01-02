@@ -257,6 +257,50 @@ test('the host opens People from the bar without active or idle chips in the lau
   expect(onPeople).toHaveBeenCalledTimes(1);
 });
 
+// regression: space-seats-explained-twice
+// regression: game-list-watch-rule-unclear
+// regression: space-game-list-repeats-spectator-rule
+test('with more people than a game seats, the launcher never explains seats or watching', () => {
+  for (const role of ['host', 'guest'] as const) {
+    const container = mount({
+      role,
+      people: [
+        role === 'host' ? you(AVERY) : AVERY,
+        ...GUESTS.map((guest, i) =>
+          role === 'guest' && i === 0 ? you(guest) : guest
+        ),
+      ],
+    });
+    const text = container.textContent ?? '';
+    expect(text).not.toMatch(
+      /watch|seats? the players|everyone else here|\d+ play\b/i
+    );
+    for (const mode of LAUNCHER_MODES)
+      expect(screen.getByTestId(Handles.spaceMode(mode.id)).textContent).toBe(
+        mode.label
+      );
+    cleanup();
+  }
+});
+
+// regression: space-launcher-singular-human
+test('a solo host is never counted as a number of players', () => {
+  const container = mount({ role: 'host', people: [you(AVERY)] });
+  expect(container.textContent ?? '').not.toMatch(/\b\d+ players?\b/);
+  expect(screen.getByRole('heading', { name: 'Choose a mode' })).toBeTruthy();
+});
+
+// regression: space-home-too-many-action-lists
+test('the space home offers each mode once, with no stacked quick or recent action lists', () => {
+  const container = mount({ role: 'host', people: [you(AVERY), ...GUESTS] });
+  for (const mode of LAUNCHER_MODES)
+    expect(screen.getAllByTestId(Handles.spaceMode(mode.id))).toHaveLength(1);
+  expect(
+    container.querySelectorAll('[data-component="SpaceLauncher"]')
+  ).toHaveLength(1);
+  expect(container.textContent ?? '').not.toMatch(/quick actions|recent/i);
+});
+
 test('each registered mode renders one launcher tile with its harness handle', () => {
   mount({ role: 'host', people: [you(AVERY)] });
   for (const mode of LAUNCHER_MODES) {

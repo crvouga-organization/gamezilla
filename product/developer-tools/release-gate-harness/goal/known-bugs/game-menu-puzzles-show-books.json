@@ -1,4 +1,4 @@
 {
   "summary": "The puzzle library menu showed books instead of a puzzle piece.",
-  "regressionTest": "product/play/game-menu-client/tests/game-home-screen-view.test.tsx"
+  "regressionTest": "product/play/game-menu-client/tests/space-mode-menu.test.tsx"
 }
