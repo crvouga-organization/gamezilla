@@ -60,7 +60,12 @@ function resolveExplicitModeLink(
   const game = catalog.defaultGame(
     entry.mode.id,
     gameParam ?? shownGame,
-    recentGameForMode(recentKeys, entry.mode.id, entry.mode.subScreens)
+    recentGameForMode(
+      recentKeys,
+      entry.mode.id,
+      entry.mode.subScreens,
+      (gameId) => entry.hasGame(gameId)
+    )
   );
   return game
     ? { modeId: entry.mode.id, gameId: game.id, stripParams: true }

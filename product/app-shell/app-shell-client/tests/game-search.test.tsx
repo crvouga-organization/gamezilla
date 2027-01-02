@@ -54,9 +54,9 @@ test.each([
     'puz',
     [
       'chess:puzzle',
-      'word-tiles:puzzle',
-      'sokoban:puzzle',
       'numberlink:puzzle',
+      'sokoban:puzzle',
+      'word-tiles:puzzle',
     ],
   ],
 ])('searching for %p finds %p', (query, found) => {

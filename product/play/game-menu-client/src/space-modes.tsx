@@ -9,7 +9,6 @@ import { FindOpponentOffer } from '@product/game-matchmaking-client/find-opponen
 import { PuzzleFrame } from '@product/game-puzzle-client/puzzle-frame';
 import { ShareResult } from '@product/game-puzzle-client/share-result';
 import { GameSessionSeatsNote } from '@product/game-session-client/game-session-seats-note';
-import { useNeedForPlacedPieces } from '@product/game-session-client/game-session-server-need';
 import { ResultAction } from '@product/game-ui-client/game-menu-screen';
 import {
   GameDestination,
@@ -69,7 +68,6 @@ function SpaceModeFrame(
     readonly children: JSX.Element;
   }
 ): JSX.Element {
-  useNeedForPlacedPieces(() => props.game.id);
   const lessonFacet = () =>
     props.besidePlay === true
       ? props.game.capabilities?.get(GAME_CAPABILITY.lesson)
@@ -90,6 +88,26 @@ function SpaceModeFrame(
         </LessonBesidePlay>
       </Section>
     </GameSubject>
+  );
+}
+
+function KeyedSpaceModeFrame(
+  props: SpaceModeRenderProps & {
+    readonly besidePlay?: boolean | undefined;
+    readonly render: (game: SpaceModeRenderProps['game']) => JSX.Element;
+  }
+): JSX.Element {
+  return (
+    <SpaceModeFrame
+      game={props.game}
+      mode={props.mode}
+      navigation={props.navigation}
+      besidePlay={props.besidePlay}
+    >
+      <Show when={props.game} keyed>
+        {(game) => props.render(game)}
+      </Show>
+    </SpaceModeFrame>
   );
 }
 
@@ -232,130 +250,117 @@ const MATCHMAKING_MODE: SpaceModeDefinition = {
 const VS_HUMAN_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.vsHuman,
   preload: () => preloadPlayScreens(),
-  Render: (props) => {
-    const openHistory = () =>
-      props.navigation.showOwn(SHARED_GAME_SCREEN.historyHome);
-    const openStandings = () =>
-      props.navigation.showOwn(SHARED_GAME_SCREEN.tournaments);
-    return (
-      <SpaceModeFrame
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-        besidePlay
-      >
+  Render: (props) => (
+    <KeyedSpaceModeFrame
+      {...props}
+      besidePlay
+      render={(game) => (
         <PlayFriendScreen
-          gameId={props.game.id}
-          title={props.game.title}
+          gameId={game.id}
+          title={game.title}
           onBack={props.navigation.backToModes}
           onBackFromBoard={props.navigation.backFromBoard}
           onHistory={
-            props.game.capabilities?.has(GAME_CAPABILITY.history)
-              ? openHistory
+            game.capabilities?.has(GAME_CAPABILITY.history)
+              ? () => props.navigation.showOwn(SHARED_GAME_SCREEN.historyHome)
               : undefined
           }
           onStandings={
-            props.game.capabilities?.has(GAME_CAPABILITY.tournaments)
-              ? openStandings
+            game.capabilities?.has(GAME_CAPABILITY.tournaments)
+              ? () => props.navigation.showOwn(SHARED_GAME_SCREEN.tournaments)
               : undefined
           }
         />
-      </SpaceModeFrame>
-    );
-  },
+      )}
+    />
+  ),
 };
 
 const VS_BOT_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.vsBot,
   preload: () => preloadPlayScreens(),
   Render: (props) => (
-    <SpaceModeFrame
-      game={props.game}
-      mode={props.mode}
-      navigation={props.navigation}
+    <KeyedSpaceModeFrame
+      {...props}
       besidePlay
-    >
-      <PlayBotsModeScreen
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      />
-    </SpaceModeFrame>
+      render={(game) => (
+        <PlayBotsModeScreen
+          game={game}
+          mode={props.mode}
+          navigation={props.navigation}
+        />
+      )}
+    />
   ),
 };
 
 const TOURNAMENTS_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.tournaments,
   Render: (props) => (
-    <SpaceModeFrame
-      game={props.game}
-      mode={props.mode}
-      navigation={props.navigation}
-    >
-      <GameHistory
-        tournaments
-        gameId={props.game.id}
-        onPlayFriends={() =>
-          props.navigation.openMode(SHARED_GAME_SCREEN.vsHuman, props.game.id)
-        }
-        onBack={props.navigation.backToModes}
-      />
-    </SpaceModeFrame>
+    <KeyedSpaceModeFrame
+      {...props}
+      render={(game) => (
+        <GameHistory
+          tournaments
+          gameId={game.id}
+          onPlayFriends={() =>
+            props.navigation.openMode(SHARED_GAME_SCREEN.vsHuman, game.id)
+          }
+          onBack={props.navigation.backToModes}
+        />
+      )}
+    />
   ),
 };
 
 const PUZZLE_PACKS_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.puzzlePacks,
   preload: () => PuzzlePacksExperience.preload(),
-  Render: (props) => {
-    const packs = () =>
-      present(
-        props.game.capabilities?.get(GAME_CAPABILITY.puzzlePacks),
-        'puzzle-packs capability'
-      );
-    return (
-      <SpaceModeFrame
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      >
-        <PuzzlePacksExperience
-          gameId={props.game.id}
-          title={props.game.title}
-          content={packs().content}
-          client={packs().client}
-          section="play"
-          onOpenPacks={() =>
-            props.navigation.show(SHARED_GAME_SCREEN.puzzlePacksHome)
-          }
-          onBack={props.navigation.backToModes}
-        />
-      </SpaceModeFrame>
-    );
-  },
+  Render: (props) => (
+    <KeyedSpaceModeFrame
+      {...props}
+      render={(game) => {
+        const packs = present(
+          game.capabilities?.get(GAME_CAPABILITY.puzzlePacks),
+          'puzzle-packs capability'
+        );
+        return (
+          <PuzzlePacksExperience
+            gameId={game.id}
+            title={game.title}
+            content={packs.content}
+            client={packs.client}
+            section="play"
+            onOpenPacks={() =>
+              props.navigation.show(SHARED_GAME_SCREEN.puzzlePacksHome)
+            }
+            onBack={props.navigation.backToModes}
+          />
+        );
+      }}
+    />
+  ),
 };
 
 const PUZZLE_FEED_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.puzzleFeed,
   preload: () => DeferredPuzzleFeedPlay.preload(),
-  Render: (props) => {
-    const feed = () =>
-      present(
-        props.game.capabilities?.get(GAME_CAPABILITY.puzzleFeed),
-        'puzzle-feed capability'
-      );
-    return (
-      <SpaceModeFrame
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      >
-        <PuzzleFrame gameId={props.game.id} puzzleFeed={feed().client}>
-          <DeferredPuzzleFeedPlay />
-        </PuzzleFrame>
-      </SpaceModeFrame>
-    );
-  },
+  Render: (props) => (
+    <KeyedSpaceModeFrame
+      {...props}
+      render={(game) => {
+        const feed = present(
+          game.capabilities?.get(GAME_CAPABILITY.puzzleFeed),
+          'puzzle-feed capability'
+        );
+        return (
+          <PuzzleFrame gameId={game.id} puzzleFeed={feed.client}>
+            <DeferredPuzzleFeedPlay />
+          </PuzzleFrame>
+        );
+      }}
+    />
+  ),
 };
 
 const DAILY_PUZZLE_MODE: SpaceModeDefinition = {
@@ -365,197 +370,172 @@ const DAILY_PUZZLE_MODE: SpaceModeDefinition = {
       DeferredDailyPuzzlePlay.preload(),
       PuzzlePacksExperience.preload(),
     ]),
-  Render: (props) => {
-    const daily = () =>
-      present(
-        props.game.capabilities?.get(GAME_CAPABILITY.dailyPuzzle),
-        'daily-puzzle capability'
-      );
-    const Daily = dynamicComponent(() => daily().Render);
-    return (
-      <SpaceModeFrame
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      >
-        <Daily
-          gameId={props.game.id}
-          title={props.game.title}
-          navigation={props.navigation}
-        />
-      </SpaceModeFrame>
-    );
-  },
+  Render: (props) => (
+    <KeyedSpaceModeFrame
+      {...props}
+      render={(game) => {
+        const Daily = present(
+          game.capabilities?.get(GAME_CAPABILITY.dailyPuzzle),
+          'daily-puzzle capability'
+        ).Render;
+        return (
+          <Daily
+            gameId={game.id}
+            title={game.title}
+            navigation={props.navigation}
+          />
+        );
+      }}
+    />
+  ),
 };
 
-const PUZZLE_SPRINT_MODE: SpaceModeDefinition = {
-  ...SPACE_MODE_OUTLINE.puzzleSprint,
-  preload: () => DeferredPuzzleChallenge.preload(),
-  Render: (props) => {
-    const feed = () =>
-      present(
-        props.game.capabilities?.get(GAME_CAPABILITY.puzzleFeed),
-        'puzzle-feed capability'
-      );
-    return (
-      <SpaceModeFrame
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      >
-        <PuzzleFrame gameId={props.game.id} puzzleFeed={feed().client}>
-          <DeferredPuzzleChallenge
-            mode="sprint"
-            onExit={props.navigation.backToModes}
-          />
-        </PuzzleFrame>
-      </SpaceModeFrame>
-    );
-  },
-};
+function puzzleChallengeMode(
+  outline: (typeof SPACE_MODE_OUTLINE)['puzzleSprint' | 'puzzleSurvival'],
+  mode: 'sprint' | 'survival'
+): SpaceModeDefinition {
+  return {
+    ...outline,
+    preload: () => DeferredPuzzleChallenge.preload(),
+    Render: (props) => (
+      <KeyedSpaceModeFrame
+        {...props}
+        render={(game) => {
+          const feed = present(
+            game.capabilities?.get(GAME_CAPABILITY.puzzleFeed),
+            'puzzle-feed capability'
+          );
+          return (
+            <PuzzleFrame gameId={game.id} puzzleFeed={feed.client}>
+              <DeferredPuzzleChallenge
+                mode={mode}
+                onExit={props.navigation.backToModes}
+              />
+            </PuzzleFrame>
+          );
+        }}
+      />
+    ),
+  };
+}
 
-const PUZZLE_SURVIVAL_MODE: SpaceModeDefinition = {
-  ...SPACE_MODE_OUTLINE.puzzleSurvival,
-  preload: () => DeferredPuzzleChallenge.preload(),
-  Render: (props) => {
-    const feed = () =>
-      present(
-        props.game.capabilities?.get(GAME_CAPABILITY.puzzleFeed),
-        'puzzle-feed capability'
-      );
-    return (
-      <SpaceModeFrame
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      >
-        <PuzzleFrame gameId={props.game.id} puzzleFeed={feed().client}>
-          <DeferredPuzzleChallenge
-            mode="survival"
-            onExit={props.navigation.backToModes}
-          />
-        </PuzzleFrame>
-      </SpaceModeFrame>
-    );
-  },
-};
+const PUZZLE_SPRINT_MODE = puzzleChallengeMode(
+  SPACE_MODE_OUTLINE.puzzleSprint,
+  'sprint'
+);
+
+const PUZZLE_SURVIVAL_MODE = puzzleChallengeMode(
+  SPACE_MODE_OUTLINE.puzzleSurvival,
+  'survival'
+);
 
 const PUZZLE_BUILD_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.puzzleBuild,
   preload: () => PuzzlePacksExperience.preload(),
-  Render: (props) => {
-    const packs = () =>
-      present(
-        props.game.capabilities?.get(GAME_CAPABILITY.puzzleBuild),
-        'puzzle-build capability'
-      );
-    return (
-      <SpaceModeFrame
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      >
-        <PuzzlePacksExperience
-          gameId={props.game.id}
-          title={props.game.title}
-          content={packs().content}
-          client={packs().client}
-          section="build"
-          onOpenPacks={() =>
-            props.navigation.openMode(
-              SHARED_GAME_SCREEN.puzzlePacksHome,
-              props.game.id
-            )
-          }
-          onBack={props.navigation.backToModes}
-        />
-      </SpaceModeFrame>
-    );
-  },
+  Render: (props) => (
+    <KeyedSpaceModeFrame
+      {...props}
+      render={(game) => {
+        const packs = present(
+          game.capabilities?.get(GAME_CAPABILITY.puzzleBuild),
+          'puzzle-build capability'
+        );
+        return (
+          <PuzzlePacksExperience
+            gameId={game.id}
+            title={game.title}
+            content={packs.content}
+            client={packs.client}
+            section="build"
+            onOpenPacks={() =>
+              props.navigation.openMode(
+                SHARED_GAME_SCREEN.puzzlePacksHome,
+                game.id
+              )
+            }
+            onBack={props.navigation.backToModes}
+          />
+        );
+      }}
+    />
+  ),
 };
 
 const CLASSROOM_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.classroom,
   Render: (props) => (
-    <SpaceModeFrame
-      game={props.game}
-      mode={props.mode}
-      navigation={props.navigation}
-    >
-      <HowToPlayModeScreen
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      />
-    </SpaceModeFrame>
+    <KeyedSpaceModeFrame
+      {...props}
+      render={(game) => (
+        <HowToPlayModeScreen
+          game={game}
+          mode={props.mode}
+          navigation={props.navigation}
+        />
+      )}
+    />
   ),
 };
 
 const STUDY_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.study,
   Render: (props) => (
-    <SpaceModeFrame
-      game={props.game}
-      mode={props.mode}
-      navigation={props.navigation}
-    >
-      <StudyModeScreen
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      />
-    </SpaceModeFrame>
+    <KeyedSpaceModeFrame
+      {...props}
+      render={(game) => (
+        <StudyModeScreen
+          game={game}
+          mode={props.mode}
+          navigation={props.navigation}
+        />
+      )}
+    />
   ),
 };
 
 const HISTORY_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.history,
-  Render: (props) => {
-    const history = () =>
-      present(
-        props.game.capabilities?.get(GAME_CAPABILITY.history),
-        'history capability'
-      );
-    const History = dynamicComponent(() => history().Render);
-    return (
-      <SpaceModeFrame
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      >
-        <History
-          gameId={props.game.id}
-          title={props.game.title}
-          navigation={props.navigation}
-        />
-      </SpaceModeFrame>
-    );
-  },
+  Render: (props) => (
+    <KeyedSpaceModeFrame
+      {...props}
+      render={(game) => {
+        const History = present(
+          game.capabilities?.get(GAME_CAPABILITY.history),
+          'history capability'
+        ).Render;
+        return (
+          <History
+            gameId={game.id}
+            title={game.title}
+            navigation={props.navigation}
+          />
+        );
+      }}
+    />
+  ),
 };
 
 const SETTINGS_MODE: SpaceModeDefinition = {
   ...SPACE_MODE_OUTLINE.settings,
   preload: () => GameSettingsScreen.preload(),
-  Render: (props) => {
-    const settings = () =>
-      present(
-        props.game.capabilities?.get(GAME_CAPABILITY.settings),
-        'settings capability'
-      );
-    return (
-      <SpaceModeFrame
-        game={props.game}
-        mode={props.mode}
-        navigation={props.navigation}
-      >
-        <GameSettingsScreen
-          gameId={props.game.id}
-          settings={settings().settings}
-          onBack={props.navigation.backToModes}
-        />
-      </SpaceModeFrame>
-    );
-  },
+  Render: (props) => (
+    <KeyedSpaceModeFrame
+      {...props}
+      render={(game) => {
+        const settings = present(
+          game.capabilities?.get(GAME_CAPABILITY.settings),
+          'settings capability'
+        );
+        return (
+          <GameSettingsScreen
+            gameId={game.id}
+            settings={settings.settings}
+            onBack={props.navigation.backToModes}
+          />
+        );
+      }}
+    />
+  ),
 };
 
 export const SPACE_MODE_DEFINITIONS: readonly SpaceModeDefinition[] = [

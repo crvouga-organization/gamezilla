@@ -10,6 +10,7 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-link';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { SpaceModeGameContext } from '@product/spaces-client/game-setup-mode';
 import {
   isSpaceDetailHref,
   spaceGameHref,
@@ -20,7 +21,7 @@ import {
 } from '@product/spaces-client/use-game-screen';
 import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { type Accessor, createMemo } from 'solid-js';
+import { type Accessor, createMemo, useContext } from 'solid-js';
 import type { OptimisticMatchmaking } from './optimistic-matchmaking';
 import type { MultiplayerData } from './use-multiplayer-data';
 
@@ -77,6 +78,38 @@ function followStoppingWait(
     : null;
 }
 
+function useSyncDisplayedMatch(args: {
+  readonly data: MultiplayerData;
+  readonly rules: ReturnType<typeof useTurnGames>;
+  readonly onFind: (space: string) => boolean;
+  readonly modeGame: ReturnType<typeof useContext<typeof SpaceModeGameContext>>;
+  readonly router: NonNullable<ReturnType<typeof useOptionalRouter>>;
+}): void {
+  createSteadyEffect(
+    () => {
+      const space = args.data.spaceId();
+      if (!space || !args.onFind(space)) return undefined;
+      const game = args.data.game();
+      const player = args.data.myId();
+      if (
+        game === null ||
+        multiplayerSideOf(game, player) === null ||
+        (game.outcome === 'ongoing' && computerPlays(game, player))
+      )
+        return undefined;
+      const id = findPositionRules(args.rules, game.fen)?.id;
+      if (!id || id === args.data.gameId()) return undefined;
+      return { space, id };
+    },
+    (match) => {
+      if (!match) return;
+      if (args.modeGame?.onSelectGame !== undefined)
+        args.modeGame.onSelectGame(match.id);
+      else args.router.replace(pairedGameHref(match.space, match.id));
+    }
+  );
+}
+
 export function usePairedGameNavigation(
   data: MultiplayerData,
   games: Accessor<readonly MultiplayerGame[]>,
@@ -87,6 +120,7 @@ export function usePairedGameNavigation(
   const href = router?.currentHref;
   if (!session || !router || !href) return;
   const rules = useTurnGames();
+  const modeGame = useContext(SpaceModeGameContext);
   const screen = useGameScreen().screen;
   const selected = useSelectedSpaceGame();
   const canShow = useSpaceCan(
@@ -130,4 +164,5 @@ export function usePairedGameNavigation(
       if (destination) router.replace(destination);
     }
   );
+  useSyncDisplayedMatch({ data, rules, onFind, modeGame, router });
 }

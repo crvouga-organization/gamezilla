@@ -28,14 +28,19 @@ export function decodeSpaceActionKey(
 export function recentGameForMode(
   historyKeys: readonly string[],
   modeId: string,
-  subScreens: readonly string[] = []
+  subScreens: readonly string[] = [],
+  supports?: (gameId: string) => boolean
 ): string | null {
   const screens = new Set([modeId, ...subScreens]);
+  let fallback: string | null = null;
   for (const raw of historyKeys) {
     const parsed = decodeSpaceActionKey(raw);
-    if (parsed !== null && screens.has(parsed.screen)) return parsed.gameId;
+    if (parsed === null) continue;
+    if (supports !== undefined && !supports(parsed.gameId)) continue;
+    if (screens.has(parsed.screen)) return parsed.gameId;
+    fallback ??= parsed.gameId;
   }
-  return null;
+  return fallback;
 }
 
 export type GameToStart = {

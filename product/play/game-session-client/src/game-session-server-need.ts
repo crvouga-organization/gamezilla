@@ -6,13 +6,19 @@ import type { Accessor } from 'solid-js';
 
 const SHARED_GAME = 'shared-game';
 
-export function useNeedForPlacedPieces(gameId: Accessor<string>): void {
+const always = (): boolean => true;
+
+export function useNeedForPlacedPieces(
+  gameId: Accessor<string>,
+  active: Accessor<boolean> = always
+): void {
   const rules = useTurnGames();
   useServerNeed(
     SHARED_GAME,
     () =>
+      active() &&
       rules.games.find((game) => game.rules.id === gameId())?.rules.setup !==
-      undefined
+        undefined
   );
 }
 
