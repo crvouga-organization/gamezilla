@@ -4,6 +4,7 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { partitionFanoutRowsByTopic } from '@platform/sync-engine-shared/partition-fanout-rows';
+import { filterPublishableImages } from '@platform/sync-engine-shared/row-image-guard';
 import type {
   TopicMap,
   TopicMapCtx,
@@ -281,6 +282,48 @@ test.each([
     expect(entries[table]?.rowImage?.publish?.({ id: 'one' }, CTX)).toBe(false);
   }
 );
+
+test('chess_multiplayer_games never publishes raw row images, so clients refetch the decoded session row', async () => {
+  // The server row differs from what chessMultiplayerSession shows: its
+  // match_id is null (the query coalesces it to the id) and archived games
+  // have fen/pgn/reason cleared, recovered from match_history instead. A
+  // fanned-out raw image would overwrite the decoded local row and a
+  // bookmarked refetch would not return the old settled game to repair it.
+  const settled = {
+    id: 'match-1',
+    white_id: 'alice',
+    black_id: 'bob',
+    match_id: null,
+    fen: '',
+    pgn: '',
+    outcome: 'black',
+    deleted_at: null,
+  };
+  const entries: TopicMap = MULTIPLAYER_TOPIC_MAP;
+  expect(
+    entries['chess_multiplayer_games']?.rowImage?.publish?.(settled, CTX)
+  ).toBe(false);
+  expect(
+    filterPublishableImages(
+      { chess_multiplayer_games: [settled] },
+      MULTIPLAYER_TOPIC_MAP,
+      CTX
+    )
+  ).toEqual({});
+  // Topics are still announced, so clients refetch instead of keeping a
+  // stale or raw row.
+  expect(
+    await topicsFromWriteCapture({
+      topicMap: MULTIPLAYER_TOPIC_MAP,
+      capture: {
+        tables: ['chess_multiplayer_games'],
+        ids: {},
+        images: { chess_multiplayer_games: [settled] },
+      },
+      ctx: CTX,
+    })
+  ).toContain('user:alice');
+});
 
 test('chess_multiplayer_device_control invalidates only owner user topic and never publishes raw row images', async () => {
   const entry = MULTIPLAYER_TOPIC_MAP.chess_multiplayer_device_control;
