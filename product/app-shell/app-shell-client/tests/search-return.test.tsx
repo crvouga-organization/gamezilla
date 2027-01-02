@@ -104,7 +104,7 @@ async function searchApp(
 }
 
 const publicSearch = () =>
-  screen.getByRole('searchbox', { name: 'Search games and people' });
+  screen.getByRole('searchbox', { name: 'Explore people, spaces, and games' });
 function resultsFor(field: HTMLElement) {
   const body = field
     .closest('[data-screen]')
@@ -210,18 +210,17 @@ test('a denied people lookup leaves the game visible without announcing another 
   fireEvent.input(input, { target: { value: '' } });
   expect(screen.queryByTestId(Handles.searchDenied)).toBeNull();
   expect(screen.queryByTestId('game-found')).toBeNull();
-  expect(screen.queryByText('chess')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'chess' })).toBeNull();
   expect(screen.getByText('zz_nobody')).toBeVisible();
 }, 30_000);
 
-test('a blank Search offers lookup and recent queries without a second lobby', async () => {
+test('a blank Explore offers lookup, discovery sections, and recent queries', async () => {
   await using app = await searchApp();
   await app.open();
   const input = publicSearch();
   expect(input).toHaveValue('');
   expect(screen.getAllByRole('searchbox')).toHaveLength(1);
-  expect(screen.queryByRole('radio')).toBeNull();
-  expect(screen.queryByTestId('browse-games')).toBeNull();
+  expect(await screen.findByTestId('browse-games', {}, loading)).toBeVisible();
   expect(screen.queryByTestId('open-personal-history')).toBeNull();
   expect(screen.queryByText('People you may know')).toBeNull();
   expect(screen.queryByText('Friend requests')).toBeNull();
@@ -231,12 +230,13 @@ test('a blank Search offers lookup and recent queries without a second lobby', a
   expect(screen.getAllByTestId(/^game-found-/).length).toBeGreaterThan(1);
   expect(screen.getByTestId('game-found-chess')).toBeVisible();
   expect(screen.getByTestId('game-found-numberlink')).toBeVisible();
+  expect(screen.queryByTestId('browse-games')).toBeNull();
   expect(publicSearch()).toHaveValue(query);
   await app.settle();
   expect(app.sent('PuZ')).toBe(true);
   fireEvent.input(input, { target: { value: '' } });
   expect(screen.queryByTestId('game-found')).toBeNull();
-  expect(screen.queryByTestId('browse-games')).toBeNull();
+  expect(await screen.findByTestId('browse-games', {}, loading)).toBeVisible();
   fireEvent.click(await screen.findByText('PuZ'));
   expect(publicSearch()).toHaveValue('PuZ');
   expect(screen.getByTestId('game-found-word-tiles')).toHaveTextContent(

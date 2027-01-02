@@ -70,12 +70,7 @@ function ExploreHub(): JSX.Element {
         <ExploreSpaces onJoinSpace={openSpace} />
       </Section>
       <Show when={games().length > 0}>
-        <Section purpose="collection">
-          <Heading purpose="section">
-            <Trans>Games</Trans>
-          </Heading>
-          <ExploreGames games={games()} />
-        </Section>
+        <ExploreGames games={games()} />
       </Show>
     </Section>
   );

@@ -19,7 +19,7 @@ afterEach(() => {
 const PARTS = {
   title: 'h1',
   account: `[data-testid="${Handles.statusCurrentUser}"]`,
-  topics: `[data-testid="${Handles.spacesActiveTab}"]`,
+  list: `[data-testid="${Handles.spacesListReady}"]`,
   'new space': `[data-testid="${Handles.spaceStart}"]`,
   navigation: `[data-testid="${Handles.tabSpaces}"]`,
   'empty list': '[data-component="EmptyState"]',
@@ -92,7 +92,7 @@ test('every part of the first screen is drawn in a step of its own, behind the p
     [],
     ['title'],
     ['account'],
-    ['topics'],
+    ['list'],
     ['new space'],
     ['navigation'],
     ['empty list'],

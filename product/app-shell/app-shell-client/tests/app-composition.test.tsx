@@ -160,7 +160,7 @@ async function opensAccountMenu(app: ComposedApp): Promise<void> {
   );
 }
 
-async function browseFromHome(
+async function browseFromExplore(
   app: ComposedApp,
   hosting: boolean
 ): Promise<void> {
@@ -171,41 +171,33 @@ async function browseFromHome(
     const ready = await screen.findByTestId(Handles.spacesListReady);
     const lobby = within(ready);
     expect(screen.getByTestId(Handles.spaceStart)).toBeVisible();
-    const active = hosting ? Handles.spacesHostingCount : Handles.playNow;
-    expect(lobby.getByTestId(active)).toBeVisible();
-    expect(
-      lobby.getAllByRole('tab').map((item) => item.dataset['testid'])
-    ).toEqual([
-      Handles.spacesActiveTab,
-      Handles.spacesGamesTab,
-      Handles.spacesDiscoverTab,
-    ]);
+    if (hosting) {
+      expect(lobby.getByTestId(Handles.spacesHostingCount)).toBeVisible();
+    } else {
+      expect(lobby.getByText('No spaces yet')).toBeVisible();
+    }
+    expect(lobby.queryAllByRole('tab')).toEqual([]);
     expect(lobby.queryByTestId('browse-games')).toBeNull();
-    const tab = lobby.getByRole('tab', { name: 'Games' });
-    tab.focus();
-    fireEvent.click(tab);
-    const games = await lobby.findByTestId('browse-games');
-    expect(document.activeElement).toBe(tab);
-    expect(tab).toHaveAttribute('aria-selected', 'true');
-    expect(lobby.queryByTestId(active)).toBeNull();
-    expect(lobby.getAllByTestId(/^browse-game-/)).toHaveLength(10);
+
+    fireEvent.click(screen.getByTestId(Handles.tabSearch));
+    const games = await screen.findByTestId(
+      'browse-games',
+      {},
+      { timeout: BOOT_TIMEOUT_MS }
+    );
+    const explore = within(games);
+    expect(explore.getAllByTestId(/^browse-game-/)).toHaveLength(10);
     const scroll = games.closest('[data-component="ScreenBodyScrollView"]');
     expect(
-      ready.querySelectorAll('[data-component="ScreenBodyScrollView"]')
-    ).toHaveLength(1);
-    expect(scroll?.contains(lobby.getByTestId('browse-game-numberlink'))).toBe(
-      true
-    );
-    expect(screen.queryByTestId(Handles.spaceStart)).toBeNull();
-    fireEvent.click(lobby.getByText('Puzzles'));
-    expect(lobby.getAllByTestId(/^browse-game-/)).toHaveLength(4);
-    expect(lobby.getByTestId('browse-game-word-tiles')).toHaveTextContent(
+      scroll?.contains(explore.getByTestId('browse-game-numberlink'))
+    ).toBe(true);
+    fireEvent.click(explore.getByText('Puzzles'));
+    expect(explore.getAllByTestId(/^browse-game-/)).toHaveLength(4);
+    expect(explore.getByTestId('browse-game-word-tiles')).toHaveTextContent(
       'Puzzle'
     );
-    fireEvent.click(lobby.getByTestId(Handles.spacesActiveTab));
-    expect(lobby.getByTestId(active)).toBeVisible();
-    expect(lobby.queryByTestId('browse-games')).toBeNull();
-    expect(screen.getByTestId(Handles.spaceStart)).toBeVisible();
+
+    fireEvent.click(screen.getByTestId(Handles.tabSpaces));
     expect(app.history.get()).toBe('/');
     expect(downloaded).not.toHaveBeenCalled();
   } finally {
@@ -218,11 +210,11 @@ describe('app composition', () => {
     [320, 568, false],
     [1440, 900, true],
   ] as const)(
-    'browses all games on home at %i × %i without loading a game (hosting: %s)',
+    'keeps Spaces simple and browses all games in Explore at %i × %i without loading a game (hosting: %s)',
     (width, height, hosting) =>
       withComposedApp(
         { seed: 38, hostSize: { width, height }, hosting },
-        (app) => browseFromHome(app, hosting)
+        (app) => browseFromExplore(app, hosting)
       ),
     30_000
   );
