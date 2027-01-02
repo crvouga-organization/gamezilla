@@ -64,10 +64,6 @@ export class GuestAccount {
     await this.introduce(localId);
   }
 
-  async replace(): Promise<void> {
-    await this.introduce(await this.becomeNew());
-  }
-
   async becomeNew(): Promise<string> {
     const { store, mintedIdRef, createId } = this.deps;
     const here = readStoredAccountId(store);
@@ -75,8 +71,23 @@ export class GuestAccount {
     const localId = createId();
     mintedIdRef.current = localId;
     if (this.mayStayOnDevice()) await keepGuestUnmet(store, localId);
-    await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, localId);
+    await this.keepAccountId(localId);
     return localId;
+  }
+
+  /**
+   * A full device refuses the new id but still holds the account that left.
+   * Removing that id always fits, so the next start cannot take it for a guest.
+   */
+  private async keepAccountId(localId: string): Promise<void> {
+    const { store } = this.deps;
+    try {
+      await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, localId);
+    } catch (error) {
+      if (readStoredAccountId(store) === null)
+        await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, null);
+      throw error;
+    }
   }
 
   private isSignedIn(): boolean {
@@ -101,7 +112,7 @@ export class GuestAccount {
     return !this.isSignedIn() && readStoredAccountId(store) === localId;
   }
 
-  private async introduce(localId: string): Promise<void> {
+  async introduce(localId: string): Promise<void> {
     const { askingGuestRef: asking, introducedGuestRef: introduced } =
       this.deps;
     if (asking.current === localId || introduced.current === localId) return;

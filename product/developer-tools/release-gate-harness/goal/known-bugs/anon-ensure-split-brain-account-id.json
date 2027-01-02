@@ -1,0 +1,4 @@
+{
+  "summary": "A device whose session had gone kept showing the old account id while the server knew it as a new guest, so a person who opened a space was shown as a waiting guest of their own space and nobody could start a game. The device now takes the id the server answers with.",
+  "regressionTest": "product/auth/auth-client/tests/auth-bridge-refresh.test.ts"
+}
