@@ -80,7 +80,7 @@ Then(
 );
 
 Then(
-  'Bob can replay the game from the opening to the win and return to the standings',
+  'Bob can review the game from the opening to the win and return to the standings',
   async (w) => {
     const bob = await w.s.read(actorUi, 'bob');
     await bob.get('tournament-fixture').tap();
