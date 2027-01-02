@@ -27,6 +27,7 @@ import {
   useCompanionMotion,
 } from './companion-motion';
 import type { CompanionMood } from './speech-choreography';
+import { useElementVisible } from './visibility';
 
 export type {
   SpeakingAvatarSpeaker,
@@ -281,9 +282,16 @@ function CompanionSettings(props: {
   );
 }
 
-function useAvatarSpeech(props: SpeakingAvatarProps) {
+function useAvatarSpeech(
+  props: SpeakingAvatarProps,
+  root: () => HTMLElement | undefined
+) {
   const ambient = useCompanionVoice();
   const screenActive = useScreenActive();
+  const { visible, isVisibleNow } = useElementVisible(
+    root,
+    () => ambient !== undefined && props.speak !== false
+  );
   const activePrompt = createMemo<CompanionPrompt | undefined>(() => {
     if (props.speak === false || props.hushed === true || !screenActive())
       return undefined;
@@ -293,7 +301,7 @@ function useAvatarSpeech(props: SpeakingAvatarProps) {
       ? prompt
       : { ...prompt, message: props.message };
   });
-  const voice = useAvatarVoice(activePrompt);
+  const voice = useAvatarVoice(activePrompt, visible, isVisibleNow);
   const preview = createMemo(() => ({
     text: props.message,
     contextKey: props.contextKey,
@@ -345,11 +353,19 @@ export function SpeakingAvatar(props: SpeakingAvatarProps): JSX.Element {
   const { t } = useLingui();
   const [muted, setMuted, silenced] = useCompanionMuted();
   const [settings, setSettings] = createSignal(false);
-  const { speech, caption, displayedText, expression } = useAvatarSpeech(props);
+  const [root, setRoot] = createSignal<HTMLDivElement>();
+  const { speech, caption, displayedText, expression } = useAvatarSpeech(
+    props,
+    root
+  );
   return (
     <div
       class="box flex-row items-center px-1 py-2 gap-3 min-w-0"
       {...rest}
+      ref={(element) => {
+        setRoot(element);
+        if (typeof props.ref === 'function') props.ref(element);
+      }}
       data-muted={String(silenced())}
       data-speaking={String(speech.isSpeaking())}
       data-loading={String(speech.isLoading())}
