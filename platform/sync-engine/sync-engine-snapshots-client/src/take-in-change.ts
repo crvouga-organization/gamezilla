@@ -11,7 +11,7 @@ import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schem
 
 const MAX_SKIP_SCAN = 100;
 
-export type OpenChange<A> = {
+type OpenChange<A> = {
   readonly id: string;
   readonly args: A;
   readonly atMs: number;

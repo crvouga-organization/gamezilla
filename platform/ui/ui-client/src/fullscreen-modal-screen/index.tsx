@@ -30,7 +30,7 @@ export type FullscreenModalScreenProps = {
   readonly children: JSX.Element;
 };
 
-export function resolveModalScreenArrivalClass(
+function resolveModalScreenArrivalClass(
   mode: 'compact' | 'wide',
   direction: NavigationDirection | undefined
 ): string | undefined {

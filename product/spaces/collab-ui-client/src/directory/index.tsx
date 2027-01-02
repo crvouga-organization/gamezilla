@@ -9,7 +9,6 @@ export {
   spaceCardOthers,
 } from './listing';
 export type {
-  SpaceCardControlState,
   SpaceCardData,
   SpaceCardModeKind,
   SpaceCardQuickActions,

@@ -2,7 +2,10 @@ import { deferredComponent } from '@platform/async-client/deferred-component';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Heading } from '@platform/ui-semantic-client/semantic-content';
-import { Records, Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  Records,
+  Section,
+} from '@platform/ui-semantic-client/semantic-section';
 import { Empty, Loading } from '@platform/ui-semantic-client/semantic-state';
 import { useSpaceCardsComplete } from '@product/collab-ui-client/space-cards';
 import type {
@@ -235,18 +238,6 @@ function ActiveSpaces(props: {
       cardActions={props.lobby.cardActions}
     />
   );
-}
-
-export function useSpacesFilter(
-  props: Pick<SpacesLobbyViewProps, 'filter' | 'onFilterChange'>
-) {
-  const [localFilter, setLocalFilter] = createSignal<SpacesFilter>('active');
-  const currentFilter = (): SpacesFilter => props.filter ?? localFilter();
-  const chooseFilter = (next: SpacesFilter): void => {
-    if (props.filter === undefined) setLocalFilter(next);
-    props.onFilterChange?.(next);
-  };
-  return { currentFilter, chooseFilter };
 }
 
 /**

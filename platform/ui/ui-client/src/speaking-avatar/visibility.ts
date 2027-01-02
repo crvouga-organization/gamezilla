@@ -24,7 +24,7 @@ function isNodeHidden(node: Element): boolean {
   return hasHiddenStyle(node);
 }
 
-export function isElementVisible(element: HTMLElement | undefined): boolean {
+function isElementVisible(element: HTMLElement | undefined): boolean {
   if (!element?.isConnected) return false;
   let node: Element | null = element;
   for (let depth = 0; depth < MAX_ANCESTOR_DEPTH; depth += 1) {

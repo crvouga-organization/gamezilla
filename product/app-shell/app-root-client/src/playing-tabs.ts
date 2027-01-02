@@ -1,6 +1,6 @@
 import type { TabLocks } from '@platform/browser-shared/tab-locks';
 
-export const PLAYING_LOCK = 'live-update-playing:';
+const PLAYING_LOCK = 'live-update-playing:';
 
 export function createPlayingTabs(
   locks: Pick<TabLocks, 'hold' | 'held'> | null,

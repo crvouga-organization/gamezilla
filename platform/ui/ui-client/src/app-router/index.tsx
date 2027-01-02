@@ -52,11 +52,6 @@ import {
   prepareDeviceBack,
 } from './device-back';
 
-export type {
-  NavigationDirection,
-  NavigationSwipeState,
-  NavigationTransitionController,
-} from '../navigation-transition';
 export { useDeviceBack } from './device-back';
 
 export type AppRouter = {

@@ -40,7 +40,7 @@ export function releasePointerSafely(
   }
 }
 
-export function isSwipeIgnoredTarget(
+function isSwipeIgnoredTarget(
   target: EventTarget | null,
   host: HTMLElement
 ): boolean {
@@ -53,7 +53,7 @@ export function isSwipeIgnoredTarget(
   return false;
 }
 
-export function isWithinEdgeZone(
+function isWithinEdgeZone(
   host: HTMLElement,
   clientX: number,
   zone: SwipeEdgeZone | undefined

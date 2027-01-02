@@ -14,7 +14,7 @@ import {
   watchFriendPresence,
 } from './watch-friend-presence';
 
-export function useFriendPresenceCues(input: {
+function useFriendPresenceCues(input: {
   readonly connected: Accessor<boolean>;
   readonly presence: Accessor<FriendPresence | undefined>;
 }): void {

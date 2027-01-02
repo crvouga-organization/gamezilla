@@ -21,7 +21,7 @@ import {
   useContext,
 } from 'solid-js';
 
-export type SpaceSessionControlToggle = {
+type SpaceSessionControlToggle = {
   readonly spectating: boolean;
   readonly released: boolean;
   readonly pending: boolean;

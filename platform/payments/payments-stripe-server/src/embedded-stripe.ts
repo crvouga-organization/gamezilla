@@ -44,7 +44,7 @@ export type CapturedStripeWebhook = {
   readonly rawBody: string;
 };
 
-export type EmbeddedStripeStateIo = {
+type EmbeddedStripeStateIo = {
   readonly read: () => Promise<string | null>;
   readonly write: (serialized: string) => Promise<void>;
 };
@@ -97,7 +97,7 @@ export function isAllowedHostedStripePath(relativePath: string): boolean {
   return ALLOWED_HOSTED_PATH.test(relativePath);
 }
 
-export type EmbeddedStripeSnapshotRecord = {
+type EmbeddedStripeSnapshotRecord = {
   readonly collection: string;
   readonly id: string;
   readonly seq?: number;

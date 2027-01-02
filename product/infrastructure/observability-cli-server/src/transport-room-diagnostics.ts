@@ -32,7 +32,7 @@ const ROOM_USAGE_SPECS = [
 
 type RoomUsageField = (typeof ROOM_USAGE_SPECS)[number]['field'];
 
-export const TRANSPORT_ROOM_METRIC_NAMES: readonly string[] = [
+const TRANSPORT_ROOM_METRIC_NAMES: readonly string[] = [
   SYNC_TRANSPORT_METRIC.name,
   SYNC_TRANSPORT_CAUSE_METRIC.name,
   SYNC_TARGET_METRIC.name,
@@ -136,7 +136,7 @@ function summarizeTransportWindow(
   };
 }
 
-export function summarizeTransportAndRoomMetrics(
+function summarizeTransportAndRoomMetrics(
   points: readonly MetricPoint[],
   window: TimeWindow
 ) {

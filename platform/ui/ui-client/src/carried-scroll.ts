@@ -14,7 +14,7 @@ export type CarriedScroll = {
   readonly carry: (positions: readonly ScrollPosition[]) => void;
 };
 
-export function createCarriedScroll(): CarriedScroll {
+function createCarriedScroll(): CarriedScroll {
   const shown = new Map<string, () => number>();
   let carried = new Map<string, number>();
   const freePlace = (screen: string): string => {

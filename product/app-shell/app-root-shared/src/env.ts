@@ -150,7 +150,7 @@ export function readAdminAccountIds(
 }
 
 export const BILLING_PROVIDER_BINDING = 'BILLING_PROVIDER';
-export const BILLING_TEST_PROVIDER_BINDING = 'BILLING_TEST_PROVIDER';
+const BILLING_TEST_PROVIDER_BINDING = 'BILLING_TEST_PROVIDER';
 
 export function readBillingProviderBinding(env: ApiWorkerEnv): string | null {
   return readOptionalBinding(env.BILLING_PROVIDER)?.toLowerCase() ?? null;

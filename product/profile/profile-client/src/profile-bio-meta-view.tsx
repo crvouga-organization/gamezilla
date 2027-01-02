@@ -127,9 +127,7 @@ function StatTile(props: {
 
 export const NO_MATCHES_YET = '—';
 
-export function profileWinRate(
-  view: UserProfileViewResult | null
-): string | null {
+function profileWinRate(view: UserProfileViewResult | null): string | null {
   if (!view) return null;
   const { matchesCount, winsCount } = view;
   if (matchesCount === null || winsCount === null) return null;

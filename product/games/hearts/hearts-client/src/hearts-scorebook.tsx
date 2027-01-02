@@ -53,7 +53,7 @@ function finalCards(before: HeartsPosition, action: string) {
   return [...before.plays, ...(parseCards(value) ?? [])];
 }
 
-export function settledDeal(move: RecordedMove): HeartsPosition | null {
+function settledDeal(move: RecordedMove): HeartsPosition | null {
   const after = decodeHearts(move.after);
   if (!after?.last || (after.phase !== 'done' && after.plays.length))
     return null;

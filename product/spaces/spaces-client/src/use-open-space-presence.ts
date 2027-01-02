@@ -33,7 +33,7 @@ import { useHeldGameOf } from './space-module-context';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import { useOwnSpaceActivity } from './use-own-space-activity';
 
-export type SpacePreviewControlState =
+type SpacePreviewControlState =
   | 'controlling'
   | 'spectating'
   | 'released'

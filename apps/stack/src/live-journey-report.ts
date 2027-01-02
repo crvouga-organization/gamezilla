@@ -9,13 +9,13 @@ export type FlowCategoryId =
   | 'matchmaking'
   | 'other';
 
-export type FlowCategoryMeta = {
+type FlowCategoryMeta = {
   readonly id: FlowCategoryId;
   readonly label: string;
   readonly description: string;
 };
 
-export const FLOW_CATEGORIES: readonly FlowCategoryMeta[] = [
+const FLOW_CATEGORIES: readonly FlowCategoryMeta[] = [
   {
     id: 'sign-up',
     label: 'Sign-ups & Auth',
