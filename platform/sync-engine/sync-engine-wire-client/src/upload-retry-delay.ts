@@ -4,7 +4,7 @@ import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 const ERROR_DELAY_MS = 2_000;
 const MAX_ERROR_DELAY_MS = 10_000;
 const PROLONGED_AFTER_ATTEMPTS = 12;
-const MAX_PROLONGED_ERROR_DELAY_MS = 300_000;
+const MAX_PROLONGED_ERROR_DELAY_MS = 60_000;
 
 export function uploadRetryMs(
   error: unknown,

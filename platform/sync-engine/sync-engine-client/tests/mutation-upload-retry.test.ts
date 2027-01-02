@@ -264,13 +264,20 @@ test('a write still waiting after repeated 503s is sent within 20s of recovery',
   }
 });
 
-test('uploadRetryMs keeps 10s ceiling through 12 errors then escalates up to 5 minutes with jitter', () => {
+test('uploadRetryMs keeps 10s ceiling through 12 errors then escalates, capped at 60s inside the 90s recovery window', () => {
   expect(uploadRetryMs(new Error('503'), 12, () => 0)).toBe(10_000);
   expect(uploadRetryMs(new Error('503'), 12, () => 1)).toBe(12_000);
   expect(uploadRetryMs(new Error('503'), 13, () => 1)).toBe(20_000);
   expect(uploadRetryMs(new Error('503'), 13, () => 0)).toBe(10_000);
-  expect(uploadRetryMs(new Error('503'), 50, () => 1)).toBe(300_000);
-  expect(uploadRetryMs(new Error('503'), 50, () => 0)).toBe(150_000);
+  expect(uploadRetryMs(new Error('503'), 15, () => 1)).toBe(60_000);
+  expect(uploadRetryMs(new Error('503'), 15, () => 0)).toBe(30_000);
+  expect(uploadRetryMs(new Error('503'), 50, () => 1)).toBe(60_000);
+  expect(uploadRetryMs(new Error('503'), 50, () => 0)).toBe(30_000);
+  for (let attempts = 0; attempts <= 100; attempts += 1) {
+    expect(uploadRetryMs(new Error('503'), attempts, () => 1)).toBeLessThanOrEqual(
+      60_000
+    );
+  }
 });
 
 test('query network retry applies jitter, caps attempts at 12, and enforces a minimum outcome retry floor', () => {
