@@ -95,9 +95,7 @@ export function useRegisterModalPrefixes(
 ): void {
   const nav = useOptionalNavigationTransition();
   if (nav === undefined) return;
-  createSteadyEffect(prefixes, (current) =>
-    nav.registerModalPrefixes(current)
-  );
+  createSteadyEffect(prefixes, (current) => nav.registerModalPrefixes(current));
 }
 
 const MAX_ROUTE_STACK = 48;

@@ -7,7 +7,6 @@ import {
   BUNDLE_BUDGETS,
   budgetsWithoutReleaseConfiguration,
   bundleBudgetViolations,
-  chunkImportCycles,
   dynamicChunkPreloads,
   openingDocumentPaths,
   startupCodeBudgetBytes,
@@ -18,6 +17,7 @@ import {
   missingChunks,
   withBuiltNames,
 } from './bundle-closure';
+import { chunkImportCycles } from './chunk-import-cycles';
 import { gameRuleViolations } from './game-rule-chunks';
 
 const HTML = `<script type="module" src="/assets/index-a.js"></script>

@@ -58,8 +58,8 @@ export const FULL_APP_PARTS = [
   {
     name: 'app-content',
     entries: [
-      '/platform/ui/ui-semantic-client/src/semantic-collection.tsx',
-      '/platform/ui/ui-semantic-client/src/semantic-session.tsx',
+      '/platform/ui/ui-semantic-client/src/semantic-recents.ts',
+      '/platform/ui/ui-semantic-client/src/semantic-resume.tsx',
       '/platform/ui/ui-semantic-client/src/semantic-status.tsx',
     ],
   },
@@ -235,7 +235,9 @@ const SHARED_SCREEN_PARTS = [
       '/@ui-sdk/solid/dist/solid/controller-target.js',
     ],
   },
+  '/platform/ui/ui-semantic-client/src/semantic-collection.tsx',
   '/platform/ui/ui-semantic-client/src/semantic-field.tsx',
+  '/platform/ui/ui-semantic-client/src/semantic-session.tsx',
   '/platform/ui/ui-semantic-client/src/semantic-surface.tsx',
   {
     name: 'screen-pickers',

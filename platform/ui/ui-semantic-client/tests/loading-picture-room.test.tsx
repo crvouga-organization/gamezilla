@@ -1,8 +1,11 @@
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import * as illustrations from '@platform/ui-client/illustration';
+import { preloadIllustrations } from '@platform/ui-client/illustration-late';
 import { ART_STYLE } from '@platform/ui-shared/artwork';
 import { Subject } from '../src/semantic-state';
+
+beforeAll(preloadIllustrations);
 
 test('a destination includes its finished picture on the first render', () => {
   const view = renderWithI18n(() => (

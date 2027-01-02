@@ -148,13 +148,23 @@ jobs:
           github-token: ${{ github.token }}
           name: ${{ needs.candidate.outputs.web }}
           path: ${{ runner.temp }}/release-version
+      - name: Fetch the source sizes that explain a budget overrun
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          name: crash-maps
+          path: ${{ runner.temp }}/release-version
       - name: Check the published web bundle
         working-directory: apps/stack
         env:
+          CRASH_MAPS_DIR: ${{ runner.temp }}/crash-maps
           RELEASE_COMMIT: ${{ github.event.workflow_run.head_sha }}
           RELEASE_RECORD: ${{ runner.temp }}/release-version/release-upload.json
         run: |
           tar --zstd -xf "$RUNNER_TEMP/release-version/web.tar.zst"
+          mkdir "$CRASH_MAPS_DIR"
+          tar --zstd -xf "$RUNNER_TEMP/release-version/crash-maps.tar.zst" -C "$CRASH_MAPS_DIR"
           bun run scripts/verify-release-web.ts
           bun run verify:bundle-budget -- --release
           bun run verify:live-dist

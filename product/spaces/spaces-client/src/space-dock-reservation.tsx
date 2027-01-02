@@ -3,7 +3,7 @@ import { asKeyword } from '@platform/keyword-shared/keyword';
 import { createKvState } from '@platform/kv-client/solid';
 import { booleanKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { defineContext } from '@platform/solid-context-client/define-context';
-import { ResumePlace } from '@platform/ui-semantic-client/semantic-collection';
+import { ResumePlace } from '@platform/ui-semantic-client/semantic-resume';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
 

@@ -6,8 +6,8 @@ import type {
   RoomEvent,
   RoomState,
 } from '@platform/room-shared/types';
-import type { RecentTasks } from '@platform/ui-semantic-client/semantic-session';
-import { recentTasks } from '@platform/ui-semantic-client/semantic-session';
+import type { RecentTasks } from '@platform/ui-semantic-client/semantic-recents';
+import { recentTasks } from '@platform/ui-semantic-client/semantic-recents';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SessionIdentityPort } from '@platform/uuid-shared/session-identity';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';

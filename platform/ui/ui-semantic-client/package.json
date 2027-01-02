@@ -19,6 +19,8 @@
     "./semantic-page": "./src/semantic-page.tsx",
     "./semantic-portrait": "./src/semantic-portrait.tsx",
     "./semantic-profile": "./src/semantic-profile.tsx",
+    "./semantic-recents": "./src/semantic-recents.ts",
+    "./semantic-resume": "./src/semantic-resume.tsx",
     "./semantic-section": "./src/semantic-section.tsx",
     "./semantic-selection": "./src/semantic-selection.tsx",
     "./semantic-session": "./src/semantic-session.tsx",

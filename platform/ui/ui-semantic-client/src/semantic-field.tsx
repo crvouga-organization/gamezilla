@@ -300,7 +300,7 @@ export function PaymentHandoff(props: { operation: Operation }): JSX.Element {
 }
 
 import { BrandIcon } from '@platform/ui-client/brand-icon';
-import { KeyArt, MailArt } from '@platform/ui-client/illustration';
+import { LateIllustration } from '@platform/ui-client/illustration-late';
 import {
   SocialSignInButton,
   SocialSignInRoom,
@@ -524,8 +524,8 @@ function CredentialControl(props: { change: CredentialAction; name: string }) {
 }
 
 function credentialMark(method: CredentialProps['method']): JSX.Element {
-  if (method === 'email') return <MailArt size="md" />;
-  if (method === 'passkey') return <KeyArt size="md" />;
+  if (method === 'email') return <LateIllustration name="MailArt" size="md" />;
+  if (method === 'passkey') return <LateIllustration name="KeyArt" size="md" />;
   return <BrandIcon name={method} size="md" />;
 }
 

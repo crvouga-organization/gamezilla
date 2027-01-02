@@ -1,9 +1,10 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { compileCssModule } from '@platform/bun-test-solid-client/css-module';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { preloadIllustrations } from '@platform/ui-client/illustration-late';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
 import {
   type GameMenuChoice,
@@ -12,6 +13,7 @@ import {
 import { cleanup, fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
+beforeAll(preloadIllustrations);
 afterEach(cleanup);
 
 test('GameMenuScreen keeps existing choice buttons connected when choices refresh with updated status', () => {

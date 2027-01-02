@@ -1,6 +1,12 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+// @io-wall-ok environment filesystem process
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { basename, join } from 'node:path';
 import { GAME_RULE_ENTRIES } from '@product/app-shell-client/game-chunks';
 import {
@@ -9,8 +15,9 @@ import {
   BUNDLE_BUDGETS,
   budgetsWithoutReleaseConfiguration,
   bundleBudgetViolations,
-  chunkImportCycles,
   dynamicChunkPreloads,
+  startupCodeBudgetBytes,
+  startupCodePaths,
   staticChunkImports,
 } from './bundle-budget';
 import {
@@ -18,7 +25,9 @@ import {
   missingChunks,
   withBuiltNames,
 } from './bundle-closure';
+import { chunkImportCycles } from './chunk-import-cycles';
 import { gameRuleViolations } from './game-rule-chunks';
+import { startupGrowth, startupModules } from './startup-modules';
 import {
   droppedRuleViolations,
   stylesheetViolations,
@@ -69,8 +78,47 @@ const violations = [
   ...stylesheetViolations(stylesheets),
   ...droppedRuleViolations(stylesheets),
 ];
+const startupBytes = startupCodeBudgetBytes(files, html);
+const mapsDir =
+  process.env['CRASH_MAPS_DIR'] ??
+  join(import.meta.dirname, '../../../.cache/crash-maps');
+const recordFile = join(import.meta.dirname, 'startup-modules.json');
+const maps = [...startupCodePaths(files, html)]
+  .map((path) => join(mapsDir, `${basename(path)}.json`))
+  .filter((path) => existsSync(path))
+  .map((path): unknown => JSON.parse(readFileSync(path, 'utf8')));
+const modules = startupModules(maps);
+const measured = Object.keys(modules).length > 0;
+
+if (process.argv.includes('--record')) {
+  if (!measured)
+    throw new Error('Build with CRASH_MAPS_DIR set before recording');
+  writeFileSync(recordFile, `${JSON.stringify(modules, null, 2)}\n`);
+}
+
+function recordedModules(): Readonly<Record<string, number>> {
+  const recorded: unknown = JSON.parse(readFileSync(recordFile, 'utf8'));
+  return startupModules([{ modules: recorded }]);
+}
+
+function growthReport(): readonly string[] {
+  if (!measured)
+    return [
+      'Build with CRASH_MAPS_DIR=<repo>/.cache/crash-maps to see which source files grew startup code',
+    ];
+  return [
+    'Startup code that grew since startup-modules.json was recorded (bytes before minifying):',
+    ...startupGrowth(recordedModules(), modules),
+  ];
+}
+
 if (violations.length > 0) {
-  process.stderr.write(`${violations.join('\n')}\n`);
+  const report = violations.some((line) => line.startsWith('startup code:'))
+    ? growthReport()
+    : [];
+  process.stderr.write(`${[...violations, ...report].join('\n')}\n`);
   process.exit(1);
 }
-process.stdout.write('[bundle-budget] web dist within budget\n');
+process.stdout.write(
+  `[bundle-budget] web dist within budget, startup code is ${startupBytes} bytes\n`
+);

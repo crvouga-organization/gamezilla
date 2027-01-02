@@ -23,56 +23,13 @@ import {
   UserIcon,
   UserPlusIcon,
 } from '@platform/ui-client/icons';
+import { lateIllustration } from '@platform/ui-client/illustration-late';
 import {
-  ArchiveArt,
   AutomationArt,
-  BoardArt,
-  BooksArt,
-  ChatArt,
-  CheckArt,
-  CompassArt,
-  CrossArt,
-  DeviceArt,
-  DiceArt,
-  DownloadArt,
-  ExchangeArt,
-  FlagArt,
-  FriendsArt,
-  GaugeArt,
-  HandArt,
-  HeadphonesArt,
-  HistoryArt,
-  IdeaArt,
-  InfoArt,
-  KeyArt,
-  LeaveArt,
-  LockArt,
-  MonitorArt,
-  MoveArt,
-  NotebookArt,
   NotificationsArt,
-  OfflineArt,
-  PaddleArt,
-  PagesArt,
-  PauseArt,
-  PaymentArt,
-  PencilArt,
   ProfileArt,
-  PuzzleArt,
-  RefreshArt,
-  RemoveArt,
-  ScrollArt,
   SearchArt,
-  SettingsArt,
-  SlidersArt,
-  StarArt,
-  StatsArt,
-  TableArt,
-  TargetArt,
-  ThemeArt,
-  UndoArt,
-  WifiArt,
-} from '@platform/ui-client/illustration';
+} from '@platform/ui-client/illustration-nav';
 import { MenuList } from '@platform/ui-client/menu-list';
 import { MenuRow, MenuRowActionMark } from '@platform/ui-client/menu-row';
 import {
@@ -176,18 +133,18 @@ type LocalActivation =
     }
   | { behavior: 'disclose'; expanded: boolean; run: () => void; href?: never };
 const topics = {
-  gameSettings: [SettingsArt, 'creation', undefined],
-  aimingSettings: [TargetArt, 'creation', undefined],
-  boardSettings: [BoardArt, 'creation', undefined],
-  courtSettings: [PaddleArt, 'creation', undefined],
-  appearanceSettings: [ThemeArt, 'creation', undefined],
-  controlsSettings: [SlidersArt, 'creation', undefined],
-  steeringSettings: [CompassArt, 'creation', undefined],
+  gameSettings: [lateIllustration('SettingsArt'), 'creation', undefined],
+  aimingSettings: [lateIllustration('TargetArt'), 'creation', undefined],
+  boardSettings: [lateIllustration('BoardArt'), 'creation', undefined],
+  courtSettings: [lateIllustration('PaddleArt'), 'creation', undefined],
+  appearanceSettings: [lateIllustration('ThemeArt'), 'creation', undefined],
+  controlsSettings: [lateIllustration('SlidersArt'), 'creation', undefined],
+  steeringSettings: [lateIllustration('CompassArt'), 'creation', undefined],
   viewSettings: [SearchArt, 'creation', undefined],
-  tableSettings: [TableArt, 'creation', undefined],
-  handSettings: [HandArt, 'creation', undefined],
-  gameplaySettings: [DiceArt, 'creation', undefined],
-  movesSettings: [MoveArt, 'creation', undefined],
+  tableSettings: [lateIllustration('TableArt'), 'creation', undefined],
+  handSettings: [lateIllustration('HandArt'), 'creation', undefined],
+  gameplaySettings: [lateIllustration('DiceArt'), 'creation', undefined],
+  movesSettings: [lateIllustration('MoveArt'), 'creation', undefined],
   client: [MonitorIcon, 'general', undefined],
   server: [ServerIcon, 'general', undefined],
   events: [RadioIcon, 'general', undefined],
@@ -198,56 +155,56 @@ const topics = {
   snapshots: [SaveIcon, 'general', undefined],
   commands: [SearchIcon, 'general', undefined],
   account: [ProfileArt, 'account', undefined],
-  usage: [StatsArt, 'account', undefined],
-  install: [DownloadArt, 'availability', undefined],
-  audio: [HeadphonesArt, 'help', undefined],
-  billing: [PaymentArt, 'risk', undefined],
-  connectivity: [GaugeArt, 'availability', undefined],
-  connected: [WifiArt, 'help', undefined],
-  disconnected: [OfflineArt, 'help', undefined],
-  feedback: [ChatArt, 'creation', undefined],
-  about: [InfoArt, 'help', undefined],
-  signOut: [LeaveArt, 'general', undefined],
-  deleteAccount: [RemoveArt, 'general', 'destructive'],
-  devices: [DeviceArt, 'help', undefined],
-  browsers: [MonitorArt, 'help', undefined],
-  recoveryCode: [KeyArt, 'general', undefined],
+  usage: [lateIllustration('StatsArt'), 'account', undefined],
+  install: [lateIllustration('DownloadArt'), 'availability', undefined],
+  audio: [lateIllustration('HeadphonesArt'), 'help', undefined],
+  billing: [lateIllustration('PaymentArt'), 'risk', undefined],
+  connectivity: [lateIllustration('GaugeArt'), 'availability', undefined],
+  connected: [lateIllustration('WifiArt'), 'help', undefined],
+  disconnected: [lateIllustration('OfflineArt'), 'help', undefined],
+  feedback: [lateIllustration('ChatArt'), 'creation', undefined],
+  about: [lateIllustration('InfoArt'), 'help', undefined],
+  signOut: [lateIllustration('LeaveArt'), 'general', undefined],
+  deleteAccount: [lateIllustration('RemoveArt'), 'general', 'destructive'],
+  devices: [lateIllustration('DeviceArt'), 'help', undefined],
+  browsers: [lateIllustration('MonitorArt'), 'help', undefined],
+  recoveryCode: [lateIllustration('KeyArt'), 'general', undefined],
   notifications: [NotificationsArt, 'help', undefined],
-  exportData: [ArchiveArt, 'progress', undefined],
-  entitlement: [CheckArt, 'progress', undefined],
-  abortMatch: [CrossArt, 'general', undefined],
-  resign: [FlagArt, 'general', undefined],
-  changeSides: [ExchangeArt, 'help', undefined],
-  moveHistory: [NotebookArt, 'help', undefined],
-  draw: [FriendsArt, 'progress', undefined],
-  gameChoices: [DiceArt, 'creation', undefined],
-  ratedPlay: [StarArt, 'account', undefined],
-  takeBreak: [PauseArt, 'risk', undefined],
-  playTogether: [FriendsArt, 'availability', undefined],
-  puzzleCatalog: [PuzzleArt, 'creation', undefined],
-  source: [ScrollArt, 'help', undefined],
-  editDraft: [PencilArt, 'creation', undefined],
-  playtests: [IdeaArt, 'risk', undefined],
-  collection: [BooksArt, 'creation', undefined],
-  pack: [ArchiveArt, 'help', undefined],
-  solved: [CheckArt, 'progress', 'success'],
-  unsolved: [CrossArt, 'failure', 'destructive'],
-  gameHistory: [HistoryArt, 'creation', undefined],
-  privateSetup: [LockArt, 'general', undefined],
-  draftCopy: [PagesArt, 'general', undefined],
-  currentDraft: [ScrollArt, 'current', undefined],
-  recentSearch: [HistoryArt, 'general', undefined],
+  exportData: [lateIllustration('ArchiveArt'), 'progress', undefined],
+  entitlement: [lateIllustration('CheckArt'), 'progress', undefined],
+  abortMatch: [lateIllustration('CrossArt'), 'general', undefined],
+  resign: [lateIllustration('FlagArt'), 'general', undefined],
+  changeSides: [lateIllustration('ExchangeArt'), 'help', undefined],
+  moveHistory: [lateIllustration('NotebookArt'), 'help', undefined],
+  draw: [lateIllustration('FriendsArt'), 'progress', undefined],
+  gameChoices: [lateIllustration('DiceArt'), 'creation', undefined],
+  ratedPlay: [lateIllustration('StarArt'), 'account', undefined],
+  takeBreak: [lateIllustration('PauseArt'), 'risk', undefined],
+  playTogether: [lateIllustration('FriendsArt'), 'availability', undefined],
+  puzzleCatalog: [lateIllustration('PuzzleArt'), 'creation', undefined],
+  source: [lateIllustration('ScrollArt'), 'help', undefined],
+  editDraft: [lateIllustration('PencilArt'), 'creation', undefined],
+  playtests: [lateIllustration('IdeaArt'), 'risk', undefined],
+  collection: [lateIllustration('BooksArt'), 'creation', undefined],
+  pack: [lateIllustration('ArchiveArt'), 'help', undefined],
+  solved: [lateIllustration('CheckArt'), 'progress', 'success'],
+  unsolved: [lateIllustration('CrossArt'), 'failure', 'destructive'],
+  gameHistory: [lateIllustration('HistoryArt'), 'creation', undefined],
+  privateSetup: [lateIllustration('LockArt'), 'general', undefined],
+  draftCopy: [lateIllustration('PagesArt'), 'general', undefined],
+  currentDraft: [lateIllustration('ScrollArt'), 'current', undefined],
+  recentSearch: [lateIllustration('HistoryArt'), 'general', undefined],
   practiceBot: [AutomationArt, 'general', undefined],
   workers: [ServerIcon, 'general', undefined],
   eventLog: [HistoryIcon, 'general', undefined],
   populationSettings: [SlidersHorizontalIcon, 'general', undefined],
-  decisionReplay: [UndoArt, 'general', undefined],
-  resetProgress: [UndoArt, 'general', 'destructive'],
+  decisionReplay: [lateIllustration('UndoArt'), 'general', undefined],
+  resetProgress: [lateIllustration('UndoArt'), 'general', 'destructive'],
   inspector: [CodeIcon, 'general', undefined],
-  checkConnection: [WifiArt, 'availability', undefined],
-  synchronize: [RefreshArt, 'help', undefined],
-  configuration: [SlidersArt, 'help', undefined],
-  performance: [GaugeArt, 'help', undefined],
+  checkConnection: [lateIllustration('WifiArt'), 'availability', undefined],
+  synchronize: [lateIllustration('RefreshArt'), 'help', undefined],
+  configuration: [lateIllustration('SlidersArt'), 'help', undefined],
+  performance: [lateIllustration('GaugeArt'), 'help', undefined],
   monitor: [GaugeIcon, 'risk', undefined],
 } as const;
 
@@ -490,31 +447,7 @@ export function Options(props: OptionsProps): JSX.Element {
   );
 }
 
-import {
-  LiveActivityHost,
-  LiveSpacePill,
-  LiveSpacePillReservation,
-  useActivityLocation,
-  useAppFrameDockedPill,
-} from '@platform/ui-client/app-bar';
-
-/**
- * The row a `Resume` will take above the tab bar, held empty while the
- * person's live spaces are still being read, so the pill arriving later does
- * not push the screen's last controls up. It gives way to the pill, and is
- * for a phone only: a wide screen puts the pill inside the bar.
- */
-export function ResumePlace(props: {
-  readonly expected: boolean;
-}): JSX.Element {
-  const location = useActivityLocation();
-  const resumeShown = useAppFrameDockedPill();
-  return (
-    <Show when={props.expected && location() === 'dock' && !resumeShown()}>
-      <LiveSpacePillReservation />
-    </Show>
-  );
-}
+import { LiveActivityHost, LiveSpacePill } from '@platform/ui-client/app-bar';
 
 export function Resume(props: {
   status?: 'live' | 'reconnecting';
