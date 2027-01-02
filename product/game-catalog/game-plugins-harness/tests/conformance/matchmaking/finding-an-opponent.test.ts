@@ -21,6 +21,7 @@ import {
   seekGameOpponent,
   stopSeekingOpponent,
 } from '@product/game-matchmaking-harness/opponent-seeking';
+import { returnToGameIfOffered } from '@product/game-matchmaking-harness/return-to-game';
 import { gameSpeed } from '@product/game-matchmaking-shared/time-control';
 import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
@@ -89,6 +90,7 @@ async function showsSearchAndLineupDetails(
   await s.apply(givenOpponentSearch, 'bob', at(game, '3+2'));
   await s.apply(awaitGameMatch, 'alice', 'bob', true);
   await s.apply(openFindingAnOpponent, 'alice', id);
+  await s.apply(returnToGameIfOffered, 'alice');
   const lineup = await s.until(
     (world) => shownMultiplayerLineup(world, 'alice'),
     { pred: (shown) => shown.opponent !== null }
