@@ -4,10 +4,14 @@ import { assertKeywordRecord } from '@platform/keyword-shared/keyword';
 import type { RoomLiveState } from '@platform/room-shared/live-state';
 import type { RoomIdentityErasure } from '@platform/room-shared/room-service';
 import { eraseRoomIdentity } from '@platform/room-shared/room-service';
-import type { CommandDedupOutcome } from '@platform/room-shared/server-core-storage';
+import type {
+  CommandCommit,
+  CommandDedupOutcome,
+} from '@platform/room-shared/server-core-storage';
 import type { LogEntry } from '@platform/room-shared/types';
 import {
   combineStoredEntries,
+  lateKeyOf,
   moreMayFollow,
   type StoredEventRow,
   type StoredLogEntry,
@@ -112,27 +116,57 @@ function mapEntries(
   return transform === undefined ? entries : entries.map(transform);
 }
 
-export async function writeSingleLogRows(args: {
+export function emptyDedupRows(
+  ns: KeyNs,
+  commits: readonly CommandCommit[]
+): Record<string, unknown> {
+  const rows: Record<string, unknown> = {};
+  for (const { commandId, entries } of commits) {
+    if (entries.length === 0) {
+      rows[dedupKey(ns, commandId)] = {
+        kind: 'committed',
+        entries: [],
+      } satisfies CommandDedupOutcome;
+    }
+  }
+  return rows;
+}
+
+type SingleLogWriteArgs = {
   readonly singleRow: StoredEventRow | undefined;
   readonly tx: DurableObjectKvTransaction;
   readonly ns: KeyNs;
   readonly added: readonly StoredLogEntry[];
   readonly moreKey: string | null;
+  readonly lateKey?: string | null;
   readonly compactLegacy: boolean;
   readonly extraRows?: Record<string, unknown>;
   readonly transformExisting?: (entry: StoredLogEntry) => StoredLogEntry;
-}): Promise<void> {
-  const { tx, ns, added, moreKey, compactLegacy, extraRows = {} } = args;
-  const { singleRow } = args;
+};
+
+function isNoopSingleLogWrite(
+  args: SingleLogWriteArgs,
+  lateKey: string | null
+): boolean {
+  const row = args.singleRow ?? null;
+  return (
+    args.added.length === 0 &&
+    !args.compactLegacy &&
+    args.transformExisting === undefined &&
+    moreMayFollow(row) === args.moreKey &&
+    lateKeyOf(row) === lateKey
+  );
+}
+
+export async function writeSingleLogRows(
+  args: SingleLogWriteArgs
+): Promise<void> {
+  const { tx, ns, added, moreKey, lateKey = null, compactLegacy } = args;
+  const { singleRow, extraRows = {} } = args;
   const listed = compactLegacy
     ? await tx.list<StoredEventRow>({ prefix: ns.eventPrefix })
     : new Map<string, StoredEventRow>();
-  if (
-    added.length === 0 &&
-    !compactLegacy &&
-    args.transformExisting === undefined &&
-    moreMayFollow(singleRow ?? null) === moreKey
-  ) {
+  if (isNoopSingleLogWrite(args, lateKey)) {
     await putEntriesBatched(tx, extraRows);
     return;
   }
@@ -145,7 +179,12 @@ export async function writeSingleLogRows(args: {
     args.transformExisting
   );
   const combined = combineStoredEntries(existingSingle, existingEvents, added);
-  const rows = singleLogWriteMap(ns, combined, moreKey, extraRows);
+  const rows = singleLogWriteMap(
+    ns,
+    combined,
+    { more: moreKey, late: lateKey },
+    extraRows
+  );
   for (const key of listed.keys()) {
     if (!(key in rows)) await tx.delete(key);
   }

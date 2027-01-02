@@ -441,7 +441,6 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     return state;
   },
   groupedSaves: {
-    mayGroupIn: (state) => matchRoomGame(state)?.stakes === 'casual',
     mayWait: (event) =>
       MatchMoveApplied.is(event) && event.payload.outcome === 'ongoing',
     keepers(state) {

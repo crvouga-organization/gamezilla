@@ -1,16 +1,14 @@
 import { assert } from '@platform/assert-shared/singleton';
-import type {
-  CommandCommit,
-  CommandDedupOutcome,
-} from '@platform/room-shared/server-core-storage';
+import type { CommandCommit } from '@platform/room-shared/server-core-storage';
 import type { LogEntry } from '@platform/room-shared/types';
 import type { RoomDoKeyNs } from './storage-keys';
-import { dedupKey, eventKey } from './storage-keys';
+import { eventKey } from './storage-keys';
 
 export type StoredLogEntry = LogEntry & { readonly _cid?: string };
 type StoredEventBatch = {
   readonly _batch: readonly StoredLogEntry[];
   readonly _more?: string;
+  readonly _late?: string;
 };
 export type StoredEventRow = StoredLogEntry | StoredEventBatch;
 
@@ -34,11 +32,17 @@ export function moreMayFollow(row: StoredEventRow | null): string | null {
   return row !== null && isStoredEventBatch(row) ? (row._more ?? null) : null;
 }
 
+export function lateKeyOf(row: StoredEventRow | null): string | null {
+  return row !== null && isStoredEventBatch(row) ? (row._late ?? null) : null;
+}
+
 export function encodeEventBatch(
   entries: readonly StoredLogEntry[],
-  moreKey: string | null
+  moreKey: string | null,
+  lateKey: string | null = null
 ): StoredEventRow {
   if (moreKey !== null) return { _batch: entries, _more: moreKey };
+  if (lateKey !== null) return { _batch: entries, _late: lateKey };
   const [single] = entries;
   return entries.length === 1 && single !== undefined
     ? single
@@ -130,36 +134,26 @@ export function combineStoredEntries(
   return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
 }
 
-export function emptyDedupRows(
-  ns: RoomDoKeyNs,
-  commits: readonly CommandCommit[]
-): Record<string, unknown> {
-  const rows: Record<string, unknown> = {};
-  for (const { commandId, entries } of commits) {
-    if (entries.length === 0) {
-      rows[dedupKey(ns, commandId)] = {
-        kind: 'committed',
-        entries: [],
-      } satisfies CommandDedupOutcome;
-    }
-  }
-  return rows;
-}
-
 export function singleLogWriteMap(
   ns: RoomDoKeyNs,
   entries: readonly StoredLogEntry[],
-  moreKey: string | null,
+  tail: { readonly more: string | null; readonly late?: string | null } | null,
   extraRows: Record<string, unknown> = {}
 ): Record<string, unknown> {
   const rows: Record<string, unknown> = { ...extraRows };
   const chunks = splitIntoRowChunks(entries);
+  const moreKey = tail?.more ?? null;
+  const lateKey = tail?.late ?? null;
   for (const [at, chunk] of chunks.entries()) {
     const last = chunk.at(-1);
     assert.defined(last, 'a stored row holds at least one event');
     const isTail = at === chunks.length - 1;
     const key = isTail ? ns.singleLog : eventKey(ns, last.seq);
-    rows[key] = encodeEventBatch(chunk, isTail ? moreKey : null);
+    rows[key] = encodeEventBatch(
+      chunk,
+      isTail ? moreKey : null,
+      isTail ? lateKey : null
+    );
   }
   return rows;
 }

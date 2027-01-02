@@ -405,15 +405,17 @@ test('70, 80, and 120 unique-FEN compact moves preserve state and shrink payload
   expect(fens.size).toBe(120);
 });
 
-test('compact match moves preserve the rated durability rule', () => {
+test('compact ongoing match moves group for both rated and casual matches', () => {
   const mod = createMatchRoomModule(makeScriptedRules());
-  const mayGroupIn = present(
-    mod.groupedSaves?.mayGroupIn,
-    'compact match stakes gate'
-  );
+  const grouped = present(mod.groupedSaves, 'compact match groupedSaves');
   const game = makeTimedBaseGame(START_FEN, 'tactical-chess/5+2');
   const staged = (stakes: string) =>
     mod.reduce({}, MultiplayerGameChanged({ ...game, stakes }));
-  expect(mayGroupIn(staged('rated'))).toBe(false);
-  expect(mayGroupIn(staged('casual'))).toBe(true);
+  const compact = MatchMoveCompact([2, 'e2e4', [299_000, 300_000, 1_000]]);
+  for (const stakes of ['rated', 'casual']) {
+    const state = staged(stakes);
+    expect(grouped.mayGroupIn?.(state)).toBeUndefined();
+    expect(grouped.mayWait(compact)).toBe(true);
+    expect(grouped.keepers(state)).toHaveLength(2);
+  }
 });

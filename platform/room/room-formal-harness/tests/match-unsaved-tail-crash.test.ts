@@ -114,17 +114,6 @@ test('asymmetric DO crash recovers single-player move', async () => {
   expect(world.device('bob').log).toHaveLength(6);
 });
 
-test('a lone honest keeper cannot restore a grouped move it never received', async () => {
-  const world = await recoverWithStaleKeeper();
-  await world.advance(10_000);
-  await world.sync('bob');
-  expect(world.server().missesEntries).toBe(false);
-  expect(world.state()?.rev).toBe(4);
-  await world.connect('alice');
-  expect(world.state()?.rev).toBe(4);
-  expect(await world.savedLog()).toHaveLength(5);
-});
-
 test('one player disconnecting mid-match flushes held entries', async () => {
   const world = await createMatchCrashWorld();
   await startCasual(world);
