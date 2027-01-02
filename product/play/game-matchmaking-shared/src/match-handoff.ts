@@ -111,14 +111,12 @@ async function readAcceptanceFacts(
   return { ownerIds, prior, players, preloadedRatings };
 }
 
-function partitionOpponentBlocks(
-  tx: SqlTx,
+function partitionOpponentBlocksSql(
   partitionSignature: string,
   groupSize: number
-): Promise<readonly (readonly [string, string])[]> {
-  return tx
-    .query(sql<{ blocker_id: string; blocked_id: string }>`
-      SELECT b.blocker_id, b.blocked_id
+) {
+  return sql<{ readonly owner_a: string; readonly owner_b: string }>`
+      SELECT b.blocker_id AS owner_a, b.blocked_id AS owner_b
         FROM friends_blocks AS b
         JOIN matchmaking_waiting AS blocker ON blocker.owner_id = b.blocker_id
         JOIN matchmaking_waiting AS blocked ON blocked.owner_id = b.blocked_id
@@ -134,10 +132,17 @@ function partitionOpponentBlocks(
          AND blocker_owner.available = ${true}
          AND blocker_owner.current_id = blocker.id
          AND blocked_owner.available = ${true}
-         AND blocked_owner.current_id = blocked.id`)
-    .then((rows) =>
-      rows.map((row) => [row.blocker_id, row.blocked_id] as const)
-    );
+         AND blocked_owner.current_id = blocked.id`;
+}
+
+function partitionOpponentBlocks(
+  tx: SqlTx,
+  partitionSignature: string,
+  groupSize: number
+): Promise<readonly (readonly [string, string])[]> {
+  return tx
+    .query(partitionOpponentBlocksSql(partitionSignature, groupSize))
+    .then((rows) => rows.map((row) => [row.owner_a, row.owner_b] as const));
 }
 
 async function writeAcceptedMatch(args: {
@@ -182,6 +187,7 @@ async function writeAcceptedMatch(args: {
     ),
     projectFormedOpponentSearches(tx, {
       participantIds: fact.participants.map((person) => person.id),
+      participants: fact.participants,
       matchId: fact.matchId,
       timeControl,
       nowMs: ports.nowMs,
@@ -306,6 +312,7 @@ async function formOfferedPool(
     radius: OPPONENT_SEARCH_RADIUS,
     restrictionScan: (transaction) =>
       partitionOpponentBlocks(transaction, signature, groupSize),
+    restrictionScanQuery: partitionOpponentBlocksSql(signature, groupSize),
     prepare: (transaction, fact) =>
       rememberAcceptance(transaction, fact, run.rules, run.prepared),
     onFormed: (transaction, fact) =>

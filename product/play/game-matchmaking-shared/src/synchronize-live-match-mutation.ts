@@ -6,6 +6,7 @@ import { MultiplayerGameRepository } from './game-repository';
 import { endMultiplayerGame, type MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
 import { matchRoomGame, matchRoomTopic } from './match-room';
+import type { MultiplayerRating } from './multiplayer-rating';
 
 export function hasForwardRoomProgress(
   stored: MultiplayerGame,
@@ -58,7 +59,15 @@ export async function synchronizeLockedLiveMatch(
   repository: MultiplayerGameRepository,
   stored: MultiplayerGame,
   env: MutationEnv,
-  { nowMs, requestId }: { nowMs: number; requestId: string }
+  {
+    nowMs,
+    requestId,
+    prelockedRatings,
+  }: {
+    nowMs: number;
+    requestId: string;
+    prelockedRatings?: ReadonlyMap<string, MultiplayerRating> | undefined;
+  }
 ): Promise<MultiplayerGame> {
   if (stored.outcome !== 'ongoing') return stored;
   if (!env.rooms)
@@ -86,6 +95,7 @@ export async function synchronizeLockedLiveMatch(
     server: true,
     decidedInRoom: true,
     publish: env,
+    ...(prelockedRatings === undefined ? {} : { prelockedRatings }),
   });
 }
 
@@ -103,10 +113,12 @@ export const synchronizeLiveMatchMutation = defineMutation({
         'match projection requires the injected server room service'
       );
     const repository = new MultiplayerGameRepository(ctx.tx);
-    const stored = await repository.owned(args.gameId, ctx.env.actorId, nowMs);
+    const { game: stored, prelockedRatings } =
+      await repository.ownedWithRatings(args.gameId, ctx.env.actorId, nowMs);
     await synchronizeLockedLiveMatch(repository, stored, ctx.env, {
       nowMs,
       requestId: args.requestId,
+      prelockedRatings,
     });
   },
 });

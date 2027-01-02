@@ -117,3 +117,64 @@ export async function lockOrCreatePartitionForUpdate(
     UNION ALL SELECT CAST(accepted_count AS text) AS accepted_count FROM created`);
   return partition;
 }
+
+export type PartitionAndOwnerLockRow = {
+  readonly accepted_count: string | null;
+  readonly owner_id: string | null;
+  readonly current_id: string | null;
+  readonly available: boolean | number | null;
+  readonly current_waiting: boolean | number | null;
+  readonly authorized?: boolean | null;
+};
+
+export async function lockPartitionAndOwnerRowForBegin(
+  tx: SqlTx,
+  args: {
+    readonly partitionId: string;
+    readonly signature: string;
+    readonly groupSize: number;
+    readonly nowMs: number;
+    readonly ownerId: string;
+    readonly guard?: OwnerLockGuard | undefined;
+  }
+): Promise<PartitionAndOwnerLockRow | undefined> {
+  const iso = new Date(args.nowMs).toISOString();
+  const proof =
+    args.guard === undefined
+      ? sql``
+      : sql`, (SELECT EXISTS (${args.guard.select(sql`o.id`)} FOR UPDATE) FROM locked_owner AS o) AS authorized`;
+  const [row] = await tx.query(sql<PartitionAndOwnerLockRow>`
+    WITH existing_partition AS MATERIALIZED (
+      SELECT accepted_count FROM matchmaking_active_partitions
+      WHERE id = ${args.partitionId} FOR UPDATE
+    ), created_partition AS (
+      INSERT INTO matchmaking_active_partitions
+        (id, partition_signature, group_size, first_seen_at, accepted_count, created_at, updated_at, deleted_at)
+      SELECT ${args.partitionId}, ${args.signature}, ${args.groupSize}, ${args.nowMs}, ${0}, ${iso}, ${iso}, ${null}
+      WHERE NOT EXISTS (SELECT 1 FROM existing_partition)
+      ON CONFLICT (id) DO NOTHING RETURNING accepted_count
+    ), locked_owner AS MATERIALIZED (
+      SELECT id, current_id, available FROM matchmaking_owners
+      WHERE id = ${args.ownerId} FOR UPDATE
+    )
+    SELECT
+      (SELECT CAST(accepted_count AS text) FROM existing_partition
+       UNION ALL SELECT CAST(accepted_count AS text) FROM created_partition
+       LIMIT 1) AS accepted_count,
+      (SELECT id FROM locked_owner) AS owner_id,
+      (SELECT current_id FROM locked_owner) AS current_id,
+      (SELECT available FROM locked_owner) AS available,
+      (SELECT CASE WHEN o.current_id IS NULL THEN FALSE
+                   WHEN w.id IS NOT NULL THEN w.deleted_at IS NULL
+              END
+       FROM locked_owner AS o
+       LEFT JOIN matchmaking_waiting AS w ON w.id = o.current_id AND w.owner_id = o.id) AS current_waiting${proof}`);
+  if (
+    args.guard !== undefined &&
+    row !== undefined &&
+    row.owner_id !== null &&
+    row.authorized !== true
+  )
+    args.guard.refuse();
+  return row;
+}

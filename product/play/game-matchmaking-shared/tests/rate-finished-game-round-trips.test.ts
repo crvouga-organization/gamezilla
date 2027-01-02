@@ -1,11 +1,15 @@
 import { expect, test } from 'bun:test';
+import { matchmakingOwners } from '@platform/matchmaking-sql-shared/tables';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { NEW_MULTIPLAYER_RATING } from '@product/game-matchmaking-shared/multiplayer-rating';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { rateFinishedGame } from '@product/game-matchmaking-shared/rate-finished-game';
-import { MultiplayerRatingRepository } from '@product/game-matchmaking-shared/rating-repository';
+import {
+  lockOwnersAndRatingsForUpdate,
+  MultiplayerRatingRepository,
+} from '@product/game-matchmaking-shared/rating-repository';
 import { openConformanceDb } from '@product/permissions-shared/world';
 
 const FINISHED: MultiplayerGame = {
@@ -167,6 +171,41 @@ test('rating repository single countCasual and empty countCasualMany behave cons
       }>`SELECT owner_id, casual_games FROM chess_multiplayer_ratings ORDER BY owner_id`
     );
     expect(stored).toEqual([{ owner_id: 'solo', casual_games: 2 }]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('prelockedRatings skips reading ratings again in rateFinishedGame', async () => {
+  const db = await openConformanceDb([
+    ...MULTIPLAYER_TABLES,
+    matchmakingOwners,
+  ]);
+  try {
+    const readSql: string[] = [];
+    const tx: SqlTx = {
+      query: (q) => {
+        if (q.sql.includes('FROM chess_multiplayer_ratings'))
+          readSql.push(q.sql);
+        return db.query(q);
+      },
+      run: (q) => db.run(q),
+    };
+    const { ratings } = await lockOwnersAndRatingsForUpdate(
+      db,
+      ['alice', 'bob'],
+      'blitz',
+      1_000
+    );
+    const rated = await rateFinishedGame(
+      tx,
+      { ...FINISHED, stakes: 'rated' },
+      2_000,
+      { prelockedRatings: ratings }
+    );
+    expect(readSql).toHaveLength(0);
+    expect(rated.white_rating_diff).toBeGreaterThan(0);
+    expect(rated.black_rating_diff).toBeLessThan(0);
   } finally {
     await db.disconnect();
   }
