@@ -3,6 +3,7 @@ import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
+import type { SecureStorage } from '@platform/secure-storage-shared/interface';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import {
   AUTH_SESSION_INITIAL,
@@ -25,18 +26,22 @@ import { authClientPortDouble } from './auth-client-port-double';
 
 export type SignInReturnOptions = {
   readonly returnedAfterMs?: number;
+  readonly storage?: SecureStorage;
 };
 
 export async function signInReturnFixture(options: SignInReturnOptions = {}) {
   const time = createHarnessClock();
-  const store = createSecureStorageStore(createInMemorySecureStorage());
-  await store.write(
-    SIGN_IN_PENDING_KEY,
-    JSON.stringify({
-      startedAt: '1970-01-01T00:00:00.000Z',
-      returnHref: '/more/account',
-    })
+  const store = createSecureStorageStore(
+    options.storage ?? createInMemorySecureStorage()
   );
+  if (options.storage === undefined)
+    await store.write(
+      SIGN_IN_PENDING_KEY,
+      JSON.stringify({
+        startedAt: '1970-01-01T00:00:00.000Z',
+        returnHref: '/more/account',
+      })
+    );
   await store.hydrate(SESSION_TOKEN_KEY);
   time.clock.advance(options.returnedAfterMs ?? 0);
   let state: AuthSessionState = AUTH_SESSION_INITIAL;

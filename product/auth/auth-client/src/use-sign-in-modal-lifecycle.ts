@@ -53,7 +53,7 @@ function useResumePendingEffect(args: {
       const timer = timers.setTimeout(() => {
         if (args.startInFlightRef.current) return;
         if (!args.awaitingCallback()) return;
-        void new SignInPendingStore(args.store).clear();
+        void new SignInPendingStore(args.store).clear().catch(() => undefined);
         args.setAwaitingCallback(false);
         args.setError(new AuthFlowError('expired'));
         args.setPhase('error');
@@ -96,7 +96,7 @@ function useSignInOutcomeEffect(args: {
       const error = saveState ?? authState.error;
       if (error === null) return;
       args.setAwaitingCallback(false);
-      void new SignInPendingStore(args.store).clear();
+      void new SignInPendingStore(args.store).clear().catch(() => undefined);
       args.onError?.(error);
       args.setError(error);
       args.setPhase('error');
@@ -121,13 +121,15 @@ function createSignInStart(args: {
     args.startInFlightRef.current = true;
     const returnHref = resolveSignInReturnHref(args.pathname());
     try {
-      void new SignInPendingStore(args.store).mark(args.now, {
-        ...(returnHref !== undefined ? { returnHref } : {}),
-      });
+      void new SignInPendingStore(args.store)
+        .mark(args.now, {
+          ...(returnHref !== undefined ? { returnHref } : {}),
+        })
+        .catch(() => undefined);
       await runner();
     } catch (e) {
       args.startInFlightRef.current = false;
-      await new SignInPendingStore(args.store).clear();
+      await new SignInPendingStore(args.store).clear().catch(() => undefined);
       const err = e instanceof Error ? e : new Error(String(e));
       args.onError?.(err);
       args.setError(err);
@@ -154,7 +156,7 @@ function createLifecycleControls(args: {
   };
 
   const dismiss = () => {
-    void new SignInPendingStore(args.store).clear();
+    void new SignInPendingStore(args.store).clear().catch(() => undefined);
     reset();
   };
 
