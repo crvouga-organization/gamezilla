@@ -94,15 +94,22 @@ function useCompactEdgeBack(args: {
 }
 
 function useOneShotArrival(args: {
-  readonly initial: string | undefined;
+  readonly initial: () => string | undefined;
   readonly active: () => boolean;
   readonly root: () => HTMLDivElement | undefined;
   readonly nav: NavigationTransitionController | undefined;
 }): () => string | undefined {
   const timers = useOptionalTimers();
-  const [arrival, setArrival] = createSignal(args.initial);
+  // Breadcrumbs can still be loading, so the first answer is awaited, then kept.
+  const initial = createMemo(
+    (decided: { readonly arrival: string | undefined } | undefined) =>
+      decided ?? { arrival: args.initial() }
+  );
+  const [ended, setEnded] = createSignal(false);
+  const arrival = (): string | undefined =>
+    ended() ? undefined : initial().arrival;
   createSteadyEffect(args.active, (isActive) => {
-    if (!isActive) setArrival(undefined);
+    if (!isActive) setEnded(true);
   });
   createSteadyEffect(
     () => (arrival() === 'screenPushEnter' ? args.root() : undefined),
@@ -114,7 +121,7 @@ function useOneShotArrival(args: {
       const finish = (): void => {
         if (done) return;
         done = true;
-        setArrival(undefined);
+        setEnded(true);
         args.nav?.notifyPushEnd();
       };
       const onEnd = (ev: AnimationEvent): void => {
@@ -174,11 +181,12 @@ function CompactShell(props: ShellProps): JSX.Element {
     screenActive,
   });
   const arrivalClass = useOneShotArrival({
-    initial: compactArrivalClass(
-      untrack(() => nav?.direction() ?? 'initial'),
-      untrack(() => headerLayout().showBack),
-      untrack(() => props.arriving === true)
-    ),
+    initial: () =>
+      compactArrivalClass(
+        untrack(() => nav?.direction() ?? 'initial'),
+        headerLayout().showBack,
+        untrack(() => props.arriving === true)
+      ),
     active: screenActive,
     root,
     nav,
