@@ -2,6 +2,7 @@ import { asLocalized } from '@platform/i18n-shared/localized-string';
 import { Pane } from '@platform/ui-client/pane';
 import { Spacer } from '@platform/ui-client/spacer';
 import { Toolbar } from '@platform/ui-client/toolbar';
+import type { CodeToken } from '@platform/ui-inspection-client/code-editor-types';
 import {
   Activate,
   Command,
@@ -15,7 +16,6 @@ import {
 import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
 import { Setting } from '@platform/ui-semantic-client/semantic-selection';
 import { Alert, Loading } from '@platform/ui-semantic-client/semantic-state';
-import type { CodeToken } from '@platform/ui-shared/code-editor-types';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, For, Match, Switch } from 'solid-js';
 import type { CompletionCatalog } from './query-completion';

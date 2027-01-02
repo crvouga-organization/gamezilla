@@ -1,12 +1,12 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { asLocalized } from '@platform/i18n-shared/localized-string';
-import { CodeEditor } from '@platform/ui-client/code-editor';
 import { SuggestionList } from '@platform/ui-client/suggestion-list';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { CodeEditor } from '@platform/ui-inspection-client/code-editor';
 import type {
   CodeSelection,
   CodeToken,
-} from '@platform/ui-shared/code-editor-types';
+} from '@platform/ui-inspection-client/code-editor-types';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
 import { isMacPlatform } from '@platform/ui-shared/match';
 import type { JSX } from '@solidjs/web';

@@ -22,6 +22,7 @@
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/ui-client": "workspace:*",
     "@platform/ui-devtools-shared": "workspace:*",
+    "@platform/ui-inspection-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/ui-shared": "workspace:*",
     "@solidjs/web": "catalog:",

@@ -1,8 +1,3 @@
-import type {
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuPoint,
-} from '@platform/ui-client/context-menu';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -21,6 +16,11 @@ import {
   TextCursorInputIcon,
   UndoIcon,
 } from '@platform/ui-client/icons';
+import type {
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuPoint,
+} from '@platform/ui-command-client/context-menu';
 import { SUBJECT_FEEDBACK } from '@product/feedback-shared/bug-report-subject';
 import type {
   BrowserPort,

@@ -1,6 +1,4 @@
 import { describe, expect, mock, test } from 'bun:test';
-import { CommandPalette } from '@platform/ui-client/command-palette';
-import { CommandPaletteTrigger } from '@platform/ui-client/command-palette-trigger';
 import {
   CommandRegistryProvider,
   useCommandRegistry,
@@ -15,6 +13,8 @@ import type { Command } from '@platform/ui-client/types';
 import { useCommand } from '@platform/ui-client/use-command';
 import { useCommandPalette } from '@platform/ui-client/use-command-palette';
 import { useCommandPaletteShortcut } from '@platform/ui-client/use-command-palette-shortcut';
+import { CommandPalette } from '@platform/ui-command-client/command-palette';
+import { CommandPaletteTrigger } from '@platform/ui-command-client/command-palette-trigger';
 import { isMacPlatform } from '@platform/ui-shared/match';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

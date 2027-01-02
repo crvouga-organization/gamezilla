@@ -36,6 +36,7 @@
     "@platform/clock-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/ui-client": "workspace:*",
+    "@platform/ui-command-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/ui-shared": "workspace:*",
     "@product/feedback-shared": "workspace:*",
