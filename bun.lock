@@ -8707,6 +8707,7 @@
         "@platform/fs-server": "workspace:*",
         "@platform/os-server": "workspace:*",
         "@platform/property-shared": "workspace:*",
+        "@platform/ui-shared": "workspace:*",
         "@product/infra-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
