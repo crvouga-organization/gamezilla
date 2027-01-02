@@ -126,15 +126,23 @@ function postPaintBudgetSpent(
   return now() - startedAt >= POST_PAINT_BUDGET_MS;
 }
 
-function runDuePostPaint(frame: FramePort, queue: PostPaintQueue): void {
-  const startedAt = frame.monotonicNow?.();
+function runDuePostPaint(
+  frame: FramePort,
+  queue: PostPaintQueue,
+  startedAt: number | undefined
+): void {
   try {
     for (let limit = queue.due.length; limit > 0; limit--) {
+      // Check before each entry, not only after: work done by
+      // beforePostPaint and by earlier entries counts against the
+      // budget, so a drain never starts an entry it cannot afford
+      // and yields the rest to the next paint instead of blocking
+      // the main thread for the whole queue in one timer task.
+      if (postPaintBudgetSpent(frame, startedAt)) break;
       const entry = queue.due.shift();
       if (entry === undefined || entry.cancelled) continue;
       entry.run();
       dropCancelled(queue.due);
-      if (queue.due.length > 0 && postPaintBudgetSpent(frame, startedAt)) break;
     }
   } finally {
     dropCancelled(queue.due);
@@ -157,8 +165,11 @@ function drainPostPaint(
   }
   const leave = enterPostPaintTurn(frame, timers);
   try {
+    // The budget clock starts before beforePostPaint so its work
+    // counts against the same frame budget as the due entries.
+    const startedAt = frame.monotonicNow?.();
     frame.beforePostPaint?.();
-    runDuePostPaint(frame, queue);
+    runDuePostPaint(frame, queue, startedAt);
   } finally {
     leave();
   }

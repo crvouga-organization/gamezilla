@@ -187,4 +187,32 @@ describe('afterPaint beforePostPaint hook', () => {
     harness.clock.advance(0);
     expect(events).toEqual(['before', 'heavy-1', 'before', 'fast-2', 'fast-3']);
   });
+
+  test('counts beforePostPaint work against the budget and yields the first callback when it is spent (regression: post-paint drain overshot its budget)', () => {
+    const harness = createHarnessClock();
+    const { frame: base, paint } = createControlledFramePort();
+    let nowMs = 100;
+    let spentOnce = false;
+    const events: string[] = [];
+    const frame: FramePort = {
+      ...base,
+      monotonicNow: () => nowMs,
+      beforePostPaint: () => {
+        events.push('before');
+        if (!spentOnce) {
+          spentOnce = true;
+          nowMs += 12;
+        }
+      },
+    };
+    afterPaint(frame, harness.timers, () => events.push('work'));
+
+    paint();
+    harness.clock.advance(0);
+    expect(events).toEqual(['before']);
+
+    paint();
+    harness.clock.advance(0);
+    expect(events).toEqual(['before', 'before', 'work']);
+  });
 });
