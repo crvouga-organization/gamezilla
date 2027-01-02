@@ -6194,7 +6194,6 @@
         "@platform/vite-exports-server": "workspace:*",
         "@playwright/test": "catalog:",
         "@product/app-shell-vite-server": "workspace:*",
-        "@product/battleship-board-client": "workspace:*",
         "@product/game-board-ui-client": "workspace:*",
         "@product/game-companion-shared": "workspace:*",
         "@product/game-ui-client": "workspace:*",

@@ -2,11 +2,10 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BattleshipPlacementLayout } from '@product/battleship-board-client/placement-layout';
-import { screen } from '@solidjs/testing-library';
-import { renderUi } from './render';
+import { render, screen } from '@solidjs/testing-library';
 
 test('the fleet overview cannot steal placement focus from the working grid', () => {
-  renderUi(() => (
+  render(() => (
     <BattleshipPlacementLayout
       overviewLabel="Fleet overview"
       controls={<button type="button">Choose ship</button>}
@@ -44,7 +43,7 @@ test('on a phone the commands get a full row, never the strip beside the map', (
   const sheet = readFileSync(
     join(
       import.meta.dirname,
-      '../../../games/battleship/battleship-board-client/src/placement-layout/battleship-placement-layout.module.css'
+      '../../battleship-board-client/src/placement-layout/battleship-placement-layout.module.css'
     ),
     'utf8'
   );
