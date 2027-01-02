@@ -75,6 +75,11 @@ function LazyGamesRuntimeMount(props: {
   );
 }
 
+/**
+ * Loads the games when something asks for them. Games and modes are announced
+ * only together with their rules, because a mode looks its rules up as soon as
+ * it is shown. Until then a pressed mode waits.
+ */
 export function DeferredGamesProvider(props: {
   readonly registry: DeferredGameRegistry;
   readonly children: JSX.Element;
@@ -89,6 +94,7 @@ export function DeferredGamesProvider(props: {
     if (await waitForPaint()) return source.load();
     throw new Error('nobody waits for the games any more');
   });
+  const playable = () => (runtime() === null ? null : loaded());
   let activeCuePort: GameCuePort | undefined;
   const delegatingPort: GameCuePort = {
     play: (cue) => activeCuePort?.play(cue),
@@ -99,8 +105,8 @@ export function DeferredGamesProvider(props: {
   return (
     <EnsureGamesLoadedContext value={games.request}>
       <SpaceModuleProvider value={() => runtime()?.spaceRoomModule}>
-        <GamesRegistryProvider value={loaded()?.clients ?? []}>
-          <SpaceModesProvider value={loaded()?.modes ?? []}>
+        <GamesRegistryProvider value={playable()?.clients ?? []}>
+          <SpaceModesProvider value={playable()?.modes ?? []}>
             <TurnGamesProvider
               rules={runtime()?.rules ?? EMPTY_TURN_GAMES}
               presentations={runtime()?.presentations ?? []}
