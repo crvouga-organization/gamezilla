@@ -163,6 +163,10 @@ test('mobile release infrastructure is declared in OpenTofu with draft-app Play 
   );
   expect(playInternal).toContain("setInternalRelease('completed')");
   expect(playInternal).toContain("setInternalRelease('draft')");
+  // A missing Play app must say what only the account owner can do, not
+  // surface as a bare 404.
+  expect(playInternal).toContain('Package not found');
+  expect(playInternal).toContain('Create the app in Play Console');
 });
 
 test('scheduled iOS tests and main releases use independent concurrency groups', () => {

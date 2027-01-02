@@ -26,15 +26,22 @@ async function request(path, method = 'GET', body) {
     headers: { ...auth, 'Content-Type': 'application/json' },
     body: body && JSON.stringify(body),
   });
-  if (!response.ok)
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 1500);
+    if (response.status === 404 && detail.includes('Package not found'))
+      throw new Error(
+        'Play package app.' +
+          namespace +
+          '.mobile does not exist yet. Create the app in Play Console ' +
+          '(All apps > Create app, default language English, app, free), ' +
+          'then invite the PLAY_PUBLISHER_SERVICE_ACCOUNT as a user with ' +
+          'internal-track release access and rerun. The Publisher API ' +
+          'cannot create app records or grant permissions.'
+      );
     throw new Error(
-      'Play ' +
-        method +
-        ' failed: ' +
-        response.status +
-        ' ' +
-        (await response.text()).slice(0, 1500)
+      'Play ' + method + ' failed: ' + response.status + ' ' + detail
     );
+  }
   return response.status === 204 ? undefined : response.json();
 }
 const bundle = await readFile(process.argv[2]);
