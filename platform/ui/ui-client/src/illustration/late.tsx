@@ -2,7 +2,7 @@ import { deferredModule } from '@platform/async-shared/deferred';
 import { askAgainLater } from '@platform/async-shared/retry-pause';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
-import { createComponent, createSignal, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { ArtFrame, type ArtProps } from './frame';
 
 type Drawings = typeof import('./index');
@@ -17,32 +17,40 @@ export const preloadIllustrations = (): Promise<unknown> => DRAWINGS.load();
  * can come later. Its frame takes its full size at once, so nothing moves when
  * the drawing arrives. Later screens import the illustration itself.
  */
-export function lateIllustration(name: keyof Drawings) {
-  return function LateIllustration(props: ArtProps): JSX.Element {
-    const drawn = (): Drawn | undefined => {
-      const art = DRAWINGS.peek()?.[name];
-      return art === undefined ? undefined : { art };
-    };
-    const ready = drawn();
-    if (ready !== undefined) return createComponent(ready.art, props);
-    const [arrived, setArrived] = createSignal<Drawn | undefined>(undefined);
-    const [missing, setMissing] = createSignal(false);
-    const bring = (): Promise<void> =>
-      DRAWINGS.load().then(
-        () => {
-          setMissing(false);
-          setArrived(drawn());
-        },
-        () => void setMissing(true)
-      );
-    void bring();
-    createSteadyEffect(missing, (gone) =>
-      gone ? askAgainLater(bring) : undefined
-    );
-    return (
-      <Show when={arrived()} keyed fallback={<ArtFrame {...props} />}>
-        {(loaded) => createComponent(loaded.art, props)}
-      </Show>
-    );
+export function LateIllustration(
+  props: ArtProps & { readonly name: keyof Drawings }
+): JSX.Element {
+  const drawn = (): Drawn | undefined => {
+    const art = DRAWINGS.peek()?.[props.name];
+    return art === undefined ? undefined : { art };
   };
+  const [arrived, setArrived] = createSignal<Drawn | undefined>(drawn());
+  const [missing, setMissing] = createSignal(false);
+  const bring = (): Promise<void> =>
+    DRAWINGS.load().then(
+      () => {
+        setMissing(false);
+        setArrived(drawn());
+      },
+      () => void setMissing(true)
+    );
+  if (DRAWINGS.peek() === undefined) void bring();
+  createSteadyEffect(missing, (gone) =>
+    gone ? askAgainLater(bring) : undefined
+  );
+  return (
+    <Show
+      when={arrived()}
+      keyed
+      fallback={<ArtFrame size={props.size} dataSet={props.dataSet} />}
+    >
+      {(loaded) => <loaded.art size={props.size} dataSet={props.dataSet} />}
+    </Show>
+  );
+}
+
+export function lateIllustration(name: keyof Drawings) {
+  return (props: ArtProps): JSX.Element => (
+    <LateIllustration name={name} size={props.size} dataSet={props.dataSet} />
+  );
 }

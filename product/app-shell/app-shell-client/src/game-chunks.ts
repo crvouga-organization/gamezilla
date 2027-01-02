@@ -192,6 +192,20 @@ const GAME_TOOLS = {
 
 const SHARED_SCREEN_PARTS = [
   {
+    name: 'illustrations',
+    entries: [
+      '/platform/ui/ui-client/src/illustration/achievements.tsx',
+      '/platform/ui/ui-client/src/illustration/actions.tsx',
+      '/platform/ui/ui-client/src/illustration/audio.tsx',
+      '/platform/ui/ui-client/src/illustration/device.tsx',
+      '/platform/ui/ui-client/src/illustration/library.tsx',
+      '/platform/ui/ui-client/src/illustration/play.tsx',
+      '/platform/ui/ui-client/src/illustration/preferences.tsx',
+      '/platform/ui/ui-client/src/illustration/progress.tsx',
+      '/platform/ui/ui-client/src/illustration/sharing.tsx',
+    ],
+  },
+  {
     name: 'ensure-profile',
     entries: [
       '/product/moderation/moderation-shared/src/username-rules.ts',
