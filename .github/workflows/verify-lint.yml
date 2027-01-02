@@ -29,3 +29,7 @@ jobs:
           scope: Lint
       - name: Run the task graph
         run: ./mise-tasks/verify-source Lint
+      - uses: ./.github/actions/verification-outputs
+        if: ${{ !cancelled() && github.event_name == 'push' && github.run_attempt == 1 }}
+        with:
+          scope: Lint

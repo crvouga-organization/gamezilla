@@ -31,3 +31,7 @@ jobs:
           scope: Contracts
       - name: Run the task graph
         run: ./mise-tasks/verify-source Contracts
+      - uses: ./.github/actions/verification-outputs
+        if: ${{ !cancelled() && github.event_name == 'push' && github.run_attempt == 1 }}
+        with:
+          scope: Contracts

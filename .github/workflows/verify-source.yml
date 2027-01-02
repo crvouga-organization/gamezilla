@@ -48,6 +48,10 @@ jobs:
         env:
           SCOPE: ${{ matrix.scope }}
         run: ./mise-tasks/verify-source "$SCOPE"
+      - uses: ./.github/actions/verification-outputs
+        if: ${{ !cancelled() && github.event_name == 'push' && github.run_attempt == 1 && matrix.scope != 'Integration' }}
+        with:
+          scope: ${{ matrix.scope }}
 
   swift:
     name: Swift
@@ -68,6 +72,10 @@ jobs:
           scope: Swift
       - name: Run SwiftPM and simulator tests with coverage
         run: ./mise-tasks/verify-source Swift
+      - uses: ./.github/actions/verification-outputs
+        if: ${{ !cancelled() && github.event_name == 'push' && github.run_attempt == 1 }}
+        with:
+          scope: Swift
       - name: Retain Swift production coverage
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

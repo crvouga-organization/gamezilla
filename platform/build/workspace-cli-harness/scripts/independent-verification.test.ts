@@ -10,9 +10,21 @@ import {
 } from './test-parts';
 import { readRootTurbo } from './turbo-config';
 import { NIGHTLY_SUITES } from './verify-profile';
-import { ROOT, suiteWorkflowFile, workflow } from './verify-workflow-fixture';
+import {
+  ROOT,
+  type Step,
+  suiteWorkflowFile,
+  workflow,
+} from './verify-workflow-fixture';
 import { repositoryWorkspace } from './workspace-model';
 import { workspace } from './workspace-tools';
+
+function taskGraph(steps: readonly Step[] | undefined): Step | undefined {
+  const last = steps?.at(-1);
+  return last?.uses === './.github/actions/verification-outputs'
+    ? steps?.at(-2)
+    : last;
+}
 
 function selection(scope: string, env: Record<string, string> = {}) {
   const run = Bun.spawnSync(['./mise-tasks/verify-source', scope, '--list'], {
@@ -123,7 +135,7 @@ test('long suites bound concurrent runners and let queued partitions use their e
     if (name === 'behavior') {
       expect(job.env?.['TOTAL']).toBe('${{ strategy.job-total }}');
       expect(job.env?.['SHARD']).toBe('${{ matrix.shard }}');
-      expect(job.steps?.at(-1)?.run).toBe(
+      expect(taskGraph(job.steps)?.run).toBe(
         './mise-tasks/verify-source Behavior'
       );
       const tasks = shards.flatMap((shard) =>
@@ -248,11 +260,11 @@ test.each(Object.entries(OWN_WORKFLOWS))(
     const [job, ...others] = Object.values(jobs);
     expect(others).toEqual([]);
     expect(job?.name).toBe(scope);
-    expect(job?.steps?.at(-1)?.run?.replaceAll("'", '')).toBe(
+    expect(taskGraph(job?.steps)?.run?.replaceAll("'", '')).toBe(
       './mise-tasks/verify-source ' + scope
     );
     expect(job?.if).toBeUndefined();
-    expect(job?.steps?.at(-1)?.if).toBeUndefined();
+    expect(taskGraph(job?.steps)?.if).toBeUndefined();
     expect(JSON.stringify(jobs)).not.toMatch(/continue-on-error|\|\|/);
     const scopes =
       workflow('verify-source.yml').jobs['source']?.strategy?.matrix?.include;

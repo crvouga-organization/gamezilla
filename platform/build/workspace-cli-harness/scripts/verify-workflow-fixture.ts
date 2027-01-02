@@ -5,7 +5,7 @@ import { isRecord } from './json-narrow';
 
 export const ROOT = join(import.meta.dirname, '../../../..');
 
-type Step = {
+export type Step = {
   name?: string;
   run?: string;
   env?: Record<string, string>;
