@@ -129,6 +129,7 @@ function launcher(modes = MODES) {
   return { view, opened, tap, busy, paintThenRun };
 }
 
+// regression: game-screen-built-before-the-tap-showed
 test('a tapped mode shows it is opening before the screen is built', () => {
   const { view, opened, tap, busy, paintThenRun } = launcher();
 

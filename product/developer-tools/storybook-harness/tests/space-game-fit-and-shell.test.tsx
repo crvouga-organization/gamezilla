@@ -33,6 +33,7 @@ describe('spaceGameFit', () => {
     expect(fit.kind).toBe(kind);
   });
 
+  // regression: space-launcher-host-dims-bot-games
   test(
     'the host fills missing seats with bots; only unplayable games dim',
     hoistedTheHostFillsMissingSeatsWithBots

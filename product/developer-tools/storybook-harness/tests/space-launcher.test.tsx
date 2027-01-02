@@ -168,6 +168,49 @@ test('host launcher does not mount a hint paragraph while paused that disappears
   expect(statusSection?.querySelector('p')).toBeNull();
 });
 
+// regression: space-quick-actions-push-games-on-connect
+test('nothing is inserted above the modes when the room connects', () => {
+  const [connecting, setConnecting] = createSignal(true);
+  const { container } = renderUi(() => (
+    <SpaceSessionStatusProvider
+      content={null}
+      readOnly={connecting()}
+      paused={connecting()}
+    >
+      <SpaceLauncher
+        controlsPainted
+        can={HOST_CAN}
+        hostName="bob"
+        modes={MODES.map((mode) =>
+          mode.key === 'puzzle'
+            ? { ...mode, caption: connecting() ? undefined : 'Rated puzzles' }
+            : mode
+        )}
+      />
+    </SpaceSessionStatusProvider>
+  ));
+  const first = screen.getByTestId('space-mode-multiplayer');
+  const above = (): readonly string[] =>
+    Array.from(container.querySelectorAll('*'))
+      .filter(
+        (node) =>
+          !node.contains(first) &&
+          Boolean(
+            node.compareDocumentPosition(first) &
+              Node.DOCUMENT_POSITION_FOLLOWING
+          )
+      )
+      .map((node) => node.tagName);
+  const before = above();
+  setConnecting(false);
+  flush();
+  expect(screen.getByTestId('space-mode-multiplayer')).toBe(first);
+  expect(above()).toEqual(before);
+  expect(screen.getByTestId('space-mode-puzzle').textContent).toContain(
+    'Rated puzzles'
+  );
+});
+
 test('guest launcher updates hint paragraph when reconnecting', () => {
   const [paused, setPaused] = createSignal(true);
   const { container } = renderUi(() => (

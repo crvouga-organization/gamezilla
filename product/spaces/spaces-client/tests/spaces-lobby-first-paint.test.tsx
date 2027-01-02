@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -14,6 +15,7 @@ import { LOBBY_SPACES } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
+import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -98,4 +100,26 @@ test('spaces screen never shows Play now or sign-in prompts', async () => {
   await screen.findByTestId(Handles.spaceLobbyCard(space.spaceId));
   expect(screen.queryByTestId(Handles.playNow)).toBeNull();
   expect(screen.queryByTestId('lobby-sign-in')).toBeNull();
+});
+
+// regression: lobby-prompt-read-untracked
+test('the lobby reads the account prompt it is given without an untracked read', async () => {
+  await preloadSpacesList();
+  const settled = observeSolidDiagnostics();
+  const [named, setNamed] = createSignal(false);
+  mount(0, [], () =>
+    named() ? undefined : (
+      <LobbyAccountActionView
+        canUseFriends
+        needsName
+        signIn={() => undefined}
+        chooseName={() => undefined}
+      />
+    )
+  );
+  expect(screen.getByText('No spaces yet')).toBeVisible();
+  setNamed(true);
+  flush();
+  expect(screen.queryByTestId('lobby-complete-profile')).toBeNull();
+  settled();
 });
