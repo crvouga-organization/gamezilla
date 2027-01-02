@@ -59,6 +59,7 @@ function chrome(input: {
     status: 'ready',
     onBack: noop,
     backLabel: undefined,
+    backTarget: 'Spaces',
     onMembers: input.onPeople ?? noop,
     onActivity: input.onActivity ?? noop,
     activity: null,

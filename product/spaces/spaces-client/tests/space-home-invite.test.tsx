@@ -50,6 +50,7 @@ function chrome(room: Room): SpaceScreenChromeValue {
     status: 'ready',
     onBack: noop,
     backLabel: undefined,
+    backTarget: 'Spaces',
     onShare: room.onShare,
     onMembers: room.onMembers ?? noop,
     inviting:

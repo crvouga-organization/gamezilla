@@ -30,6 +30,7 @@ const HOSTING: ComponentProps<typeof SpaceScreenChromeValueProvider>['value'] =
     status: 'ready',
     onBack: noop,
     backLabel: undefined,
+    backTarget: 'Spaces',
     onMembers: noop,
     onActivity: noop,
     activity: null,

@@ -47,6 +47,7 @@ export const STORY_SPACE_CHROME: SpaceScreenChromeValue = {
   status: 'ready',
   onBack: fn(),
   backLabel: undefined,
+  backTarget: 'Spaces',
   onShare: fn(),
   onMembers: fn(),
   onActivity: fn(),
