@@ -144,3 +144,30 @@ export function prepareGameUpdate(
   const workers = webServiceWorkers();
   return workers?.controller ? updateOfflineGames(workers, signal) : null;
 }
+
+function waitForDownload(
+  next: ServiceWorker,
+  signal: AbortSignal
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    const report = () => {
+      if (next.state === 'redundant') resolve(false);
+      else if (next.state !== 'installing') resolve(true);
+    };
+    signal.addEventListener('abort', () => resolve(false), { once: true });
+    next.addEventListener('statechange', report, { signal });
+    report();
+  });
+}
+
+export async function downloadGameUpdate(
+  signal: AbortSignal
+): Promise<boolean> {
+  const registration = await webServiceWorkers()?.getRegistration();
+  if (!registration?.active?.scriptURL.endsWith('/offline-play.js'))
+    return true;
+  await registration.update();
+  if (signal.aborted) return false;
+  const next = registration.installing ?? registration.waiting;
+  return next ? waitForDownload(next, signal) : true;
+}

@@ -316,9 +316,31 @@ test('failed recovery is reported without cascading rollback attempts', async ()
 test('a main update during publication prevents a stale traffic switch', async () => {
   const w = world({ relation: 'ahead' });
   expect(
-    await promote({ ...w.ports, desired: async () => false }, REQUEST)
+    await promote(
+      {
+        ...w.ports,
+        desired: async () => false,
+        now: () => Date.parse('2026-12-01T00:01:59Z'),
+      },
+      REQUEST
+    )
   ).toEqual({ kind: 'skipped', reason: 'superseded' });
   expect(w.posts).toHaveLength(0);
+});
+
+test('merges that never pause cannot keep production from moving', async () => {
+  const w = world({ relation: 'ahead' });
+  expect(
+    await promote(
+      {
+        ...w.ports,
+        desired: async () => false,
+        now: () => Date.parse('2026-12-01T00:02:00Z'),
+      },
+      REQUEST
+    )
+  ).toMatchObject({ kind: 'promoted' });
+  expect(w.posts).toHaveLength(1);
 });
 
 test('fresh provider IDs cannot replay an abandoned source or exact artifact', async () => {

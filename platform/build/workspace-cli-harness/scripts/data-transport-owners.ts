@@ -116,6 +116,12 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: 'builds the telemetry endpoint URLs for the browser exporters',
   },
   {
+    path: 'product/app-shell/app-root-client/src/wall-read-release.ts',
+    category: 'CONNECTIVITY_PROBE',
+    reason:
+      'reads the static file that names the published release; carries no feature data',
+  },
+  {
     path: 'product/app-shell/app-root-client/src/refresh-startup-modules.ts',
     category: 'INJECTED_CLIENT',
     reason:

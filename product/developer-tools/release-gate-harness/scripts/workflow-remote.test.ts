@@ -153,7 +153,7 @@ test('only the production mutation uses the production lock', () => {
   const deploy = deployWorkflow();
   expect(deploy['concurrency']).toBeUndefined();
   expect(valueAt(deploy, 'jobs', 'release-build', 'concurrency', 'group')).toBe(
-    'release-build-main'
+    'release-build-${{ github.sha }}'
   );
   expect(
     valueAt(deploy, 'jobs', 'release-promote', 'concurrency')
@@ -164,10 +164,10 @@ test('only the production mutation uses the production lock', () => {
   });
 });
 
-test('coalescing keeps a running build and only the latest pending request', () => {
+test('a merge never waits for an older build, and the writer picks the release to publish', () => {
   const deploy = deployWorkflow();
   expect(valueAt(deploy, 'jobs', 'release-build', 'concurrency')).toEqual({
-    group: 'release-build-main',
+    group: 'release-build-${{ github.sha }}',
     'cancel-in-progress': false,
   });
   const writer = stepsOf(deploy, 'release-promote');

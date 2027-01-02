@@ -78,9 +78,6 @@ test('composite identity configuration travels through declared inputs (regressi
   );
   const steps = arrayOf(at(setup, ['runs', 'steps']));
   const names = steps.map((step) => at(step, ['name']));
-  expect(names.indexOf('Inject public build identity')).toBeGreaterThan(
-    names.indexOf('Pin the Turbo Remote Cache team')
-  );
   expect(names.indexOf('Configure deployment identity')).toBeGreaterThan(
     names.indexOf('Inject public build identity')
   );
@@ -89,6 +86,11 @@ test('composite identity configuration travels through declared inputs (regressi
   );
   expect(at(configuredStep, ['if'])).toBe(
     "inputs.product-identity-mode == 'configured'"
+  );
+  const configure = String(at(configuredStep, ['run']));
+  expect(configure.indexOf('export TURBO_TEAM TURBO_API')).toBeGreaterThan(-1);
+  expect(configure.indexOf('bun run identity:configure')).toBeGreaterThan(
+    configure.indexOf('export TURBO_TEAM TURBO_API')
   );
   for (const name of [
     'verify-live-journeys',
