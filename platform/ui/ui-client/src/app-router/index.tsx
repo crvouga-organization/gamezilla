@@ -171,8 +171,16 @@ function createPaintedGo(
   const flush = (): void => {
     stop = (): void => undefined;
     scheduled = false;
-    for (const next of pending.splice(0, pending.length))
-      commit(next.to, next.options);
+    // Commit one navigation per post-paint turn: each commit
+    // re-renders the matched screen, so committing every queued
+    // navigation in one timer task stacks full renders on a
+    // single frame. Remaining navigations get their own paint.
+    const next = pending.shift();
+    if (next !== undefined) commit(next.to, next.options);
+    if (pending.length > 0 && frame !== undefined && timers !== undefined) {
+      scheduled = true;
+      stop = afterPaint(frame, timers, flush);
+    }
   };
   return (to, options) => {
     if (
